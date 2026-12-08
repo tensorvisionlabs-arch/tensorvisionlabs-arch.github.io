@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cocoa Climb · iCode Winter Camp</title>
+<meta name="claude:search" content="A short phone game where a yellow robot carries hot cocoa up three snowy hills to a snowman. The player picks Rabbit, Middle or Turtle gears to balance speed and strength and earns up to nine stars. Night-sky winter scene with falling snow, ending in a winter camp signup card.">
+<meta name="description" content="Help the robot deliver hot cocoa up the snowy hills! A free 60-second robot game from iCode Winter Camp. No login.">
+<meta property="og:title" content="Can your robot deliver cocoa up Yeti Peak?">
+<meta property="og:description" content="Pick the right gears and climb 3 snowy hills. Free 60-second robot game from iCode Winter Camp. No login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/winter-camp/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/winter-camp/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e2a47">
+<style>
+  :root {
+    --sky: #0e2a47;
+    --panel: #ffffff;
+    --ink: #102033;
+    --muted: #4d6078;
+    --accent: #ff4f6d;
+    --accent-ink: #ffffff;
+    --gold: #ffc23d;
+    --ok: #20a46b;
+    font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#0e2a47, #1d4f7c 60%, #dbeaf7); color: var(--ink); min-height: 100vh; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
+  header { color: #fff; text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #9fd3ff; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 7vw, 2.4rem); line-height: 1.05; }
+  .lead { margin: 0; color: #d6e8f8; }
+  .stage { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  canvas { display: block; width: 100%; height: auto; background: #1d4f7c; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.92); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .95rem; }
+  .card { background: var(--panel); border-radius: 16px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.25rem; }
+  .card p { margin: 0; }
+  .say { font-size: 1.05rem; min-height: 2.6em; }
+  .gears { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  button, a.btn {
+    min-height: 52px; border-radius: 14px; border: 3px solid #c9d7e6; background: #f2f7fc; color: var(--ink);
+    font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 8px 10px; text-align: center;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center; flex-direction: column;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:disabled { opacity: .45; cursor: default; }
+  .gear .emoji { font-size: 1.7rem; line-height: 1; }
+  .gear small { font-weight: 600; color: var(--muted); }
+  .gear.selected { border-color: var(--accent); background: #fff0f3; }
+  .go, a.btn.cta { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-size: 1.2rem; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #after:has(#retry[hidden]) { grid-template-columns: 1fr; }
+  .final { text-align: center; border: 4px solid var(--gold); }
+  .bigstars { font-size: 2.2rem; color: var(--gold); letter-spacing: .1em; margin: 0; }
+  .camp { background: #fff8e6; border: 2px dashed #f0b429; }
+  .camp ul { margin: 0; padding-left: 1.2em; }
+  .camp li { margin: 2px 0; }
+  footer { color: #2b4a68; font-size: .85rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow" id="brand">iCode Winter Camp</p>
+    <h1>Cocoa Climb</h1>
+    <p class="lead">Help the robot deliver hot cocoa to the snowman. Pick the right gears for each hill!</p>
+  </header>
+
+  <section class="stage" aria-label="Game">
+    <canvas id="scene" width="720" height="420" role="img" aria-label="A robot carrying hot cocoa at the bottom of a snowy hill"></canvas>
+    <div class="hud"><span class="pill" id="levelName">Hill 1 of 3</span><span class="pill" id="starCount">☆ 0 / 9</span></div>
+  </section>
+
+  <section class="card" id="play" aria-label="Controls">
+    <p class="say" id="say" aria-live="polite"></p>
+    <div class="gears" role="group" aria-label="Pick your gears">
+      <button type="button" class="gear" data-gear="rabbit"><span class="emoji">🐇</span>Rabbit<small>super fast</small></button>
+      <button type="button" class="gear selected" data-gear="balanced" aria-pressed="true"><span class="emoji">⚖️</span>Middle<small>a bit of both</small></button>
+      <button type="button" class="gear" data-gear="turtle"><span class="emoji">🐢</span>Turtle<small>super strong</small></button>
+    </div>
+    <button type="button" class="go" id="go">GO! ☕</button>
+    <div class="row" id="after" hidden>
+      <button type="button" id="retry">Try for ⭐⭐⭐</button>
+      <button type="button" id="next" class="go">Next hill ➜</button>
+    </div>
+  </section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>All the cocoa is delivered! ☃️</h2>
+    <p class="bigstars" id="finalStars"></p>
+    <p id="finalText"></p>
+    <p><strong>The secret:</strong> Rabbit gears are fast, Turtle gears are strong. Real robot engineers pick the right gear for the job. That's what kids build at Winter Camp!</p>
+    <a class="btn cta" id="cta1" href="#">Join Winter Camp ❄️</a>
+    <div class="row">
+      <button type="button" id="share">Challenge a friend</button>
+      <button type="button" id="again">Play again</button>
+    </div>
+  </section>
+
+  <section class="card camp" id="campInfo">
+    <h2>❄️ iCode Winter Camp</h2>
+    <p id="campBlurb"></p>
+    <ul id="campList"></ul>
+    <a class="btn cta" id="cta2" href="#">Save my spot</a>
+  </section>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+  </footer>
+</main>
+
+<script>
+// ================== EDIT THESE FOR YOUR CAMP ==================
+const CAMP = {
+  brand: "iCode Winter Camp",
+  signupUrl: "https://icodeschool.com/mckinney104/camps/",
+  blurb: "Build and code real robots, design games, and make friends over winter break.",
+  details: [
+    "📅 Wed, Dec 30 · Battle of the Bots (more camps Dec 29 – Jan 4)",
+    "🧒 Ages 6–13 (grouped by age)",
+    "🤖 VEX GO & VEX IQ robots, coding and game design",
+    "💲 $129 per day · Full day",
+    "📍 iCode McKinney · 4041 S Custer Rd, STE 2130",
+    "📞 (469) 712-7500",
+  ],
+};
+// ==============================================================
+
+const LEVELS = [
+  { name: "Bunny Hill", deg: 12, best: "rabbit", works: ["rabbit", "balanced", "turtle"],
+    intro: "Hill 1: Bunny Hill. It's a gentle slope. Which gears get the cocoa there the FASTEST?" },
+  { name: "Snowman Ridge", deg: 26, best: "balanced", works: ["balanced", "turtle"],
+    intro: "Hill 2: Snowman Ridge. Steeper! Fast AND strong enough... which gear?" },
+  { name: "Yeti Peak", deg: 38, best: "turtle", works: ["turtle"],
+    intro: "Hill 3: Yeti Peak. Super steep and icy! Only the right gear will make it." },
+];
+const SPEED = { rabbit: 1.3, balanced: 2.2, turtle: 3.6 };     // seconds to climb
+const LABEL = { rabbit: "Rabbit", balanced: "Middle", turtle: "Turtle" };
+
+const $ = (id) => document.getElementById(id);
+const canvas = $("scene"), ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+
+let level = 0, gear = "balanced", busy = false;
+let stars = [0, 0, 0];
+let robot = { p: 0, wheel: 0, mood: "ok", bubble: "" };
+
+// ---------- Camp info ----------
+$("brand").textContent = CAMP.brand;
+$("campBlurb").textContent = CAMP.blurb;
+for (const d of CAMP.details) { const li = document.createElement("li"); li.textContent = d; $("campList").append(li); }
+for (const id of ["cta1", "cta2"]) $(id).href = CAMP.signupUrl;
+
+// ---------- Scene ----------
+const flakes = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.5, s: 20 + Math.random() * 40 }));
+const trees = [[30, 0.9], [610, 1.1], [660, 0.8], [520, 0.7], [700, 1.0]];
+
+function hill() {
+  const a = LEVELS[level].deg * Math.PI / 180;
+  const x0 = 70, y0 = H - 50;
+  const len = Math.min(560 / Math.cos(a), 220 / Math.sin(a));
+  return { a, x0, y0, len, x1: x0 + len * Math.cos(a), y1: y0 - len * Math.sin(a) };
+}
+
+function tree(x, y, s) {
+  ctx.fillStyle = "#5b3a24"; ctx.fillRect(x - 4 * s, y - 14 * s, 8 * s, 14 * s);
+  for (let i = 0; i < 3; i++) {
+    const ty = y - 14 * s - i * 18 * s, w = (34 - i * 8) * s;
+    ctx.fillStyle = "#1f6b4e";
+    ctx.beginPath(); ctx.moveTo(x - w / 2, ty); ctx.lineTo(x + w / 2, ty); ctx.lineTo(x, ty - 26 * s); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.moveTo(x - 6 * s, ty - 20 * s); ctx.lineTo(x + 6 * s, ty - 20 * s); ctx.lineTo(x, ty - 26 * s); ctx.fill();
+  }
+}
+
+function snowman(x, y) {
+  ctx.fillStyle = "#fff"; ctx.strokeStyle = "#c7d8ea"; ctx.lineWidth = 2;
+  for (const [dy, r] of [[-14, 15], [-38, 11], [-56, 8]]) { ctx.beginPath(); ctx.arc(x, y + dy, r, 0, 7); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = "#102033"; ctx.fillRect(x - 9, y - 70, 18, 4); ctx.fillRect(x - 6, y - 82, 12, 12);
+  ctx.beginPath(); ctx.arc(x - 3, y - 58, 1.6, 0, 7); ctx.arc(x + 3, y - 58, 1.6, 0, 7); ctx.fill();
+  ctx.fillStyle = "#ff8a1f"; ctx.beginPath(); ctx.moveTo(x, y - 55); ctx.lineTo(x - 10, y - 53); ctx.lineTo(x, y - 52); ctx.fill();
+  ctx.strokeStyle = "#5b3a24"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x + 10, y - 40); ctx.lineTo(x + 24, y - 52); ctx.stroke(); // waving arm
+}
+
+function drawRobot(g, t) {
+  const d = robot.p * (g.len - 30) + 20;
+  ctx.save();
+  ctx.translate(g.x0 + d * Math.cos(g.a), g.y0 - d * Math.sin(g.a));
+  ctx.rotate(-g.a);
+  // body
+  ctx.fillStyle = robot.mood === "bad" ? "#ff8fa0" : "#ffc23d";
+  ctx.beginPath(); ctx.roundRect(-30, -42, 60, 28, 6); ctx.fill();
+  ctx.fillStyle = "#102033"; ctx.beginPath(); ctx.roundRect(8, -36, 16, 10, 3); ctx.fill();
+  ctx.fillStyle = "#7df9ff"; ctx.fillRect(16, -34, 5, 5);
+  // scarf
+  ctx.fillStyle = "#ff4f6d"; ctx.fillRect(-30, -24, 60, 6);
+  const flap = Math.sin(t * 12) * 4;
+  ctx.beginPath(); ctx.moveTo(-30, -24); ctx.lineTo(-48, -20 + flap); ctx.lineTo(-46, -12 + flap); ctx.lineTo(-30, -18); ctx.fill();
+  // cocoa mug + steam
+  ctx.fillStyle = "#fff"; ctx.fillRect(-20, -60, 18, 18);
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-2, -51, 5, -1.3, 1.3); ctx.stroke();
+  ctx.fillStyle = "#7a4a2a"; ctx.fillRect(-18, -58, 14, 4);
+  ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 2;
+  for (const sx of [-15, -8]) { ctx.beginPath(); ctx.moveTo(sx, -64); ctx.quadraticCurveTo(sx + 4 + Math.sin(t * 5 + sx) * 3, -72, sx, -80); ctx.stroke(); }
+  // wheels
+  for (const wx of [-18, 18]) {
+    ctx.save(); ctx.translate(wx, -9); ctx.rotate(robot.wheel);
+    ctx.fillStyle = "#1c2633"; ctx.beginPath(); ctx.arc(0, 0, 10, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#9fb2c8"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(9, 0); ctx.moveTo(0, -9); ctx.lineTo(0, 9); ctx.stroke();
+    ctx.restore();
+  }
+  // speech bubble
+  if (robot.bubble) {
+    ctx.rotate(g.a);
+    ctx.font = "bold 20px Trebuchet MS, sans-serif";
+    const w = ctx.measureText(robot.bubble).width + 20;
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(-w / 2, -120, w, 34, 12); ctx.fill();
+    ctx.fillStyle = "#102033"; ctx.fillText(robot.bubble, -w / 2 + 10, -96);
+  }
+  ctx.restore();
+}
+
+function draw(t) {
+  const g = hill();
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#0e2a47"); sky.addColorStop(1, "#3f7fb5");
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#fdf6c9"; ctx.beginPath(); ctx.arc(470, 80, 24, 0, 7); ctx.fill(); // moon
+  ctx.fillStyle = "#8fb6d8"; // far hills
+  ctx.beginPath(); ctx.moveTo(0, H - 120); ctx.quadraticCurveTo(200, H - 200, 400, H - 130); ctx.quadraticCurveTo(560, H - 80, W, H - 160); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+  for (const [x, s] of trees) tree(x, H - 40, s);
+  // the hill
+  ctx.fillStyle = "#f4f9ff";
+  ctx.beginPath(); ctx.moveTo(0, g.y0); ctx.lineTo(g.x0, g.y0); ctx.lineTo(g.x1, g.y1); ctx.lineTo(g.x1 + 50, g.y1);
+  ctx.lineTo(g.x1 + 50 + (g.y0 - g.y1) * 0.6, g.y0); ctx.lineTo(W, g.y0); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+  ctx.strokeStyle = "#b9d3ec"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(0, g.y0); ctx.lineTo(g.x0, g.y0); ctx.lineTo(g.x1, g.y1); ctx.lineTo(g.x1 + 50, g.y1); ctx.stroke();
+  if (level === 2) { // icy streaks on Yeti Peak
+    ctx.strokeStyle = "rgba(125,220,255,.8)"; ctx.lineWidth = 3;
+    for (let k = 0.25; k < 0.9; k += 0.2) {
+      const x = g.x0 + k * g.len * Math.cos(g.a), y = g.y0 - k * g.len * Math.sin(g.a);
+      ctx.beginPath(); ctx.moveTo(x, y + 3); ctx.lineTo(x + 26 * Math.cos(g.a), y + 3 - 26 * Math.sin(g.a)); ctx.stroke();
+    }
+  }
+  snowman(g.x1 + 30, g.y1);
+  ctx.fillStyle = "#102033"; ctx.font = "bold 18px Trebuchet MS, sans-serif";
+  ctx.fillText(LEVELS[level].name, 16, H - 16);
+  drawRobot(g, t);
+  // snow
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  for (const f of flakes) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
+}
+
+let last = performance.now(), anim = null;
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  for (const f of flakes) { f.y += f.s * dt; f.x += Math.sin(now / 900 + f.r) * 10 * dt; if (f.y > H) { f.y = -4; f.x = Math.random() * W; } }
+  if (anim) anim(now);
+  draw(now / 1000);
+  requestAnimationFrame(loop);
+}
+
+// ---------- Game flow ----------
+function setGear(name) {
+  gear = name;
+  document.querySelectorAll(".gear").forEach((b) => {
+    const on = b.dataset.gear === name;
+    b.classList.toggle("selected", on);
+    on ? b.setAttribute("aria-pressed", "true") : b.removeAttribute("aria-pressed");
+  });
+}
+
+function lockControls(on) {
+  busy = on;
+  document.querySelectorAll(".gear, #go").forEach((b) => (b.disabled = on));
+}
+
+function updateHud() {
+  const total = stars.reduce((a, b) => a + b, 0);
+  $("levelName").textContent = `Hill ${level + 1} of 3`;
+  $("starCount").textContent = `⭐ ${total} / 9`;
+}
+
+function startLevel(i) {
+  level = i;
+  robot = { p: 0, wheel: 0, mood: "ok", bubble: "" };
+  $("after").hidden = true; $("go").hidden = false;
+  $("say").textContent = LEVELS[i].intro;
+  lockControls(false);
+  updateHud();
+}
+
+function go() {
+  if (busy) return;
+  lockControls(true);
+  $("after").hidden = true;
+  robot = { p: 0, wheel: 0, mood: "ok", bubble: "" };
+  const L = LEVELS[level];
+  const success = L.works.includes(gear);
+  const start = performance.now();
+  const spin = { rabbit: 22, balanced: 12, turtle: 6 }[gear];
+  $("say").textContent = `${LABEL[gear]} gears... GO!`;
+
+  if (success) {
+    const dur = SPEED[gear] * 1000;
+    anim = (now) => {
+      const k = Math.min(1, (now - start) / dur);
+      robot.p = k; robot.wheel = k * spin;
+      if (k >= 1) { anim = null; finishRun(true); }
+    };
+  } else {
+    const upTo = gear === "rabbit" ? 0.38 : 0.62;
+    anim = (now) => {
+      const s = (now - start) / 1000;
+      if (s < 1.1) { const k = s / 1.1; robot.p = upTo * (1 - (1 - k) ** 2); robot.wheel = s * spin; }
+      else if (s < 1.9) { robot.wheel += 0.6; robot.bubble = "Uh oh!"; robot.p = upTo + Math.sin(s * 40) * 0.004; }
+      else if (s < 2.7) { const k = (s - 1.9) / 0.8; robot.p = upTo * (1 - k * k); robot.wheel -= 0.3; robot.bubble = "Wheee!"; robot.mood = "bad"; }
+      else { robot.p = 0; anim = null; finishRun(false); }
+    };
+  }
+}
+
+function finishRun(success) {
+  const L = LEVELS[level];
+  if (!success) {
+    robot.bubble = "";
+    $("say").textContent = gear === "rabbit"
+      ? "Whoops! Rabbit gears are fast, but not strong enough for this hill. Try a stronger gear!"
+      : "So close! The Middle gear ran out of push on the ice. Try the strongest gear!";
+    lockControls(false);
+    return;
+  }
+  const best = gear === L.best;
+  const got = best ? 3 : 2;
+  stars[level] = Math.max(stars[level], got);
+  robot.bubble = best ? "Cocoa time! ☕" : "Made it!";
+  updateHud();
+  $("say").textContent = best
+    ? "⭐⭐⭐ Perfect gear choice! Cocoa delivered."
+    : `⭐⭐ Made it! But ${LABEL[gear]} was a little slow. Could a faster gear make it too?`;
+  busy = false;
+  $("go").hidden = true;
+  $("after").hidden = false;
+  $("retry").hidden = best;
+  $("next").textContent = level < 2 ? "Next hill ➜" : "Finish 🏁";
+}
+
+function showFinal() {
+  const total = stars.reduce((a, b) => a + b, 0);
+  $("play").hidden = true;
+  $("final").hidden = false;
+  $("finalStars").textContent = "⭐".repeat(Math.round(total / 3)) + ` ${total}/9`;
+  $("finalText").textContent = total === 9
+    ? "Perfect score! You think like a robot engineer."
+    : "Great driving! Can you get all 9 stars next time?";
+  $("final").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+document.querySelectorAll(".gear").forEach((b) => b.addEventListener("click", () => !busy && setGear(b.dataset.gear)));
+$("go").addEventListener("click", go);
+$("retry").addEventListener("click", () => { robot = { p: 0, wheel: 0, mood: "ok", bubble: "" }; $("after").hidden = true; $("go").hidden = false; lockControls(false); $("say").textContent = "Pick a different gear and try again!"; });
+$("next").addEventListener("click", () => (level < 2 ? startLevel(level + 1) : showFinal()));
+$("again").addEventListener("click", () => { stars = [0, 0, 0]; $("final").hidden = true; $("play").hidden = false; setGear("balanced"); startLevel(0); window.scrollTo({ top: 0, behavior: "smooth" }); });
+$("share").addEventListener("click", async () => {
+  const total = stars.reduce((a, b) => a + b, 0);
+  const text = `I got ${total}/9 stars delivering cocoa up Yeti Peak with a robot! Can you beat me? ❄️🤖`;
+  const url = location.href.split("#")[0];
+  if (navigator.share) { try { await navigator.share({ title: "Cocoa Climb", text, url }); } catch (_) {} }
+  else { try { await navigator.clipboard.writeText(`${text} ${url}`); $("share").textContent = "Link copied!"; } catch (_) {} }
+});
+
+startLevel(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

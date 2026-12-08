@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volcano Hill Climber · iCode Robot Challenge</title>
+<meta name="description" content="Rabbit or Turtle? Pick the gears and see if your robot can climb the volcano. Free, no login.">
+<meta property="og:title" content="Can your robot climb the volcano?">
+<meta property="og:description" content="Rabbit gears or Turtle gears? Try the 60-second robot challenge. Free, no login.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robot Challenge</p>
+    <h1>Volcano Hill Climber</h1>
+    <p class="lead">Rabbit gears are fast. Turtle gears are strong. Which one makes it up the volcano?</p>
+  </header>
+
+  <section class="stage" aria-label="Simulation">
+    <canvas id="scene" width="720" height="400" role="img" aria-label="A robot on a volcano ramp"></canvas>
+    <p id="status" class="status" aria-live="polite">Loading the physics engine…</p>
+  </section>
+
+  <section class="controls" aria-label="Controls">
+    <label for="slope">Volcano steepness: <strong><span id="slopeVal">25</span>°</strong></label>
+    <input id="slope" type="range" min="0" max="45" step="1" value="25">
+
+    <fieldset>
+      <legend>Gears</legend>
+      <div class="gears">
+        <button type="button" class="gear" data-preset="rabbit">Rabbit<br><small>fast</small></button>
+        <button type="button" class="gear" data-preset="balanced">Balanced<br><small>1:1</small></button>
+        <button type="button" class="gear selected" data-preset="turtle" aria-pressed="true">Turtle<br><small>strong</small></button>
+      </div>
+    </fieldset>
+
+    <button id="go" type="button" class="primary" disabled>Climb!</button>
+  </section>
+
+  <section id="result" class="card" hidden aria-live="polite">
+    <p id="stars" class="stars" aria-label="Stars"></p>
+    <p id="resultText"></p>
+    <button id="share" type="button">Challenge a friend</button>
+  </section>
+
+  <section id="quiz" class="card" hidden>
+    <h2>Quick challenge</h2>
+    <fieldset>
+      <legend>Who's playing?</legend>
+      <div class="ages">
+        <button type="button" class="age selected" data-tier="1" aria-pressed="true">Ages 5–8</button>
+        <button type="button" class="age" data-tier="2">Ages 9–11</button>
+        <button type="button" class="age" data-tier="3">12+ robotics</button>
+      </div>
+    </fieldset>
+    <p id="quizProgress" class="muted"></p>
+    <canvas id="quizPic" width="360" height="160" role="img" aria-label="Question picture" hidden></canvas>
+    <p id="quizPrompt" class="prompt"></p>
+    <button id="readAloud" type="button" hidden>Read it to me</button>
+    <div id="quizChoices" class="choices"></div>
+    <form id="quizForm" class="answer" hidden>
+      <label for="quizInput" class="visually-hidden">Your answer</label>
+      <input id="quizInput" inputmode="decimal" autocomplete="off" placeholder="Your answer">
+      <button type="submit">Check</button>
+    </form>
+    <p id="quizFeedback" aria-live="polite"></p>
+    <button id="quizNext" type="button" hidden>Next</button>
+  </section>
+
+  <section class="card locked">
+    <h2>Locked: AI Self-Parking</h2>
+    <p>Teach a robot to park itself with PID control, the same idea self-driving cars use.</p>
+    <a id="book" class="primary" href="https://icodeschool.com/mckinney104/camps/">Unlock it at an iCode camp</a>
+  </section>
+
+  <footer>
+    <p>No login, no tracking. Nothing you do here is saved.</p>
+  </footer>
+</main>
+<script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

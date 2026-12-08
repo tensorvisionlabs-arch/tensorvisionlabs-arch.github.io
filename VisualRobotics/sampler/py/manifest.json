@@ -1,0 +1,10 @@
+{
+ "files": [
+  "visualrobotics/__init__.py",
+  "visualrobotics/scoring.py",
+  "visualrobotics/volcano/__init__.py",
+  "visualrobotics/volcano/exercises.py",
+  "visualrobotics/volcano/physics.py",
+  "visualrobotics/web_api.py"
+ ]
+}

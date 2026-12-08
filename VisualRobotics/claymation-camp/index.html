@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flip-Book Studio · iCode Claymation Camp</title>
+<meta name="description" content="Make your own clay stop-motion movie in 60 seconds, then save it as a GIF. Free from iCode Claymation Camp. No login.">
+<meta property="og:title" content="Make a clay movie in 60 seconds 🎬">
+<meta property="og:description" content="Move Squish the clay blob over 6 frames, press play, and save your own stop-motion GIF. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/claymation-camp/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/claymation-camp/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#5b2a86">
+<style>
+  :root {
+    --ink: #2a1838;
+    --muted: #6d5a7c;
+    --accent: #ff6b3d;
+    --gold: #ffc23d;
+    font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#5b2a86, #8a4fb8 55%, #f6e3c8); color: var(--ink); min-height: 100vh; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
+  header { color: #fff; text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #ffd7a8; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 7vw, 2.4rem); line-height: 1.05; }
+  .lead { margin: 0; color: #f3e6ff; }
+  .stage { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); touch-action: none; }
+  canvas#scene { display: block; width: 100%; height: auto; background: #f6c27a; cursor: grab; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.92); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .95rem; }
+  .pill.rec { color: #d7263d; }
+  .card { background: #fff; border-radius: 16px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.25rem; }
+  .card p { margin: 0; }
+  .say { font-size: 1.05rem; min-height: 2.6em; }
+  .strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .strip button { padding: 0; min-height: 0; border-width: 3px; border-radius: 10px; overflow: hidden; position: relative; background: #f6c27a; }
+  .strip canvas { display: block; width: 100%; height: auto; }
+  .strip button span { position: absolute; left: 3px; top: 1px; font-size: .75rem; font-weight: 700; color: var(--ink); }
+  .strip button.on { border-color: var(--accent); }
+  .shapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  button, a.btn {
+    min-height: 52px; border-radius: 14px; border: 3px solid #e2d3ee; background: #f8f2fc; color: var(--ink);
+    font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 8px 10px; text-align: center;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center; flex-direction: column;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:disabled { opacity: .45; cursor: default; }
+  .shape .emoji { font-size: 1.5rem; line-height: 1; }
+  .shape small { font-weight: 600; color: var(--muted); }
+  .shape.selected { border-color: var(--accent); background: #fff1ea; }
+  .go, a.btn.cta { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 1.2rem; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .final { text-align: center; border: 4px solid var(--gold); }
+  .final img { width: 100%; border-radius: 12px; background: #f6c27a; image-rendering: auto; }
+  .camp { background: #fff8e6; border: 2px dashed #f0b429; }
+  .camp ul { margin: 0; padding-left: 1.2em; }
+  .camp li { margin: 2px 0; }
+  footer { color: #5a4630; font-size: .85rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow" id="brand">iCode Claymation Camp</p>
+    <h1>Flip-Book Studio</h1>
+    <p class="lead">Move Squish the clay blob a little in each frame. Then press play and watch your movie come alive!</p>
+  </header>
+
+  <section class="stage" aria-label="Animation stage">
+    <canvas id="scene" width="480" height="360" role="img" aria-label="A purple clay blob on a wooden table next to a clay rock. Drag the blob to move it."></canvas>
+    <div class="hud"><span class="pill" id="frameName">Frame 1 of 6</span><span class="pill rec" id="mode">● Drag Squish</span></div>
+  </section>
+
+  <section class="card" id="studio" aria-label="Studio controls">
+    <p class="say" id="say" aria-live="polite"></p>
+    <div class="strip" id="strip" role="group" aria-label="Your 6 frames"></div>
+    <div class="shapes" role="group" aria-label="Squish's shape in this frame">
+      <button type="button" class="shape" data-shape="squash"><span class="emoji">🫓</span>Squash<small>get ready</small></button>
+      <button type="button" class="shape selected" data-shape="normal" aria-pressed="true"><span class="emoji">🟣</span>Normal<small>just Squish</small></button>
+      <button type="button" class="shape" data-shape="stretch"><span class="emoji">🥖</span>Stretch<small>zoom!</small></button>
+    </div>
+    <button type="button" class="go" id="next">Next frame ➜</button>
+    <div class="row" id="playRow" hidden>
+      <button type="button" id="fix">Fix a frame ✏️</button>
+      <button type="button" class="go" id="done">Make my GIF 🎬</button>
+    </div>
+  </section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>🎬 Your movie is ready!</h2>
+    <img id="gif" alt="Your stop-motion movie of Squish the clay blob, playing on a loop">
+    <p>You just used <strong>squash and stretch</strong>, the same trick real animators use to make clay feel alive. At Claymation Camp, kids sculpt their own characters and film whole movies!</p>
+    <a class="btn cta" id="cta1" href="#">Join Claymation Camp 🎨</a>
+    <div class="row">
+      <button type="button" id="share">Share my movie</button>
+      <button type="button" id="save">Save GIF</button>
+    </div>
+    <button type="button" id="again">Make another movie</button>
+  </section>
+
+  <section class="card camp" id="campInfo">
+    <h2>🎨 iCode Claymation Camp</h2>
+    <p id="campBlurb"></p>
+    <ul id="campList"></ul>
+    <a class="btn cta" id="cta2" href="#">Save my spot</a>
+  </section>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Your movie stays on your phone unless you share it.</p>
+  </footer>
+</main>
+
+<script>
+// ================== EDIT THESE FOR YOUR CAMP ==================
+const CAMP = {
+  brand: "iCode Claymation Camp",
+  signupUrl: "https://icodeschool.com/mckinney104/camps/",
+  blurb: "Sculpt clay characters, build tiny sets and film your own stop-motion movies over winter break.",
+  details: [
+    "📅 Fri, Jan 1 · one full day",
+    "🧒 Ages 6–13 (grouped by age)",
+    "🎬 Clay sculpting, stop-motion filming and editing",
+    "💲 $129 per day · Full day",
+    "📍 iCode McKinney · 4041 S Custer Rd, STE 2130",
+    "📞 (469) 712-7500",
+  ],
+};
+// ==============================================================
+
+const NFRAMES = 6;
+const $ = (id) => document.getElementById(id);
+const canvas = $("scene"), ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+const FLOOR = 290;                       // table top, where Squish sits
+const START = { x: 90, y: FLOOR, shape: "normal" };
+const ROCK = { x: 255, w: 70, h: 46 };
+
+let frames, cur, playing = false, playTimer = null, playIdx = 0, gifBlob = null, gifUrl = null;
+
+// ---------- Camp info ----------
+$("brand").textContent = CAMP.brand;
+$("campBlurb").textContent = CAMP.blurb;
+for (const d of CAMP.details) { const li = document.createElement("li"); li.textContent = d; $("campList").append(li); }
+for (const id of ["cta1", "cta2"]) $(id).href = CAMP.signupUrl;
+
+// ---------- Drawing (works at any scale, so the GIF uses the same code) ----------
+const TIPS = [
+  "Frame 1: Here's Squish! Drag Squish to a starting spot, then tap Next frame.",
+  "Frame 2: Move Squish a LITTLE bit toward the rock. Small moves look smooth!",
+  "Frame 3: Getting ready to hop? Tap Squash so Squish crouches down.",
+  "Frame 4: Up in the air! Drag Squish above the rock and tap Stretch.",
+  "Frame 5: Coming down on the other side...",
+  "Frame 6: Land it! Tap Squash for a squishy landing, then make your movie.",
+];
+
+function blob(c, f, ghost, wobble) {
+  const sx = f.shape === "squash" ? 1.35 : f.shape === "stretch" ? 0.78 : 1;
+  const sy = f.shape === "squash" ? 0.68 : f.shape === "stretch" ? 1.4 : 1;
+  const r = 34;
+  const air = Math.max(0, FLOOR - f.y);
+  c.save();
+  // shadow on the table
+  if (!ghost) {
+    c.fillStyle = "rgba(90,50,20,.28)";
+    const sw = Math.max(14, 34 - air * 0.12) * sx;
+    c.beginPath(); c.ellipse(f.x, FLOOR + 4, sw, 7, 0, 0, 7); c.fill();
+  }
+  c.globalAlpha = ghost ? 0.28 : 1;
+  c.translate(f.x + (wobble ? wobble.x : 0), f.y + (wobble ? wobble.y : 0));
+  c.scale(sx, sy);
+  // body: lumpy clay
+  c.fillStyle = "#8e44c9";
+  c.beginPath();
+  c.moveTo(-r, 0);
+  c.bezierCurveTo(-r - 4, -r * 1.2, -r * 0.4, -r * 1.75, 2, -r * 1.7);
+  c.bezierCurveTo(r * 0.7, -r * 1.65, r + 6, -r * 1.1, r, 0);
+  c.closePath(); c.fill();
+  if (!ghost) {
+    c.fillStyle = "#b06ee6"; // highlight
+    c.beginPath(); c.ellipse(-12, -r * 1.25, 9, 6, -0.5, 0, 7); c.fill();
+    c.fillStyle = "#6c2f9e"; // thumbprint dents
+    c.beginPath(); c.ellipse(16, -12, 4, 2.5, 0.3, 0, 7); c.fill();
+    c.beginPath(); c.ellipse(-20, -8, 3, 2, -0.2, 0, 7); c.fill();
+    // eyes
+    const look = f.shape === "squash" ? 3 : 0;
+    for (const ex of [-10, 10]) {
+      c.fillStyle = "#fff"; c.beginPath(); c.ellipse(ex, -r * 1.05 + look, 8, 9, 0, 0, 7); c.fill();
+      c.fillStyle = "#2a1838"; c.beginPath(); c.arc(ex + 3, -r * 1.02 + look, 4, 0, 7); c.fill();
+    }
+    // mouth
+    c.strokeStyle = "#2a1838"; c.lineWidth = 3; c.lineCap = "round";
+    c.beginPath();
+    if (f.shape === "stretch") c.ellipse(0, -r * 0.55, 5, 6, 0, 0, 7);
+    else c.arc(0, -r * 0.6, 8, 0.2, Math.PI - 0.2);
+    c.stroke();
+  }
+  c.restore();
+}
+
+function scene(c, f, opts = {}) {
+  const k = c.canvas.width / W;
+  c.save();
+  c.scale(k, k);
+  // backdrop: felt wall
+  c.fillStyle = "#f6c27a"; c.fillRect(0, 0, W, H);
+  c.fillStyle = "#f0b25f";
+  for (let y = 20; y < FLOOR - 40; y += 40) for (let x = (y / 40 % 2) * 30; x < W; x += 60) { c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); }
+  // clay sun and cloud
+  c.fillStyle = "#ffdf3d"; c.beginPath(); c.arc(400, 70, 30, 0, 7); c.fill();
+  c.fillStyle = "#ffef8a"; c.beginPath(); c.arc(392, 62, 10, 0, 7); c.fill();
+  c.fillStyle = "#ffffff";
+  for (const [x, y, r] of [[80, 80, 20], [104, 72, 26], [130, 82, 18]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+  // clay flowers in the back
+  for (const fx of [40, 190, 440]) {
+    c.strokeStyle = "#3e9a4c"; c.lineWidth = 5; c.beginPath(); c.moveTo(fx, FLOOR); c.lineTo(fx, FLOOR - 50); c.stroke();
+    c.fillStyle = "#ff6fa8"; for (let i = 0; i < 5; i++) { const a = i * 1.256; c.beginPath(); c.arc(fx + Math.cos(a) * 9, FLOOR - 50 + Math.sin(a) * 9, 7, 0, 7); c.fill(); }
+    c.fillStyle = "#ffdf3d"; c.beginPath(); c.arc(fx, FLOOR - 50, 5, 0, 7); c.fill();
+  }
+  // table
+  c.fillStyle = "#b4733d"; c.fillRect(0, FLOOR, W, H - FLOOR);
+  c.fillStyle = "#9a5f2e";
+  for (let y = FLOOR + 18; y < H; y += 22) c.fillRect(0, y, W, 3);
+  c.fillStyle = "#cf8a4f"; c.fillRect(0, FLOOR, W, 5);
+  // clay rock
+  c.fillStyle = "#7f8c99";
+  c.beginPath(); c.moveTo(ROCK.x - ROCK.w / 2, FLOOR + 2);
+  c.bezierCurveTo(ROCK.x - ROCK.w / 2, FLOOR - ROCK.h, ROCK.x + ROCK.w / 2, FLOOR - ROCK.h - 10, ROCK.x + ROCK.w / 2, FLOOR + 2); c.fill();
+  c.fillStyle = "#a3afba"; c.beginPath(); c.ellipse(ROCK.x - 10, FLOOR - 26, 10, 6, -0.4, 0, 7); c.fill();
+  // flag on the far side
+  c.strokeStyle = "#5a3a20"; c.lineWidth = 4; c.beginPath(); c.moveTo(430, FLOOR); c.lineTo(430, FLOOR - 70); c.stroke();
+  c.fillStyle = "#ff6b3d"; c.beginPath(); c.moveTo(432, FLOOR - 70); c.lineTo(466, FLOOR - 60); c.lineTo(432, FLOOR - 50); c.fill();
+  if (opts.ghost) blob(c, opts.ghost, true);
+  blob(c, f, false, opts.wobble);
+  if (opts.label) {
+    c.fillStyle = "rgba(42,24,56,.75)"; c.fillRect(0, H - 28, W, 28);
+    c.fillStyle = "#fff"; c.font = "bold 16px Trebuchet MS, sans-serif"; c.fillText(opts.label, 10, H - 9);
+  }
+  c.restore();
+}
+
+// ---------- Film strip ----------
+const thumbs = [];
+for (let i = 0; i < NFRAMES; i++) {
+  const b = document.createElement("button");
+  b.type = "button"; b.setAttribute("aria-label", `Frame ${i + 1}`);
+  const tc = document.createElement("canvas"); tc.width = 96; tc.height = 72;
+  const s = document.createElement("span"); s.textContent = i + 1;
+  b.append(tc, s); $("strip").append(b);
+  b.addEventListener("click", () => { if (!playing) select(i); });
+  thumbs.push({ b, c: tc.getContext("2d") });
+}
+
+function render() {
+  scene(ctx, frames[cur], { ghost: cur > 0 ? frames[cur - 1] : null });
+  frames.forEach((f, i) => { scene(thumbs[i].c, f); thumbs[i].b.classList.toggle("on", i === cur); });
+}
+
+function select(i) {
+  cur = i;
+  $("frameName").textContent = `Frame ${i + 1} of ${NFRAMES}`;
+  $("say").textContent = TIPS[i];
+  document.querySelectorAll(".shape").forEach((b) => {
+    const on = b.dataset.shape === frames[i].shape;
+    b.classList.toggle("selected", on);
+    on ? b.setAttribute("aria-pressed", "true") : b.removeAttribute("aria-pressed");
+  });
+  $("next").textContent = i < NFRAMES - 1 ? "Next frame ➜" : "▶ Play my movie";
+  render();
+}
+
+// ---------- Dragging Squish ----------
+let drag = null;
+function toScene(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+}
+canvas.addEventListener("pointerdown", (e) => {
+  if (playing) return;
+  const p = toScene(e), f = frames[cur];
+  // grab Squish if close, otherwise Squish jumps to the finger
+  drag = Math.hypot(p.x - f.x, p.y - (f.y - 34)) < 70 ? { dx: f.x - p.x, dy: f.y - p.y } : { dx: 0, dy: 34 };
+  canvas.setPointerCapture(e.pointerId);
+  move(p);
+});
+canvas.addEventListener("pointermove", (e) => drag && move(toScene(e)));
+canvas.addEventListener("pointerup", () => (drag = null));
+canvas.addEventListener("pointercancel", () => (drag = null));
+function move(p) {
+  const f = frames[cur];
+  f.x = Math.max(36, Math.min(W - 36, p.x + drag.dx));
+  f.y = Math.max(90, Math.min(FLOOR, p.y + drag.dy));
+  if (FLOOR - f.y < 10) f.y = FLOOR;           // snap to the table
+  if (Math.abs(f.x - ROCK.x) < ROCK.w / 2 + 10 && f.y > FLOOR - ROCK.h + 4) f.y = FLOOR - ROCK.h + 4; // sit on the rock
+  render();
+}
+
+document.querySelectorAll(".shape").forEach((b) => b.addEventListener("click", () => {
+  if (playing) return;
+  frames[cur].shape = b.dataset.shape;
+  select(cur);
+}));
+
+// ---------- Play ----------
+function wobbleFor(i) { // stop-motion "handmade" jitter, the same every loop
+  return { x: Math.sin(i * 12.9898) * 1.5, y: Math.cos(i * 78.233) * 1.2 };
+}
+function play() {
+  playing = true; playIdx = 0;
+  $("mode").textContent = "▶ Playing";
+  $("say").textContent = "🍿 Your movie! Like it? Make your GIF. Want to change something? Fix a frame.";
+  document.querySelectorAll(".shape, #strip button").forEach((b) => (b.disabled = true));
+  $("next").hidden = true; $("playRow").hidden = false;
+  const tick = () => {
+    scene(ctx, frames[playIdx], { wobble: wobbleFor(playIdx) });
+    thumbs.forEach((t, i) => t.b.classList.toggle("on", i === playIdx));
+    $("frameName").textContent = `Frame ${playIdx + 1} of ${NFRAMES}`;
+    playIdx = (playIdx + 1) % NFRAMES;
+  };
+  tick();
+  playTimer = setInterval(tick, 1000 / 6);
+}
+function stop() {
+  playing = false; clearInterval(playTimer);
+  $("mode").textContent = "● Drag Squish";
+  document.querySelectorAll(".shape, #strip button").forEach((b) => (b.disabled = false));
+  $("next").hidden = false; $("playRow").hidden = true;
+}
+
+$("next").addEventListener("click", () => {
+  if (cur < NFRAMES - 1) {
+    const f = frames[cur];
+    // real stop-motion: the next frame starts where you left the clay
+    if (!frames[cur + 1].touched) frames[cur + 1] = { ...f, shape: f.shape, touched: false };
+    frames[cur].touched = true;
+    select(cur + 1);
+  } else { frames[cur].touched = true; play(); }
+});
+$("fix").addEventListener("click", () => { stop(); select(0); $("say").textContent = "Tap any frame in the strip to change it, then play again."; $("next").textContent = "▶ Play my movie"; cur = 0; });
+
+// ---------- Tiny GIF encoder (no libraries) ----------
+const PALETTE = [
+  [246,194,122],[240,178,95],[255,223,61],[255,239,138],[255,255,255],[255,111,168],[62,154,76],[180,115,61],
+  [154,95,46],[207,138,79],[127,140,153],[163,175,186],[90,58,32],[255,107,61],[142,68,201],[176,110,230],
+  [108,47,158],[42,24,56],[210,160,100],[200,140,80],[120,80,50],[220,200,230],[60,40,70],[230,150,90],
+  [190,130,180],[170,120,90],[245,215,170],[150,110,140],[100,70,90],[255,180,140],[200,100,200],[0,0,0],
+];
+function quantize(data) {
+  const out = new Uint8Array(data.length / 4), cache = new Map();
+  for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+    const key = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
+    let best = cache.get(key);
+    if (best === undefined) {
+      let bd = 1e9;
+      for (let j = 0; j < PALETTE.length; j++) {
+        const [r, g, b] = PALETTE[j], d = (r - data[i]) ** 2 + (g - data[i + 1]) ** 2 + (b - data[i + 2]) ** 2;
+        if (d < bd) { bd = d; best = j; }
+      }
+      cache.set(key, best);
+    }
+    out[p] = best;
+  }
+  return out;
+}
+function lzw(idx, minCode) {
+  const clear = 1 << minCode, eoi = clear + 1, out = [];
+  let size = minCode + 1, next = eoi + 1, dict = new Map(), acc = 0, bits = 0;
+  const emit = (code) => { acc |= code << bits; bits += size; while (bits >= 8) { out.push(acc & 255); acc >>>= 8; bits -= 8; } };
+  emit(clear);
+  let prefix = idx[0];
+  for (let i = 1; i < idx.length; i++) {
+    const k = idx[i], key = prefix * 256 + k, found = dict.get(key);
+    if (found !== undefined) { prefix = found; continue; }
+    emit(prefix);
+    if (next === 4096) { emit(clear); dict = new Map(); size = minCode + 1; next = eoi + 1; }
+    else { if (next >= (1 << size)) size++; dict.set(key, next++); }
+    prefix = k;
+  }
+  emit(prefix); emit(eoi);
+  if (bits > 0) out.push(acc & 255);
+  return out;
+}
+function encodeGif(frameIdx, w, h, delayCs) {
+  const o = [], b = (x) => o.push(x & 255), w16 = (x) => { b(x); b(x >> 8); }, s = (t) => { for (const ch of t) b(ch.charCodeAt(0)); };
+  const bitsPal = 5; // 32 colors
+  s("GIF89a"); w16(w); w16(h); b(0x80 | ((bitsPal - 1) << 4) | (bitsPal - 1)); b(0); b(0);
+  for (const [r, g, bl] of PALETTE) { b(r); b(g); b(bl); }
+  b(0x21); b(0xff); b(11); s("NETSCAPE2.0"); b(3); b(1); w16(0); b(0); // loop forever
+  for (const idx of frameIdx) {
+    b(0x21); b(0xf9); b(4); b(0); w16(delayCs); b(0); b(0);
+    b(0x2c); w16(0); w16(0); w16(w); w16(h); b(0);
+    b(bitsPal);
+    const data = lzw(idx, bitsPal);
+    for (let i = 0; i < data.length; i += 255) { const n = Math.min(255, data.length - i); b(n); for (let j = 0; j < n; j++) o.push(data[i + j]); }
+    b(0);
+  }
+  b(0x3b);
+  return new Blob([new Uint8Array(o)], { type: "image/gif" });
+}
+function makeGif() {
+  const gw = 320, gh = 240, off = document.createElement("canvas");
+  off.width = gw; off.height = gh;
+  const c = off.getContext("2d");
+  const idx = frames.map((f, i) => {
+    scene(c, f, { wobble: wobbleFor(i), label: i === NFRAMES - 1 ? "Made at iCode Claymation Camp" : "" });
+    return quantize(c.getImageData(0, 0, gw, gh).data);
+  });
+  return encodeGif(idx, gw, gh, 17);
+}
+
+$("done").addEventListener("click", () => {
+  gifBlob = makeGif();
+  if (gifUrl) URL.revokeObjectURL(gifUrl);
+  gifUrl = URL.createObjectURL(gifBlob);
+  $("gif").src = gifUrl;
+  $("studio").hidden = true; $("final").hidden = false;
+  $("final").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("save").addEventListener("click", () => {
+  const a = document.createElement("a"); a.href = gifUrl; a.download = "my-clay-movie.gif"; a.click();
+});
+$("share").addEventListener("click", async () => {
+  const text = "I made a clay stop-motion movie in 60 seconds! Make yours 🎬";
+  const url = location.href.split("#")[0];
+  const file = new File([gifBlob], "my-clay-movie.gif", { type: "image/gif" });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: "My clay movie", text: `${text} ${url}` });
+    else if (navigator.share) await navigator.share({ title: "Flip-Book Studio", text, url });
+    else { await navigator.clipboard.writeText(`${text} ${url}`); $("share").textContent = "Link copied!"; }
+  } catch (_) {}
+});
+$("again").addEventListener("click", () => { reset(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+function reset() {
+  stop();
+  frames = Array.from({ length: NFRAMES }, () => ({ ...START, touched: false }));
+  $("final").hidden = true; $("studio").hidden = false;
+  select(0);
+}
+reset();
+</script>
+</body>
+</html>

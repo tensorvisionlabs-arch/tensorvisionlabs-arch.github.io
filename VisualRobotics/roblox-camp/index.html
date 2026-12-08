@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code the Obby · iCode Roblox Obby Masters</title>
+<meta name="description" content="Snap together code blocks to get Zip through 3 obstacle courses, then peek at the real Lua code. Free 60-second game from iCode Roblox Obby Masters. No login.">
+<meta property="og:title" content="Can you code your way through the obby? 🧩">
+<meta property="og:description" content="Drag Move, Jump and Wait blocks to beat 3 obstacle courses, then see the real Lua code. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/roblox-camp/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/roblox-camp/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b1f4b">
+<style>
+  :root {
+    --ink: #161a3a;
+    --muted: #59607f;
+    --accent: #ff4f6d;
+    --gold: #ffc23d;
+    --move: #3d7bff;
+    --jump: #20b26b;
+    --wait: #ff9f1c;
+    font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#1b1f4b, #3b3f8f 55%, #dfe3ff); color: var(--ink); min-height: 100vh; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
+  header { color: #fff; text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #b8c0ff; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 7vw, 2.4rem); line-height: 1.05; }
+  .lead { margin: 0; color: #e3e6ff; }
+  .stage { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  canvas { display: block; width: 100%; height: auto; background: #8fd3ff; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.92); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .95rem; }
+  .card { background: #fff; border-radius: 16px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.25rem; }
+  .card p { margin: 0; }
+  .say { font-size: 1.05rem; min-height: 2.6em; }
+  .label { font-weight: 700; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .palette { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .blk { min-height: 48px; border-radius: 12px; border: none; color: #fff; font-weight: 700; font-size: 1.05rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+         box-shadow: 0 4px 0 rgba(0,0,0,.22); user-select: none; -webkit-user-select: none; touch-action: none; cursor: grab; padding: 6px 10px; }
+  .blk.move { background: var(--move); } .blk.jump { background: var(--jump); } .blk.wait { background: var(--wait); }
+  .program { min-height: 64px; border: 3px dashed #c5cbef; border-radius: 14px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #f5f6ff; }
+  .program.over { border-color: var(--move); background: #eaf0ff; }
+  .program .empty { color: var(--muted); font-size: .95rem; }
+  .program .blk { min-height: 44px; font-size: .95rem; position: relative; padding-right: 26px; cursor: pointer; }
+  .program .blk .x { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-size: .8rem; opacity: .85; }
+  .program .blk.running { outline: 4px solid var(--gold); }
+  .ghost { position: fixed; pointer-events: none; z-index: 10; opacity: .9; transform: translate(-50%, -50%) rotate(-4deg); }
+  button.ui, a.btn {
+    min-height: 52px; border-radius: 14px; border: 3px solid #d3d7f2; background: #f3f4fd; color: var(--ink);
+    font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 8px 10px; text-align: center;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center; flex-direction: column;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:disabled { opacity: .45; cursor: default; }
+  .go, a.btn.cta { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; font-size: 1.2rem !important; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row3 { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+  pre { margin: 0; background: #12142e; color: #e6e8ff; border-radius: 12px; padding: 12px; font-size: .82rem; line-height: 1.45; overflow-x: auto; }
+  pre .c { color: #8a91c7; } pre .k { color: #ff8fb1; } pre .f { color: #7df9ff; } pre .n { color: #ffc23d; }
+  pre .hl { background: rgba(255,194,61,.25); display: inline-block; width: 100%; }
+  .final { text-align: center; border: 4px solid var(--gold); }
+  .final pre { text-align: left; }
+  .bigstars { font-size: 2.2rem; color: var(--gold); letter-spacing: .1em; margin: 0; }
+  .camp { background: #fff8e6; border: 2px dashed #f0b429; }
+  .camp ul { margin: 0; padding-left: 1.2em; }
+  .camp li { margin: 2px 0; }
+  footer { color: #2f3463; font-size: .85rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow" id="brand">iCode Roblox Obby Masters</p>
+    <h1>Code the Obby</h1>
+    <p class="lead">Snap code blocks together to get Zip to the flag. Then peek at the real code game makers use!</p>
+  </header>
+
+  <section class="stage" aria-label="Obstacle course">
+    <canvas id="scene" width="640" height="320" role="img" aria-label="Zip the runner at the start of an obstacle course"></canvas>
+    <div class="hud"><span class="pill" id="levelName">Course 1 of 3</span><span class="pill" id="clock">⏱ 0s</span></div>
+  </section>
+
+  <section class="card" id="play" aria-label="Code editor">
+    <p class="say" id="say" aria-live="polite"></p>
+    <span class="label">Blocks: drag or tap to add</span>
+    <div class="palette" id="palette">
+      <div class="blk move" data-cmd="move" role="button" tabindex="0">▶ Move</div>
+      <div class="blk jump" data-cmd="jump" role="button" tabindex="0">⤴ Jump</div>
+      <div class="blk wait" data-cmd="wait" role="button" tabindex="0">⏳ Wait 2s</div>
+    </div>
+    <span class="label">Your code (tap a block to remove it)</span>
+    <div class="program" id="program" aria-label="Your program" aria-live="polite"></div>
+    <div class="row3">
+      <button type="button" class="ui" id="clear">🧹 Clear</button>
+      <button type="button" class="ui go" id="run">▶ Run my code</button>
+    </div>
+    <button type="button" class="ui" id="peek" aria-expanded="false">👀 Peek at the Lua code</button>
+    <pre id="lua" hidden></pre>
+    <div class="row" id="after" hidden>
+      <button type="button" class="ui" id="retry">Try fewer blocks</button>
+      <button type="button" class="ui go" id="next">Next course ➜</button>
+    </div>
+  </section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>🏁 You beat the obby!</h2>
+    <p class="bigstars" id="finalStars"></p>
+    <p id="finalText"></p>
+    <p><strong>Your last course, as real Lua code:</strong></p>
+    <pre id="finalLua"></pre>
+    <p>That's the same kind of code real game makers write in Roblox Studio. At Roblox Obby Masters, kids build and script their own obbies and games!</p>
+    <a class="btn cta" id="cta1" href="#">Join Roblox Obby Masters 🎮</a>
+    <div class="row">
+      <button type="button" class="ui" id="share">Challenge a friend</button>
+      <button type="button" class="ui" id="again">Play again</button>
+    </div>
+  </section>
+
+  <section class="card camp" id="campInfo">
+    <h2>🎮 iCode Roblox Obby Masters</h2>
+    <p id="campBlurb"></p>
+    <ul id="campList"></ul>
+    <a class="btn cta" id="cta2" href="#">Save my spot</a>
+  </section>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Roblox is a trademark of Roblox Corporation. This game is made by iCode and isn't made or endorsed by Roblox.</p>
+  </footer>
+</main>
+
+<script>
+// ================== EDIT THESE FOR YOUR CAMP ==================
+const CAMP = {
+  brand: "iCode Roblox Obby Masters",
+  signupUrl: "https://icodeschool.com/mckinney104/camps/",
+  blurb: "Go from playing games to making them: design obbies, script them in Lua and share them with friends.",
+  details: [
+    "📅 Tue, Dec 29 · Roblox Obby Masters",
+    "🧒 Ages 6–13 (grouped by age)",
+    "🎮 Game design, Roblox Studio and Lua scripting",
+    "💲 $129 per day · Full day",
+    "📍 iCode McKinney · 4041 S Custer Rd, STE 2130",
+    "📞 (469) 712-7500",
+  ],
+};
+// ==============================================================
+
+// Tiles: g = ground, _ = gap, s = spikes, l = laser gate, f = flag
+const LEVELS = [
+  { name: "Jump the Gap", tiles: "gg_gf", best: 3,
+    intro: "Course 1: There's a gap! Add blocks to get Zip to the flag 🚩. Try Move, then Jump..." },
+  { name: "Spike Hop", tiles: "gsg_gf", best: 3,
+    intro: "Course 2: Spikes AND a gap! A Jump goes over one block. Plan it out!" },
+  { name: "Laser Gate", tiles: "glg_g", best: 4, laser: true,
+    intro: "Course 3: A laser gate! It blinks ON for 2 seconds, then OFF for 2. It's too tall to jump. Watch the timer!" },
+];
+const laserOn = (t) => Math.floor(t / 2) % 2 === 0;
+const NAMES = { move: "▶ Move", jump: "⤴ Jump", wait: "⏳ Wait 2s" };
+const MAX = 6;
+
+const $ = (id) => document.getElementById(id);
+const canvas = $("scene"), ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height, GROUND = 250;
+
+let level = 0, program = [], busy = false, stars = [0, 0, 0], lastWin = [];
+let zip = { x: 0, y: 0, face: 1, mood: "ok", bubble: "" }, clock = 0, anim = null, runIdx = -1;
+
+// ---------- Camp info ----------
+$("brand").textContent = CAMP.brand;
+$("campBlurb").textContent = CAMP.blurb;
+for (const d of CAMP.details) { const li = document.createElement("li"); li.textContent = d; $("campList").append(li); }
+for (const id of ["cta1", "cta2"]) $(id).href = CAMP.signupUrl;
+
+// ---------- Scene ----------
+const tileW = () => W / LEVELS[level].tiles.length;
+const colX = (c) => (c + 0.5) * tileW();
+const clouds = [[90, 60, 1], [330, 40, 0.8], [540, 75, 1.1]];
+
+function draw(t) {
+  const L = LEVELS[level], tw = tileW();
+  const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#6fc3ff"); sky.addColorStop(1, "#c9ecff");
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  for (const [x, y, s] of clouds) { const cx = (x + t * 8 * s) % (W + 120) - 60; for (const [dx, dy, r] of [[0, 0, 20], [22, -8, 24], [46, 0, 18]]) { ctx.beginPath(); ctx.arc(cx + dx * s, y + dy * s, r * s, 0, 7); ctx.fill(); } }
+  // floating islands far away
+  ctx.fillStyle = "#a9d8f5"; ctx.beginPath(); ctx.ellipse(500, 160, 90, 18, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(140, 180, 70, 14, 0, 0, 7); ctx.fill();
+  // tiles
+  [...L.tiles].forEach((tile, i) => {
+    const x = i * tw;
+    if (tile === "_") { // the void with stars
+      ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 3; ctx.setLineDash([6, 8]);
+      ctx.beginPath(); ctx.moveTo(x + tw / 2, GROUND + 10); ctx.lineTo(x + tw / 2, H); ctx.stroke(); ctx.setLineDash([]);
+      return;
+    }
+    // chunky floating platform
+    ctx.fillStyle = "#7a4fd6"; ctx.beginPath(); ctx.roundRect(x + 4, GROUND, tw - 8, H - GROUND, [0, 0, 18, 18]); ctx.fill();
+    ctx.fillStyle = "#3fd47a"; ctx.beginPath(); ctx.roundRect(x + 2, GROUND - 4, tw - 4, 22, 10); ctx.fill();
+    ctx.fillStyle = "#2bb062"; for (let k = 10; k < tw - 10; k += 18) { ctx.beginPath(); ctx.arc(x + k, GROUND + 16, 6, 0, Math.PI); ctx.fill(); }
+    if (tile === "s") {
+      ctx.fillStyle = "#e9edf5"; ctx.strokeStyle = "#8790a8"; ctx.lineWidth = 2;
+      for (let k = 0; k < 4; k++) { const sx = x + 14 + k * (tw - 28) / 4; ctx.beginPath(); ctx.moveTo(sx, GROUND - 2); ctx.lineTo(sx + (tw - 28) / 8, GROUND - 30); ctx.lineTo(sx + (tw - 28) / 4, GROUND - 2); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    }
+    if (tile === "l") {
+      const cx = x + tw / 2, on = laserOn(clock);
+      ctx.fillStyle = "#3a3f5c"; ctx.fillRect(cx - 34, GROUND - 120, 12, 118); ctx.fillRect(cx + 22, GROUND - 120, 12, 118);
+      ctx.fillStyle = on ? "#ff3355" : "#555b7a"; ctx.beginPath(); ctx.arc(cx - 28, GROUND - 124, 7, 0, 7); ctx.arc(cx + 28, GROUND - 124, 7, 0, 7); ctx.fill();
+      if (on) {
+        for (let y = GROUND - 110; y < GROUND - 6; y += 18) {
+          ctx.strokeStyle = `rgba(255,51,85,${0.6 + 0.4 * Math.sin(t * 20 + y)})`; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(cx - 22, y); ctx.lineTo(cx + 22, y); ctx.stroke();
+        }
+      }
+      ctx.fillStyle = "#161a3a"; ctx.font = "bold 14px Trebuchet MS, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(on ? "ON" : "OFF", cx, GROUND - 136); ctx.textAlign = "left";
+    }
+    if (tile === "f" || (i === L.tiles.length - 1)) {
+      const fx = x + tw / 2 + 10;
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(fx, GROUND - 4); ctx.lineTo(fx, GROUND - 90); ctx.stroke();
+      const wv = Math.sin(t * 5) * 4;
+      ctx.fillStyle = "#ff4f6d"; ctx.beginPath(); ctx.moveTo(fx + 2, GROUND - 90); ctx.quadraticCurveTo(fx + 22, GROUND - 84 + wv, fx + 42, GROUND - 78); ctx.lineTo(fx + 2, GROUND - 62); ctx.fill();
+    }
+  });
+  drawZip(t);
+  // course name
+  ctx.fillStyle = "#fff"; ctx.font = "bold 18px Trebuchet MS, sans-serif"; ctx.fillText(L.name, 14, H - 14);
+}
+
+function drawZip(t) {
+  const tw = tileW();
+  const x = (zip.x + 0.5) * tw - (zip.x >= LEVELS[level].tiles.length - 1 ? 18 : 0);
+  const y = GROUND - 6 - zip.y;
+  const bob = busy && anim ? Math.sin(t * 18) * 2 : Math.sin(t * 3) * 1.5;
+  ctx.save(); ctx.translate(x, y + bob);
+  if (zip.mood === "zap") { ctx.rotate(Math.sin(t * 60) * 0.12); }
+  // shadow
+  if (zip.y < 200) { ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.beginPath(); ctx.ellipse(0, zip.y + 4 - bob, 20 - Math.min(12, zip.y / 8), 5, 0, 0, 7); ctx.fill(); }
+  // body: a round capsule with a big visor
+  ctx.fillStyle = zip.mood === "zap" ? "#ffe066" : "#ffb02e";
+  ctx.beginPath(); ctx.roundRect(-20, -62, 40, 58, 20); ctx.fill();
+  ctx.fillStyle = "#e08a00"; ctx.fillRect(-20, -26, 40, 6);
+  ctx.fillStyle = "#1c2140"; ctx.beginPath(); ctx.roundRect(-14, -54, 30, 18, 9); ctx.fill();
+  ctx.fillStyle = "#7df9ff"; ctx.beginPath(); ctx.roundRect(2 + (zip.face > 0 ? 2 : -10), -50, 8, 8, 3); ctx.fill();
+  // feet
+  ctx.fillStyle = "#1c2140";
+  const step = busy && anim ? Math.sin(t * 22) * 5 : 0;
+  ctx.beginPath(); ctx.roundRect(-16 + step, -6, 14, 8, 4); ctx.roundRect(2 - step, -6, 14, 8, 4); ctx.fill();
+  // antenna
+  ctx.strokeStyle = "#1c2140"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -62); ctx.lineTo(6, -76); ctx.stroke();
+  ctx.fillStyle = "#ff4f6d"; ctx.beginPath(); ctx.arc(6, -78, 5, 0, 7); ctx.fill();
+  if (zip.bubble) {
+    ctx.font = "bold 18px Trebuchet MS, sans-serif";
+    const w = ctx.measureText(zip.bubble).width + 20, bx = Math.max(-x + 6, Math.min(W - x - w - 6, -w / 2));
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(bx, -122, w, 32, 12); ctx.fill();
+    ctx.fillStyle = "#161a3a"; ctx.fillText(zip.bubble, bx + 10, -100);
+  }
+  ctx.restore();
+}
+
+let last = performance.now();
+function loop(now) {
+  if (anim) anim(now);
+  draw(now / 1000);
+  requestAnimationFrame(loop);
+}
+
+// ---------- Program editor ----------
+function renderProgram() {
+  const p = $("program"); p.textContent = "";
+  if (!program.length) { const s = document.createElement("span"); s.className = "empty"; s.textContent = "Drop blocks here ⬇️"; p.append(s); }
+  program.forEach((cmd, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = `blk ${cmd}`; b.textContent = NAMES[cmd];
+    if (i === runIdx) b.classList.add("running");
+    const x = document.createElement("span"); x.className = "x"; x.textContent = "✕"; b.append(x);
+    b.setAttribute("aria-label", `${NAMES[cmd]}, step ${i + 1}. Tap to remove.`);
+    b.addEventListener("click", () => { if (busy) return; program.splice(i, 1); renderProgram(); });
+    p.append(b);
+  });
+  $("run").disabled = busy || !program.length;
+  renderLua();
+}
+function addBlock(cmd, at = program.length) {
+  if (busy) return;
+  if (program.length >= MAX) { $("say").textContent = `That's ${MAX} blocks, the most for this course. Tap one to remove it.`; return; }
+  program.splice(at, 0, cmd); renderProgram();
+}
+
+// Drag from the palette (tap also works)
+document.querySelectorAll("#palette .blk").forEach((src) => {
+  src.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); addBlock(src.dataset.cmd); } });
+  src.addEventListener("pointerdown", (e) => {
+    if (busy) return;
+    e.preventDefault();
+    const cmd = src.dataset.cmd, start = { x: e.clientX, y: e.clientY };
+    let ghost = null;
+    const prog = $("program");
+    const over = (ev) => { const r = prog.getBoundingClientRect(); return ev.clientX >= r.left - 10 && ev.clientX <= r.right + 10 && ev.clientY >= r.top - 20 && ev.clientY <= r.bottom + 20; };
+    const moveH = (ev) => {
+      if (!ghost && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 8) { ghost = src.cloneNode(true); ghost.classList.add("ghost"); document.body.append(ghost); }
+      if (ghost) { ghost.style.left = ev.clientX + "px"; ghost.style.top = ev.clientY + "px"; prog.classList.toggle("over", over(ev)); }
+    };
+    const upH = (ev) => {
+      window.removeEventListener("pointermove", moveH); window.removeEventListener("pointerup", upH); window.removeEventListener("pointercancel", upH);
+      prog.classList.remove("over");
+      if (!ghost) { addBlock(cmd); return; }
+      ghost.remove();
+      if (!over(ev)) return;
+      // insert where it was dropped
+      const kids = [...prog.querySelectorAll(".blk")];
+      let at = kids.length;
+      for (let i = 0; i < kids.length; i++) { const r = kids[i].getBoundingClientRect(); if (ev.clientY < r.bottom && ev.clientX < r.left + r.width / 2) { at = i; break; } }
+      addBlock(cmd, at);
+    };
+    window.addEventListener("pointermove", moveH); window.addEventListener("pointerup", upH); window.addEventListener("pointercancel", upH);
+  });
+});
+
+// ---------- Lua peek ----------
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function luaLines(prog) {
+  const lines = [
+    `<span class="c">-- Zip's obby script (Lua)</span>`,
+    `<span class="k">local</span> zip = script.Parent.Humanoid`,
+    `<span class="k">local function</span> <span class="f">step</span>(studs)`,
+    `  zip:<span class="f">MoveTo</span>(zip.RootPart.Position + Vector3.<span class="f">new</span>(studs, <span class="n">0</span>, <span class="n">0</span>))`,
+    `  zip.MoveToFinished:<span class="f">Wait</span>()`,
+    `<span class="k">end</span>`,
+    ``,
+  ];
+  const body = prog.map((cmd) => cmd === "move"
+    ? `<span class="f">step</span>(<span class="n">4</span>)                    <span class="c">-- Move</span>`
+    : cmd === "jump"
+      ? `zip.Jump = <span class="k">true</span>; <span class="f">step</span>(<span class="n">8</span>)   <span class="c">-- Jump</span>`
+      : `task.<span class="f">wait</span>(<span class="n">2</span>)               <span class="c">-- Wait 2s</span>`);
+  return { head: lines, body: body.length ? body : [`<span class="c">-- add blocks to see your code here</span>`] };
+}
+function renderLua() {
+  const { head, body } = luaLines(program);
+  $("lua").innerHTML = head.concat(body.map((l, i) => (i === runIdx ? `<span class="hl">${l}</span>` : l))).join("\n");
+}
+$("peek").addEventListener("click", () => {
+  const open = $("lua").hidden;
+  $("lua").hidden = !open; $("peek").setAttribute("aria-expanded", open);
+  $("peek").textContent = open ? "🙈 Hide the Lua code" : "👀 Peek at the Lua code";
+});
+
+// ---------- Running the program ----------
+function simulate(prog) {
+  const tiles = LEVELS[level].tiles, end = tiles.length - 1;
+  let x = 0, t = 0;
+  const steps = [];
+  for (let i = 0; i < prog.length; i++) {
+    const cmd = prog[i];
+    if (cmd === "wait") {
+      const zapped = tiles[x] === "l" && [t, t + 1, t + 2].some(laserOn);
+      t += 2; steps.push({ i, cmd, from: x, to: x, t, fail: zapped ? "zap" : null });
+      if (zapped) return steps;
+      continue;
+    }
+    const to = x + (cmd === "jump" ? 2 : 1);
+    let fail = null;
+    if (cmd === "jump" && tiles[x + 1] === "l") fail = "tall";
+    else if (to > end) fail = "fall";
+    else if (tiles[to] === "_") fail = "fall";
+    else if (tiles[to] === "s") fail = "spike";
+    else if (tiles[to] === "l" && (laserOn(t) || laserOn(t + 1))) fail = "zap";
+    t += 1;
+    steps.push({ i, cmd, from: x, to: Math.min(to, end + 1), t, fail });
+    if (fail) return steps;
+    x = to;
+    if (x === end) { steps.at(-1).win = true; return steps; }
+  }
+  return steps;
+}
+
+const FAIL = {
+  fall: "Whoa, Zip fell! 😵 Use Jump to get over a gap.",
+  spike: "Ouch, spikes! 🌵 Jump over them instead of walking on them.",
+  zap: "Zap! ⚡ The laser was ON. Use Wait 2s so the laser turns OFF first.",
+  tall: "Bonk! The laser gate is too tall to jump. Wait for it to turn OFF, then walk through.",
+  short: "Zip stopped before the flag. Add more blocks!",
+};
+
+function run() {
+  if (busy || !program.length) return;
+  busy = true; $("after").hidden = true;
+  document.querySelectorAll("#palette .blk").forEach((b) => b.setAttribute("aria-disabled", "true"));
+  $("clear").disabled = true;
+  zip = { x: 0, y: 0, face: 1, mood: "ok", bubble: "" }; clock = 0;
+  const steps = simulate(program);
+  let k = 0;
+  const nextStep = () => {
+    if (k >= steps.length) return done(steps);
+    const s = steps[k++];
+    runIdx = s.i; renderProgram();
+    const start = performance.now(), dur = s.cmd === "wait" ? 1100 : s.cmd === "jump" ? 750 : 550, t0 = clock;
+    if (s.cmd === "wait") zip.bubble = "⏳";
+    anim = (now) => {
+      const p = Math.min(1, (now - start) / dur);
+      if (s.cmd === "wait") clock = t0 + p * 2;
+      else {
+        clock = t0 + p;
+        const land = s.fail === "fall" || s.fail === "spike" || s.fail === "zap" ? s.to : s.to;
+        const stopAt = s.fail === "tall" ? s.from + 0.6 : land;
+        zip.x = s.from + (stopAt - s.from) * p;
+        zip.y = s.cmd === "jump" ? Math.sin(Math.PI * p) * 80 : 0;
+      }
+      $("clock").textContent = `⏱ ${Math.floor(clock)}s`;
+      if (p >= 1) {
+        anim = null; zip.bubble = "";
+        if (s.fail) return failAnim(s);
+        setTimeout(nextStep, 120);
+      }
+    };
+  };
+  nextStep();
+}
+
+function failAnim(s) {
+  const start = performance.now();
+  if (s.fail === "tall") zip.x = s.from + 0.35;
+  zip.mood = s.fail === "zap" ? "zap" : "ok";
+  zip.bubble = { fall: "Aaah!", spike: "Ouch!", zap: "Bzzt!", tall: "Bonk!" }[s.fail];
+  anim = (now) => {
+    const p = (now - start) / 900;
+    if (s.fail === "fall") zip.y = -p * p * 260;
+    if (p >= 1) { anim = null; done([s], true); }
+  };
+}
+
+function done(steps, failed) {
+  busy = false; runIdx = -1;
+  document.querySelectorAll("#palette .blk").forEach((b) => b.removeAttribute("aria-disabled"));
+  $("clear").disabled = false;
+  const last = steps[steps.length - 1];
+  if (!failed && last && last.win) {
+    const L = LEVELS[level];
+    const got = program.length <= L.best ? 3 : 2;
+    stars[level] = Math.max(stars[level], got);
+    lastWin = [...program];
+    zip.bubble = "Woohoo! 🎉";
+    $("say").textContent = got === 3
+      ? `⭐⭐⭐ Perfect! You did it in just ${program.length} blocks. That's how coders think!`
+      : `⭐⭐ You made it! Can you do it in only ${L.best} blocks?`;
+    $("run").hidden = true; $("clear").hidden = true;
+    $("after").hidden = false; $("retry").hidden = got === 3;
+    $("next").textContent = level < 2 ? "Next course ➜" : "Finish 🏁";
+    updateHud();
+  } else {
+    const why = failed ? FAIL[last.fail] : FAIL.short;
+    $("say").textContent = why + " Fix your code and run it again.";
+    setTimeout(() => { if (!busy) { zip = { x: 0, y: 0, face: 1, mood: "ok", bubble: "" }; clock = 0; $("clock").textContent = "⏱ 0s"; } }, 700);
+  }
+  renderProgram();
+}
+
+function updateHud() {
+  $("levelName").textContent = `Course ${level + 1} of 3 · ⭐ ${stars.reduce((a, b) => a + b, 0)}/9`;
+}
+
+function startLevel(i) {
+  level = i; program = []; runIdx = -1; clock = 0;
+  zip = { x: 0, y: 0, face: 1, mood: "ok", bubble: "" };
+  $("say").textContent = LEVELS[i].intro;
+  $("clock").textContent = "⏱ 0s";
+  $("clock").hidden = false;
+  $("after").hidden = true; $("run").hidden = false; $("clear").hidden = false;
+  updateHud(); renderProgram();
+}
+
+function showFinal() {
+  const total = stars.reduce((a, b) => a + b, 0);
+  $("play").hidden = true; $("final").hidden = false;
+  $("finalStars").textContent = `⭐ ${total}/9`;
+  $("finalText").textContent = total === 9 ? "Perfect score! You code like a game developer." : "Nice coding! Can you get all 9 stars next time?";
+  const { head, body } = luaLines(lastWin);
+  $("finalLua").innerHTML = head.concat(body).join("\n");
+  $("final").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+$("run").addEventListener("click", run);
+$("clear").addEventListener("click", () => { if (!busy) { program = []; renderProgram(); } });
+$("retry").addEventListener("click", () => { program = []; zip = { x: 0, y: 0, face: 1, mood: "ok", bubble: "" }; clock = 0; $("after").hidden = true; $("run").hidden = false; $("clear").hidden = false; $("say").textContent = `Can you do it in ${LEVELS[level].best} blocks?`; renderProgram(); });
+$("next").addEventListener("click", () => (level < 2 ? startLevel(level + 1) : showFinal()));
+$("again").addEventListener("click", () => { stars = [0, 0, 0]; $("final").hidden = true; $("play").hidden = false; startLevel(0); window.scrollTo({ top: 0, behavior: "smooth" }); });
+$("share").addEventListener("click", async () => {
+  const total = stars.reduce((a, b) => a + b, 0);
+  const text = `I coded my way through 3 obstacle courses and got ${total}/9 stars! Can you beat me? 🧩🎮`;
+  const url = location.href.split("#")[0];
+  if (navigator.share) { try { await navigator.share({ title: "Code the Obby", text, url }); } catch (_) {} }
+  else { try { await navigator.clipboard.writeText(`${text} ${url}`); $("share").textContent = "Link copied!"; } catch (_) {} }
+});
+
+startLevel(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build-a-Bot 3D · iCode 3D Design Camp</title>
+<meta name="description" content="Design your own 3D robot in 60 seconds: spin it, snap on parts, paint it and get it ready to 3D print. Free from iCode 3D Design Camp. No login.">
+<meta property="og:title" content="Design a 3D robot in 60 seconds 🤖">
+<meta property="og:description" content="Spin it, snap on parts, paint it, and earn the Ready to 3D Print badge. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/3d-design-camp/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/3d-design-camp/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b3d3a">
+<style>
+  :root {
+    --ink: #0f2a2a;
+    --muted: #4c6a68;
+    --accent: #12b5a5;
+    --gold: #ffc23d;
+    font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#0b3d3a, #13706a 55%, #d8f3ee); color: var(--ink); min-height: 100vh; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
+  header { color: #fff; text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #9ff5e8; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 7vw, 2.4rem); line-height: 1.05; }
+  .lead { margin: 0; color: #d9fbf6; }
+  .stage { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); touch-action: none; }
+  canvas#scene { display: block; width: 100%; height: auto; cursor: grab; background: #e9f7f5; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.92); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .95rem; }
+  .card { background: #fff; border-radius: 16px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.25rem; }
+  .card p { margin: 0; }
+  .say { font-size: 1.05rem; min-height: 2.6em; }
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .tabs button { min-height: 44px; font-size: .9rem; padding: 4px; }
+  .tabs button.on { border-color: var(--accent); background: #e3fbf7; }
+  .tabs button.done::after { content: " ✓"; color: #20a46b; }
+  .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .opts .emoji { font-size: 1.6rem; line-height: 1; }
+  .opts button.on { border-color: var(--accent); background: #e3fbf7; }
+  .swatches { display: flex; gap: 8px; justify-content: space-between; }
+  .swatches button { min-height: 40px; height: 40px; flex: 1; border-radius: 50%; padding: 0; aspect-ratio: 1; max-width: 44px; }
+  .swatches button.on { border-color: var(--ink); box-shadow: 0 0 0 2px #fff inset; }
+  button, a.btn {
+    min-height: 52px; border-radius: 14px; border: 3px solid #cfe5e2; background: #f1faf9; color: var(--ink);
+    font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 8px 10px; text-align: center;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center; flex-direction: column;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:disabled { opacity: .45; cursor: default; }
+  .go, a.btn.cta { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 1.2rem; }
+  a.btn.cta { background: #ff6b3d; border-color: #ff6b3d; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .label { font-weight: 700; font-size: .9rem; color: var(--muted); }
+  .final { text-align: center; border: 4px solid var(--gold); }
+  .final img { width: 100%; border-radius: 12px; }
+  .camp { background: #fff8e6; border: 2px dashed #f0b429; }
+  .camp ul { margin: 0; padding-left: 1.2em; }
+  .camp li { margin: 2px 0; }
+  footer { color: #2d5550; font-size: .85rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow" id="brand">iCode 3D Design Camp</p>
+    <h1>Build-a-Bot 3D</h1>
+    <p class="lead">Snap on parts, paint your robot, and spin it around. Can you get it ready to 3D print?</p>
+  </header>
+
+  <section class="stage" aria-label="3D workspace">
+    <canvas id="scene" width="640" height="480" role="img" aria-label="Your 3D robot on a 3D printer bed. Drag to spin it."></canvas>
+    <div class="hud"><span class="pill" id="botName">New bot</span><span class="pill">↔ Drag to spin</span></div>
+  </section>
+
+  <section class="card" id="build" aria-label="Build controls">
+    <p class="say" id="say" aria-live="polite"></p>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Robot parts"></div>
+    <div class="opts" id="opts" role="group" aria-label="Pick a part"></div>
+    <span class="label" id="paintLabel">Paint it</span>
+    <div class="swatches" id="swatches" role="group" aria-label="Pick a color"></div>
+    <button type="button" class="go" id="check" disabled>Check if it's ready to print 🖨️</button>
+  </section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>✅ Ready to 3D print!</h2>
+    <img id="shot" alt="Your finished 3D robot with a Ready to 3D Print badge">
+    <p>You just did what real designers do: pick shapes, snap them together, and check the model can be printed. At 3D Design Camp, kids design their own creations and print them to take home!</p>
+    <a class="btn cta" id="cta1" href="#">Join 3D Design Camp 🖨️</a>
+    <div class="row">
+      <button type="button" id="share">Share my bot</button>
+      <button type="button" id="save">Save picture</button>
+    </div>
+    <button type="button" id="again">Build another bot</button>
+  </section>
+
+  <section class="card camp" id="campInfo">
+    <h2>🖨️ iCode 3D Design Camp</h2>
+    <p id="campBlurb"></p>
+    <ul id="campList"></ul>
+    <a class="btn cta" id="cta2" href="#">Save my spot</a>
+  </section>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Your bot stays on your phone unless you share it.</p>
+  </footer>
+</main>
+
+<script>
+// ================== EDIT THESE FOR YOUR CAMP ==================
+const CAMP = {
+  brand: "iCode 3D Design Camp",
+  signupUrl: "https://icodeschool.com/mckinney104/camps/",
+  blurb: "Design toys, gadgets and characters in 3D, then watch them come to life on a real 3D printer.",
+  details: [
+    "📅 Thu, Dec 31 or Mon, Jan 4 · pick a day",
+    "🧒 Ages 6–13 (grouped by age)",
+    "🖨️ 3D modeling, design thinking and 3D printing",
+    "💲 $129 per day · Full day",
+    "📍 iCode McKinney · 4041 S Custer Rd, STE 2130",
+    "📞 (469) 712-7500",
+  ],
+};
+// ==============================================================
+
+const $ = (id) => document.getElementById(id);
+const canvas = $("scene"), ctx = canvas.getContext("2d");
+
+// ---------- A tiny 3D engine: convex shapes, flat shading, painter's sort ----------
+const COLORS = ["#12b5a5", "#ff6b3d", "#ffc23d", "#8e44c9", "#2f80ed", "#ff5fa2", "#4caf50", "#f4f4f4"];
+const DARK = "#24323a", WHITE = "#ffffff", GLOW = "#7df9ff";
+let faces = [], BIAS = 0;
+function face(pts, color, origin) { faces.push({ p: pts, c: color, o: origin, b: BIAS }); }
+// small details stuck on a bigger surface (eyes, screens, buttons) sort just in front of it
+function decal(fn) { BIAS = 0.25; fn(); BIAS = 0; }
+
+function box(cx, cy, cz, sx, sy, sz, color, rotY = 0) {
+  const hx = sx / 2, hy = sy / 2, hz = sz / 2, cs = Math.cos(rotY), sn = Math.sin(rotY);
+  const v = (x, y, z) => [cx + x * cs + z * sn, cy + y, cz - x * sn + z * cs];
+  const P = [v(-hx,-hy,-hz), v(hx,-hy,-hz), v(hx,hy,-hz), v(-hx,hy,-hz), v(-hx,-hy,hz), v(hx,-hy,hz), v(hx,hy,hz), v(-hx,hy,hz)];
+  const o = [cx, cy, cz];
+  for (const q of [[0,1,2,3],[4,5,6,7],[0,1,5,4],[3,2,6,7],[0,3,7,4],[1,2,6,5]]) face(q.map((i) => P[i]), color, o);
+}
+function cyl(axis, cx, cy, cz, r, len, color, seg = 16) {
+  const at = (a, t) => { const u = Math.cos(a) * r, w = Math.sin(a) * r;
+    return axis === "x" ? [cx + t, cy + u, cz + w] : axis === "y" ? [cx + u, cy + t, cz + w] : [cx + u, cy + w, cz + t]; };
+  const o = [cx, cy, cz], h = len / 2, capA = [], capB = [];
+  for (let i = 0; i < seg; i++) {
+    const a0 = i / seg * 6.2832, a1 = (i + 1) / seg * 6.2832;
+    face([at(a0, -h), at(a1, -h), at(a1, h), at(a0, h)], color, o);
+    capA.push(at(a0, -h)); capB.push(at(a0, h));
+  }
+  face(capA, color, o); face(capB, color, o);
+}
+function sphere(cx, cy, cz, r, color, hemi = false, lat = 7, lon = 14, sx = 1, sy = 1, sz = 1) {
+  const o = [cx, cy, cz], pt = (i, j) => { const th = (hemi ? i / lat * Math.PI / 2 : i / lat * Math.PI) , ph = j / lon * 6.2832;
+    const y = Math.cos(th) * r, rr = Math.sin(th) * r; return [cx + Math.cos(ph) * rr * sx, cy + y * sy, cz + Math.sin(ph) * rr * sz]; };
+  for (let i = 0; i < lat; i++) for (let j = 0; j < lon; j++) face([pt(i, j), pt(i, j + 1), pt(i + 1, j + 1), pt(i + 1, j)], color, o);
+  if (hemi) { const cap = []; for (let j = 0; j < lon; j++) cap.push(pt(lat, j)); face(cap, color, o); }
+}
+function cone(cx, cy, cz, r, h, color, seg = 14) {
+  const o = [cx, cy + h / 3, cz], tip = [cx, cy + h, cz], base = [];
+  for (let i = 0; i < seg; i++) {
+    const a0 = i / seg * 6.2832, a1 = (i + 1) / seg * 6.2832;
+    const p0 = [cx + Math.cos(a0) * r, cy, cz + Math.sin(a0) * r], p1 = [cx + Math.cos(a1) * r, cy, cz + Math.sin(a1) * r];
+    face([p0, p1, tip], color, o); base.push(p0);
+  }
+  face(base, color, o);
+}
+
+// ---------- Parts (y is up, the front of the bot faces +z) ----------
+const BED = -1.2;
+const PARTS = {
+  body: {
+    label: "Body", required: true, opts: [
+      { id: "box", name: "Boxy", emoji: "📦", build: (c) => {
+        box(0, 0, 0, 1.6, 1.3, 1.1, c); decal(() => { box(0, 0.05, 0.56, 1.0, 0.7, 0.04, shade(c, 1.25));
+        cyl("z", -0.25, 0.1, 0.6, 0.11, 0.06, "#ff5f5f"); cyl("z", 0.05, 0.1, 0.6, 0.11, 0.06, "#ffc23d"); cyl("z", 0.35, 0.1, 0.6, 0.11, 0.06, "#4caf50"); }); } },
+      { id: "barrel", name: "Barrel", emoji: "🛢️", build: (c) => {
+        cyl("y", 0, 0, 0, 0.78, 1.3, c, 20); cyl("y", 0, 0.45, 0, 0.82, 0.12, shade(c, 0.75), 20); cyl("y", 0, -0.45, 0, 0.82, 0.12, shade(c, 0.75), 20);
+        decal(() => { box(0, 0.05, 0.76, 0.5, 0.35, 0.08, DARK); box(0, 0.05, 0.81, 0.32, 0.08, 0.04, GLOW); }); } },
+      { id: "egg", name: "Bubble", emoji: "🥚", build: (c) => {
+        sphere(0, -0.05, 0, 1, c, false, 8, 16, 0.86, 0.7, 0.76); decal(() => cyl("z", 0, 0, 0.76, 0.16, 0.06, GLOW)); } },
+    ] },
+  head: {
+    label: "Head", required: true, opts: [
+      { id: "cube", name: "Cube", emoji: "🧊", top: 1.55, build: (c) => {
+        box(0, 1.1, 0, 1.0, 0.9, 0.9, c);
+        decal(() => { for (const ex of [-0.22, 0.22]) { box(ex, 1.18, 0.47, 0.24, 0.24, 0.05, WHITE); box(ex + 0.03, 1.16, 0.5, 0.11, 0.11, 0.04, DARK); }
+        box(0, 0.88, 0.47, 0.36, 0.07, 0.04, DARK); }); } },
+      { id: "dome", name: "Dome", emoji: "🔮", top: 1.32, build: (c) => {
+        cyl("y", 0, 0.7, 0, 0.62, 0.1, shade(c, 0.75), 18); sphere(0, 0.72, 0, 0.6, c, true);
+        decal(() => { box(0, 0.98, 0.47, 0.72, 0.17, 0.1, DARK); box(-0.17, 0.98, 0.53, 0.12, 0.08, 0.04, GLOW); box(0.17, 0.98, 0.53, 0.12, 0.08, 0.04, GLOW); }); } },
+      { id: "tv", name: "Screen", emoji: "📺", top: 1.5, build: (c) => {
+        box(0, 1.07, 0, 1.3, 0.85, 0.7, c); decal(() => box(0, 1.07, 0.36, 1.05, 0.62, 0.04, DARK));
+        BIAS = 0.4; for (const ex of [-0.22, 0.22]) box(ex, 1.17, 0.39, 0.14, 0.14, 0.03, GLOW);
+        box(0, 0.93, 0.39, 0.32, 0.06, 0.03, GLOW); BIAS = 0;
+        cyl("x", -0.72, 1.07, 0, 0.13, 0.16, shade(c, 0.7)); cyl("x", 0.72, 1.07, 0, 0.13, 0.16, shade(c, 0.7)); } },
+    ] },
+  arms: {
+    label: "Arms", required: true, opts: [
+      { id: "claws", name: "Claws", emoji: "🦀", build: (c) => {
+        for (const s of [-1, 1]) {
+          cyl("x", s * 1.0, 0.1, 0, 0.12, 0.45, shade(c, 0.8)); box(s * 1.3, 0.1, 0, 0.26, 0.3, 0.3, c);
+          box(s * 1.3, 0.22, 0.28, 0.1, 0.08, 0.3, c); box(s * 1.3, -0.02, 0.28, 0.1, 0.08, 0.3, c);
+        } } },
+      { id: "wings", name: "Wings", emoji: "🪽", build: (c) => {
+        for (const s of [-1, 1]) {
+          box(s * 1.05, 0.2, -0.1, 0.5, 0.08, 0.7, c); box(s * 1.45, 0.3, -0.15, 0.4, 0.08, 0.55, shade(c, 1.15)); box(s * 1.78, 0.4, -0.2, 0.3, 0.08, 0.38, c);
+        } } },
+      { id: "bubbles", name: "Bubbly", emoji: "🫧", build: (c) => {
+        for (const s of [-1, 1]) { sphere(s * 0.98, 0.15, 0, 0.2, c, false, 5, 10); sphere(s * 1.22, -0.08, 0, 0.17, shade(c, 1.15), false, 5, 10); sphere(s * 1.38, -0.32, 0.05, 0.15, c, false, 5, 10); }
+      } },
+    ] },
+  base: {
+    label: "Wheels", required: true, opts: [
+      { id: "wheels", name: "Wheels", emoji: "🛞", build: (c) => {
+        cyl("x", 0, -0.75, 0, 0.08, 1.9, DARK);
+        for (const s of [-1, 1]) { cyl("x", s * 0.95, -0.75, 0, 0.45, 0.24, DARK, 18); cyl("x", s * 1.08, -0.75, 0, 0.22, 0.04, c, 12); } } },
+      { id: "tracks", name: "Tracks", emoji: "🚜", build: (c) => {
+        for (const s of [-1, 1]) {
+          box(s * 0.6, -0.92, 0, 0.36, 0.56, 1.5, DARK);
+          for (const z of [-0.5, 0, 0.5]) cyl("x", s * 0.8, -0.92, z, 0.16, 0.05, c, 10);
+        } } },
+      { id: "legs", name: "Legs", emoji: "🦿", build: (c) => {
+        for (const s of [-1, 1]) { cyl("y", s * 0.4, -0.88, 0, 0.13, 0.5, shade(c, 0.8), 10); box(s * 0.4, -1.12, 0.1, 0.42, 0.16, 0.65, c); } } },
+    ] },
+  topper: {
+    label: "Top", required: false, opts: [
+      { id: "antenna", name: "Antenna", emoji: "📡", build: (c, top) => { cyl("y", 0, top + 0.22, 0, 0.04, 0.44, DARK, 8); sphere(0, top + 0.5, 0, 0.12, c, false, 5, 10); } },
+      { id: "prop", name: "Propeller", emoji: "🚁", build: (c, top, t) => {
+        cyl("y", 0, top + 0.12, 0, 0.05, 0.24, DARK, 8);
+        box(0, top + 0.26, 0, 1.1, 0.04, 0.16, c, t * 6); box(0, top + 0.26, 0, 1.1, 0.04, 0.16, c, t * 6 + Math.PI / 2); } },
+      { id: "hat", name: "Party hat", emoji: "🥳", build: (c, top) => { cone(0, top, 0, 0.3, 0.6, c); sphere(0, top + 0.62, 0, 0.09, WHITE, false, 4, 8); } },
+    ] },
+};
+const SLOTS = Object.keys(PARTS);
+const DEFAULT_COLOR = { body: 0, head: 7, arms: 1, base: 2, topper: 5 };
+
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v) => Math.max(0, Math.min(255, Math.round(v * k)));
+  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+}
+function rgb(c) {
+  if (c[0] === "#") { const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+  return c.match(/\d+/g).map(Number);
+}
+
+// ---------- State ----------
+let bot, tab = "head", yaw = -0.6, pitch = 0.32, spinVel = 0, lastTouch = 0, snapAt = {}, scan = null, printed = false, shotBlob = null, shotUrl = null;
+
+function buildFaces(t) {
+  faces = [];
+  for (const s of SLOTS) {
+    const id = bot[s]; if (!id) continue;
+    const part = PARTS[s].opts.find((o) => o.id === id);
+    const before = faces.length;
+    const top = bot.head ? PARTS.head.opts.find((o) => o.id === bot.head).top : 0.7;
+    part.build(COLORS[bot.color[s]], top, t);
+    const since = snapAt[s] ? (t * 1000 - snapAt[s]) / 350 : 1;
+    if (since < 1) { // drop in and snap
+      const dy = (1 - since) ** 2 * 1.6;
+      for (let i = before; i < faces.length; i++) { faces[i].p = faces[i].p.map(([x, y, z]) => [x, y + dy, z]); faces[i].o = [faces[i].o[0], faces[i].o[1] + dy, faces[i].o[2]]; }
+    }
+  }
+}
+
+function render(c, w, h, yw, pt, t, opts = {}) {
+  const cs = Math.cos(yw), sn = Math.sin(yw), cp = Math.cos(pt), sp = Math.sin(pt);
+  const D = 7.5, F = Math.min(w, h) * (opts.zoom || 1.55), cx = w / 2, cy = h * (opts.cy || 0.5), lift = 0.25;
+  const view = ([x, y, z]) => { y -= lift; const x1 = x * cs + z * sn, z1 = -x * sn + z * cs; return [x1, y * cp - z1 * sp, y * sp + z1 * cp]; };
+  const proj = ([x, y, z]) => [cx + F * x / (D - z), cy - F * y / (D - z)];
+  // background
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#f4fbfa"); g.addColorStop(1, "#cfeee9");
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  // printer bed with grid
+  const bed = 1.7, corners = [[-bed, BED, -bed], [bed, BED, -bed], [bed, BED, bed], [-bed, BED, bed]].map((p) => proj(view(p)));
+  c.fillStyle = "#3a4750"; c.beginPath(); corners.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill();
+  c.strokeStyle = "rgba(125,249,255,.35)"; c.lineWidth = Math.max(1, w / 640);
+  for (let k = -bed; k <= bed + 1e-6; k += bed / 4) {
+    for (const [a, b] of [[[k, BED, -bed], [k, BED, bed]], [[-bed, BED, k], [bed, BED, k]]]) {
+      const p = proj(view(a)), q = proj(view(b)); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke();
+    }
+  }
+  // shadow
+  const sh = proj(view([0, BED, 0])); c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(sh[0], sh[1], F * 0.17, F * 0.07, 0, 0, 7); c.fill();
+  // faces
+  const L = [-0.45, 0.65, 0.62], ll = Math.hypot(...L); L[0] /= ll; L[1] /= ll; L[2] /= ll;
+  const list = [];
+  for (const f of faces) {
+    const vp = f.p.map(view), o = view(f.o);
+    const a = vp[0], b = vp[1], d = vp[vp.length > 3 ? 2 : 2];
+    let n = [(b[1]-a[1])*(d[2]-a[2]) - (b[2]-a[2])*(d[1]-a[1]), (b[2]-a[2])*(d[0]-a[0]) - (b[0]-a[0])*(d[2]-a[2]), (b[0]-a[0])*(d[1]-a[1]) - (b[1]-a[1])*(d[0]-a[0])];
+    const nl = Math.hypot(...n); if (nl < 1e-9) continue; n = n.map((v) => v / nl);
+    const m = vp.reduce((s, p) => [s[0] + p[0], s[1] + p[1], s[2] + p[2]], [0, 0, 0]).map((v) => v / vp.length);
+    if ((m[0] - o[0]) * n[0] + (m[1] - o[1]) * n[1] + (m[2] - o[2]) * n[2] < 0) n = n.map((v) => -v); // point outward
+    if (-m[0] * n[0] - m[1] * n[1] + (D - m[2]) * n[2] <= 0) continue;  // facing away from the camera
+    const k = 0.5 + 0.55 * Math.max(0, n[0] * L[0] + n[1] * L[1] + n[2] * L[2]);
+    const [r, gg, bb] = rgb(f.c);
+    list.push({ z: m[2] + f.b, pts: vp.map(proj), col: `rgb(${Math.min(255, r * k) | 0},${Math.min(255, gg * k) | 0},${Math.min(255, bb * k) | 0})` });
+  }
+  list.sort((p, q) => p.z - q.z);
+  c.lineJoin = "round"; c.lineWidth = 0.8;
+  for (const f of list) {
+    c.fillStyle = c.strokeStyle = f.col;
+    c.beginPath(); f.pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill(); c.stroke();
+  }
+  // print-check laser
+  if (opts.scanY != null) {
+    const y = opts.scanY, ring = [];
+    for (let i = 0; i <= 24; i++) { const a = i / 24 * 6.2832; ring.push(proj(view([Math.cos(a) * 1.9, y, Math.sin(a) * 1.9]))); }
+    c.strokeStyle = "rgba(255,60,90,.9)"; c.lineWidth = 3 * w / 640; c.beginPath(); ring.forEach(([x, yy], i) => (i ? c.lineTo(x, yy) : c.moveTo(x, yy))); c.stroke();
+  }
+  if (opts.badge) badge(c, w, h);
+}
+
+function badge(c, w, h) {
+  const s = w / 640, x = w - 118 * s, y = 112 * s;
+  c.save(); c.translate(x, y); c.rotate(-0.18);
+  c.fillStyle = "#ffc23d"; c.beginPath();
+  for (let i = 0; i < 24; i++) { const r = (i % 2 ? 78 : 90) * s, a = i / 24 * 6.2832; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  c.closePath(); c.fill();
+  c.fillStyle = "#fff"; c.beginPath(); c.arc(0, 0, 70 * s, 0, 7); c.fill();
+  c.fillStyle = "#0f2a2a"; c.textAlign = "center";
+  c.font = `bold ${15 * s}px Trebuchet MS, sans-serif`; c.fillText("READY TO", 0, -18 * s);
+  c.font = `bold ${30 * s}px Trebuchet MS, sans-serif`; c.fillText("3D PRINT", 0, 12 * s);
+  c.font = `${24 * s}px sans-serif`; c.fillText("✅", 0, 44 * s);
+  c.restore();
+}
+
+// ---------- UI ----------
+$("brand").textContent = CAMP.brand;
+$("campBlurb").textContent = CAMP.blurb;
+for (const d of CAMP.details) { const li = document.createElement("li"); li.textContent = d; $("campList").append(li); }
+for (const id of ["cta1", "cta2"]) $(id).href = CAMP.signupUrl;
+
+const HINT = {
+  body: "Pick a body shape. Every robot starts with a strong body!",
+  head: "Tap a head to snap it on. Then pick a color!",
+  arms: "Arms! What will your robot use them for?",
+  base: "How does your bot get around? Pick wheels, tracks or legs.",
+  topper: "Last touch: add something on top (or skip it).",
+};
+for (const s of SLOTS) {
+  const b = document.createElement("button"); b.type = "button"; b.dataset.slot = s; b.textContent = PARTS[s].label; b.setAttribute("role", "tab");
+  b.addEventListener("click", () => setTab(s)); $("tabs").append(b);
+}
+COLORS.forEach((col, i) => {
+  const b = document.createElement("button"); b.type = "button"; b.style.background = col; b.setAttribute("aria-label", `Color ${i + 1}`);
+  b.addEventListener("click", () => { bot.color[tab] = i; lastTouch = performance.now(); refresh(); }); $("swatches").append(b);
+});
+
+function setTab(s) { tab = s; $("say").textContent = HINT[s]; refresh(); }
+
+function refresh() {
+  document.querySelectorAll("#tabs button").forEach((b) => {
+    b.classList.toggle("on", b.dataset.slot === tab); b.setAttribute("aria-selected", b.dataset.slot === tab);
+    b.classList.toggle("done", !!bot[b.dataset.slot]);
+  });
+  const box = $("opts"); box.textContent = "";
+  for (const o of PARTS[tab].opts) {
+    const b = document.createElement("button"); b.type = "button";
+    const e = document.createElement("span"); e.className = "emoji"; e.textContent = o.emoji;
+    b.append(e, o.name); b.classList.toggle("on", bot[tab] === o.id);
+    b.addEventListener("click", () => snap(tab, o.id)); box.append(b);
+  }
+  $("paintLabel").textContent = `Paint the ${PARTS[tab].label.toLowerCase()}`;
+  document.querySelectorAll("#swatches button").forEach((b, i) => b.classList.toggle("on", i === bot.color[tab]));
+  const ready = SLOTS.every((s) => !PARTS[s].required || bot[s]);
+  $("check").disabled = !ready || !!scan;
+  $("botName").textContent = botName();
+}
+
+function snap(slot, id) {
+  bot[slot] = id; snapAt[slot] = performance.now(); lastTouch = performance.now();
+  const order = SLOTS.filter((s) => s !== "body");
+  const missing = order.find((s) => !bot[s]);
+  if (missing && slot !== "body") { setTimeout(() => setTab(missing), 450); $("say").textContent = "Snap! 🔩 Nice part."; }
+  else if (!missing) $("say").textContent = "Your bot looks awesome! Spin it around, change colors, or check if it's ready to print.";
+  refresh();
+}
+
+function botName() {
+  const A = { cube: "Captain", dome: "Professor", tv: "Doctor" }, B = { claws: "Pinch", wings: "Zoom", bubbles: "Bubbles" }, C = { wheels: "-o-Roll", tracks: "Tank", legs: "Stomp" };
+  if (!bot.head) return "New bot";
+  return `${A[bot.head]} ${bot.arms ? B[bot.arms] : "Bot"}${bot.base ? (bot.base === "wheels" ? C.wheels : " " + C[bot.base]) : ""}`;
+}
+
+// ---------- Spin ----------
+let drag = null;
+canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, t: performance.now() }; canvas.setPointerCapture(e.pointerId); lastTouch = performance.now(); });
+canvas.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y, k = 6 / canvas.getBoundingClientRect().width;
+  yaw += dx * k; pitch = Math.max(0.05, Math.min(0.85, pitch + dy * k * 0.6)); spinVel = dx * k;
+  drag.x = e.clientX; drag.y = e.clientY; lastTouch = performance.now();
+});
+const endDrag = () => (drag = null);
+canvas.addEventListener("pointerup", endDrag); canvas.addEventListener("pointercancel", endDrag);
+
+// ---------- Print check ----------
+const CHECKS = ["Flat bottom on the printer bed ✓", "Every part is connected ✓", "No floating pieces ✓", "Strong enough to print ✓"];
+$("check").addEventListener("click", () => {
+  scan = { start: performance.now() }; refresh();
+  $("say").textContent = "Scanning your model... 🔍";
+  CHECKS.forEach((m, i) => setTimeout(() => ($("say").textContent = m), 350 + i * 400));
+});
+function finishScan() {
+  scan = null; printed = true;
+  $("say").textContent = "🏅 Your bot earned the Ready to 3D Print badge!";
+  const off = document.createElement("canvas"); off.width = 1080; off.height = 1080;
+  const c = off.getContext("2d");
+  snapAt = {};
+  buildFaces(0);
+  render(c, 1080, 1080, -0.55, 0.3, 0, { badge: true, zoom: 1.45, cy: 0.52 });
+  c.fillStyle = "#0f2a2a"; c.textAlign = "left"; c.font = "bold 64px Trebuchet MS, sans-serif"; c.fillText(botName(), 48, 96);
+  c.fillStyle = "rgba(15,42,42,.85)"; c.fillRect(0, 1010, 1080, 70);
+  c.fillStyle = "#fff"; c.font = "bold 34px Trebuchet MS, sans-serif"; c.fillText("Designed at iCode 3D Design Camp", 48, 1057);
+  off.toBlob((b) => {
+    shotBlob = b; if (shotUrl) URL.revokeObjectURL(shotUrl); shotUrl = URL.createObjectURL(b); $("shot").src = shotUrl;
+    setTimeout(() => { $("build").hidden = true; $("final").hidden = false; $("final").scrollIntoView({ behavior: "smooth", block: "start" }); }, 900);
+  }, "image/png");
+}
+$("save").addEventListener("click", () => { const a = document.createElement("a"); a.href = shotUrl; a.download = "my-3d-bot.png"; a.click(); });
+$("share").addEventListener("click", async () => {
+  const text = `Meet ${botName()}! I designed a 3D robot in 60 seconds. Build yours 🤖`;
+  const url = location.href.split("#")[0];
+  const file = new File([shotBlob], "my-3d-bot.png", { type: "image/png" });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: "My 3D bot", text: `${text} ${url}` });
+    else if (navigator.share) await navigator.share({ title: "Build-a-Bot 3D", text, url });
+    else { await navigator.clipboard.writeText(`${text} ${url}`); $("share").textContent = "Link copied!"; }
+  } catch (_) {}
+});
+$("again").addEventListener("click", () => { reset(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+function reset() {
+  bot = { body: "box", head: null, arms: null, base: null, topper: null, color: { ...DEFAULT_COLOR } };
+  printed = false; snapAt = {};
+  $("final").hidden = true; $("build").hidden = false;
+  setTab("head");
+}
+
+// ---------- Loop ----------
+function loop(now) {
+  const t = now / 1000;
+  if (!drag) {
+    if (Math.abs(spinVel) > 0.0005) { yaw += spinVel; spinVel *= 0.93; }
+    else if (now - lastTouch > 2500) yaw += 0.006; // gentle turntable when idle
+  }
+  buildFaces(t);
+  let scanY = null;
+  if (scan) {
+    const k = (now - scan.start) / 2000;
+    scanY = BED + Math.min(1, k) * 3.2;
+    if (k >= 1) finishScan();
+  }
+  render(ctx, canvas.width, canvas.height, yaw, pitch, t, { scanY, badge: printed });
+  requestAnimationFrame(loop);
+}
+reset();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
