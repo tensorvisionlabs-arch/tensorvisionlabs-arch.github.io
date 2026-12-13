@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 
-from . import scoring
+from ..engine import scoring
 from .volcano import climb_outcome, make_exercise, make_set, preset_ratio, simulate_climb
 
 
