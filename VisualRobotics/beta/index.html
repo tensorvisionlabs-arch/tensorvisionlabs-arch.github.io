@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beta Tester Hub · iCode Camp Games</title>
+<meta name="description" content="Help test the iCode camp games and tell us what you think.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Camp Games · <span id="phaseLabel">Alpha</span> test</p>
+    <h1>Beta Tester Hub</h1>
+    <p class="lead">Thanks for helping! Try each game, rate it, then send us your report. It takes about 15 minutes.</p>
+  </header>
+
+  <section class="card" aria-labelledby="whoTitle">
+    <h2 id="whoTitle">1. About you</h2>
+    <fieldset>
+      <legend>Test phase</legend>
+      <div class="pills" data-field="phase">
+        <button type="button" data-value="alpha">Alpha (iCode staff)</button>
+        <button type="button" data-value="beta">Beta (camp family)</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>I am a…</legend>
+      <div class="pills" data-field="role">
+        <button type="button" data-value="teacher">Teacher / staff</button>
+        <button type="button" data-value="parent">Parent with child</button>
+        <button type="button" data-value="student">Student 12+</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Player's age</legend>
+      <div class="pills" data-field="age">
+        <button type="button" data-value="5-8">Ages 5–8</button>
+        <button type="button" data-value="9-11">Ages 9–11</button>
+        <button type="button" data-value="12+">12+</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Device</legend>
+      <div class="pills" data-field="device">
+        <button type="button" data-value="Chromebook">Chromebook</button>
+        <button type="button" data-value="iPad / tablet">iPad / tablet</button>
+        <button type="button" data-value="Phone">Phone</button>
+        <button type="button" data-value="Windows / Mac">Windows / Mac</button>
+      </div>
+    </fieldset>
+    <p class="note">Please don't type names, schools or other personal details anywhere on this page.</p>
+  </section>
+
+  <section class="card" aria-labelledby="missionsTitle">
+    <div class="row">
+      <h2 id="missionsTitle">2. Missions</h2>
+      <p id="progress" class="muted" aria-live="polite"></p>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="barFill"></span></div>
+    <div id="games" class="games"></div>
+  </section>
+
+  <section class="card" aria-labelledby="overallTitle">
+    <h2 id="overallTitle">3. Overall</h2>
+    <fieldset>
+      <legend>How likely are you to recommend an iCode camp to a friend? <strong id="npsVal">–</strong></legend>
+      <div class="nps" id="nps"></div>
+    </fieldset>
+    <label for="change">The one thing we should change:</label>
+    <textarea id="change" rows="3" maxlength="1000"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="sendTitle">
+    <h2 id="sendTitle">4. Send your report</h2>
+    <details>
+      <summary>Preview the report</summary>
+      <pre id="report"></pre>
+    </details>
+    <div class="send">
+      <button type="button" id="sendIssue" class="primary">Open as GitHub issue</button>
+      <button type="button" id="sendEmail" class="primary">Email it</button>
+      <button type="button" id="sendForm" class="primary">Open feedback form</button>
+      <button type="button" id="copy">Copy report</button>
+    </div>
+    <p id="sendNote" class="muted" aria-live="polite"></p>
+    <button type="button" id="reset" class="link">Start over</button>
+  </section>
+
+  <footer>
+    <p>Your answers are saved only in this browser until you send them. Nothing is sent unless you press a send button.</p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

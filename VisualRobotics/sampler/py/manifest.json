@@ -1,10 +1,12 @@
 {
  "files": [
-  "visualrobotics/__init__.py",
-  "visualrobotics/scoring.py",
-  "visualrobotics/volcano/__init__.py",
-  "visualrobotics/volcano/exercises.py",
-  "visualrobotics/volcano/physics.py",
-  "visualrobotics/web_api.py"
+  "visuallearning/__init__.py",
+  "visuallearning/engine/__init__.py",
+  "visuallearning/engine/scoring.py",
+  "visuallearning/robotics/__init__.py",
+  "visuallearning/robotics/volcano/__init__.py",
+  "visuallearning/robotics/volcano/exercises.py",
+  "visuallearning/robotics/volcano/physics.py",
+  "visuallearning/robotics/web_api.py"
  ]
 }

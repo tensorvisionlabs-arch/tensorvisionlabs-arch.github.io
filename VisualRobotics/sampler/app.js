@@ -1,5 +1,5 @@
 // Volcano Hill Climber sampler.
-// The physics, exercises and scoring all run in Python (the visualrobotics
+// The physics, exercises and scoring all run in Python (the visuallearning
 // package) inside the browser via Pyodide. This file only draws and wires up
 // the buttons. Nothing is stored or sent anywhere.
 
@@ -9,7 +9,7 @@ const RAMP_M = 1.5;
 const $ = (id) => document.getElementById(id);
 const canvas = $("scene");
 const ctx = canvas.getContext("2d");
-let api = null;           // Python visualrobotics.web_api module
+let api = null;           // Python visuallearning.robotics.web_api module
 let preset = "turtle";
 let slope = 25;
 let anim = null;
@@ -28,7 +28,7 @@ async function loadPython() {
     pyodide.FS.writeFile(rel, src);
   }
   pyodide.runPython("import sys; sys.path.insert(0, '.')");
-  return pyodide.pyimport("visualrobotics.web_api");
+  return pyodide.pyimport("visuallearning.robotics.web_api");
 }
 
 const call = (fn, ...args) => JSON.parse(api[fn](...args));

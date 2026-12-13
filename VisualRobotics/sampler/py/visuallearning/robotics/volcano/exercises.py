@@ -2,7 +2,7 @@
 
 Each generator takes a seed and returns a plain dict, so the same seed gives
 the same question in Colab, the browser and the server. Answers are checked
-with ``visualrobotics.scoring.check_answer``.
+with ``visuallearning.engine.scoring.check_answer``.
 
 Exercise dict shape:
     id        stable id, e.g. "volcano.gear_turns:42"
