@@ -91,7 +91,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let cat;
   try {
-    const r = await fetch("mathquest/catalog.json");
+    const r = await fetch("mathquest/catalog.json", { cache: "no-cache" });   // always the latest lessons
     if (!r.ok) return;
     cat = await r.json();
   } catch (e) { return; }

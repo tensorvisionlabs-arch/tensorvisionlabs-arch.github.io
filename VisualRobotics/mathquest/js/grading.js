@@ -6,7 +6,7 @@
 //   lesson items: "inline:fourths|smaller" · hot_spot "tick:3" / "pick:B" · drag_and_drop "labels:P=1/6,Q=3/6"
 //   equation "1/4 + 1/4 = 2/4"
 
-import { parseMoney, totalCents, fmtMoney, describeCounts, denomName, sameCounts } from "./money.js";
+import { parseMoney, totalCents, fmtMoney, describeCounts, denomName, sameCounts } from "./money.js?v=0643a73b22";
 
 export const ITEM_FORMATS = new Set(["number_entry", "multiple_choice", "multiselect", "drag_and_drop",
   "fraction_entry", "hot_spot", "inline_choice", "equation"]);

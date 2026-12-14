@@ -3,7 +3,7 @@
 // anywidget; here a small in-page model plays that part. item / solution payloads are a port of
 // visuallearning/math/ui/staar_widget.py.
 
-import { pairs, parseCollection, fmtMoney } from "./money.js";
+import { pairs, parseCollection, fmtMoney } from "./money.js?v=0643a73b22";
 
 export const FORMAT_LABELS = {
   number_entry: "Number entry", multiple_choice: "Multiple choice",

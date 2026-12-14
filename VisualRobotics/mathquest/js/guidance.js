@@ -2,8 +2,8 @@
 // checked right here in the browser, then tied back to the big question.
 // JavaScript port of visuallearning/math/core/scaffolds.py (the grade 3 topics).
 
-import { parseMoney, fmtMoney, totalCents, parseCollection, denomName, describeCounts, pairs } from "./money.js";
-import { extractInt, normalizeAnswer, stripFiller } from "./grading.js";
+import { parseMoney, fmtMoney, totalCents, parseCollection, denomName, describeCounts, pairs } from "./money.js?v=0643a73b22";
+import { extractInt, normalizeAnswer, stripFiller } from "./grading.js?v=0643a73b22";
 
 const step = (s) => ({ accepted: [], rejected: [], focus: {}, concept: "", value: null, ...s });
 const plural = (n, one, many) => (n === 1 ? one : many);

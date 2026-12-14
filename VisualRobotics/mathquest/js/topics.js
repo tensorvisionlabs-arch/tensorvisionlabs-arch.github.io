@@ -7,7 +7,7 @@
 
 import {
   totalCents, fmtMoney, describeCounts, fewestBreakdown, BILLS, COINS, pairs,
-} from "./money.js";
+} from "./money.js?v=0643a73b22";
 
 // ------------------------------------------------------------------ random helpers
 /** Seeded random numbers in [0, 1) (mulberry32). Pass Math.random for unseeded. */
