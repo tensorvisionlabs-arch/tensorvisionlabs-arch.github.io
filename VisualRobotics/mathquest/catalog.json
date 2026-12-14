@@ -1,0 +1,112 @@
+{
+ "grades": {
+  "3": [
+   {
+    "source": "grade3_2026_11_money_3_4C.tsv",
+    "title": "Money",
+    "when": "November 2026",
+    "topics": [
+     {
+      "id": "value_of_coins_and_bills",
+      "title": "Value of coins and bills",
+      "teks": [
+       "3.4C"
+      ],
+      "formats": [
+       "Number entry",
+       "Multiple choice",
+       "Multiselect",
+       "Drag and drop"
+      ],
+      "count": 40
+     }
+    ]
+   },
+   {
+    "source": "grade3_2027_02_fractions.tsv",
+    "title": "Fractions",
+    "when": "February 2027",
+    "topics": [
+     {
+      "id": "represent_fractions_with_denominators_2_3_4_6_8",
+      "title": "Represent fractions with denominators 2, 3, 4, 6, 8",
+      "teks": [
+       "3.3A"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Inline choice",
+       "Hot spot"
+      ],
+      "count": 40
+     },
+     {
+      "id": "fractions_on_a_number_line",
+      "title": "Fractions on a number line",
+      "teks": [
+       "3.3B",
+       "3.7A"
+      ],
+      "formats": [
+       "Hot spot",
+       "Drag and drop",
+       "Multiple choice"
+      ],
+      "count": 40
+     },
+     {
+      "id": "unit_fractions_and_composing_fractions_1_b_a_b",
+      "title": "Unit fractions and composing fractions (1/b, a/b)",
+      "teks": [
+       "3.3C",
+       "3.3D"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Equation editor",
+       "Multiselect"
+      ],
+      "count": 40
+     },
+     {
+      "id": "fractions_from_equal_sharing_problems",
+      "title": "Fractions from equal sharing problems",
+      "teks": [
+       "3.3E"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Fraction entry"
+      ],
+      "count": 30
+     },
+     {
+      "id": "equivalent_fractions_with_models_and_number_lines",
+      "title": "Equivalent fractions with models and number lines",
+      "teks": [
+       "3.3F",
+       "3.3G"
+      ],
+      "formats": [
+       "Multiselect",
+       "Multiple choice"
+      ],
+      "count": 30
+     },
+     {
+      "id": "compare_fractions_same_numerator_or_denominator",
+      "title": "Compare fractions (same numerator or denominator)",
+      "teks": [
+       "3.3H"
+      ],
+      "formats": [
+       "Inline choice",
+       "Multiple choice"
+      ],
+      "count": 40
+     }
+    ]
+   }
+  ]
+ }
+}

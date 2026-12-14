@@ -26,6 +26,23 @@ main { max-width: 800px; margin: 0 auto; padding: 16px 12px 40px; display: grid;
 .topic { font: inherit; color: inherit; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 16px;
   padding: 16px; display: grid; gap: 4px; cursor: pointer; transition: transform .15s, border-color .15s; }
 .topic:hover { transform: translateY(-2px); border-color: var(--accent); }
+.topic { display: grid; gap: 8px; align-content: start; }
+.topic-main { font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer;
+  display: grid; gap: 4px; }
+.t-formats { display: flex; flex-wrap: wrap; gap: 6px; }
+.fchip { font: inherit; font-size: .78rem; font-weight: 800; color: var(--accent); background: var(--accent-soft); border: 0;
+  border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.fchip:hover { background: var(--accent); color: #fff; }
+.grades { display: flex; flex-wrap: wrap; gap: 8px; }
+.gtab { font: inherit; font-weight: 900; border: 2px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px;
+  padding: 8px 16px; cursor: pointer; }
+.gtab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.formats-line { margin: 0; font-weight: 700; }
+.unit { display: grid; gap: 10px; }
+.unit-title { margin: 6px 0 0; font-size: 1.25rem; }
+.unit-title small { color: var(--muted); font-size: .9rem; font-weight: 700; margin-left: 6px; }
+.soon { background: #fff; border: 2px dashed var(--line); border-radius: 16px; padding: 6px 18px 14px; }
+.eyebrow a { color: inherit; }
 .topic .emoji { font-size: 2rem; }
 .t-title { font-weight: 900; font-size: 1.15rem; }
 .t-teks { color: var(--accent); font-weight: 800; font-size: .85rem; }
@@ -60,3 +77,14 @@ main { max-width: 800px; margin: 0 auto; padding: 16px 12px 40px; display: grid;
 .chat-input { display: flex; gap: 8px; }
 .chat-input input { flex: 1; font: inherit; padding: 9px 12px; border: 2px solid var(--line); border-radius: 12px; min-width: 0; }
 @media (max-width: 520px) { .question h2 { font-size: 1.1rem; } .bubble { max-width: 95%; } }
+
+/* Gemini tutor login */
+.tutor-login { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; font-weight: 700; }
+.tutor-login.on { color: #DDF4E8; }
+.tutor-login.form { background: rgba(255,255,255,.12); border-radius: 14px; padding: 10px 12px; max-width: 560px; margin: 12px auto 0; }
+.tutor-login input { font: inherit; padding: 6px 10px; border-radius: 10px; border: 0; width: 170px; }
+.tutor-login .small { color: #E3EBFC; width: 100%; font-weight: 400; }
+.login-error { color: #FFD7D2; width: 100%; }
+.btn.small { padding: 6px 12px; font-size: .9rem; }
+.link { font: inherit; background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; padding: 0 4px; }
+.bubble.thinking { color: var(--muted); font-style: italic; }

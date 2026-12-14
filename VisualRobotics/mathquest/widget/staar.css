@@ -82,6 +82,50 @@
 .mq-opt.wrong { border-color: var(--mq-bad); background: var(--mq-bad-soft); }
 .mq-opt.mq-focus { box-shadow: 0 0 0 4px rgba(47,99,216,.35); animation: mq-pulse 1.2s ease-in-out 3; }
 
+/* lesson pictures: strips, number lines, models, described pictures */
+.mq-strip, .mq-nl { max-width: 100%; height: auto; }
+.mq-part { fill: #FFFFFF; stroke: #3C5A99; stroke-width: 2.5; }
+.mq-part.on { fill: #6FA8F5; }
+.mq-shape.hot .mq-slice { cursor: pointer; }
+.mq-shape.hot .mq-slice:hover { filter: brightness(1.05); }
+.mq.locked .mq-shape.hot .mq-slice { cursor: default; }
+.mq-nl-axis { stroke: var(--mq-ink); stroke-width: 3; }
+.mq-nl-tick { stroke: var(--mq-ink); stroke-width: 3; }
+.mq-nl-num, .mq-nl-label { font: 900 17px system-ui, sans-serif; fill: var(--mq-ink); }
+.mq-nl-point { fill: var(--mq-bad); stroke: #fff; stroke-width: 2; }
+.mq-nl-bracket { fill: none; stroke: var(--mq-accent); stroke-width: 3; }
+.mq-tick { fill: rgba(47,99,216,.08); stroke: transparent; stroke-width: 2; cursor: pointer; transition: fill .15s; transform-box: fill-box; transform-origin: center; }
+.mq-tick:hover { fill: rgba(47,99,216,.25); }
+.mq-tick.on { fill: var(--mq-bad); stroke: #fff; }
+.mq-tick.on.mq-reveal { fill: var(--mq-ok); }
+.mq-tick.mq-focus, .mq-tickdot.mq-focus { stroke: var(--mq-accent); }
+.mq-nl-box rect { fill: #fff; stroke: var(--mq-accent); stroke-width: 2.5; stroke-dasharray: 5 3; cursor: pointer; }
+.mq-nl-box.on rect { fill: var(--mq-accent-soft); stroke-dasharray: none; }
+.mq-nl-boxtext { font: 900 15px system-ui, sans-serif; fill: var(--mq-ink); pointer-events: none; }
+.mq-models { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.mq-model { display: flex; gap: 8px; align-items: center; padding: 8px; border: 2px solid var(--mq-line); border-radius: 12px; background: #fff; cursor: pointer; }
+.mq-model:disabled { cursor: default; color: inherit; }
+.mq-model.sel { border-color: var(--mq-accent); background: var(--mq-accent-soft); }
+.mq-model.right { border-color: var(--mq-ok); background: var(--mq-ok-soft); }
+.mq-model.mq-focus { box-shadow: 0 0 0 4px rgba(47,99,216,.3); animation: mq-pulse 1.2s ease-in-out 3; }
+.mq-model svg { max-width: 100%; height: auto; }
+.mq-note-pic { font-weight: 700; color: var(--mq-muted); font-size: 15px; }
+.mq-inline-words { font-size: 18px; font-weight: 700; gap: 8px; }
+.mq-inline-words .mq-select { font-size: 17px; padding: 3px 6px; }
+.mq-eq { display: grid; gap: 8px; }
+.mq-eq-input { width: 100%; max-width: 420px; font-size: 22px; text-align: left; padding: 0 12px; }
+.mq-eq-keys { display: flex; gap: 6px; }
+.mq-eq-key { min-width: 48px; font-size: 20px; padding: 6px 12px; }
+.mq-ftile { font-size: 20px; color: var(--mq-ink); min-width: 52px; }
+.mq-ftile.sel { border-color: var(--mq-accent); background: var(--mq-accent-soft); }
+.mq-ftile-ghost { background: #fff; border: 2px solid var(--mq-accent); border-radius: 10px; padding: 6px 10px; font-size: 20px; line-height: 1.1; }
+.mq-slots { display: flex; flex-wrap: wrap; gap: 10px; }
+.mq-slot { display: flex; gap: 8px; align-items: center; padding: 6px 12px; min-height: 54px; border: 2px dashed var(--mq-accent); border-radius: 10px;
+  background: #fff; font-size: 18px; cursor: pointer; color: var(--mq-ink); }
+.mq-slot.on { border-style: solid; background: var(--mq-accent-soft); }
+.mq-slot.mq-reveal { border-color: var(--mq-ok); background: var(--mq-ok-soft); }
+.mq-slot-val { min-width: 28px; text-align: center; font-weight: 900; }
+
 /* wallet */
 .mq-tray { display: flex; flex-wrap: wrap; gap: 8px; background: var(--mq-bg); border-radius: 12px; padding: 8px; }
 .mq-tile { display: grid; justify-items: center; gap: 2px; padding: 6px 8px; border: 2px solid var(--mq-line); border-radius: 10px;

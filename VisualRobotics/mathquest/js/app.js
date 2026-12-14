@@ -6,6 +6,7 @@
 import { makeTopics } from "./topics.js";
 import { Tutor, applyOutcome, CONFIG, LEVEL_NAMES } from "./tutor.js";
 import { WidgetModel, itemPayload, solutionPayload, FORMAT_LABELS } from "./widget.js";
+import { GeminiTutor } from "./llm.js";
 
 const { useState, useRef, useEffect, useCallback } = React;
 const html = htm.bind(React.createElement);
@@ -31,10 +32,10 @@ function StaarItem({ problem, model, render }) {
 }
 
 // ------------------------------------------------------------------ chat
-function Chat({ log, showChoices, onChoice, onSend, disabled }) {
+function Chat({ log, showChoices, onChoice, onSend, disabled, thinking }) {
   const [text, setText] = useState("");
   const box = useRef(null);
-  useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [log.length, showChoices]);
+  useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [log.length, showChoices, thinking]);
   const send = (e) => {
     e.preventDefault();
     if (!text.trim()) return;
@@ -49,25 +50,27 @@ function Chat({ log, showChoices, onChoice, onSend, disabled }) {
           : html`<div key=${i} class=${`bubble ${m.kind}`}>
               ${m.kind === "tutor" ? html`<span class="who" aria-hidden="true">🤖</span>` : null}
               <span dangerouslySetInnerHTML=${{ __html: md(m.text) }}></span></div>`)}
+        ${thinking ? html`<div class="bubble tutor thinking"><span class="who" aria-hidden="true">🤖</span>Thinking…</div>` : null}
       </div>
-      ${showChoices ? html`<div class="choices">
+      ${showChoices && !thinking ? html`<div class="choices">
         <button class="btn primary" onClick=${() => onChoice("try")}>✏️ Try it now</button>
         <button class="btn" onClick=${() => onChoice("guide")}>🧭 Guide me</button></div>` : null}
       <form class="chat-input" onSubmit=${send}>
-        <input value=${text} onInput=${(e) => setText(e.target.value)} disabled=${disabled}
+        <input value=${text} onInput=${(e) => setText(e.target.value)} disabled=${disabled || thinking}
           placeholder="Type an answer to the tutor, or ask a question…" aria-label="Message the tutor" maxlength="200" />
-        <button class="btn primary" type="submit" disabled=${disabled}>Send</button>
+        <button class="btn primary" type="submit" disabled=${disabled || thinking}>Send</button>
       </form>
     </section>`;
 }
 
 // ------------------------------------------------------------------ practice screen
-function Practice({ topic, render, progressRef, onBack }) {
+function Practice({ topic, render, progressRef, onBack, gemini }) {
   const [progress, setProgress] = useState(() => progressRef.current[topic.id] || newProgress());
   const [problem, setProblem] = useState(null);
   const [log, setLog] = useState([]);
   const [showChoices, setShowChoices] = useState(false);
   const [solved, setSolved] = useState(false);
+  const [thinking, setThinking] = useState(false);
   const tutorRef = useRef(null);
   const modelRef = useRef(null);
   const nonce = useRef(0);
@@ -75,6 +78,14 @@ function Practice({ topic, render, progressRef, onBack }) {
   const progressNow = useRef(progress);
 
   const say = (entries) => setLog((l) => [...l, ...entries]);
+  // Tutor calls can wait on Gemini: show "Thinking…" and take one at a time.
+  const busy = useRef(false);
+  const run = async (fn) => {
+    if (busy.current) return;
+    busy.current = true;
+    setThinking(true);
+    try { applyTurn(await fn()); } finally { busy.current = false; setThinking(false); }
+  };
 
   // Mirror the tutor's turn in the chat and the animated widget (portal.py update_rich_widget).
   const applyTurn = useCallback((turn) => {
@@ -108,14 +119,15 @@ function Practice({ topic, render, progressRef, onBack }) {
 
   const loadProblem = useCallback((prog) => {
     const p = prog.mode === "mastery" ? topic.mastery(prog.level) : topic.generate(prog.level);
-    const tutor = new Tutor(p, { topicTitle: topic.title, level: prog.level, mode: prog.mode, streak: prog.streak, firstInLevel: prog.firstInLevel });
+    const tutor = new Tutor(p, { topicTitle: topic.title, level: prog.level, mode: prog.mode, streak: prog.streak, firstInLevel: prog.firstInLevel,
+      llm: gemini && gemini.available ? { ask: (h, q) => (gemini.loggedIn ? gemini.ask(h, q) : null) } : null });
     const model = new WidgetModel({ item: itemPayload(p) });
     // The widget sets "Checking…" right after it bumps submit_count, so answer on the next tick,
     // the way the reply from Python arrives a moment later in Colab.
     model.on("change:submit_count", () => setTimeout(() => {
       const raw = model.get("response");
       say([{ kind: "student", text: tutorRef.current.echo(raw) }]);
-      applyTurn(tutorRef.current.submitAnswer(raw));
+      run(() => tutorRef.current.submitAnswer(raw));
     }, 0));
     model.on("change:next_count", () => setTimeout(next, 0));
     tutorRef.current = tutor;
@@ -148,38 +160,74 @@ function Practice({ topic, render, progressRef, onBack }) {
       <div class="topbar">
         <button class="btn ghost" onClick=${onBack}>← Topics</button>
         <div class="stats">
-          <span class="pill">${topic.emoji} ${topic.title} <small>TEKS ${topic.teks}</small></span>
+          <span class="pill">${topic.emoji} ${topic.title} <small>TEKS ${topic.teksList.join(", ")}</small></span>
+          ${topic.only ? html`<span class="pill">Only: ${SHORT_FORMAT[topic.only]}</span>` : null}
           <span class="pill">${levelTxt}</span>
           <span class=${`pill ${mastery ? "gold" : ""}`}>${mastery ? "🏆 Mastery Check" : `Streak ${stars}`}</span>
           <span class="pill">Score ${progress.score}</span>
         </div>
       </div>
-      <section class="question" aria-label="Question">
-        <p class="fmt">${FORMAT_LABELS[problem.metadata.format] || ""}${mastery ? " · no hints" : ""}</p>
+      <section class="question" aria-label="Question" data-problem=${problem.problem_id}>
+        <p class="fmt">${itemPayload(problem).format_label || FORMAT_LABELS[problem.metadata.format] || ""}${mastery ? " · no hints" : ""}</p>
         <h2>${problem.prompt}</h2>
       </section>
       <${StaarItem} problem=${problem} model=${modelRef.current} render=${render} />
       <${Chat} log=${log} showChoices=${showChoices && !solved} disabled=${solved}
-        onChoice=${(c) => { say([{ kind: "student", text: c === "try" ? "✏️ Try it now" : "🧭 Guide me" }]); applyTurn(tutorRef.current.choose(c)); }}
-        onSend=${(t) => { say([{ kind: "student", text: t }]); applyTurn(tutorRef.current.handleInput(t)); }} />
+        onChoice=${(c) => { say([{ kind: "student", text: c === "try" ? "✏️ Try it now" : "🧭 Guide me" }]); run(() => tutorRef.current.choose(c)); }}
+        onSend=${(t) => { say([{ kind: "student", text: t }]); run(() => tutorRef.current.handleInput(t)); }} thinking=${thinking} />
     </div>`;
 }
 
-// ------------------------------------------------------------------ topic picker
-function Picker({ topics, progress, onPick }) {
+// ------------------------------------------------------------------ lesson menu
+export const SHORT_FORMAT = {
+  multiple_choice: "Multiple choice", multiselect: "Multiselect", inline_choice: "Inline choice",
+  number_entry: "Number entry", fraction_entry: "Fraction entry", equation: "Equation editor",
+  hot_spot: "Hot spot", drag_and_drop: "Drag and drop",
+};
+export const GRADES = [3, 4];
+
+function TopicCard({ t, progress, onPick }) {
+  const p = progress[t.id];
+  const formats = t.formats();
+  return html`<div class="topic">
+    <button class="topic-main" onClick=${() => onPick(t, null)}>
+      <span class="emoji" aria-hidden="true">${t.emoji}</span>
+      <span class="t-title">${t.title}</span>
+      <span class="t-teks">Grade ${t.grade} · TEKS ${t.teksList.join(", ")}${t.items ? ` · ${t.items.length} questions` : ""}</span>
+      <span class="t-blurb">${t.blurb}</span>
+      ${p ? html`<span class="t-prog">Level ${p.level} · Score ${p.score}${p.mastered ? " · 🏆 mastered" : ""}</span>` : null}
+    </button>
+    <div class="t-formats" aria-label="STAAR formats in this lesson">
+      ${formats.map((f) => html`<button key=${f} class="fchip" title=${`Practise only ${SHORT_FORMAT[f] || f}`}
+        onClick=${() => onPick(t, formats.length > 1 ? f : null)}>${SHORT_FORMAT[f] || f}</button>`)}
+    </div>
+  </div>`;
+}
+
+function Picker({ topics, progress, grade, onGrade, onPick }) {
+  const mine = topics.filter((t) => t.grade === grade);
+  const units = [];
+  for (const t of mine) {
+    let u = units.find((x) => x.key === t.unit.key);
+    if (!u) units.push((u = { ...t.unit, topics: [] }));
+    u.topics.push(t);
+  }
+  units.sort((a, b) => (a.key === "quick_practice") - (b.key === "quick_practice") || a.key.localeCompare(b.key));
+  const used = new Set(mine.flatMap((t) => t.formats()));
   return html`
-    <section class="picker" aria-label="Topics">
-      ${topics.map((t) => {
-        const p = progress[t.id];
-        return html`<button key=${t.id} class="topic" onClick=${() => onPick(t)}>
-          <span class="emoji" aria-hidden="true">${t.emoji}</span>
-          <span class="t-title">${t.title}</span>
-          <span class="t-teks">Grade 3 · TEKS ${t.teks}</span>
-          <span class="t-blurb">${t.blurb}</span>
-          ${p ? html`<span class="t-prog">Level ${p.level} · Score ${p.score}${p.mastered ? " · 🏆 mastered" : ""}</span>` : null}
-        </button>`;
-      })}
-    </section>
+    <nav class="grades" aria-label="Grade">
+      ${GRADES.map((g) => html`<button key=${g} class=${`gtab ${g === grade ? "on" : ""}`} aria-pressed=${g === grade}
+        onClick=${() => onGrade(g)}>${g}${g === 3 ? "rd" : "th"} grade Math STAAR</button>`)}
+    </nav>
+    ${mine.length ? html`
+      <p class="formats-line">STAAR formats in grade ${grade}: ${Object.keys(SHORT_FORMAT).filter((f) => used.has(f)).map((f) => SHORT_FORMAT[f]).join(" · ")}.${" "}
+        <span class="small">Tap a format under a lesson to practise only that format.</span></p>
+      ${units.map((u) => html`<section key=${u.key} class="unit" aria-label=${u.title}>
+        <h2 class="unit-title">${u.title} <small>${u.when}</small></h2>
+        <div class="picker">${u.topics.map((t) => html`<${TopicCard} key=${t.id} t=${t} progress=${progress} onPick=${onPick} />`)}</div>
+      </section>`)}`
+    : html`<section class="soon"><h2>🚧 Grade ${grade} lessons are coming soon</h2>
+        <p>Lessons are made from the center's monthly TEKS plan. Once the grade ${grade} plan is turned into a lesson file, its topics show up here with the same STAAR formats.</p></section>`}
     <section class="how">
       <h3>How it works</h3>
       <ol>
@@ -191,19 +239,78 @@ function Picker({ topics, progress, onPick }) {
     </section>`;
 }
 
+// ------------------------------------------------------------------ Gemini tutor login
+function TutorLogin({ gemini, onChange }) {
+  const [open, setOpen] = useState(false);
+  const [code, setCode] = useState("");
+  const [error, setError] = useState("");
+  const [waiting, setWaiting] = useState(false);
+  if (!gemini.available) return null;
+  if (gemini.loggedIn) {
+    return html`<div class="tutor-login on">✨ Gemini tutor is on${gemini.center ? ` · ${gemini.center}` : ""}
+      <button class="link" onClick=${() => { gemini.logout(); onChange(); }}>Log out</button></div>`;
+  }
+  if (!open) {
+    return html`<div class="tutor-login"><button class="btn small" onClick=${() => setOpen(true)}>🔑 Log in for the Gemini tutor</button></div>`;
+  }
+  const submit = async (e) => {
+    e.preventDefault();
+    setWaiting(true);
+    setError("");
+    try { await gemini.login(code.trim()); setCode(""); setOpen(false); onChange(); }
+    catch (err) { setError(err.message || "Login failed"); }
+    finally { setWaiting(false); }
+  };
+  return html`<form class="tutor-login form" onSubmit=${submit}>
+    <label for="code">Center access code</label>
+    <input id="code" type="password" autocomplete="off" value=${code} onInput=${(e) => setCode(e.target.value)} required />
+    <button class="btn primary small" type="submit" disabled=${waiting}>${waiting ? "Checking…" : "Log in"}</button>
+    <button class="link" type="button" onClick=${() => setOpen(false)}>Cancel</button>
+    ${error ? html`<span class="login-error">${error}</span>` : null}
+    <span class="small">Ask your teacher for the code. Without it you still get the built-in hints.</span>
+  </form>`;
+}
+
+function readUrl(topics) {
+  const q = new URLSearchParams(location.search);
+  const grade = GRADES.includes(+q.get("grade")) ? +q.get("grade") : 3;
+  const topic = topics.find((t) => t.id === q.get("topic")) || null;
+  const only = topic && topic.formats().includes(q.get("format")) ? q.get("format") : null;
+  return { grade: topic ? topic.grade : grade, topic, only };
+}
+function writeUrl(grade, topic, only) {
+  const q = new URLSearchParams();
+  q.set("grade", grade);
+  if (topic) q.set("topic", topic.id);
+  if (only) q.set("format", only);
+  history.replaceState(null, "", `${location.pathname}?${q}`);
+}
+
 function App({ topics, render }) {
-  const [topic, setTopic] = useState(null);
+  const gemini = useRef(new GeminiTutor()).current;
+  const [, setLoginTick] = useState(0);
+  const start = useRef(readUrl(topics)).current;
+  const [grade, setGrade] = useState(start.grade);
+  const [topic, setTopicState] = useState(() => { if (start.topic) start.topic.only = start.only; return start.topic; });
   const progressRef = useRef({});
+  const setTopic = (t, only = null) => {
+    if (t) t.only = only;
+    setTopicState(t);
+    writeUrl(t ? t.grade : grade, t, only);
+    window.scrollTo(0, 0);
+  };
+  const pickGrade = (g) => { setGrade(g); writeUrl(g, null, null); };
   return html`
     <header class="hero">
-      <p class="eyebrow">iCode · Alpha preview</p>
+      <p class="eyebrow"><a href="../">← iCode trial classes</a> · Alpha preview</p>
       <h1>MathQuest</h1>
       <p class="lead">STAAR-style math practice with a step-by-step tutor.</p>
+      <${TutorLogin} gemini=${gemini} onChange=${() => setLoginTick((n) => n + 1)} />
     </header>
     <main>
       ${topic
-        ? html`<${Practice} key=${topic.id} topic=${topic} render=${render} progressRef=${progressRef} onBack=${() => setTopic(null)} />`
-        : html`<${Picker} topics=${topics} progress=${progressRef.current} onPick=${setTopic} />`}
+        ? html`<${Practice} key=${topic.id + (topic.only || "")} topic=${topic} render=${render} progressRef=${progressRef} gemini=${gemini} onBack=${() => setTopic(null)} />`
+        : html`<${Picker} topics=${topics} progress=${progressRef.current} grade=${grade} onGrade=${pickGrade} onPick=${setTopic} />`}
     </main>`;
 }
 

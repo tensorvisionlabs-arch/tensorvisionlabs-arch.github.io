@@ -3,11 +3,13 @@
 // Raw responses use the same strings as the Python grader:
 //   number_entry "0.59" · multiple_choice "B" · multiselect "A,B,C" · drag_and_drop "wallet:25=1,1=3"
 //   fraction_entry "3/8" · hot_spot "slices:0,2,5" · inline_choice "inline:>"
+//   lesson items: "inline:fourths|smaller" · hot_spot "tick:3" / "pick:B" · drag_and_drop "labels:P=1/6,Q=3/6"
+//   equation "1/4 + 1/4 = 2/4"
 
 import { parseMoney, totalCents, fmtMoney, describeCounts, denomName, sameCounts } from "./money.js";
 
 export const ITEM_FORMATS = new Set(["number_entry", "multiple_choice", "multiselect", "drag_and_drop",
-  "fraction_entry", "hot_spot", "inline_choice"]);
+  "fraction_entry", "hot_spot", "inline_choice", "equation"]);
 
 const NUMBER_WORDS = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
@@ -80,9 +82,67 @@ export function optionLetterFromText(problem, raw) {
 
 const hotspotIndexes = (raw) => (raw.startsWith("slices:") ? raw.slice(7).split(",").filter((x) => /^\d+$/.test(x.trim())).map(Number) : null);
 
+export function decodeLabels(raw) {
+  if (!raw.startsWith("labels:")) return null;
+  const out = {};
+  for (const part of raw.slice(7).split(",")) {
+    const i = part.indexOf("=");
+    if (i >= 0) out[part.slice(0, i).trim()] = part.slice(i + 1).trim().replace(/ /g, "");
+  }
+  return out;
+}
+
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+/** '1/4 + 2/4' -> [[1,4],[2,4]]; whole numbers become [n,1]. null if a term isn't a number. */
+function terms(side) {
+  const out = [];
+  for (let t of side.split("+")) {
+    t = t.trim().replace(/ /g, "");
+    const m = /^(\d+)\/(\d+)$/.exec(t);
+    if (m && +m[2]) out.push([+m[1], +m[2]]);
+    else if (/^\d+$/.test(t)) out.push([+t, 1]);
+    else return null;
+  }
+  return out;
+}
+/** Sum of terms as a reduced "n/d" key, so values can be compared exactly. */
+function value(ts) {
+  let n = 0, d = 1;
+  for (const [a, b] of ts) { n = n * b + a * d; d *= b; const g = gcd(n, d) || 1; n /= g; d /= g; }
+  return `${n}/${d}`;
+}
+function equationSides(text) {
+  const sides = text.replace(/\u00d7/g, "x").split("=").map(terms);
+  return sides.some((s) => s === null) ? null : sides;
+}
+const termKey = (sides) => sides.flat().map(([a, b]) => [a, b]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map((t) => t.join("/")).join(",");
+const specParts = (problem) => Number(problem.graphic_spec.parts || 1);
+function simpleFrac(text) {
+  const m = /^\s*(\d+)\s*\/\s*(\d+)\s*$/.exec(String(text));
+  return m && +m[2] ? { n: +m[1], d: +m[2] } : null;
+}
+
 /** How the student's answer is echoed in the chat. */
 export function displayResponse(problem, raw) {
-  const fmt = problem.metadata.format;
+  const m = problem.metadata;
+  const fmt = m.format;
+  if (raw.startsWith("tick:")) return `I picked the point at tick mark ${raw.slice(5)} after 0.`;
+  if (raw.startsWith("pick:")) return `I picked Model ${raw.slice(5)}.`;
+  if (raw.startsWith("labels:")) {
+    const got = decodeLabels(raw) || {};
+    return "My answer: " + Object.keys(got).sort().map((k) => `${k} = ${got[k]}`).join(", ");
+  }
+  if (fmt === "equation") return `My answer: ${raw}`;
+  if (fmt === "inline_choice" && (m.inline || {}).parts) {
+    const picks = (raw.startsWith("inline:") ? raw.slice(7) : raw).split("|");
+    const words = [];
+    let i = 0;
+    for (const part of m.inline.parts) {
+      if (typeof part === "object") { words.push(i < picks.length && picks[i] ? picks[i] : "___"); i += 1; }
+      else words.push(part);
+    }
+    return "My answer: " + words.map((w) => w.trim()).filter(Boolean).join(" ").replace(/\s+/g, " ");
+  }
   if (fmt === "hot_spot") {
     const idx = hotspotIndexes(raw);
     return idx ? `I shaded ${idx.length} ${idx.length === 1 ? "slice" : "slices"}.` : `My answer: ${raw}`;
@@ -121,6 +181,13 @@ export function gradeItem(problem, raw) {
   const m = problem.metadata;
   const fmt = m.format;
   raw = String(raw || "").trim();
+
+  if (fmt === "number_entry" && "answer_number" in m) {
+    const got = extractInt(raw);
+    if (got === null) return result(false, "format_hint", "Type a whole number, like 6.");
+    const ok = got === m.answer_number;
+    return result(ok, ok ? null : "number_off", "");
+  }
 
   if (fmt === "number_entry") {
     const [cents, how] = parseMoney(raw);
@@ -167,7 +234,7 @@ export function gradeItem(problem, raw) {
     return result(ok, ok ? null : "multiselect_off", tip);
   }
 
-  if (fmt === "drag_and_drop") {
+  if (fmt === "drag_and_drop" && !("answer_labels" in m)) {
     const counts = decodeWallet(raw) || {};
     if (!Object.keys(counts).length) return result(false, "format_hint", "Put some bills and coins in the wallet first.");
     const target = m.target_cents, total = totalCents(counts);
@@ -193,7 +260,13 @@ export function gradeItem(problem, raw) {
     }
     const ok = fractionsEqual(got, want);
     let tip = "";
-    if (!ok) {
+    if (!ok && m.tips === "generic") {
+      const [num, den] = m.answer_fraction.split("/").map(Number);
+      const [gn, gd] = raw.replace(/ /g, "").split("/").map(Number);
+      if (gn === den && gd === num) tip = "The top and bottom are flipped. The bottom number (denominator) tells how many equal parts make one whole.";
+      else if (gn === num && gd !== den) tip = "Check the bottom number: how many equal parts make one whole?";
+      else if (gd === den && gn !== num) tip = "Check the top number: how many of the equal parts are we counting?";
+    } else if (!ok) {
       const [num, den] = m.answer_fraction.split("/").map(Number);
       const [gn, gd] = raw.replace(/ /g, "").split("/").map(Number);
       if (gn === den - num && gd === den) tip = "It looks like you counted the slices that are NOT shaded.";
@@ -205,16 +278,93 @@ export function gradeItem(problem, raw) {
     return result(ok, ok ? null : "fraction_off", tip);
   }
 
+  if (fmt === "hot_spot" && "target_tick" in m) {
+    const t = raw.startsWith("tick:") ? raw.slice(5).trim() : "";
+    if (!/^\d+$/.test(t)) return result(false, "format_hint", "Click a tick mark on the number line, then press Submit.");
+    const k = +t, want = m.target_tick, parts = specParts(problem);
+    const ok = k === want;
+    let tip = "";
+    if (!ok) {
+      const n = m.target_fraction.split("/")[0];
+      tip = parts - k === want
+        ? "It looks like you counted back from 1. Start at 0 and count the jumps to the right."
+        : `You picked ${k}/${parts}. The line is cut into ${parts} equal parts, so count ${n} jumps from 0.`;
+    }
+    return result(ok, ok ? null : "hotspot_off", tip);
+  }
+
+  if (fmt === "hot_spot" && "pick" in m) {
+    const picked = raw.startsWith("pick:") ? raw.slice(5).trim().toUpperCase() : "";
+    const models = Object.fromEntries((problem.graphic_spec.models || []).map((x) => [x.label, x]));
+    if (!(picked in models)) return result(false, "format_hint", "Click one of the models, then press Submit.");
+    const ok = picked === m.pick;
+    let tip = "";
+    if (!ok) {
+      const x = models[picked];
+      tip = !x.equal
+        ? "Look closely: the parts in that model are NOT equal, so it can't show a fraction."
+        : `That model shows ${x.shaded}/${x.parts}. Count the shaded parts and ALL the parts again.`;
+    }
+    return result(ok, ok ? null : "hotspot_off", tip);
+  }
+
+  if (fmt === "drag_and_drop") {
+    const got = decodeLabels(raw) || {};
+    const want = m.answer_labels;
+    const gk = Object.keys(got).sort().join(","), wk = Object.keys(want).sort().join(",");
+    if (gk !== wk || !Object.values(got).every(Boolean)) return result(false, "format_hint", "Drag a fraction into every box first.");
+    const wrong = Object.keys(want).sort().filter((k) => got[k] !== want[k]);
+    const ok = !wrong.length;
+    const tip = ok ? "" : wrong.length === 1
+      ? `Check box ${wrong[0]}: count the equal parts from 0 to that box. Each part is 1/${specParts(problem)}.`
+      : "Some boxes need a different fraction. Count the jumps from 0 to each box.";
+    return result(ok, ok ? null : "labels_off", tip);
+  }
+
+  if (fmt === "equation") {
+    const got = equationSides(raw);
+    if (!raw || !got) return result(false, "format_hint", "Type fractions like 1/4, with + and = signs, for example 1/4 + 1/4 = 2/4.");
+    const want = equationSides(m.answer_equation);
+    if (want.length === 1) {
+      const ok = got.length === 1 && got[0].length === 1
+        ? value(got[0]) === value(want[0])
+        : new Set(got.map(value)).size === 1 && value(got[got.length - 1]) === value(want[0]);
+      return result(ok, ok ? null : "equation_off", ok ? "" : "Count the parts and look at the label on each part.");
+    }
+    if (got.length < 2) return result(false, "format_hint", "Write a whole equation with an = sign, like 1/4 + 1/4 = 2/4.");
+    if (new Set(got.map(value)).size !== 1) {
+      return result(false, "equation_false", "Check your equation: the two sides are not equal. Add up the fractions on each side.");
+    }
+    const ok = termKey(got) === termKey(want);
+    return result(ok, ok ? null : "equation_off", ok ? "" : "Your equation is true, but it isn't the one the question asks for. Re-read what it should show.");
+  }
+
+  if (fmt === "inline_choice" && m.inline.parts) {
+    const picks = (raw.startsWith("inline:") ? raw.slice(7) : raw).split("|").map((x) => x.trim());
+    const blanks = m.inline.parts.filter((x) => typeof x === "object");
+    if (picks.length !== blanks.length || picks.some((p, i) => !blanks[i].choices.includes(p))) {
+      return result(false, "format_hint", "Choose an answer in every box.");
+    }
+    const wrong = picks.filter((p, i) => p !== m.inline_answer[i]);
+    const ok = !wrong.length;
+    return result(ok, ok ? null : "inline_off", !ok && wrong.length === 1 && blanks.length > 1 ? "One of your choices needs another look." : "");
+  }
+
   if (fmt === "hot_spot") {
     const idx = hotspotIndexes(raw);
-    if (!idx) return result(false, "format_hint", "Click slices on the pizza to shade them, then press Submit.");
+    if (!idx) return result(false, "format_hint", "Click parts of the picture to shade them, then press Submit.");
     const k = new Set(idx).size, want = m.shade_count;
-    if (k === 0) return result(false, "format_hint", "Click some slices to shade them first.");
+    if (k === 0) return result(false, "format_hint", "Click some parts to shade them first.");
     const ok = k === want;
+    const spec = problem.graphic_spec;
     const den = +m.answer_fraction.split("/")[1];
-    const tip = ok ? "" : k !== den - want
-      ? `You shaded ${k}. The top number of ${m.answer_fraction} tells how many slices to shade.`
-      : "It looks like you shaded the slices that should stay unshaded. The TOP number tells how many to shade.";
+    const total = spec.type === "strip" ? spec.strips[0].parts : den;
+    const noun = spec.type === "pizza" ? "slices" : "parts";
+    const tip = ok ? "" : k === total - want
+      ? `It looks like you shaded the ${noun} that should stay unshaded. The TOP number tells how many to shade.`
+      : total === den
+        ? `You shaded ${k}. The top number of ${m.answer_fraction} tells how many ${noun} to shade.`
+        : `You shaded ${k} of ${total} parts. Which number of parts out of ${total} is the same as ${m.answer_fraction}?`;
     return result(ok, ok ? null : "hotspot_off", tip);
   }
 
@@ -223,7 +373,11 @@ export function gradeItem(problem, raw) {
     if (!m.inline.choices.includes(sym)) return result(false, "format_hint", "Choose >, < or = from the box.");
     const ok = sym === m.inline_answer;
     let tip = "";
-    if (!ok) {
+    if (!ok && !("kind" in m)) {
+      const a = simpleFrac(m.inline.before), b = simpleFrac(m.inline.after);
+      if (a && b && a.n === b.n) tip = "Same top number, so compare the size of the parts: MORE parts in the whole means SMALLER parts.";
+      else if (a && b && a.d === b.d) tip = "Same bottom number, so the parts are the same size. Compare how many parts each fraction has.";
+    } else if (!ok) {
       tip = m.kind === "same_numerator"
         ? "These have the same top number, so compare the size of the pieces: MORE pieces means SMALLER pieces."
         : "These have the same bottom number, so the pieces are the same size. Compare how many pieces were eaten.";
