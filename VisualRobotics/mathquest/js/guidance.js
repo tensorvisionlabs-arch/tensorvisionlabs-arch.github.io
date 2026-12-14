@@ -264,9 +264,169 @@ function generic(p) {
   };
 }
 
+// ---------------------------------------------------------------- lesson items (port of core/lesson_items.py lesson_plan)
+const FRAC_SRC = "(\\d+)\\s*/\\s*(\\d+)";
+const lstep = (question, value, hint, reveal, praise, focus = {}, concept = "") =>
+  step({ question, kind: "int", value, hint, reveal, praise, focus, concept });
+const lplan = (intro, steps, tieBack, finalQuestion, helpExamples = "\"What is a denominator?\" or \"What does equal parts mean?\"") =>
+  ({ intro, steps, tieBack, finalQuestion, helpExamples });
+const countPartsStep = (parts, noun, focus) => lstep(`First, count: how many equal ${noun} is the whole cut into?`, parts,
+  "Touch each part on the screen and count out loud.",
+  `The whole is cut into ${parts} equal ${noun}.`, `Yes! **${parts}** equal ${noun}. ⭐`, focus, "denominator");
+const jumps = (k) => (k === 1 ? `${k} jump` : `${k} jumps`);
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
+export function lessonPlan(p) {
+  const m = p.metadata, spec = p.graphic_spec, fmt = m.format, stem = p.prompt, kind = spec.type;
+  if (fmt === "hot_spot" && "target_tick" in m && kind === "numberline") {
+    const [n, d] = m.target_fraction.split("/");
+    const k = m.target_tick, parts = spec.parts;
+    return lplan(`Let's find **${n}/${d}** on the number line, one jump at a time.`,
+      [countPartsStep(parts, "jumps", { jumps: "all" }),
+        lstep(`Each jump is 1/${parts}. How many jumps from 0 do you need to reach **${n}/${d}**?`, k,
+          "The top number tells how many jumps of that size to take.",
+          `${n}/${d} is ${jumps(k)} of 1/${parts} from 0.`, `Right — **${jumps(k)}**! 🦘`, { jumps: k }, "numerator")],
+      `Let's put it together: start at 0 and take **${jumps(k)}**. That tick mark is ${n}/${d}.`,
+      "Now click that tick mark on the number line and press **Submit answer**.");
+  }
+  if (fmt === "hot_spot" && "pick" in m && kind === "models") {
+    const t = new RegExp("shows? " + FRAC_SRC).exec(stem);
+    if (!t) return null;
+    const n = +t[1], d = +t[2];
+    return lplan(`Let's look for a model that shows **${n}/${d}**. A fraction model must have EQUAL parts.`,
+      [lstep(`Look at **${n}/${d}**. How many equal parts should the whole model have?`, d,
+        "The bottom number tells how many equal parts make the whole.",
+        `The bottom number is ${d}, so the model needs ${d} equal parts.`, `Yes — **${d}** equal parts! ⭐`, { models: true }, "denominator"),
+      lstep("And how many of those parts should be shaded?", n,
+        "The top number tells how many parts we are counting.",
+        `The top number is ${n}, so ${n} parts are shaded.`, `Right — **${n}** shaded! ⭐`, { models: true }, "numerator")],
+      `Let's put it together: find the model with **${d} equal parts** and **${n} shaded**. Watch out for parts that are not equal!`,
+      "Now click that model and press **Submit answer**.");
+  }
+  if (fmt === "hot_spot" && (kind === "pizza" || kind === "strip") && m.shade_count != null) {
+    const parts = kind === "pizza" ? spec.slices : spec.strips[0].parts;
+    const noun = kind === "pizza" ? "slices" : "parts";
+    const k = m.shade_count, f = m.answer_fraction;
+    return lplan(`Let's shade **${f}** step by step.`,
+      [countPartsStep(parts, noun, { slices: "all" }),
+        lstep(`How many of the ${parts} ${noun} should you shade to show **${f}**?`, k,
+          "When the whole has as many parts as the bottom number, the top number tells how many to shade.",
+          `Shade ${k} of the ${parts} ${noun} to show ${f}.`, `Yes — shade **${k}**! 🎨`, {}, "numerator")],
+      `Let's put it together: shade any **${k}** of the **${parts}** ${noun}.`,
+      `Now click ${k} ${noun} on the picture above and press **Submit answer**.`);
+  }
+  if (fmt === "drag_and_drop" && m.answer_labels && (spec.boxes || []).length) {
+    const box = spec.boxes[0], parts = spec.parts;
+    return lplan("Let's name the fraction at each box by counting jumps from 0.",
+      [countPartsStep(parts, "jumps", { jumps: "all" }),
+        lstep(`Now look at box **${box.label}**. How many jumps is it from 0?`, box.tick,
+          "Start at 0 and count each jump to the box.",
+          `Box ${box.label} is ${jumps(box.tick)} from 0.`, `Yes — **${jumps(box.tick)}**! 🦘`, { jumps: box.tick }, "numerator")],
+      `Let's put it together: box ${box.label} is **${box.tick}/${parts}**. Count the jumps for each of the other boxes the same way.`,
+      "Now drag a fraction into every box and press **Submit answer**.");
+  }
+  if (kind === "numberline" && (spec.points || []).length === 1 && !spec.second && (fmt === "multiple_choice" || fmt === "fraction_entry")) {
+    const pt = spec.points[0], parts = spec.parts;
+    const name = pt.label ? `point ${pt.label}` : "the point";
+    return lplan("Let's read the number line by counting jumps.",
+      [countPartsStep(parts, "jumps", { jumps: "all" }),
+        lstep(`How many jumps is ${name} from 0?`, pt.tick, "Start at 0 and count each jump to the point.",
+          `${cap(name)} is ${jumps(pt.tick)} from 0.`, `Yes — **${jumps(pt.tick)}**! 🦘`, { jumps: pt.tick }, "numerator")],
+      `Let's put it together: ${name} is **${jumps(pt.tick)}** of **1/${parts}**, so it is at ${pt.tick}/${parts}.`,
+      "Now answer the big question above and press **Submit answer**.");
+  }
+  if ((kind === "pizza" || kind === "strip") && (fmt === "multiple_choice" || fmt === "fraction_entry") && (kind === "pizza" || spec.strips.length === 1)) {
+    const parts = kind === "pizza" ? spec.slices : spec.strips[0].parts;
+    const shaded = kind === "pizza" ? (spec.shaded || []).length : spec.strips[0].shaded;
+    const noun = kind === "pizza" ? "slices" : "parts";
+    return lplan("Let's turn the picture into a fraction: the whole first, then the shaded part.",
+      [countPartsStep(parts, noun, { slices: "all" }),
+        lstep(`How many ${noun} are shaded?`, shaded, "Count only the colored parts.",
+          `${shaded} ${noun} are shaded.`, `Yes — **${shaded}** shaded! ⭐`, { slices: "shaded" }, "numerator")],
+      `Let's put it together: **${shaded}** shaded out of **${parts}** equal ${noun} is **${shaded}/${parts}**.`,
+      "Now answer the big question above and press **Submit answer**.");
+  }
+  if (fmt === "equation") {
+    let t = new RegExp("shows " + FRAC_SRC + " as a sum of unit fractions").exec(stem);
+    if (t) {
+      const n = +t[1], d = +t[2];
+      return lplan(`Let's build **${n}/${d}** out of unit fractions (fractions with 1 on top).`,
+        [lstep(`In **${n}/${d}**, how many equal parts make the whole?`, d, "Look at the bottom number.",
+          `The bottom number is ${d}, so the unit fraction is 1/${d}.`, `Yes — so each unit fraction is **1/${d}**. ⭐`, {}, "denominator"),
+        lstep(`How many copies of **1/${d}** do you need to make **${n}/${d}**?`, n, "Look at the top number.",
+          `You need ${n} copies of 1/${d}.`, `Right — **${n}** copies! ⭐`, {}, "numerator")],
+        `Let's put it together: add **1/${d}** ${n} ${n === 1 ? "time" : "times"}, then write = ${n}/${d}.`,
+        "Now type the whole equation in the box and press **Submit answer**.");
+    }
+    t = /shows (\d+) parts, each labeled 1\/(\d+)/.exec(stem);
+    if (t) {
+      const k = +t[1], d = +t[2];
+      return lplan("Let's read the strip diagram.",
+        [lstep("How many parts does the strip diagram show?", k, "Read the question again: it says how many parts.",
+          `It shows ${k} parts.`, `Yes — **${k}** parts! ⭐`, {}, "numerator"),
+        lstep("Each part is labeled with a unit fraction. What is its bottom number?", d, "Look at the label 1/?.",
+          `Each part is 1/${d}.`, `Right — **${d}**! ⭐`, {}, "denominator")],
+        `Let's put it together: ${k} parts of 1/${d} make **${k}/${d}**.`,
+        "Now type the fraction in the box and press **Submit answer**.");
+    }
+  }
+  if (fmt === "fraction_entry") {
+    const t = /^(\d+) .+? (?:is|are) shared equally (?:by|among) (\d+)/.exec(stem);
+    if (t) {
+      const k = +t[1], d = +t[2];
+      return lplan("Sharing equally makes a fraction. Let's find its two numbers.",
+        [lstep("How many people are sharing?", d, "Read the question: who is sharing?",
+          `${d} people share, so there are ${d} equal shares.`, `Yes — **${d}** equal shares! ⭐`, {}, "denominator"),
+        lstep("How many things are being shared?", k, "Look at the first number in the question.",
+          `${k} ${k === 1 ? "thing is" : "things are"} shared.`, `Right — **${k}**! ⭐`, {}, "numerator")],
+        `Let's put it together: ${k} shared by ${d} gives each person **${k}/${d}**.`,
+        "Now type the fraction in the boxes and press **Submit answer**.");
+    }
+  }
+  if (fmt === "inline_choice" && "before" in m.inline) {
+    const re = /^\s*(\d+)\s*\/\s*(\d+)\s*$/;
+    const a = re.exec(m.inline.before), b = re.exec(m.inline.after);
+    if (a && b && (a[1] === b[1]) !== (a[2] === b[2])) {
+      const sameTop = a[1] === b[1];
+      const s = step({
+        question: "Do these two fractions have the same **top** number or the same **bottom** number?", kind: "choice",
+        accepted: sameTop ? ["top", "numerator"] : ["bottom", "denominator"],
+        rejected: sameTop ? ["bottom", "denominator"] : ["top", "numerator"],
+        hint: "Look at the two fractions one number at a time.",
+        reveal: `They have the same ${sameTop ? "top" : "bottom"} number.`, praise: "Yes! ⭐",
+        concept: sameTop ? "numerator" : "denominator",
+      });
+      const rule = sameTop
+        ? "Same top number: the whole with MORE parts has SMALLER parts, so that fraction is smaller."
+        : "Same bottom number: the parts are the same size, so more parts is bigger.";
+      return lplan("Let's find the trick for comparing these two fractions.", [s], rule, "Now choose >, < or = and press **Submit answer**.");
+    }
+  }
+  return null;
+}
+
+function lessonGuidance(problem) {
+  const plan = lessonPlan(problem);
+  if (plan) return plan;
+  const g = generic(problem);
+  if ([undefined, "none", "note"].includes(problem.graphic_spec.type)) {
+    g.tieBack = "Read each part of the question again, and check every answer choice against it, one at a time.";
+  }
+  return g;
+}
+
+const LESSON_PHRASES = {
+  strip: "the picture above — notice how many equal parts the whole is cut into, and which are shaded",
+  pizza: "the circle above — notice how many equal parts it is cut into",
+  numberline: "the number line above — notice how many equal jumps there are from 0 to 1",
+  models: "the models above — check whether each one has EQUAL parts",
+  note: "the picture described above",
+};
+
 export function buildGuidancePlan(problem) {
   const fmt = problem.metadata.format, type = problem.graphic_spec.type;
   try {
+    if (problem.metadata.lesson_item) return lessonGuidance(problem);
     if ((fmt === "number_entry" || fmt === "multiple_choice") && type === "money") return moneyCount(problem);
     if (fmt === "hot_spot") return fractionHotspot(problem);
     if (fmt === "multiselect") return moneyMultiselect(problem);
@@ -281,6 +441,7 @@ export function buildGuidancePlan(problem) {
 
 export function graphicPhrase(problem) {
   const type = problem.graphic_spec.type, fmt = problem.metadata.format;
+  if (problem.metadata.lesson_item) return LESSON_PHRASES[type] || "the question above — read each number carefully";
   if (fmt === "hot_spot") return "the pizza picture above — notice how it's cut into equal slices. You'll click slices to shade them";
   if (type === "pizza") return "the pizza picture above — notice how it's cut into equal slices and some are shaded red";
   if (type === "chocolate_bar") return "the two chocolate bars above — notice how many pieces each bar is cut into, and how many were eaten";

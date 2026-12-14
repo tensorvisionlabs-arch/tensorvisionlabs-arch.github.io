@@ -308,14 +308,31 @@ export function freshMoneyItem(fmt, level, rng = Math.random) {
 const FORMAT_ROTATION = ["number_entry", "multiple_choice", "multiselect", "drag_and_drop"];
 const FRESH_GENERATORS = { "3.4C": freshMoneyItem };   // TEKS -> generator used once the bank runs out
 
+/** "grade3_2027_02_fractions" -> {key, title: "Fractions", when: "February 2027"}. */
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export function unitOf(source) {
+  const key = String(source || "").replace(/\.tsv$/, "");
+  const m = /^grade\d+_(\d{4})_(\d{2})_(.+)$/.exec(key);
+  if (!m) return { key, title: key, when: "" };
+  const words = m[3].split("_").filter((w) => /^[a-z]+$/i.test(w));
+  const title = words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") || "Lesson";
+  return { key, title, when: `${MONTHS[+m[2] - 1] || ""} ${m[1]}`.trim() };
+}
+
 /** A topic keeps its own session state: format rotation and which bank items were already served. */
 class GeneratedTopic {
   constructor({ id, title, teks, formats, make, mastery, blurb, emoji }) {
-    Object.assign(this, { id, title, teks, formats, make, masteryMaker: mastery, blurb, emoji, maxLevel: 3 });
+    Object.assign(this, { id, title, teks, formatList: formats, make, masteryMaker: mastery, blurb, emoji, maxLevel: 3, grade: 3 });
+    this.teksList = [teks];
+    this.unit = { key: "quick_practice", title: "Quick practice", when: "endless new questions" };
     this.turn = 0;
   }
+  formats() {
+    return this.only ? [this.only] : this.formatList;
+  }
   generate(level, rng = Math.random) {
-    const fmt = this.formats[this.turn++ % this.formats.length];
+    const formats = this.formats();
+    const fmt = formats[this.turn++ % formats.length];
     return this.make(level, rng, fmt);
   }
   mastery(level, rng = Math.random) {
@@ -324,14 +341,18 @@ class GeneratedTopic {
 }
 
 class BankTopic {
-  constructor({ title, teks, items, blurb, emoji }) {
-    Object.assign(this, { title, teks, items, blurb, emoji });
+  constructor({ title, teks, items, blurb, emoji, grade, unit }) {
+    Object.assign(this, { title, teks, items, blurb, emoji, grade, unit });
+    this.lesson = !!items[0].metadata.lesson_item;
+    this.teksList = [...new Set(items.map((p) => p.metadata.teks))];
     this.id = title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
     this.maxLevel = Math.max(...items.map((p) => p.difficulty));
     this.served = new Set();
     this.turn = 0;
   }
   formats() {
+    if (this.only) return [this.only];
+    if (this.lesson) return [...new Set(this.items.map((p) => p.metadata.format))];   // every format, in sheet order
     const present = new Set(this.items.map((p) => p.metadata.format));
     const f = FORMAT_ROTATION.filter((x) => present.has(x));
     return f.length ? f : FORMAT_ROTATION;
@@ -365,6 +386,12 @@ class BankTopic {
 
 const TOPIC_LOOKS = {
   "3.4C": { emoji: "💰", blurb: "Count coins and bills, pick matching groups and fill a wallet." },
+  "3.3A": { emoji: "🟦", blurb: "Name fractions from strips, circles and words; shade parts yourself." },
+  "3.3B": { emoji: "📏", blurb: "Find and name fractions on a number line; drag fractions into boxes." },
+  "3.3C": { emoji: "🧩", blurb: "Unit fractions: build a/b from 1/b and write it as an equation." },
+  "3.3E": { emoji: "🍪", blurb: "Share things equally and name each person's fraction." },
+  "3.3F": { emoji: "🟰", blurb: "Spot equivalent fractions with models and number lines." },
+  "3.3H": { emoji: "⚖️", blurb: "Compare fractions with the same top or bottom number." },
 };
 
 /** All topics, grade 3 first, in the same order as the Colab portal. bankItems: the items from bank.json. */
@@ -388,8 +415,9 @@ export function makeTopics(bankItems = []) {
     byTopic.get(t).push(p);
   }
   for (const [title, items] of byTopic) {
-    const teks = items[0].metadata.teks;
-    topics.push(new BankTopic({ title, teks, items, ...(TOPIC_LOOKS[teks] || { emoji: "📚", blurb: "STAAR-style practice from the item bank." }) }));
+    const m = items[0].metadata;
+    const look = TOPIC_LOOKS[m.teks] || { emoji: "📚", blurb: "STAAR-style practice from the item bank." };
+    topics.push(new BankTopic({ title, teks: m.teks, items, grade: m.grade || 3, unit: unitOf(m.source), ...look }));
   }
   return topics;
 }

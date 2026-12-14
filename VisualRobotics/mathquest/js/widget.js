@@ -9,6 +9,10 @@ export const FORMAT_LABELS = {
   number_entry: "Number entry", multiple_choice: "Multiple choice",
   multiselect: "Multiselect · select ALL that apply", drag_and_drop: "Drag and drop",
   fraction_entry: "Number entry · fraction", hot_spot: "Hot spot · click the slices", inline_choice: "Inline choice",
+  equation: "Equation editor",
+};
+const LESSON_PICTURES = {
+  strip: ["strips", "noun"], numberline: ["parts", "points", "boxes", "bracket", "second"], models: ["models"], note: ["text"],
 };
 
 /** The anywidget-style model the widget's render() expects: get / set / save_changes / on / off. */
@@ -36,7 +40,16 @@ export function itemPayload(problem) {
   else if (spec.type === "chocolate_bar") {
     const names = m.names || spec.names;
     data.picture = { kind: "bars", bars: spec.bars.map((b, i) => ({ name: names[i], d: b.cols, eaten: (b.eaten || []).length })) };
+  } else if (LESSON_PICTURES[spec.type]) {
+    data.picture = { kind: spec.type };
+    for (const k of LESSON_PICTURES[spec.type]) if (k in spec) data.picture[k] = spec[k];
   }
+  if (fmt === "hot_spot") {
+    data.hot = "target_tick" in m ? "tick" : "pick" in m ? "pick" : "shade";
+    data.format_label = { tick: "Hot spot · click a point", pick: "Hot spot · click a model",
+      shade: spec.type === "pizza" ? "Hot spot · click the slices" : "Hot spot · click the parts" }[data.hot];
+  }
+  if (fmt === "number_entry" && "answer_number" in m) data.whole = true;
   if (fmt === "inline_choice") data.inline = { ...m.inline };
   if (fmt === "multiple_choice" || fmt === "multiselect") {
     data.options = m.options.map((o) => ({
@@ -44,7 +57,11 @@ export function itemPayload(problem) {
       parts: fmt === "multiselect" && !m.mastery ? pairs(parseCollection(o.text)) : [],
     }));
   }
-  if (fmt === "drag_and_drop") data.tiles = [...m.tiles];
+  if (fmt === "drag_and_drop" && m.label_tiles) {
+    data.tiles = [...m.label_tiles];
+    data.boxes = (spec.boxes || []).map((b) => b.label);
+    data.format_label = "Drag and drop · fractions";
+  } else if (fmt === "drag_and_drop") data.tiles = [...m.tiles];
   return data;
 }
 
@@ -54,11 +71,15 @@ export function solutionPayload(problem) {
   switch (m.format) {
     case "multiple_choice":
     case "multiselect": return { letters: [...m.correct] };
-    case "number_entry": return { amount: fmtMoney(m.answer_cents) };
-    case "drag_and_drop": return { counts: pairs(m.answer_counts) };
+    case "number_entry": return "answer_number" in m ? { number: String(m.answer_number) } : { amount: fmtMoney(m.answer_cents) };
+    case "equation": return { equation: m.answer_equation };
+    case "drag_and_drop": return m.answer_labels ? { labels: { ...m.answer_labels } } : { counts: pairs(m.answer_counts) };
     case "fraction_entry": return { fraction: m.answer_fraction };
-    case "hot_spot": return { shade: m.shade_count };
-    case "inline_choice": return { symbol: m.inline_answer };
+    case "hot_spot":
+      if ("target_tick" in m) return { tick: m.target_tick };
+      if ("pick" in m) return { pick: m.pick };
+      return { shade: m.shade_count };
+    case "inline_choice": return Array.isArray(m.inline_answer) ? { symbols: [...m.inline_answer] } : { symbol: m.inline_answer };
     default: return {};
   }
 }

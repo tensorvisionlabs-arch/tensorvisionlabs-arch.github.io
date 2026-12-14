@@ -187,7 +187,14 @@ function drawPicture(cv, key, scene = {}) {
 }
 
 // ---------- Quiz ----------
-let tier = 1;
+// ?tier=1|2|3 opens the quiz at that level (the landing page links Robotics elementary / advanced here).
+let tier = [1, 2, 3].includes(Number(new URLSearchParams(location.search).get("tier")))
+  ? Number(new URLSearchParams(location.search).get("tier")) : 1;
+document.querySelectorAll(".age").forEach((b) => {
+  const on = Number(b.dataset.tier) === tier;
+  b.classList.toggle("selected", on);
+  if (on) b.setAttribute("aria-pressed", "true"); else b.removeAttribute("aria-pressed");
+});
 const QUIZ_LEN = 5;
 
 function startQuiz() {

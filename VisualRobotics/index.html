@@ -3,26 +3,110 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>iCode Camp Games</title>
-<meta name="description" content="Free 60-second games from iCode camps. No login.">
+<title>iCode Trial Classes</title>
+<meta name="description" content="Free iCode trial-class activities: robotics games and STAAR math practice. No login.">
 <style>
+  :root { --ink: #102033; --muted: #4d6078; --line: #d5dce8; --accent: #2F63D8; }
+  * { box-sizing: border-box; }
   body { margin: 0; font-family: "Trebuchet MS", system-ui, sans-serif; background: linear-gradient(#0e2a47, #1d4f7c); color: #fff; min-height: 100vh; }
-  main { max-width: 560px; margin: 0 auto; padding: 32px 16px; display: grid; gap: 16px; }
-  h1 { margin: 0; font-size: 2.2rem; }
-  p { margin: 0; color: #d6e8f8; }
-  a { display: block; background: #fff; color: #102033; border-radius: 16px; padding: 18px; text-decoration: none; font-weight: 700; font-size: 1.2rem; }
-  a small { display: block; font-weight: 400; color: #4d6078; font-size: .95rem; margin-top: 4px; }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 16px 48px; display: grid; gap: 22px; }
+  h1 { margin: 0; font-size: 2.3rem; }
+  .lead { margin: 4px 0 0; color: #d6e8f8; }
+  nav.jump { display: flex; flex-wrap: wrap; gap: 8px; }
+  nav.jump a { color: #fff; border: 2px solid rgba(255,255,255,.45); border-radius: 999px; padding: 6px 14px; text-decoration: none; font-weight: 700; }
+  nav.jump a:hover { background: rgba(255,255,255,.12); }
+  section.cat { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); border-radius: 20px; padding: 16px; display: grid; gap: 12px; }
+  .cat h2 { margin: 0; font-size: 1.45rem; }
+  .cat h2 small { font-size: .95rem; font-weight: 400; color: #c3d9ee; margin-left: 6px; }
+  .cat > p { margin: 0; color: #d6e8f8; }
+  .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  a.card { display: grid; gap: 4px; align-content: start; background: #fff; color: var(--ink); border-radius: 16px; padding: 16px;
+    text-decoration: none; font-weight: 700; font-size: 1.1rem; transition: transform .15s; }
+  a.card:hover { transform: translateY(-2px); }
+  a.card small { font-weight: 400; color: var(--muted); font-size: .95rem; }
+  .teks { color: var(--accent); font-size: .82rem; font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .chip { background: #E3EBFC; color: var(--accent); border-radius: 999px; padding: 2px 9px; font-size: .76rem; font-weight: 700; }
+  .unit { margin: 4px 0 0; font-size: 1.05rem; color: #ffe08a; }
+  .unit small { color: #c3d9ee; font-weight: 400; margin-left: 6px; }
+  .soon { border: 2px dashed rgba(255,255,255,.45); border-radius: 16px; padding: 14px 16px; color: #d6e8f8; }
+  .soon b { color: #fff; }
+  .note { color: #c3d9ee; font-size: .9rem; }
 </style>
 </head>
 <body>
 <main>
-  <h1>iCode Camp Games</h1>
-  <p>Free, quick and no login. Pick one!</p>
-  <a href="winter-camp/">☕ Cocoa Climb<small>Get the cocoa up the snowy hills. Winter Camp edition.</small></a>
-  <a href="claymation-camp/">🎬 Flip-Book Studio<small>Make a clay stop-motion movie and save it as a GIF. Claymation Camp.</small></a>
-  <a href="3d-design-camp/">🤖 Build-a-Bot 3D<small>Snap parts onto a 3D robot and get it ready to print. 3D Design Camp.</small></a>
-  <a href="roblox-camp/">🧩 Code the Obby<small>Code your way through 3 obstacle courses. Roblox Obby Masters camp.</small></a>
-  <a href="sampler/">🌋 Volcano Hill Climber<small>Rabbit gears or Turtle gears? Climb the volcano.</small></a>
+  <header>
+    <h1>iCode Trial Classes</h1>
+    <p class="lead">Free, quick and no login. Pick a category, then an activity.</p>
+  </header>
+  <nav class="jump" aria-label="Categories">
+    <a href="#robotics-elementary">🤖 Robotics elementary</a>
+    <a href="#robotics-advanced">🦾 Robotics advanced</a>
+    <a href="#math-grade-3">➗ 3rd grade Math STAAR</a>
+    <a href="#math-grade-4">✖️ 4th grade Math STAAR</a>
+  </nav>
+
+  <section class="cat" id="robotics-elementary">
+    <h2>🤖 Robotics elementary <small>ages 5–11</small></h2>
+    <div class="cards">
+      <a class="card" href="sampler/?tier=1">🌋 Volcano Hill Climber · ages 5–8<small>Rabbit gears or Turtle gears? Climb the volcano, then picture questions with read-aloud.</small></a>
+      <a class="card" href="sampler/?tier=2">🌋 Volcano Hill Climber · ages 9–11<small>Same climb, then short story problems with light numbers.</small></a>
+      <a class="card" href="winter-camp/">☕ Cocoa Climb<small>Get the cocoa up the snowy hills. Winter Camp edition.</small></a>
+      <a class="card" href="3d-design-camp/">🛠️ Build-a-Bot 3D<small>Snap parts onto a 3D robot and get it ready to print.</small></a>
+    </div>
+  </section>
+
+  <section class="cat" id="robotics-advanced">
+    <h2>🦾 Robotics advanced <small>ages 12+</small></h2>
+    <div class="cards">
+      <a class="card" href="sampler/?tier=3">🌋 Volcano Hill Climber · 12+ robotics<small>Engineering questions on degrees, gear ratios and speed in m/s.</small></a>
+    </div>
+  </section>
+
+  <section class="cat" id="math-grade-3">
+    <h2>➗ 3rd grade Math STAAR <small>MathQuest, with a step-by-step tutor</small></h2>
+    <p>Each lesson practises the real STAAR answer formats. Tap a lesson to start.</p>
+    <div id="grade3"><div class="cards"><a class="card" href="mathquest/?grade=3">📚 All grade 3 lessons<small>Fractions, money and more.</small></a></div></div>
+  </section>
+
+  <section class="cat" id="math-grade-4">
+    <h2>✖️ 4th grade Math STAAR</h2>
+    <div id="grade4"><p class="soon"><b>Coming soon.</b> Grade 4 lessons will appear here once the grade 4 plan is added.</p></div>
+  </section>
+
+  <section class="cat" id="camp-games">
+    <h2>🎮 More camp games</h2>
+    <div class="cards">
+      <a class="card" href="claymation-camp/">🎬 Flip-Book Studio<small>Make a clay stop-motion movie and save it as a GIF. Claymation Camp.</small></a>
+      <a class="card" href="roblox-camp/">🧩 Code the Obby<small>Code your way through 3 obstacle courses. Roblox Obby Masters camp.</small></a>
+    </div>
+  </section>
+  <p class="note">Nothing is saved and nobody signs in. Reloading a page starts over.</p>
 </main>
+<script>
+// Fills the Math STAAR categories from mathquest/catalog.json (written by scripts/build_mathquest.py),
+// so a new lesson file shows up here without editing this page.
+(async () => {
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  let cat;
+  try {
+    const r = await fetch("mathquest/catalog.json");
+    if (!r.ok) return;
+    cat = await r.json();
+  } catch (e) { return; }
+  for (const grade of ["3", "4"]) {
+    const units = (cat.grades || {})[grade];
+    if (!units || !units.length) continue;
+    document.getElementById(`grade${grade}`).innerHTML = units.slice().reverse().map((u) => `
+      <h3 class="unit">${esc(u.title)} <small>${esc(u.when)}</small></h3>
+      <div class="cards">${u.topics.map((t) => `
+        <a class="card" href="mathquest/?grade=${grade}&amp;topic=${encodeURIComponent(t.id)}">${esc(t.title)}
+          <span class="teks">TEKS ${t.teks.map(esc).join(", ")} · ${t.count} questions</span>
+          <span class="chips">${t.formats.map((f) => `<span class="chip">${esc(f)}</span>`).join("")}</span></a>`).join("")}
+      </div>`).join("") + `<p class="note"><a href="mathquest/?grade=${grade}" style="color:#fff">All grade ${grade} lessons and quick practice →</a></p>`;
+  }
+})();
+</script>
 </body>
 </html>

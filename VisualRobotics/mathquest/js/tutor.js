@@ -1,6 +1,8 @@
 // The conversational tutor for one problem, and the mastery rules across problems.
-// JavaScript port of visuallearning/math/llm/tutor.py (offline mode: the built-in hints and glossary,
-// no Gemini) and the streak / Mastery Check / level rules from ui/portal.py.
+// JavaScript port of visuallearning/math/llm/tutor.py and the streak / Mastery Check / level rules from
+// ui/portal.py. With a logged-in Gemini tutor (llm.js) the hints and answers to questions come from
+// Gemini, checked by the guardrails; otherwise, or when Gemini fails, the built-in hints and glossary.
+// The methods that can ask Gemini are async.
 //
 // Lesson flow: greet -> look at the picture -> read the question -> [Try it now | Guide me]
 //   -> direct answer (right: celebrate, wrong: guidance) -> guidance sub-questions -> tie back -> final answer.
@@ -9,7 +11,8 @@
 
 import { gradeItem, displayResponse, isItem, parseFraction, stripFiller, optionLetterFromText } from "./grading.js";
 import { buildGuidancePlan, checkStepAnswer, looksLikeStepAnswer, graphicPhrase, glossaryAnswer } from "./guidance.js";
-import { parseMoney } from "./money.js";
+import { parseMoney, fmtMoney } from "./money.js";
+import { verifyTutorOutput } from "./guardrails.js";
 
 // Same settings as visuallearning/math/config.py
 export const CONFIG = {
@@ -29,12 +32,16 @@ const QUESTION_START = /^(what|why|how|who|where|when|which|can|could|would|is|a
 const IDK = /^(idk|i don'?t know|dunno|no idea|not sure|i'?m not sure|\?+)$/i;
 const GUIDE_WORDS = /\b(guide|guidance|help|hint|step|steps|show me)\b/i;
 
+const SAFE_FALLBACK = "Look at the picture and find the numbers from the question in it.";
+
 export const Phase = { CHOOSING: "choosing", DIRECT: "direct", GUIDANCE: "guidance", FINAL: "final", MASTERY: "mastery", SOLVED: "solved" };
 
 export class Tutor {
   /** mode: "practice" or "mastery". */
-  constructor(problem, { topicTitle, level, mode = "practice", streak = 0, firstInLevel = true }) {
-    Object.assign(this, { problem, topicTitle, level, mode, streak, firstInLevel });
+  /** llm: optional {ask(history, prompt)} that returns Gemini's reply or null (see llm.js). */
+  constructor(problem, { topicTitle, level, mode = "practice", streak = 0, firstInLevel = true, llm = null }) {
+    Object.assign(this, { problem, topicTitle, level, mode, streak, firstInLevel, llm });
+    this.chatHistory = [];
     this.plan = buildGuidancePlan(problem);
     this.phase = Phase.CHOOSING;
     this.stepIndex = 0;
@@ -77,30 +84,32 @@ export class Tutor {
   }
 
   /** choice: "try" or "guide" (the two buttons). */
-  choose(choice) {
+  async choose(choice) {
     if (this.phase !== Phase.CHOOSING) return this.turn([]);
-    if (choice === "guide") return this.enterGuidance(["🧭 Great choice — let's work through it together!"]);
+    if (choice === "guide") return await this.enterGuidance(["🧭 Great choice — let's work through it together!"]);
     this.phase = Phase.DIRECT;
     return this.turn(["✏️ Awesome, go for it! Use the answer box above and press **Submit answer**."]);
   }
 
   /** An answer from the answer box. Never treated as a question. */
-  submitAnswer(raw) {
+  async submitAnswer(raw) {
+    this.chatHistory.push({ role: "user", text: this.echo(raw) });
     if (this.phase === Phase.SOLVED) return this.turn(["You already finished this one! 🎉"]);
     if (this.phase === Phase.MASTERY) return this.gradeMastery(raw);
     if (this.phase === Phase.CHOOSING) this.phase = Phase.DIRECT;
     if (this.phase === Phase.GUIDANCE) {
-      if (gradeItem(this.problem, raw).isCorrect) return this.gradeBigAnswer(raw);
+      if (gradeItem(this.problem, raw).isCorrect) return await this.gradeBigAnswer(raw);
       this.lastResult = "hint";
       return this.turn(["Good thinking ahead! Let's finish the small parts first — they'll help you check it.", this.plan.steps[this.stepIndex].question]);
     }
-    return this.gradeBigAnswer(raw);
+    return await this.gradeBigAnswer(raw);
   }
 
   /** Something the student typed in the chat: an answer to a guidance step, a question, or "I don't know". */
-  handleInput(text) {
+  async handleInput(text) {
     text = text.trim();
     if (!text) return this.turn([]);
+    this.chatHistory.push({ role: "user", text });
     if (this.phase === Phase.SOLVED) return this.turn(["You already finished this one! 🎉 Press **Next problem** when you're ready."]);
 
     if (this.phase === Phase.MASTERY) {
@@ -111,25 +120,25 @@ export class Tutor {
       return this.gradeMastery(text);
     }
     if (this.phase === Phase.CHOOSING) {
-      if (GUIDE_WORDS.test(text) && !this.looksLikeFinalAnswer(text)) return this.enterGuidance(["🧭 Sure — let's work through it together!"]);
-      if (this.isQuestion(text)) return this.answerQuestion(text, "When you're ready, click **Try it now** or **Guide me**.", true);
+      if (GUIDE_WORDS.test(text) && !this.looksLikeFinalAnswer(text)) return await this.enterGuidance(["🧭 Sure — let's work through it together!"]);
+      if (this.isQuestion(text)) return await this.answerQuestion(text, "When you're ready, click **Try it now** or **Guide me**.", true);
       this.phase = Phase.DIRECT;
-      return this.gradeBigAnswer(text);
+      return await this.gradeBigAnswer(text);
     }
     if (this.phase === Phase.DIRECT || this.phase === Phase.FINAL) {
-      if (this.isQuestion(text) && !this.looksLikeFinalAnswer(text)) return this.answerQuestion(text, this.pendingPrompt());
-      return this.gradeBigAnswer(text);
+      if (this.isQuestion(text) && !this.looksLikeFinalAnswer(text)) return await this.answerQuestion(text, this.pendingPrompt());
+      return await this.gradeBigAnswer(text);
     }
     // guidance
     const step = this.plan.steps[this.stepIndex];
-    if (IDK.test(text)) return this.stepMiss(step, true);
-    if (this.isQuestion(text) && !looksLikeStepAnswer(step, text)) return this.answerQuestion(text, step.question);
+    if (IDK.test(text)) return await this.stepMiss(step, text, true);
+    if (this.isQuestion(text) && !looksLikeStepAnswer(step, text)) return await this.answerQuestion(text, step.question);
     if (checkStepAnswer(step, text)) return this.stepHit(step);
     if (!looksLikeStepAnswer(step, text) && this.looksLikeFinalAnswer(text)) {
-      if (gradeItem(this.problem, text).isCorrect) return this.gradeBigAnswer(text);
+      if (gradeItem(this.problem, text).isCorrect) return await this.gradeBigAnswer(text);
       return this.turn(["Good thinking ahead! Let's finish the small parts first so we can check it.", step.question]);
     }
-    return this.stepMiss(step);
+    return await this.stepMiss(step, text);
   }
 
   /** What the student's answer-box submission looks like in the chat. */
@@ -141,6 +150,7 @@ export class Tutor {
   turn(messages, buttons = false) {
     const result = this.lastResult;
     this.lastResult = null;
+    for (const text of messages) this.chatHistory.push({ role: "model", text });
     const step = this.phase === Phase.GUIDANCE ? this.plan.steps[this.stepIndex] : null;
     return {
       messages, showChoiceButtons: buttons, phase: this.phase,
@@ -159,7 +169,7 @@ export class Tutor {
     return `💬 Remember: if anything is confusing, you can ask me a question anytime — like ${this.plan.helpExamples}`;
   }
 
-  enterGuidance(lead) {
+  async enterGuidance(lead) {
     this.usedGuidance = true;
     this.guidanceRounds += 1;
     this.stepIndex = 0;
@@ -167,7 +177,7 @@ export class Tutor {
     const msgs = [...lead];
     if (!this.plan.steps.length) {
       this.phase = Phase.FINAL;
-      msgs.push(this.plan.intro, this.reminder(), "Look at the picture and find the numbers from the question in it.", this.plan.finalQuestion);
+      msgs.push(this.plan.intro, this.reminder(), await this.bigProblemHint(), this.plan.finalQuestion);
       return this.turn(msgs);
     }
     this.phase = Phase.GUIDANCE;
@@ -193,13 +203,13 @@ export class Tutor {
     return this.advanceStep(msgs);
   }
 
-  stepMiss(step, idk = false) {
+  async stepMiss(step, studentText, idk = false) {
     this.stepMisses += 1;
     if (this.stepMisses >= CONFIG.MAX_HINTS_PER_STEP) {
       return this.advanceStep(["No worries — let's figure this part out together.", step.reveal]);
     }
     const lead = idk ? "That's okay — let's think about it." : pick(ENCOURAGE);
-    return this.turn([`${lead} ${step.hint}`, step.question]);
+    return this.turn([`${lead} ${await this.stepHint(step, studentText)}`, step.question]);
   }
 
   explanation() {
@@ -207,7 +217,7 @@ export class Tutor {
     return e ? [`📘 ${e}`] : [];
   }
 
-  gradeBigAnswer(raw) {
+  async gradeBigAnswer(raw) {
     const grade = gradeItem(this.problem, raw);
     if (grade.errorPattern === "format_hint") {
       this.lastResult = "hint";
@@ -232,7 +242,7 @@ export class Tutor {
     const lead = [this.phase === Phase.DIRECT ? "Not quite — and that's totally okay! Mistakes help our brains grow. 🌱"
       : "Hmm, not quite yet. You're getting closer! 💪"];
     if (grade.feedback) lead.push(grade.feedback);
-    return this.enterGuidance(lead);
+    return await this.enterGuidance(lead);
   }
 
   gradeMastery(raw) {
@@ -260,8 +270,47 @@ export class Tutor {
       "No worries! Let's practice a few more with pictures, then you'll get another Mastery Check. 🌱"]);
   }
 
-  answerQuestion(question, reprompt, buttons = false) {
-    return this.turn([`💡 ${glossaryAnswer(question)}`, reprompt], buttons);
+  // ------------------------------------------------------------------ Gemini-backed helpers (built-in fallbacks)
+  contextBlock() {
+    const stepQ = this.phase === Phase.GUIDANCE && this.plan.steps.length ? this.plan.steps[this.stepIndex].question : "(none)";
+    return `[PROBLEM] ${this.problem.prompt}\n[PICTURE] ${graphicPhrase(this.problem)}\n[CURRENT SUB-QUESTION] ${stepQ}`;
+  }
+
+  /** Numbers and amounts Gemini must not say: the answer to the current guidance step. */
+  forbidden() {
+    if (this.phase !== Phase.GUIDANCE || !this.plan.steps.length) return { numbers: [], strings: [] };
+    const step = this.plan.steps[this.stepIndex];
+    if (step.kind === "money" && step.value != null) {
+      const v = step.value;
+      const strings = [fmtMoney(v), `${v}¢`, `${v} cents`];
+      if (v % 100 === 0) strings.push(`$${v / 100}`, `${v / 100} dollars`);
+      return { numbers: [], strings };
+    }
+    return { numbers: step.value != null ? [step.value] : [], strings: [] };
+  }
+
+  /** Gemini's reply to this prompt after the guardrails, or the built-in fallback. */
+  async llmSay(prompt, fallback, { stepRules = true } = {}) {
+    if (!this.llm) return fallback;
+    const raw = await this.llm.ask(this.chatHistory.slice(-12), prompt);
+    if (!raw) return fallback;
+    const rules = stepRules ? this.forbidden() : { numbers: [], strings: [] };
+    return verifyTutorOutput(raw, this.problem, { ...rules, fallback });
+  }
+
+  async answerQuestion(question, reprompt, buttons = false) {
+    const text = await this.llmSay(`${this.contextBlock()}\n\nThe student asked: "${question}"\nAnswer their question simply in 1-3 sentences. Do not give away any answer.`,
+      glossaryAnswer(question));
+    return this.turn([`💡 ${text}`, reprompt], buttons);
+  }
+
+  async stepHint(step, studentText) {
+    return this.llmSay(`${this.contextBlock()}\n[CONCEPT] ${step.concept}\nThe student answered the sub-question with: "${studentText}" (that is not right).\nGive ONE short, friendly hint that helps them find it themselves. Do not reveal the number.`,
+      step.hint);
+  }
+
+  async bigProblemHint() {
+    return this.llmSay(`${this.contextBlock()}\nGive one short Socratic hint for the whole problem without the answer.`, SAFE_FALLBACK, { stepRules: false });
   }
 
   // ------------------------------------------------------------------ input classification
