@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beep's Snow Day · iCode VEX 123 Winter Camp</title>
+<meta name="description" content="Tap arrow buttons to program Beep the robot across a snowy grid. A free 2-minute coding puzzle for PreK to 2nd grade from iCode's VEX 123 Winter Camp. No login.">
+<meta property="og:title" content="Can your little one code a robot? 🤖❄️">
+<meta property="og:description" content="Tap Forward, Turn Left and Turn Right to get Beep to the presents. A free coding puzzle for ages 4–7, play it together. No login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/vex123-camp/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/vex123-camp/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2a5d9f">
+<style>
+  :root {
+    --ink: #17304f;
+    --muted: #5b6f88;
+    --accent: #ff5a5f;
+    --gold: #ffc23d;
+    --fwd: #2f80ed;
+    --left: #27ae60;
+    --right: #9b51e0;
+    font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#2a5d9f, #5d93d6 50%, #eaf4ff); color: var(--ink); min-height: 100vh; }
+  main { max-width: 560px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
+  header { color: #fff; text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #cfe3ff; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 8vw, 2.5rem); line-height: 1.05; }
+  .lead { margin: 0; color: #eef5ff; }
+  .stage { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); background: #f4faff; }
+  canvas { display: block; width: 100%; height: auto; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.94); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .95rem; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .card { background: #fff; border-radius: 18px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.25rem; }
+  .card p { margin: 0; }
+  .sayrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
+  .say { font-size: 1.1rem; min-height: 2.6em; }
+  .label { font-weight: 700; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .key { min-height: 78px; border-radius: 18px; border: none; color: #fff; font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer;
+         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 5px 0 rgba(0,0,0,.22);
+         -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .key:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.22); }
+  .key .ic { font-size: 2rem; line-height: 1; }
+  .key.fwd { background: var(--fwd); } .key.left { background: var(--left); } .key.right { background: var(--right); }
+  .key.glow { outline: 5px solid var(--gold); outline-offset: 2px; animation: pulse .8s ease-in-out infinite alternate; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+  .key:disabled { opacity: .45; cursor: default; }
+  .program { min-height: 62px; border: 3px dashed #c4d6ee; border-radius: 14px; padding: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #f4f9ff; }
+  .program .empty { color: var(--muted); font-size: .95rem; }
+  .tile { width: 44px; height: 44px; border-radius: 10px; color: #fff; font-size: 1.5rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: none; padding: 0; }
+  .tile.F { background: var(--fwd); } .tile.L { background: var(--left); } .tile.R { background: var(--right); }
+  .tile.running { outline: 4px solid var(--gold); outline-offset: 1px; }
+  .tile.bad { outline: 4px solid var(--accent); outline-offset: 1px; }
+  button.ui, a.btn {
+    min-height: 52px; border-radius: 14px; border: 3px solid #d3deee; background: #f3f7fd; color: var(--ink);
+    font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 8px 10px; text-align: center;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  button.ui:disabled { opacity: .45; cursor: default; }
+  button.small { min-height: 44px; padding: 6px 10px; }
+  .go, a.btn.cta { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; font-size: 1.2rem !important; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 8px; }
+  .tip { background: #eef6ff; border-radius: 12px; padding: 8px 10px; font-size: .92rem; color: #33506f; }
+  .final { text-align: center; border: 4px solid var(--gold); }
+  .bigstars { font-size: 2.2rem; color: var(--gold); letter-spacing: .1em; margin: 0; }
+  .camp { background: #fff8e6; border: 2px dashed #f0b429; }
+  .camp ul { margin: 0; padding-left: 1.2em; }
+  .camp li { margin: 2px 0; }
+  footer { color: #2f4a6b; font-size: .85rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow" id="brand">iCode VEX 123 Winter Camp</p>
+    <h1>Beep's Snow Day</h1>
+    <p class="lead">Tap the arrows to tell Beep the robot where to go. Then press Go and watch!</p>
+  </header>
+
+  <section class="stage" aria-label="Snowy grid">
+    <canvas id="scene" width="560" height="560" role="img" aria-label="Beep the robot on a snowy 4 by 4 grid"></canvas>
+    <div class="hud"><span class="pill" id="levelName">Puzzle 1 of 3</span><span class="pill" id="stars">⭐ 0/9</span></div>
+  </section>
+
+  <section class="card" id="play" aria-label="Robot controls">
+    <div class="sayrow">
+      <p class="say" id="say" aria-live="polite"></p>
+      <button type="button" class="ui small" id="speak" aria-label="Read it out loud">🔊</button>
+    </div>
+    <div class="pad" id="pad">
+      <button type="button" class="key left" data-cmd="L"><span class="ic">↶</span>Turn left</button>
+      <button type="button" class="key fwd" data-cmd="F"><span class="ic">⬆</span>Forward</button>
+      <button type="button" class="key right" data-cmd="R"><span class="ic">↷</span>Turn right</button>
+    </div>
+    <span class="label">Beep's plan</span>
+    <div class="program" id="program" aria-label="Beep's plan" aria-live="polite"></div>
+    <div class="row3">
+      <button type="button" class="ui" id="undo">↩ Undo</button>
+      <button type="button" class="ui" id="hint">💡 Hint</button>
+      <button type="button" class="ui go" id="run">▶ Go!</button>
+    </div>
+    <div class="row" id="after" hidden>
+      <button type="button" class="ui" id="retry">Try fewer steps</button>
+      <button type="button" class="ui go" id="next">Next puzzle ➜</button>
+    </div>
+    <p class="tip">👪 Grown-up tip: have your child point and say each step out loud ("forward, forward, turn!") before tapping. That's how coders plan.</p>
+  </section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>🎉 Beep made it home for winter break!</h2>
+    <p class="bigstars" id="finalStars"></p>
+    <p id="finalText"></p>
+    <p>At VEX 123 Winter Camp, kids program a real robot just like Beep: by pressing buttons, laying out coding cards and drawing paths on a giant mat. No reading needed.</p>
+    <a class="btn cta" id="cta1" href="#" target="_top">Join VEX 123 Winter Camp 🤖</a>
+    <div class="row">
+      <button type="button" class="ui" id="share">Send to a friend</button>
+      <button type="button" class="ui" id="again">Play again</button>
+    </div>
+  </section>
+
+  <section class="card camp" id="campInfo">
+    <h2>🤖 iCode VEX 123 Winter Camp</h2>
+    <p id="campBlurb"></p>
+    <ul id="campList"></ul>
+    <a class="btn cta" id="cta2" href="#" target="_top">Save my spot</a>
+  </section>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX and VEX 123 are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script>
+// ================== EDIT THESE FOR YOUR CAMP ==================
+const CAMP = {
+  brand: "iCode VEX 123 Winter Camp",
+  signupUrl: "https://icodeschool.com/mckinney104/camps/",
+  blurb: "Little coders meet their first robot: they push buttons, lay out coding cards and send it on missions across a giant mat.",
+  details: [
+    "📅 Winter break camps · Dec 29 – Jan 4",
+    "🧒 PreK – 2nd grade",
+    "🤖 VEX 123 robots, coding cards and early math",
+    "💲 $129 per day · Full day",
+    "📍 iCode McKinney · 4041 S Custer Rd, STE 2130",
+    "📞 (469) 712-7500",
+  ],
+};
+// ==============================================================
+
+// Grid is 4 x 4. Directions: 0 up, 1 right, 2 down, 3 left. Goals: gift, cocoa, snowman.
+const LEVELS = [
+  { name: "The Gift", start: [0, 1, 1], goal: [3, 1], goalKind: "gift", trees: [],
+    intro: "Puzzle 1: Beep wants the present 🎁! Tap Forward until Beep can reach it, then press Go." },
+  { name: "Around the Corner", start: [0, 3, 0], goal: [2, 1], goalKind: "cocoa", trees: [[1, 3], [1, 2]],
+    intro: "Puzzle 2: Beep is cold. Get Beep to the hot cocoa ☕! You'll need to turn." },
+  { name: "Snowman Friend", start: [0, 3, 1], goal: [3, 2], goalKind: "snowman", trees: [[2, 3], [2, 1], [1, 1]],
+    intro: "Puzzle 3: Say hi to the snowman ⛄! Watch out for the trees." },
+];
+const N = 4, MAX = 10;
+const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const ICON = { F: "⬆", L: "↶", R: "↷" };
+const WORD = { F: "Forward", L: "Turn left", R: "Turn right" };
+
+const $ = (id) => document.getElementById(id);
+const canvas = $("scene"), ctx = canvas.getContext("2d");
+const W = canvas.width, PAD = 30, CELL = (W - PAD * 2) / N;
+
+let level = 0, program = [], busy = false, stars = [0, 0, 0];
+let bot = { x: 0, y: 0, a: 0, wobble: 0, happy: 0 }, anim = null, runIdx = -1, badIdx = -1, party = [];
+
+// ---------- Camp info ----------
+$("brand").textContent = CAMP.brand;
+$("campBlurb").textContent = CAMP.blurb;
+for (const d of CAMP.details) { const li = document.createElement("li"); li.textContent = d; $("campList").append(li); }
+for (const id of ["cta1", "cta2"]) $(id).href = CAMP.signupUrl;
+
+// ---------- Drawing ----------
+const cx = (c) => PAD + (c + 0.5) * CELL;
+const cy = (r) => PAD + (r + 0.5) * CELL;
+const flakes = Array.from({ length: 40 }, (_, i) => [(i * 137) % W, (i * 89) % W, 1.5 + (i % 3)]);
+
+function drawTree(c, r) {
+  const x = cx(c), y = cy(r), s = CELL / 120;
+  ctx.fillStyle = "#7a4b2a"; ctx.fillRect(x - 6 * s, y + 26 * s, 12 * s, 18 * s);
+  for (const [w, top, bot] of [[44, -8, 30], [36, -26, 8], [26, -44, -14]]) {
+    ctx.fillStyle = "#1f8a5b"; ctx.beginPath(); ctx.moveTo(x, y + top * s - 14 * s); ctx.lineTo(x + w * s, y + bot * s); ctx.lineTo(x - w * s, y + bot * s); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(x, y + top * s - 14 * s); ctx.lineTo(x + w * 0.35 * s, y + (top - 2) * s); ctx.lineTo(x - w * 0.35 * s, y + (top - 2) * s); ctx.closePath(); ctx.fill();
+  }
+}
+
+function drawGoal(kind, c, r, t) {
+  const x = cx(c), y = cy(r) + Math.sin(t * 3) * 3, s = CELL / 120;
+  ctx.fillStyle = "rgba(255,194,61,.35)"; ctx.beginPath(); ctx.arc(x, cy(r), 46 * s + Math.sin(t * 4) * 3, 0, 7); ctx.fill();
+  if (kind === "gift") {
+    ctx.fillStyle = "#ff5a5f"; ctx.beginPath(); ctx.roundRect(x - 28 * s, y - 18 * s, 56 * s, 44 * s, 6 * s); ctx.fill();
+    ctx.fillStyle = "#e0393f"; ctx.fillRect(x - 32 * s, y - 28 * s, 64 * s, 14 * s);
+    ctx.fillStyle = "#ffd84d"; ctx.fillRect(x - 6 * s, y - 28 * s, 12 * s, 54 * s);
+    ctx.beginPath(); ctx.ellipse(x - 12 * s, y - 34 * s, 12 * s, 7 * s, -0.5, 0, 7); ctx.ellipse(x + 12 * s, y - 34 * s, 12 * s, 7 * s, 0.5, 0, 7); ctx.fill();
+  } else if (kind === "cocoa") {
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(x - 24 * s, y - 20 * s, 48 * s, 46 * s, 8 * s); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 7 * s; ctx.beginPath(); ctx.arc(x + 26 * s, y + 2 * s, 11 * s, -1.4, 1.4); ctx.stroke();
+    ctx.fillStyle = "#e74c3c"; ctx.fillRect(x - 24 * s, y - 2 * s, 48 * s, 9 * s);
+    ctx.fillStyle = "#7b4a2b"; ctx.beginPath(); ctx.ellipse(x, y - 20 * s, 22 * s, 6 * s, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 3 * s;
+    for (const dx of [-8, 6]) { ctx.beginPath(); ctx.moveTo(x + dx * s, y - 30 * s); ctx.bezierCurveTo(x + (dx - 8) * s, y - 40 * s, x + (dx + 8) * s, y - 46 * s, x + dx * s, y - 56 * s); ctx.stroke(); }
+  } else {
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#c9dbef"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y + 14 * s, 26 * s, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y - 24 * s, 18 * s, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#17304f"; ctx.beginPath(); ctx.arc(x - 6 * s, y - 28 * s, 2.6 * s, 0, 7); ctx.arc(x + 6 * s, y - 28 * s, 2.6 * s, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ff8c1a"; ctx.beginPath(); ctx.moveTo(x, y - 23 * s); ctx.lineTo(x + 16 * s, y - 20 * s); ctx.lineTo(x, y - 18 * s); ctx.fill();
+    ctx.fillStyle = "#2f80ed"; ctx.fillRect(x - 18 * s, y - 10 * s, 36 * s, 7 * s);
+    ctx.fillStyle = "#17304f"; ctx.fillRect(x - 14 * s, y - 52 * s, 28 * s, 10 * s); ctx.fillRect(x - 20 * s, y - 44 * s, 40 * s, 4 * s);
+  }
+}
+
+function drawBot(t) {
+  const s = CELL / 120;
+  const x = PAD + (bot.x + 0.5) * CELL, y = PAD + (bot.y + 0.5) * CELL - Math.abs(Math.sin(bot.happy * 12)) * 14 * (bot.happy > 0 ? 1 : 0);
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = "rgba(0,0,0,.15)"; ctx.beginPath(); ctx.ellipse(4 * s, 8 * s, 40 * s, 36 * s, 0, 0, 7); ctx.fill();
+  ctx.rotate(bot.a * Math.PI / 2 + Math.sin(bot.wobble * 40) * 0.18 * Math.min(1, bot.wobble * 4));
+  // body: a chunky rounded cube seen from above, front faces "up" before rotation
+  ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#17304f"; ctx.lineWidth = 4 * s;
+  ctx.beginPath(); ctx.roundRect(-36 * s, -36 * s, 72 * s, 72 * s, 18 * s); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#ffcc33"; ctx.beginPath(); ctx.roundRect(-26 * s, -26 * s, 52 * s, 52 * s, 12 * s); ctx.fill();
+  // direction arrow on top
+  ctx.fillStyle = "#ff8c1a"; ctx.beginPath(); ctx.moveTo(0, -20 * s); ctx.lineTo(14 * s, 0); ctx.lineTo(5 * s, 0); ctx.lineTo(5 * s, 16 * s); ctx.lineTo(-5 * s, 16 * s); ctx.lineTo(-5 * s, 0); ctx.lineTo(-14 * s, 0); ctx.closePath(); ctx.fill();
+  // eyes on the front edge
+  const blink = (Math.floor(t * 10) % 40 === 0) ? 1 : 4;
+  ctx.fillStyle = "#17304f";
+  ctx.beginPath(); ctx.ellipse(-14 * s, -31 * s, 5 * s, blink * s, 0, 0, 7); ctx.ellipse(14 * s, -31 * s, 5 * s, blink * s, 0, 0, 7); ctx.fill();
+  // wheels
+  ctx.fillStyle = "#17304f"; ctx.fillRect(-42 * s, -18 * s, 6 * s, 36 * s); ctx.fillRect(36 * s, -18 * s, 6 * s, 36 * s);
+  ctx.restore();
+}
+
+function draw(t) {
+  const L = LEVELS[level];
+  const g = ctx.createLinearGradient(0, 0, 0, W); g.addColorStop(0, "#e9f4ff"); g.addColorStop(1, "#cfe5fb");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, W);
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    ctx.fillStyle = (r + c) % 2 ? "#ffffff" : "#eef6ff";
+    ctx.strokeStyle = "#b9d0ea"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(PAD + c * CELL + 4, PAD + r * CELL + 4, CELL - 8, CELL - 8, 14); ctx.fill(); ctx.stroke();
+  }
+  // path preview of the current plan
+  if (!busy && program.length) {
+    const pts = trace(program).pts;
+    ctx.strokeStyle = "rgba(47,128,237,.35)"; ctx.lineWidth = 10; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.setLineDash([2, 16]);
+    ctx.beginPath(); pts.forEach(([c, r], i) => (i ? ctx.lineTo(cx(c), cy(r)) : ctx.moveTo(cx(c), cy(r)))); ctx.stroke(); ctx.setLineDash([]);
+  }
+  for (const [c, r] of L.trees) drawTree(c, r);
+  drawGoal(L.goalKind, L.goal[0], L.goal[1], t);
+  drawBot(t);
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  for (const f of flakes) { const y = (f[1] + t * 20 * f[2]) % W, x = f[0] + Math.sin(t + f[1]) * 6; ctx.beginPath(); ctx.arc(x, y, f[2], 0, 7); ctx.fill(); }
+  for (const p of party) { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 8, 8); }
+}
+
+function loop(now) {
+  if (anim) anim(now);
+  for (const p of party) { p.x += p.vx; p.y += p.vy; p.vy += 0.25; }
+  party = party.filter((p) => p.y < W + 20);
+  draw(now / 1000);
+  requestAnimationFrame(loop);
+}
+
+// ---------- Logic ----------
+const isTree = (c, r) => LEVELS[level].trees.some(([a, b]) => a === c && b === r);
+function trace(prog) {
+  const [sc, sr, sd] = LEVELS[level].start;
+  let c = sc, r = sr, d = sd;
+  const pts = [[c, r]], steps = [];
+  for (let i = 0; i < prog.length; i++) {
+    const cmd = prog[i];
+    if (cmd === "L") d = (d + 3) % 4;
+    else if (cmd === "R") d = (d + 1) % 4;
+    else {
+      const nc = c + DIRS[d][0], nr = r + DIRS[d][1];
+      if (nc < 0 || nr < 0 || nc >= N || nr >= N) { steps.push({ i, cmd, c, r, d, fail: "edge" }); return { pts, steps, fail: "edge", at: i }; }
+      if (isTree(nc, nr)) { steps.push({ i, cmd, c, r, d, fail: "tree" }); return { pts, steps, fail: "tree", at: i }; }
+      c = nc; r = nr; pts.push([c, r]);
+    }
+    steps.push({ i, cmd, c, r, d });
+  }
+  const [gc, gr] = LEVELS[level].goal;
+  return { pts, steps, win: c === gc && r === gr };
+}
+function shortest() { // breadth-first search over (col, row, dir)
+  const L = LEVELS[level], key = (c, r, d) => `${c},${r},${d}`;
+  const q = [[...L.start, []]], seen = new Set([key(...L.start)]);
+  while (q.length) {
+    const [c, r, d, path] = q.shift();
+    if (c === L.goal[0] && r === L.goal[1]) return path;
+    for (const cmd of ["F", "L", "R"]) {
+      let nc = c, nr = r, nd = d;
+      if (cmd === "L") nd = (d + 3) % 4; else if (cmd === "R") nd = (d + 1) % 4;
+      else { nc += DIRS[d][0]; nr += DIRS[d][1]; if (nc < 0 || nr < 0 || nc >= N || nr >= N || isTree(nc, nr)) continue; }
+      const k = key(nc, nr, nd); if (seen.has(k)) continue; seen.add(k); q.push([nc, nr, nd, [...path, cmd]]);
+    }
+  }
+  return [];
+}
+const best = () => shortest().length;
+
+// ---------- Plan editor ----------
+function renderProgram() {
+  const p = $("program"); p.textContent = "";
+  if (!program.length) { const s = document.createElement("span"); s.className = "empty"; s.textContent = "Tap the big buttons to add steps"; p.append(s); }
+  program.forEach((cmd, i) => {
+    const b = document.createElement("span"); b.className = `tile ${cmd}`; b.textContent = ICON[cmd];
+    if (i === runIdx) b.classList.add("running");
+    if (i === badIdx) b.classList.add("bad");
+    b.setAttribute("role", "img"); b.setAttribute("aria-label", `Step ${i + 1}: ${WORD[cmd]}`);
+    p.append(b);
+  });
+  $("run").disabled = busy || !program.length;
+  $("undo").disabled = busy || !program.length;
+  $("hint").disabled = busy;
+  document.querySelectorAll("#pad .key").forEach((k) => { k.disabled = busy; k.classList.remove("glow"); });
+}
+function add(cmd) {
+  if (busy) return;
+  if (program.length >= MAX) { say(`That's ${MAX} steps, the most Beep can remember. Press Go!`); return; }
+  badIdx = -1; program.push(cmd); renderProgram();
+  // Little "beep" so pre-readers get feedback on every tap.
+  tone(cmd === "F" ? 660 : cmd === "L" ? 520 : 780, 0.08);
+}
+document.querySelectorAll("#pad .key").forEach((k) => k.addEventListener("click", () => add(k.dataset.cmd)));
+$("undo").addEventListener("click", () => { if (!busy) { program.pop(); badIdx = -1; renderProgram(); } });
+$("hint").addEventListener("click", () => {
+  const sol = shortest();
+  const ok = program.every((c, i) => sol[i] === c);
+  if (!ok) { say("Hmm, that plan goes a different way. Tap Undo until the plan looks right, then ask again."); return; }
+  if (program.length >= sol.length) { say("Your plan looks great! Press Go ▶"); return; }
+  const nextCmd = sol[program.length];
+  renderProgram();
+  document.querySelector(`#pad .key[data-cmd="${nextCmd}"]`).classList.add("glow");
+  say(`Try ${WORD[nextCmd]} next. It's glowing!`);
+});
+
+// ---------- Sound and voice ----------
+let ac = null;
+function tone(freq, dur) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), gn = ac.createGain();
+    o.frequency.value = freq; o.type = "triangle"; gn.gain.value = 0.08;
+    o.connect(gn); gn.connect(ac.destination); o.start(); gn.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur); o.stop(ac.currentTime + dur + 0.02);
+  } catch (_) {}
+}
+function say(text) { $("say").textContent = text; }
+$("speak").addEventListener("click", () => {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance($("say").textContent.replace(/[^\p{L}\p{N}\s.,!?'’-]/gu, ""));
+  u.rate = 0.9; speechSynthesis.speak(u);
+});
+
+// ---------- Running ----------
+function resetBot() { const [c, r, d] = LEVELS[level].start; bot = { x: c, y: r, a: d, wobble: 0, happy: 0 }; }
+const ease = (p) => p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
+
+function run() {
+  if (busy || !program.length) return;
+  busy = true; badIdx = -1; $("after").hidden = true; resetBot();
+  const res = trace(program);
+  let k = 0;
+  const step = () => {
+    if (k >= res.steps.length) return finish(res);
+    const s = res.steps[k++];
+    runIdx = s.i; renderProgram();
+    const from = { x: bot.x, y: bot.y, a: bot.a }, start = performance.now();
+    let to;
+    if (s.fail) to = { x: from.x + DIRS[s.d][0] * 0.3, y: from.y + DIRS[s.d][1] * 0.3, a: from.a };
+    else if (s.cmd === "F") to = { x: s.c, y: s.r, a: from.a };
+    else to = { x: from.x, y: from.y, a: from.a + (s.cmd === "L" ? -1 : 1) };
+    tone(s.cmd === "F" ? 660 : s.cmd === "L" ? 520 : 780, 0.1);
+    anim = (now) => {
+      const p = Math.min(1, (now - start) / 520), e = ease(p);
+      bot.x = from.x + (to.x - from.x) * e; bot.y = from.y + (to.y - from.y) * e; bot.a = from.a + (to.a - from.a) * e;
+      if (p >= 1) {
+        anim = null;
+        if (s.fail) return bump(s, from);
+        setTimeout(step, 140);
+      }
+    };
+  };
+  step();
+}
+
+function bump(s, home) {
+  tone(180, 0.25);
+  badIdx = s.i; const start = performance.now();
+  anim = (now) => {
+    const p = Math.min(1, (now - start) / 700);
+    bot.wobble = p; bot.x = home.x + (bot.x - home.x) * 0.9; bot.y = home.y + (bot.y - home.y) * 0.9;
+    if (p >= 1) { anim = null; bot.wobble = 0; finish({ fail: s.fail, at: s.i }); }
+  };
+}
+
+function finish(res) {
+  busy = false; runIdx = -1;
+  if (res.win) {
+    const L = LEVELS[level], b = best();
+    const got = program.length <= b ? 3 : 2;
+    stars[level] = Math.max(stars[level], got);
+    celebrate();
+    say(got === 3
+      ? `⭐⭐⭐ Hooray! Beep got there in just ${program.length} steps. Super coding!`
+      : `⭐⭐ Beep made it! Can you do it in only ${b} steps?`);
+    $("run").hidden = true; $("undo").hidden = true; $("hint").hidden = true;
+    $("after").hidden = false; $("retry").hidden = got === 3;
+    $("next").textContent = level < LEVELS.length - 1 ? "Next puzzle ➜" : "Finish 🏁";
+    updateHud();
+  } else {
+    const msg = res.fail === "tree" ? `Bonk! Beep bumped into a tree 🌲 on step ${res.at + 1}. Tap Undo and try a turn.`
+      : res.fail === "edge" ? `Whoa! Step ${res.at + 1} drives Beep off the mat. Tap Undo and try a turn.`
+      : "Beep stopped before getting there. Add more steps, then press Go!";
+    say(msg);
+    setTimeout(() => { if (!busy) resetBot(); }, 900);
+  }
+  renderProgram();
+}
+
+function celebrate() {
+  const tx = cx(LEVELS[level].goal[0]), ty = cy(LEVELS[level].goal[1]);
+  const cols = ["#ff5a5f", "#ffc23d", "#2f80ed", "#27ae60", "#9b51e0"];
+  for (let i = 0; i < 60; i++) party.push({ x: tx, y: ty, vx: (Math.random() - 0.5) * 10, vy: -Math.random() * 9 - 3, c: cols[i % cols.length] });
+  const start = performance.now();
+  anim = (now) => { bot.happy = (now - start) / 1000; if (bot.happy > 0.8) { bot.happy = 0; anim = null; } };
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.15), i * 110));
+}
+
+function updateHud() {
+  $("levelName").textContent = `Puzzle ${level + 1} of ${LEVELS.length}`;
+  $("stars").textContent = `⭐ ${stars.reduce((a, b) => a + b, 0)}/${LEVELS.length * 3}`;
+}
+
+function startLevel(i) {
+  level = i; program = []; runIdx = -1; badIdx = -1; resetBot();
+  say(LEVELS[i].intro);
+  $("after").hidden = true; $("run").hidden = false; $("undo").hidden = false; $("hint").hidden = false;
+  updateHud(); renderProgram();
+}
+
+function showFinal() {
+  const total = stars.reduce((a, b) => a + b, 0), max = LEVELS.length * 3;
+  $("play").hidden = true; $("final").hidden = false;
+  $("finalStars").textContent = `⭐ ${total}/${max}`;
+  $("finalText").textContent = total === max ? "Perfect! Every puzzle in the fewest steps. You're a real robot coder." : "Great coding! Play again to try for every star.";
+  $("final").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+$("run").addEventListener("click", run);
+$("retry").addEventListener("click", () => { program = []; resetBot(); $("after").hidden = true; $("run").hidden = false; $("undo").hidden = false; $("hint").hidden = false; say(`Can you do it in ${best()} steps?`); renderProgram(); });
+$("next").addEventListener("click", () => (level < LEVELS.length - 1 ? startLevel(level + 1) : showFinal()));
+$("again").addEventListener("click", () => { stars = [0, 0, 0]; $("final").hidden = true; $("play").hidden = false; startLevel(0); window.scrollTo({ top: 0, behavior: "smooth" }); });
+$("share").addEventListener("click", async () => {
+  const total = stars.reduce((a, b) => a + b, 0);
+  const text = `We just coded a robot through the snow and got ${total}/9 stars! Try it with your kiddo 🤖❄️`;
+  const url = location.href.split("#")[0];
+  if (navigator.share) { try { await navigator.share({ title: "Beep's Snow Day", text, url }); } catch (_) {} }
+  else { try { await navigator.clipboard.writeText(`${text} ${url}`); $("share").textContent = "Link copied!"; } catch (_) {} }
+});
+
+startLevel(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
