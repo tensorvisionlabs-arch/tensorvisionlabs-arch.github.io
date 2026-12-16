@@ -182,7 +182,7 @@ function Practice({ topic, render, progressRef, onBack, gemini }) {
 export const SHORT_FORMAT = {
   multiple_choice: "Multiple choice", multiselect: "Multiselect", inline_choice: "Inline choice",
   number_entry: "Number entry", fraction_entry: "Fraction entry", equation: "Equation editor",
-  hot_spot: "Hot spot", drag_and_drop: "Drag and drop",
+  hot_spot: "Hot spot", drag_and_drop: "Drag and drop", match_grid: "Match table grid",
 };
 export const GRADES = [3, 4];
 

@@ -304,18 +304,146 @@ export function freshMoneyItem(fmt, level, rng = Math.random) {
   throw new Error(`Unknown format ${fmt}`);
 }
 
+
+// ------------------------------------------------------------------ 3.4H / 3.4J quick practice (multiplication & division)
+// Same guide shape as the January bank items (tools/build_january.py), so the tutor's "Guide me" works the same way.
+const gstep = (q, value, hint, reveal, focus) => ({ q, value, hint, reveal, praise: `Yes — **${value}**! ⭐`, kind: "int", focus });
+const thinkMult = (d, total, q) => gstep(`Think multiplication: **${d} × what = ${total}**?`, q,
+  `Count by ${d}s: ${d}, ${2 * d}, ${3 * d}, … until you reach ${total}.`, `${d} × ${q} = ${total}.`);
+const DIV_HELP = "\"What does divide mean?\" or \"What is a quotient?\"";
+const SHARE_RANGES = { 1: [[2, 4], [2, 5]], 2: [[3, 6], [3, 8]], 3: [[6, 9], [6, 10]] };
+const SHARERS = ["Maya", "Diego", "Ava", "Noah", "Priya", "Luis", "Emma", "Jamal"];
+
+function shareNumbers(level, rng) {
+  const [[g0, g1], [e0, e1]] = SHARE_RANGES[Math.max(1, Math.min(3, level))];
+  const groups = randint(rng, g0, g1), each = randint(rng, e0, e1);
+  return { groups, each, total: groups * each };
+}
+
+export function shareCookiesProblem(level, rng, fmt) {
+  const { groups, each, total } = shareNumbers(level, rng);
+  const meta = {
+    format: fmt, teks: "3.4H", topic: "Share the cookies", source: "generated", lesson_item: true,
+    div: { total, divisor: groups, quotient: each, kind: "share" },
+    explanation: `${total} ÷ ${groups} = ${each}, because ${groups} plates with ${each} cookies each make ${total}.`,
+  };
+  if (fmt === "drag_and_drop") {
+    Object.assign(meta, {
+      groups_task: { mode: "share", total, groups, noun: "cookies", emoji: "🍪", container: "plate" },
+      guide: {
+        intro: "Sharing is like dealing cards: one to each plate, again and again, until none are left.",
+        steps: [gstep("How many plates are you sharing onto?", groups, "Count the plates.", `There are ${groups} plates.`), thinkMult(groups, total, each)],
+        tie: `Let's put it together: ${total} ÷ ${groups} = **${each}**, so put **${each}** cookies on every plate.`,
+        final: "Now drag the cookies (or tap **Deal 1 to each**) and press **Submit answer**.", help: DIV_HELP,
+      },
+    });
+    return {
+      problem_id: `share_cookies_dd_${randint(rng, 1000, 99999)}`, difficulty: level, graphic_spec: { type: "none" },
+      prompt: `Share ${total} cookies equally on ${groups} plates. Drag them onto the plates.`,
+      correct_answer: `${each} cookies on each of the ${groups} plates`, metadata: meta,
+    };
+  }
+  Object.assign(meta, {
+    answer_number: each,
+    guide: {
+      intro: "Let's read the picture: the number of plates, then one plate.",
+      steps: [gstep("How many **plates** (groups) are there?", groups, "Count the circles.", `There are ${groups} plates.`, { groups: "all" }),
+        gstep("How many cookies are on **one** plate?", each, "Count the cookies in just one circle.", `Each plate has ${each}.`, { group: 0 })],
+      tie: `Let's put it together: ${total} ÷ ${groups} = **${each}**.`,
+      final: "Now type your answer in the box above and press **Submit answer**.", help: DIV_HELP,
+    },
+  });
+  return {
+    problem_id: `share_cookies_ne_${randint(rng, 1000, 99999)}`, difficulty: level,
+    graphic_spec: { type: "groups", total, groups, noun: "cookies", emoji: "🍪" },
+    prompt: `${total} cookies are shared equally on ${groups} plates. How many cookies are on each plate? Enter your answer in the box.`,
+    correct_answer: String(each), metadata: meta,
+  };
+}
+
+export function shareCookiesMastery(level, rng) {
+  const { groups, each, total } = shareNumbers(level, rng);
+  const name = choice(rng, SHARERS);
+  return {
+    problem_id: `mastery_share_${randint(rng, 1000, 9999)}`, difficulty: level, graphic_spec: { ...TEXT_ONLY },
+    prompt: `${name} bakes ${total} cookies and puts the same number on each of ${groups} plates. How many cookies are on each plate? Enter your answer in the box.`,
+    correct_answer: String(each),
+    metadata: { format: "number_entry", teks: "3.4H", answer_number: each, mastery: true, text_only: true,
+      explanation: `${total} ÷ ${groups} = ${each}, because ${groups} × ${each} = ${total}.` },
+  };
+}
+
+const FACT_RANGES = { 1: [2, 5], 2: [3, 7], 3: [6, 10] };
+
+export function factFamilyProblem(level, rng, fmt) {
+  const [lo, hi] = FACT_RANGES[Math.max(1, Math.min(3, level))];
+  const a = randint(rng, lo, hi);
+  let b = randint(rng, lo, hi);
+  if (b === a) b = a === hi ? a - 1 : a + 1;
+  const c = a * b;
+  const meta = { format: fmt, teks: "3.4J", topic: "Fact family match", source: "generated", lesson_item: true };
+  const letters = "ABCDE";
+  if (fmt === "multiselect") {
+    const right = shuffle(rng, [`${b} × ${a} = ${c}`, `${c} ÷ ${a} = ${b}`, `${c} ÷ ${b} = ${a}`]).slice(0, randint(rng, 2, 3));
+    const wrong = shuffle(rng, [`${a} + ${b} = ${a + b}`, `${c} ÷ ${a} = ${b + 1}`, `${a} ÷ ${c} = ${b}`, `${c} − ${a} = ${c - a}`]).slice(0, 5 - right.length);
+    const all = shuffle(rng, [...right.map((t) => [t, true]), ...wrong.map((t) => [t, false])]);
+    const options = all.map(([text], i) => ({ letter: letters[i], text }));
+    const correct = options.filter((_, i) => all[i][1]).map((o) => o.letter);
+    Object.assign(meta, {
+      options, correct,
+      explanation: `The family of ${a}, ${b} and ${c} is ${a} × ${b} = ${c}, ${b} × ${a} = ${c}, ${c} ÷ ${a} = ${b} and ${c} ÷ ${b} = ${a}.`,
+      guide: {
+        intro: `A fact family uses the **same three numbers**: ${a}, ${b} and ${c}.`,
+        steps: [gstep(`Which number is the **biggest** (the product) in ${a} × ${b} = ${c}?`, c, "Look after the = sign.", `The product is ${c}.`),
+          gstep(`Division facts start with the product. **${c} ÷ ${b} = ?**`, a, `Think ${b} × what = ${c}.`, `${c} ÷ ${b} = ${a}.`)],
+        tie: `Let's put it together: check EVERY choice. It must use only ${a}, ${b} and ${c}, start a division with ${c}, and be true.`,
+        final: "Now select ALL the matching equations above and press **Submit answer**.", help: "\"What is a fact family?\"",
+      },
+    });
+    return {
+      problem_id: `fact_family_ms_${randint(rng, 1000, 99999)}`, difficulty: level, graphic_spec: { type: "triangle", top: c, left: a, right: b },
+      prompt: `Select ALL the equations in the same fact family as ${a} × ${b} = ${c}.`, correct_answer: correct.join(", "), metadata: meta,
+    };
+  }
+  const opts = shuffle(rng, [[`${a} × ${b} = ${c}`, true], [`${c} − ${a} = ${c - a}`, false], [`${a} + ${b} = ${a + b}`, false], [`${c} × ${a} = ${c * a}`, false]]);
+  const options = opts.map(([text], i) => ({ letter: letters[i], text }));
+  const letter = letters[opts.findIndex(([, ok]) => ok)];
+  Object.assign(meta, {
+    options, correct: [letter], explanation: `${c} ÷ ${a} asks "${a} times what is ${c}?" The fact ${a} × ${b} = ${c} answers it.`,
+    guide: {
+      intro: `Division and multiplication are a family: **${c} ÷ ${a}** asks "${a} times what is ${c}?"`,
+      steps: [thinkMult(a, c, b)],
+      tie: `Let's put it together: the fact that helps is **${a} × ${b} = ${c}**. Skip choices that add, subtract, or multiply the wrong numbers.`,
+      final: "Now pick your answer above and press **Submit answer**.", help: "\"What is a fact family?\"",
+    },
+  });
+  return {
+    problem_id: `fact_family_mc_${randint(rng, 1000, 99999)}`, difficulty: level, graphic_spec: { type: "triangle", top: c, left: a, right: "?" },
+    prompt: `Which multiplication fact can help you find ${c} ÷ ${a}?`, correct_answer: `${letter}) ${a} × ${b} = ${c}`, metadata: meta,
+  };
+}
+
+export function factFamilyMastery(level, rng) {
+  const p = factFamilyProblem(level, rng, choice(rng, ["multiple_choice", "multiselect"]));
+  p.graphic_spec = { ...TEXT_ONLY };
+  delete p.metadata.guide;
+  Object.assign(p.metadata, { mastery: true, text_only: true, lesson_item: false });
+  return p;
+}
+
 // ------------------------------------------------------------------ topics
 const FORMAT_ROTATION = ["number_entry", "multiple_choice", "multiselect", "drag_and_drop"];
 const FRESH_GENERATORS = { "3.4C": freshMoneyItem };   // TEKS -> generator used once the bank runs out
 
 /** "grade3_2027_02_fractions" -> {key, title: "Fractions", when: "February 2027"}. */
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const UNIT_TITLES = { multiplication_division: "Multiplication & division" };
 export function unitOf(source) {
   const key = String(source || "").replace(/\.tsv$/, "");
   const m = /^grade\d+_(\d{4})_(\d{2})_(.+)$/.exec(key);
   if (!m) return { key, title: key, when: "" };
   const words = m[3].split("_").filter((w) => /^[a-z]+$/i.test(w));
-  const title = words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") || "Lesson";
+  const title = UNIT_TITLES[m[3]] || words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") || "Lesson";
   return { key, title, when: `${MONTHS[+m[2] - 1] || ""} ${m[1]}`.trim() };
 }
 
@@ -393,6 +521,17 @@ const TOPIC_LOOKS = {
   "3.3F": { emoji: "🟰", blurb: "Spot equivalent fractions with models and number lines." },
   "3.3H": { emoji: "⚖️", blurb: "Compare fractions with the same top or bottom number." },
 };
+// Lessons that share a TEKS code with another lesson are looked up by title first.
+const TITLE_LOOKS = {
+  "Sharing into equal groups": { emoji: "🧁", blurb: "See what division means: share things into equal groups, or make groups of a size." },
+  "Division word problems": { emoji: "🧺", blurb: "Eggs in cartons, players on teams: turn a story into a division." },
+  "Fact families": { emoji: "👨‍👩‍👧", blurb: "Three numbers, four facts. Use multiplication to solve division." },
+  "Division as a missing factor": { emoji: "❓", blurb: "Think multiplication: 6 × ? = 54 helps you find 54 ÷ 6." },
+  "Show it with a model": { emoji: "📊", blurb: "Pick or build the strip diagram, array or equation for a story." },
+  "One- and two-step × and ÷ problems": { emoji: "🚌", blurb: "STAAR-style word problems, including two-step ones." },
+  "Even or odd?": { emoji: "🧦", blurb: "Even numbers split into 2 equal groups with none left over." },
+  "Input-output tables": { emoji: "🤖", blurb: "Find the rule the number machine uses, then fill in the table." },
+};
 
 /** All topics, grade 3 first, in the same order as the Colab portal. bankItems: the items from bank.json. */
 export function makeTopics(bankItems = []) {
@@ -407,6 +546,16 @@ export function makeTopics(bankItems = []) {
       blurb: "Who ate more chocolate? Compare fractions with the same top or bottom number.",
       formats: ["multiple_choice", "inline_choice"], make: barCompareProblem, mastery: barCompareMastery,
     }),
+    new GeneratedTopic({
+      id: "share_the_cookies", title: "Share the cookies", teks: "3.4H", emoji: "🍪",
+      blurb: "Deal cookies onto plates until every plate has the same number. That's division!",
+      formats: ["drag_and_drop", "number_entry"], make: shareCookiesProblem, mastery: shareCookiesMastery,
+    }),
+    new GeneratedTopic({
+      id: "fact_family_match", title: "Fact family match", teks: "3.4J", emoji: "🔺",
+      blurb: "Tap every fact that uses the same three numbers. Use multiplication to solve division.",
+      formats: ["multiselect", "multiple_choice"], make: factFamilyProblem, mastery: factFamilyMastery,
+    }),
   ];
   const byTopic = new Map();
   for (const p of bankItems) {
@@ -416,7 +565,7 @@ export function makeTopics(bankItems = []) {
   }
   for (const [title, items] of byTopic) {
     const m = items[0].metadata;
-    const look = TOPIC_LOOKS[m.teks] || { emoji: "📚", blurb: "STAAR-style practice from the item bank." };
+    const look = TITLE_LOOKS[title] || TOPIC_LOOKS[m.teks] || { emoji: "📚", blurb: "STAAR-style practice from the item bank." };
     topics.push(new BankTopic({ title, teks: m.teks, items, grade: m.grade || 3, unit: unitOf(m.source), ...look }));
   }
   return topics;

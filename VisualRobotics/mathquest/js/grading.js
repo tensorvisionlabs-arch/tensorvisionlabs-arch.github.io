@@ -4,12 +4,13 @@
 //   number_entry "0.59" · multiple_choice "B" · multiselect "A,B,C" · drag_and_drop "wallet:25=1,1=3"
 //   fraction_entry "3/8" · hot_spot "slices:0,2,5" · inline_choice "inline:>"
 //   lesson items: "inline:fourths|smaller" · hot_spot "tick:3" / "pick:B" · drag_and_drop "labels:P=1/6,Q=3/6"
-//   equation "1/4 + 1/4 = 2/4"
+//   equation "1/4 + 1/4 = 2/4" or, for multiplication / division items, "16 ÷ 4 = f"
+//   equal groups (drag and drop) "groups:3,3,3|left:0" · match_grid "grid:Even|Odd|Odd|Even"
 
 import { parseMoney, totalCents, fmtMoney, describeCounts, denomName, sameCounts } from "./money.js";
 
 export const ITEM_FORMATS = new Set(["number_entry", "multiple_choice", "multiselect", "drag_and_drop",
-  "fraction_entry", "hot_spot", "inline_choice", "equation"]);
+  "fraction_entry", "hot_spot", "inline_choice", "equation", "match_grid"]);
 
 const NUMBER_WORDS = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
@@ -122,6 +123,56 @@ function simpleFrac(text) {
   return m && +m[2] ? { n: +m[1], d: +m[2] } : null;
 }
 
+/** "groups:3,3,2|left:1" -> {counts: [3,3,2], left: 1}; null if it isn't a groups answer. */
+export function decodeGroups(raw) {
+  const m = /^groups:([\d,]*)\|left:(\d+)$/.exec(String(raw).replace(/\s/g, ""));
+  if (!m) return null;
+  return { counts: m[1] ? m[1].split(",").map(Number) : [], left: +m[2] };
+}
+export const decodeGrid = (raw) => (String(raw).startsWith("grid:") ? String(raw).slice(5).split("|").map((x) => x.trim()) : null);
+
+/** "16 ÷ 4 = f", "c = 5 x 2", "4 × f = 16" -> {left: [...tokens], right: [...tokens]}; tokens are numbers, letters and ×/÷. */
+function mulDivSides(text, letter) {
+  const t = String(text).toLowerCase().replace(/\s+/g, "").replace(/[x*✕✖]/g, "×").replace(/[/:]/g, "÷");
+  const sides = t.split("=");
+  if (sides.length !== 2 || !sides[0] || !sides[1]) return null;
+  const parse = (side) => {
+    const m = /^([0-9]+|[a-z])(?:([×÷])([0-9]+|[a-z]))?$/.exec(side);
+    if (!m) return null;
+    const tok = (x) => (/^\d+$/.test(x) ? +x : x);
+    return m[2] ? { a: tok(m[1]), op: m[2], b: tok(m[3]) } : { v: tok(m[1]) };
+  };
+  const L = parse(sides[0]), R = parse(sides[1]);
+  if (!L || !R) return null;
+  const letters = [L.a, L.b, L.v, R.a, R.b, R.v].filter((x) => typeof x === "string");
+  if (letters.some((x) => x !== letter)) return { badLetter: letters.find((x) => x !== letter) };
+  const expr = L.op ? L : R.op ? R : null, single = L.op ? R : L;
+  if (!expr || (L.op && R.op)) return null;
+  return { expr, single };
+}
+
+function gradeMulDiv(m, raw) {
+  const e = m.eq, letter = e.unknown;
+  const parsed = mulDivSides(raw, letter);
+  const example = e.op === "×" ? "6 × 3 = c" : "18 ÷ 3 = f";
+  if (!parsed) return result(false, "format_hint", `Type a whole equation with × or ÷ and an = sign, like ${letter ? example : "3 × 6 = 18"}.`);
+  if (parsed.badLetter) return result(false, "format_hint", letter ? `Use the letter ${letter} for the unknown number.` : "Use numbers only: count the rows and the dots in each row.");
+  const { expr, single } = parsed;
+  const val = (x) => (x === letter ? e.result : x);
+  const a = val(expr.a), b = val(expr.b), c = val(single.v);
+  const isTrue = expr.op === "×" ? a * b === c : b !== 0 && a === b * c;
+  if (!isTrue) return result(false, "equation_false", "Check your equation: the two sides are not equal.");
+  const unknown = letter || e.result;
+  const okForms = e.op === "×"
+    ? [[e.a, "×", e.b, unknown], [e.b, "×", e.a, unknown]]
+    : [[e.a, "÷", e.b, unknown], [e.b, "×", unknown, e.a], [unknown, "×", e.b, e.a]];
+  const got = [expr.a, expr.op, expr.b, single.v];
+  const same = (f) => f.every((x, i) => x === got[i] || (letter && x === letter && got[i] === e.result));
+  if (okForms.some(same)) return result(true);
+  if (expr.op !== e.op && e.op === "×") return result(false, "equation_off", "This story joins equal groups together. That's multiplication (×).");
+  return result(false, "equation_off", "Your equation is true, but use the numbers from the question" + (letter ? ` and the letter ${letter} for the unknown.` : "."));
+}
+
 /** How the student's answer is echoed in the chat. */
 export function displayResponse(problem, raw) {
   const m = problem.metadata;
@@ -133,6 +184,16 @@ export function displayResponse(problem, raw) {
     return "My answer: " + Object.keys(got).sort().map((k) => `${k} = ${got[k]}`).join(", ");
   }
   if (fmt === "equation") return `My answer: ${raw}`;
+  if (raw.startsWith("groups:")) {
+    const g = decodeGroups(raw) || { counts: [], left: 0 };
+    const t = m.groups_task || {};
+    const name = t.mode === "group" ? "circles" : `${t.container || "group"}s`;
+    return `My groups: ${g.counts.length} ${name} with ${g.counts.join(", ")}${g.left ? ` (${g.left} left over)` : ""}.`;
+  }
+  if (raw.startsWith("grid:")) {
+    const picks = decodeGrid(raw);
+    return "My answer: " + m.grid.rows.map((r, i) => `${r} ${picks[i] || "?"}`).join(", ");
+  }
   if (fmt === "inline_choice" && (m.inline || {}).parts) {
     const picks = (raw.startsWith("inline:") ? raw.slice(7) : raw).split("|");
     const words = [];
@@ -234,6 +295,32 @@ export function gradeItem(problem, raw) {
     return result(ok, ok ? null : "multiselect_off", tip);
   }
 
+  if (fmt === "drag_and_drop" && m.groups_task) {
+    const t = m.groups_task, g = decodeGroups(raw);
+    if (!g || (!g.counts.some(Boolean) && !g.left)) return result(false, "format_hint", `Drag the ${t.noun} into the ${t.mode === "group" ? "circles" : `${t.container}s`} first.`);
+    if (g.left) return result(false, "format_hint", `Some ${t.noun} are still in the tray (${g.left} left). Use all ${t.total}!`);
+    if (t.mode === "share") {
+      const ok = g.counts.length === t.groups && g.counts.every((k) => k === g.counts[0]);
+      return result(ok, ok ? null : "groups_unequal", ok ? "" : `Not equal yet: the ${t.container}s have ${g.counts.join(", ")}. Move some so every ${t.container} has the same number.`);
+    }
+    const used = g.counts.filter(Boolean);
+    const bad = used.findIndex((k) => k !== t.size);
+    const ok = bad < 0;
+    return result(ok, ok ? null : "groups_unequal", ok ? "" : `Every circle needs exactly ${t.size}. Circle ${g.counts.indexOf(used[bad]) + 1} has ${used[bad]}.`);
+  }
+
+  if (fmt === "match_grid") {
+    const picks = decodeGrid(raw), want = m.grid.answer;
+    if (!picks || picks.length !== want.length || picks.some((p) => !m.grid.columns.includes(p))) return result(false, "format_hint", "Mark an answer in every row.");
+    const wrong = want.map((w, i) => (picks[i] === w ? -1 : i)).filter((i) => i >= 0);
+    const ok = !wrong.length;
+    return result(ok, ok ? null : "grid_off", ok ? "" : wrong.length === 1
+      ? `Check ${m.grid.rows[wrong[0]]} again: look only at its ones digit.`
+      : `${wrong.length} rows need another look. Look only at the ones digit of each number.`);
+  }
+
+  if (fmt === "equation" && m.eq) return gradeMulDiv(m, raw);
+
   if (fmt === "drag_and_drop" && !("answer_labels" in m)) {
     const counts = decodeWallet(raw) || {};
     if (!Object.keys(counts).length) return result(false, "format_hint", "Put some bills and coins in the wallet first.");
@@ -312,10 +399,17 @@ export function gradeItem(problem, raw) {
     const got = decodeLabels(raw) || {};
     const want = m.answer_labels;
     const gk = Object.keys(got).sort().join(","), wk = Object.keys(want).sort().join(",");
-    if (gk !== wk || !Object.values(got).every(Boolean)) return result(false, "format_hint", "Drag a fraction into every box first.");
-    const wrong = Object.keys(want).sort().filter((k) => got[k] !== want[k]);
+    const numberLine = problem.graphic_spec.type === "numberline";
+    if (gk !== wk || !Object.values(got).every(Boolean)) return result(false, "format_hint", `Drag a ${numberLine ? "fraction" : "number"} into every box first.`);
+    let wrong = Object.keys(want).sort().filter((k) => got[k] !== want[k]);
+    const [c1, c2] = m.commutative || [];
+    if (c1 && got[c1] === want[c2] && got[c2] === want[c1]) wrong = wrong.filter((k) => k !== c1 && k !== c2);   // 4 × 9 or 9 × 4
     const ok = !wrong.length;
-    const tip = ok ? "" : wrong.length === 1
+    const name = (k) => (m.box_names || {})[k] || `the ${k} box`;
+    const tip = ok ? "" : !numberLine
+      ? (wrong.length === 1 ? `Check ${name(wrong[0])} again.` : "Some boxes need a different number. Check each one.")
+        + (problem.graphic_spec.type === "iotable" ? " Use the same rule as the other rows." : "")
+      : wrong.length === 1
       ? `Check box ${wrong[0]}: count the equal parts from 0 to that box. Each part is 1/${specParts(problem)}.`
       : "Some boxes need a different fraction. Count the jumps from 0 to each box.";
     return result(ok, ok ? null : "labels_off", tip);

@@ -9,10 +9,12 @@ export const FORMAT_LABELS = {
   number_entry: "Number entry", multiple_choice: "Multiple choice",
   multiselect: "Multiselect · select ALL that apply", drag_and_drop: "Drag and drop",
   fraction_entry: "Number entry · fraction", hot_spot: "Hot spot · click the slices", inline_choice: "Inline choice",
-  equation: "Equation editor",
+  equation: "Equation editor", match_grid: "Match table grid",
 };
 const LESSON_PICTURES = {
   strip: ["strips", "noun"], numberline: ["parts", "points", "boxes", "bracket", "second"], models: ["models"], note: ["text"],
+  groups: ["total", "groups", "noun", "emoji"], array: ["rows", "cols"], triangle: ["top", "left", "right"],
+  tape: ["parts", "boxes"], eqboxes: ["op", "boxes"], iotable: ["rows", "boxes"],
 };
 
 /** The anywidget-style model the widget's render() expects: get / set / save_changes / on / off. */
@@ -57,10 +59,15 @@ export function itemPayload(problem) {
       parts: fmt === "multiselect" && !m.mastery ? pairs(parseCollection(o.text)) : [],
     }));
   }
-  if (fmt === "drag_and_drop" && m.label_tiles) {
+  if (fmt === "equation" && m.eq) data.eq = { keys: ["×", "÷", "="], letter: m.eq.unknown };
+  if (fmt === "match_grid") data.grid = { rows: [...m.grid.rows], columns: [...m.grid.columns] };
+  if (fmt === "drag_and_drop" && m.groups_task) {
+    data.groups = { ...m.groups_task };
+    data.format_label = "Drag and drop · equal groups";
+  } else if (fmt === "drag_and_drop" && m.label_tiles) {
     data.tiles = [...m.label_tiles];
     data.boxes = (spec.boxes || []).map((b) => b.label);
-    data.format_label = "Drag and drop · fractions";
+    data.format_label = spec.type === "numberline" ? "Drag and drop · fractions" : "Drag and drop · numbers";
   } else if (fmt === "drag_and_drop") data.tiles = [...m.tiles];
   return data;
 }
@@ -73,7 +80,13 @@ export function solutionPayload(problem) {
     case "multiselect": return { letters: [...m.correct] };
     case "number_entry": return "answer_number" in m ? { number: String(m.answer_number) } : { amount: fmtMoney(m.answer_cents) };
     case "equation": return { equation: m.answer_equation };
-    case "drag_and_drop": return m.answer_labels ? { labels: { ...m.answer_labels } } : { counts: pairs(m.answer_counts) };
+    case "drag_and_drop":
+      if (m.groups_task) {
+        const t = m.groups_task;
+        return { groups: t.mode === "share" ? Array(t.groups).fill(t.total / t.groups) : Array(t.total / t.size).fill(t.size) };
+      }
+      return m.answer_labels ? { labels: { ...m.answer_labels } } : { counts: pairs(m.answer_counts) };
+    case "match_grid": return { grid: [...m.grid.answer] };
     case "fraction_entry": return { fraction: m.answer_fraction };
     case "hot_spot":
       if ("target_tick" in m) return { tick: m.target_tick };
