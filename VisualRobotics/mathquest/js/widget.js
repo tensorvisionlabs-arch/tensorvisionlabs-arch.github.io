@@ -3,7 +3,7 @@
 // anywidget; here a small in-page model plays that part. item / solution payloads are a port of
 // visuallearning/math/ui/staar_widget.py.
 
-import { pairs, parseCollection, fmtMoney } from "./money.js?v=19fce88bed";
+import { pairs, parseCollection, fmtMoney } from "./money.js?v=e2eb5861c9";
 
 export const FORMAT_LABELS = {
   number_entry: "Number entry", multiple_choice: "Multiple choice",
@@ -15,29 +15,53 @@ export const FORMAT_LABELS = {
 const G6_LABELS = {
   hot_spot: "Hot spot · click the picture", drag_and_drop: "Drag and drop", match_grid: "Match table grid",
   equation: "Equation editor", graphing: "Graphing · click to plot", inline_choice: "Inline choice",
-  multiple_choice: "Multiple choice", multiselect: "Multiselect · select ALL that apply",
+  multiple_choice: "Multiple choice", multiselect: "Multiselect · select ALL that apply", number_entry: "Number entry",
 };
 const ENTRY_KEYS = {
   value: ["−", "/", "."], division: ["÷", "/"], factorization: ["×", "²", "³", "⁴", "⁵", "⁶"], pair: ["(", "−", ",", ")", "/", "."],
 };
+
+/** Keys, hint and placeholder for typed algebra (grade 9 items, graded by js/g9.js). */
+function algebraEntry(e) {
+  const vars = e.mode === "formula" ? [e.target, ...e.vars] : e.mode === "simplify" ? ["x", "y"] : [e.var];
+  const keys = {
+    simplify: [...vars, "^", "²", "³", "⁴", "⁵", "/", "(", ")"],
+    equation: [...vars, "=", "−", "(", ")"],
+    inequality: [...vars, "<", ">", "≤", "≥", "−"],
+    formula: [...vars, "=", "/", "(", ")", "−", "^", ...(/π/.test(e.want) ? ["π"] : [])],
+  }[e.mode];
+  const note = {
+    simplify: `Type the simplified expression. For exponents use ^ (x^10) or the ² ³ keys${e.positive ? "; use only positive exponents, like 6x^4/y^5" : ""}.`,
+    equation: `Type an equation using ${e.var}, like 45 + 30${e.var} = 150. Any equivalent equation counts.`,
+    inequality: `Type the solved inequality with ${e.var} first, like ${e.var} > −2. Use ≤ (or <=) and ≥ (or >=).`,
+    formula: `Start with ${e.target} = and type the rest. Any equivalent form counts.`,
+  }[e.mode];
+  const placeholder = { simplify: "e.g. 6x^4/y^5", equation: `e.g. 45 + 30${e.var} = 150`, inequality: `e.g. ${e.var} > −2`, formula: `${e.target} = …` }[e.mode];
+  return { kind: "algebra", mode: e.mode, keys, note, placeholder, money: false };
+}
 
 /** Grade 6 items (tools/build_grade6.py): the picture spec goes to the widget as it is. */
 function g6Payload(problem) {
   const m = problem.metadata, fmt = m.format, spec = problem.graphic_spec;
   const data = { format: fmt, format_label: G6_LABELS[fmt] || fmt, picture: null, g6: true };
   if (spec && spec.type && spec.type !== "none") data.picture = { ...spec, kind: spec.type, g6: true };
-  if (fmt === "multiple_choice" || fmt === "multiselect") data.options = m.options.map((o) => ({ letter: o.letter, text: o.text, parts: [] }));
+  if (fmt === "multiple_choice" || fmt === "multiselect") {
+    data.options = m.options.map((o) => ({ letter: o.letter, text: o.text, parts: [], ...(o.pic ? { pic: { ...o.pic, kind: o.pic.type, g6: true } } : {}) }));
+  }
   if (fmt === "inline_choice") data.inline = { ...m.inline };
   if (fmt === "match_grid") {
     data.grid = { rows: [...m.grid.rows], columns: [...m.grid.columns], multi: !!m.grid.multi };
     if (m.grid.multi) data.format_label = "Match table grid · select every set";
   }
   if (fmt === "hot_spot") {
-    data.picks = { multi: !!m.picks.multi, noun: m.picks.noun };
+    data.picks = { multi: !!m.picks.multi, noun: m.picks.noun, names: m.picks.names || null };
     data.format_label = `Hot spot · click ${m.picks.multi ? "ALL that apply" : `the ${m.picks.noun}`}`;
   }
   if (fmt === "graphing") data.plot = { count: m.plot.points.length };
-  if (fmt === "equation") data.entry = { kind: m.entry.kind, keys: ENTRY_KEYS[m.entry.kind] || ENTRY_KEYS.value, money: !!m.entry.money };
+  if (fmt === "equation" || fmt === "number_entry") {
+    data.entry = m.entry.kind === "algebra" ? algebraEntry(m.entry)
+      : { kind: m.entry.kind, keys: ENTRY_KEYS[m.entry.kind] || ENTRY_KEYS.value, money: !!m.entry.money, percent: !!m.entry.percent };
+  }
   if (fmt === "drag_and_drop") {
     const p = m.place;
     let targets = p.targets;
@@ -59,7 +83,8 @@ function g6Solution(problem) {
     case "hot_spot": return { g6: { picks: [...m.picks.answer] } };
     case "graphing": return { g6: { points: m.plot.points } };
     case "drag_and_drop": return { g6: { place: m.place.answer } };
-    case "equation": return { equation: String(m.answer_text || problem.correct_answer).replace(/\s*\(or .*\)$/, "") };
+    case "equation":
+    case "number_entry": return { equation: String(m.answer_text || problem.correct_answer).replace(/\s*\(or .*\)$/, "") };
     default: return {};
   }
 }

@@ -3,10 +3,10 @@
 // STAAR answer widget, tutor chat with "Try it now" / "Guide me", streaks, Mastery Checks and levels.
 // Everything runs in the browser. Nothing is stored or sent anywhere.
 
-import { makeTopics } from "./topics.js?v=19fce88bed";
-import { Tutor, applyOutcome, CONFIG, LEVEL_NAMES } from "./tutor.js?v=19fce88bed";
-import { WidgetModel, itemPayload, solutionPayload, FORMAT_LABELS } from "./widget.js?v=19fce88bed";
-import { GeminiTutor } from "./llm.js?v=19fce88bed";
+import { makeTopics } from "./topics.js?v=e2eb5861c9";
+import { Tutor, applyOutcome, CONFIG, LEVEL_NAMES } from "./tutor.js?v=e2eb5861c9";
+import { WidgetModel, itemPayload, solutionPayload, FORMAT_LABELS } from "./widget.js?v=e2eb5861c9";
+import { GeminiTutor } from "./llm.js?v=e2eb5861c9";
 
 const { useState, useRef, useEffect, useCallback } = React;
 const html = htm.bind(React.createElement);
@@ -184,7 +184,7 @@ export const SHORT_FORMAT = {
   number_entry: "Number entry", fraction_entry: "Fraction entry", equation: "Equation editor",
   hot_spot: "Hot spot", drag_and_drop: "Drag and drop", match_grid: "Match table grid", graphing: "Graphing",
 };
-export const GRADES = [3, 4, 6];
+export const GRADES = [3, 4, 6, 9];
 
 function TopicCard({ t, progress, onPick }) {
   const p = progress[t.id];
@@ -217,7 +217,7 @@ function Picker({ topics, progress, grade, onGrade, onPick }) {
   return html`
     <nav class="grades" aria-label="Grade">
       ${GRADES.map((g) => html`<button key=${g} class=${`gtab ${g === grade ? "on" : ""}`} aria-pressed=${g === grade}
-        onClick=${() => onGrade(g)}>${g}${g === 3 ? "rd" : "th"} grade Math STAAR</button>`)}
+        onClick=${() => onGrade(g)}>${g === 9 ? "9th grade Algebra I STAAR" : `${g}${g === 3 ? "rd" : "th"} grade Math STAAR`}</button>`)}
     </nav>
     ${mine.length ? html`
       <p class="formats-line">STAAR formats in grade ${grade}: ${Object.keys(SHORT_FORMAT).filter((f) => used.has(f)).map((f) => SHORT_FORMAT[f]).join(" · ")}.${" "}
@@ -318,8 +318,8 @@ async function boot() {
   const root = document.getElementById("root");
   try {
     const [bank, staar] = await Promise.all([
-      fetch("bank.json?v=19fce88bed").then((r) => { if (!r.ok) throw new Error(`bank.json: ${r.status}`); return r.json(); }),
-      import("../widget/staar.js?v=19fce88bed"),
+      fetch("bank.json?v=e2eb5861c9").then((r) => { if (!r.ok) throw new Error(`bank.json: ${r.status}`); return r.json(); }),
+      import("../widget/staar.js?v=e2eb5861c9"),
     ]);
     const topics = makeTopics(bank.items);
     ReactDOM.createRoot(root).render(html`<${App} topics=${topics} render=${staar.default.render} />`);

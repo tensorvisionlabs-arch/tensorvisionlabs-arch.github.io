@@ -457,6 +457,116 @@
      }
     ]
    }
+  ],
+  "9": [
+   {
+    "source": "grade9_2026_11_algebra_foundations.tsv",
+    "title": "Algebra I foundations",
+    "when": "November 2026",
+    "topics": [
+     {
+      "id": "real_world_modeling_and_reasonableness",
+      "title": "Real-world modeling and reasonableness",
+      "teks": [
+       "A.1A–A.1G"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Number entry",
+       "Inline choice",
+       "Drag and drop"
+      ],
+      "count": 60
+     },
+     {
+      "id": "laws_of_exponents",
+      "title": "Laws of exponents",
+      "teks": [
+       "A.11B"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Multiselect",
+       "Equation editor"
+      ],
+      "count": 40
+     },
+     {
+      "id": "multi_step_linear_equations",
+      "title": "Multi-step linear equations",
+      "teks": [
+       "A.5A"
+      ],
+      "formats": [
+       "Number entry",
+       "Multiple choice",
+       "Equation editor",
+       "Drag and drop"
+      ],
+      "count": 60
+     },
+     {
+      "id": "linear_inequalities",
+      "title": "Linear inequalities",
+      "teks": [
+       "A.5B"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Equation editor",
+       "Multiselect",
+       "Hot spot"
+      ],
+      "count": 50
+     },
+     {
+      "id": "functions_domain_and_range",
+      "title": "Functions, domain and range",
+      "teks": [
+       "A.12A",
+       "A.2A",
+       "A.12B"
+      ],
+      "formats": [
+       "Multiselect",
+       "Hot spot",
+       "Multiple choice",
+       "Inline choice",
+       "Number entry"
+      ],
+      "count": 60
+     },
+     {
+      "id": "sequences",
+      "title": "Sequences",
+      "teks": [
+       "A.12C",
+       "A.12D"
+      ],
+      "formats": [
+       "Number entry",
+       "Multiple choice",
+       "Equation editor",
+       "Inline choice",
+       "Drag and drop"
+      ],
+      "count": 50
+     },
+     {
+      "id": "literal_equations_and_formulas",
+      "title": "Literal equations and formulas",
+      "teks": [
+       "A.12E"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Equation editor",
+       "Number entry"
+      ],
+      "count": 30
+     }
+    ]
+   }
   ]
  }
 }

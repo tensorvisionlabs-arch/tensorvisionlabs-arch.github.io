@@ -384,3 +384,33 @@ td.g6-drop.mq-reveal, .g6-slot.mq-reveal, .g6-pbox.mq-reveal { border-color: var
 .mq-chip.g6-pickchip, .mq-chip.g6-readout { justify-self: start; width: fit-content; }
 .g6-reg td.g6-pick { cursor: pointer; text-decoration: underline dotted #9DB4EA; }
 .g6-gridtable tbody th { white-space: nowrap; }
+
+/* ---------------------------------------------------------------- grade 9 (Algebra I) pictures */
+.mq svg.g9-raysvg, .mq svg.g9-map, .mq svg.g9-mini { max-width: 100%; height: auto; }
+.g6-cards.g9-wide { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.g9-raynum { font: 700 12px "Nunito", system-ui, sans-serif; fill: var(--mq-ink); }
+.g9-ray { stroke: var(--mq-accent); stroke-width: 6; stroke-linecap: round; opacity: .85; }
+.g9-rayhead { fill: var(--mq-accent); }
+.g9-dot { fill: #fff; stroke: var(--mq-accent); stroke-width: 3; }
+.g9-dot.closed { fill: var(--mq-accent); }
+.g9-maphead { font: 800 13px "Nunito", system-ui, sans-serif; fill: #5D6A86; }
+.g9-oval { fill: #F2F6FD; stroke: #9DB4EA; stroke-width: 2; }
+.g9-mapnum { font: 800 15px "Nunito", system-ui, sans-serif; fill: var(--mq-ink); }
+.g9-maparrow { stroke: #5D6A86; stroke-width: 1.6; }
+.g9-arrowhead { fill: #5D6A86; }
+.g9-pairset { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; font-size: 18px; font-weight: 800; }
+.g9-brace { font-size: 30px; font-weight: 400; color: #5D6A86; }
+.g9-comma { color: #5D6A86; }
+button.g9-pair { font: inherit; border: 2px solid var(--mq-line); background: #fff; border-radius: 10px; padding: 6px 10px; cursor: pointer; }
+button.g9-pair:hover { border-color: #9DB4EA; }
+button.g9-pair.sel { border-color: var(--mq-accent); background: var(--mq-accent-soft); }
+button.g9-pair.right { border-color: var(--mq-ok); background: var(--mq-ok-soft); }
+.g9-xy td.g9-col { cursor: pointer; font-weight: 800; }
+.g9-xy td.g9-col:hover { background: var(--mq-accent-soft); }
+.g9-xy td.g9-col.sel { background: var(--mq-accent-soft); box-shadow: inset 0 0 0 2px var(--mq-accent); }
+.g9-xy td.g9-col.right { background: var(--mq-ok-soft); box-shadow: inset 0 0 0 2px var(--mq-ok); }
+.g9-curve { fill: none; stroke: var(--mq-accent); stroke-width: 3.5; stroke-linecap: round; }
+.mq-opt-text .mq-picture { margin-top: 6px; }
+.mq-opt-text .g6-table { font-size: 14px; }
+.mq-opt-text svg.g9-map { width: 220px; }
+.mq-input.g9-alg { min-width: min(320px, 100%); text-align: left; font-size: 1.15rem; }

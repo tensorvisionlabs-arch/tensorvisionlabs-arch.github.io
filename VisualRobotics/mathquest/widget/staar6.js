@@ -205,10 +205,11 @@ function powerboxesHTML(pic) {
   return `<div class="mq-picture mq-center"><div class="g6-powers">${pic.n} = <span class="g6-pw">${box("b1")}${box("e1", true)}</span> × <span class="g6-pw">${box("b2")}${box("e2", true)}</span></div></div>`;
 }
 function cardsHTML(pic) {
-  return `<div class="mq-picture g6-cards">${pic.cards.map((c) => {
+  return `<div class="mq-picture g6-cards${pic.wide ? " g9-wide" : ""}">${pic.cards.map((c) => {
     let mini = "";
     if (c.pic && c.pic.type === "numline") mini = numlineSVG(c.pic, { w: 250 }).svg;
     else if (c.pic && c.pic.type === "counters") mini = countersHTML(c.pic, true);
+    else if (c.pic && c.pic.type === "ray") mini = raySVG(c.pic);
     return `<button type="button" class="g6-pick g6-card" data-pick="${esc(c.id)}" aria-label="${esc(c.label)}"><b>${esc(c.label)}</b>${mini}<span>${esc(c.text)}</span></button>`;
   }).join("")}</div>`;
 }
@@ -225,6 +226,77 @@ function quadrantsSVG() {
     <span class="mq-legend">Points with a 0 coordinate sit on an axis, not in a quadrant.</span></div>`;
 }
 
+// ---------------------------------------------------------------- grade 9: inequality rays, mapping diagrams, relations
+/** Number line from min to max with an open or closed circle at `at`, shaded left or right (an inequality's solution set). */
+function raySVG(pic) {
+  const W = 300, x0 = 22, x1 = W - 22, y = 30, n = pic.max - pic.min;
+  const X = (v) => x0 + ((x1 - x0) * (v - pic.min)) / n;
+  const at = val(key(pic.at)), xa = X(at);
+  let s = `<line class="g6-axis" x1="${x0 - 12}" y1="${y}" x2="${x1 + 12}" y2="${y}"/>
+    <path class="g6-axis-head" d="M${x0 - 16},${y} l8,-5 v10 z M${x1 + 16},${y} l-8,-5 v10 z"/>`;
+  for (let v = pic.min; v <= pic.max; v++) {
+    const lab = (v - pic.min) % 2 === 0 || v === at;
+    s += `<line class="g6-tick" x1="${X(v)}" y1="${y - 6}" x2="${X(v)}" y2="${y + 6}"/>`;
+    if (lab) s += `<text class="g9-raynum" x="${X(v)}" y="${y + 22}" text-anchor="middle">${v < 0 ? "−" + Math.abs(v) : v}</text>`;
+  }
+  const end = pic.dir === "left" ? x0 - 14 : x1 + 14;
+  s += `<line class="g9-ray" x1="${xa}" y1="${y}" x2="${end}" y2="${y}"/>
+    <path class="g9-rayhead" d="M${end + (pic.dir === "left" ? -2 : 2)},${y} l${pic.dir === "left" ? 10 : -10},-7 v14 z"/>
+    <circle class="g9-dot${pic.closed ? " closed" : ""}" cx="${xa}" cy="${y}" r="7"/>`;
+  return `<svg class="g9-raysvg" viewBox="0 0 ${W} 62" width="${W}" height="62" role="img"
+    aria-label="${pic.closed ? "closed" : "open"} circle at ${esc(show(key(pic.at)))}, shaded to the ${esc(pic.dir)}">${s}</svg>`;
+}
+
+/** Mapping diagram: inputs in the left oval, outputs in the right one, arrows between. hot: inputs are clickable. */
+function mappingSVG(pic) {
+  const ins = [...new Set(pic.pairs.map((p) => p[0]))], outs = [...new Set(pic.pairs.map((p) => p[1]))];
+  const rows = Math.max(ins.length, outs.length), H = 56 + rows * 34, W = 300;
+  const Y = (i, n) => 44 + ((rows - n) * 34) / 2 + i * 34;
+  let s = `<text class="g9-maphead" x="70" y="20" text-anchor="middle">Input</text><text class="g9-maphead" x="230" y="20" text-anchor="middle">Output</text>
+    <ellipse class="g9-oval" cx="70" cy="${(H + 24) / 2}" rx="46" ry="${(H - 30) / 2}"/><ellipse class="g9-oval" cx="230" cy="${(H + 24) / 2}" rx="46" ry="${(H - 30) / 2}"/>`;
+  pic.pairs.forEach(([a, b]) => {
+    const y1 = Y(ins.indexOf(a), ins.length), y2 = Y(outs.indexOf(b), outs.length);
+    s += `<line class="g9-maparrow" x1="92" y1="${y1}" x2="200" y2="${y2}" marker-end="url(#g9-arrow)"/>`;
+  });
+  ins.forEach((a, i) => {
+    const y = Y(i, ins.length), t = show(key(a));
+    s += pic.hot ? `<g class="g6-pick g9-in" data-pick="i${i}" data-name="input ${esc(t)}" tabindex="0" role="button" aria-label="input ${esc(t)}">
+        <circle class="g6-hit" cx="70" cy="${y}" r="16"/><text class="g9-mapnum" x="70" y="${y + 5}" text-anchor="middle">${esc(t)}</text></g>`
+      : `<text class="g9-mapnum" x="70" y="${y + 5}" text-anchor="middle">${esc(t)}</text>`;
+  });
+  outs.forEach((b, i) => { s += `<text class="g9-mapnum" x="230" y="${Y(i, outs.length) + 5}" text-anchor="middle">${esc(show(key(b)))}</text>`; });
+  return `<svg class="g9-map" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="mapping diagram">
+    <defs><marker id="g9-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="g9-arrowhead"/></marker></defs>${s}</svg>`;
+}
+
+/** {(−7, 5), (4, −4), …} with each ordered pair clickable. */
+function pairsetHTML(pic) {
+  const pairs = pic.pairs.map(([a, b], i) => {
+    const t = `(${show(key(a))}, ${show(key(b))})`;
+    return pic.hot ? `<button type="button" class="g6-pick g9-pair" data-pick="p${i}" data-name="${esc(t)}" aria-pressed="false">${esc(t)}</button>` : `<span class="g9-pair">${esc(t)}</span>`;
+  });
+  return `<div class="mq-picture mq-center"><div class="g9-pairset"><span class="g9-brace">{</span>${pairs.join('<span class="g9-comma">,</span>')}<span class="g9-brace">}</span></div></div>`;
+}
+
+/** x/y table whose columns can be clicked. */
+function xytableHTML(pic) {
+  const cell = (v, i) => `<td class="${pic.hot ? "g6-pick g9-col" : ""}" ${pic.hot ? `data-pick="c${i}" data-name="x = ${esc(show(key(pic.x[i])))}, y = ${esc(show(key(pic.y[i])))}" tabindex="0" role="button"` : ""}>${esc(show(key(v)))}</td>`;
+  return `<div class="mq-picture mq-center"><table class="g6-table g9-xy"><tbody>
+    <tr><th>x</th>${pic.x.map(cell).join("")}</tr><tr><th>y</th>${pic.y.map(cell).join("")}</tr></tbody></table></div>`;
+}
+
+/** Small graph for the vertical-line test: an upward parabola, a horizontal line or a vertical line. */
+function minigraphSVG(pic) {
+  const S = 120, c = 60;
+  let shape = "";
+  if (pic.shape === "parabola") shape = `<path class="g9-curve" d="M22,14 Q60,150 98,14"/>`;
+  if (pic.shape === "hline") shape = `<line class="g9-curve" x1="10" y1="38" x2="110" y2="38"/>`;
+  if (pic.shape === "vline") shape = `<line class="g9-curve" x1="84" y1="10" x2="84" y2="110"/>`;
+  return `<svg class="g9-mini" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" role="img" aria-label="graph: ${esc(pic.shape)}">
+    <rect class="g6-gridbg" x="6" y="6" width="108" height="108"/>
+    <line class="g6-gl axis" x1="6" y1="${c}" x2="114" y2="${c}"/><line class="g6-gl axis" x1="${c}" y1="6" x2="${c}" y2="114"/>${shape}</svg>`;
+}
+
 export function drawG6Picture(pic) {
   switch (pic.kind) {
     case "numline": return `<div class="mq-picture mq-center g6-scroll">${numlineSVG(pic).svg}</div>`;
@@ -237,6 +309,11 @@ export function drawG6Picture(pic) {
     case "cards": return cardsHTML(pic);
     case "table": return tableHTML(pic);
     case "quadrants": return quadrantsSVG();
+    case "mapping": return `<div class="mq-picture mq-center">${mappingSVG(pic)}</div>`;
+    case "pairset": return pairsetHTML(pic);
+    case "xytable": return xytableHTML(pic);
+    case "minigraph": return `<div class="mq-picture mq-center">${minigraphSVG(pic)}</div>`;
+    case "ray": return `<div class="mq-picture mq-center">${raySVG(pic)}</div>`;
     default: return "";
   }
 }
@@ -248,7 +325,7 @@ export function mountG6({ fmt, item, root, body, model, submit }) {
   if (fmt === "graphing") return mountPlot(item, root, body, on);
   if (fmt === "drag_and_drop") return mountPlace(item, root, body, on);
   if (fmt === "match_grid") return mountGrid(item, root, body, on);
-  if (fmt === "equation") return mountEntry(item, root, body, on, submit);
+  if (fmt === "equation" || fmt === "number_entry") return mountEntry(item, root, body, on, submit);
   return { highlight: (h) => highlight(root, h) };
 }
 
@@ -275,7 +352,8 @@ function mountPicks(item, root, body, on) {
   const chip = body.querySelector(".g6-pickchip");
   let picked = [];
   const nodes = [...root.querySelectorAll("[data-pick]")];
-  const name = (id) => id.replace(/^b(\d+)$/, "Row $1 balance").replace(/^r(\d+)$/, "Row $1").replace(/^([A-F])$/, (m) => (item.picks.noun === "region" ? `Region ${m}` : item.picks.noun === "model" ? `Model ${m}` : m));
+  const named = Object.fromEntries(nodes.filter((n) => n.dataset.name).map((n) => [n.dataset.pick, n.dataset.name]));
+  const name = (id) => named[id] || id.replace(/^b(\d+)$/, "Row $1 balance").replace(/^r(\d+)$/, "Row $1").replace(/^([A-F])$/, (m) => (item.picks.noun === "region" ? `Region ${m}` : item.picks.noun === "model" ? `Model ${m}` : m));
   const draw = () => {
     nodes.forEach((n) => { const s = picked.includes(n.dataset.pick); n.classList.toggle("sel", s); n.setAttribute("aria-pressed", s); });
     chip.textContent = picked.length ? `Picked: ${picked.map(name).join(", ")}` : "Nothing picked yet";
@@ -368,17 +446,17 @@ function mountEntry(item, root, body, on, submit) {
     factorization: "Type primes with × between them. Use the ² ³ keys (or ^) for exponents, like 2² × 3.",
     pair: "Type an ordered pair, like (−2, 6).",
   };
-  body.innerHTML = `<div class="mq-eq"><label class="g6-entry">${e.money ? `<span class="mq-dollar">$</span>` : ""}<input class="mq-input mq-eq-input" inputmode="text" autocomplete="off" spellcheck="false"
-      placeholder="${{ value: e.money ? "0.00" : "Your answer", division: "15 ÷ 4", factorization: "2² × 3", pair: "(x, y)" }[e.kind] || ""}" aria-label="Your answer" maxlength="40"></label>
+  body.innerHTML = `<div class="mq-eq"><label class="g6-entry">${e.money ? `<span class="mq-dollar">$</span>` : ""}<input class="mq-input mq-eq-input${e.kind === "algebra" ? " g9-alg" : ""}" inputmode="text" autocomplete="off" spellcheck="false"
+      placeholder="${esc(e.placeholder || { value: e.money ? "0.00" : "Your answer", division: "15 ÷ 4", factorization: "2² × 3", pair: "(x, y)" }[e.kind] || "")}" aria-label="Your answer" maxlength="${e.kind === "algebra" ? 80 : 40}">${e.percent ? `<span class="mq-dollar">%</span>` : ""}</label>
     <div class="mq-eq-keys">${e.keys.map((k) => `<button class="mq-btn ghost mq-eq-key${/[²³⁴⁵⁶]/.test(k) ? " g6-supkey" : ""}" type="button" data-k="${k}" aria-label="${/[²³⁴⁵⁶]/.test(k) ? `exponent ${"²³⁴⁵⁶".indexOf(k) + 2}` : k}">${k}</button>`).join("")}
       <button class="mq-btn ghost mq-eq-key" type="button" data-k="⌫" aria-label="delete">⌫</button></div>
-    <div class="mq-note">${notes[e.kind] || notes.value}</div></div>`;
+    <div class="mq-note">${esc(e.note || notes[e.kind] || notes.value)}</div></div>`;
   const input = body.querySelector("input");
   body.querySelectorAll(".mq-eq-key").forEach((b) => b.addEventListener("click", () => {
     if (!on()) return;
     const k = b.dataset.k;
     if (k === "⌫") input.value = input.value.slice(0, -1).trimEnd();
-    else if (k === "×" || k === "÷") input.value = input.value.trimEnd() + ` ${k} `;
+    else if (k === "×" || k === "÷" || (e.kind === "algebra" && /^[=<>≤≥]$/.test(k))) input.value = input.value.trimEnd() + ` ${k} `;
     else if (k === ",") input.value = input.value.trimEnd() + ", ";
     else input.value += k;
     input.focus();

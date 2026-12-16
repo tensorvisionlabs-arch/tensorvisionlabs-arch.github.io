@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algebra in 3 minutes · MathQuest samplers · iCode</title>
+<meta name="description" content="Three one-minute Algebra I challenges from MathQuest: work out a real sneaker sale with tax, solve and graph an inequality, and spot which mapping diagrams are functions.">
+<meta property="og:title" content="Algebra in 3 minutes: 3 free Algebra I challenges for 9th graders 👟">
+<meta property="og:description" content="$120 sneakers, 30% off, plus 8.25% tax: what do you pay? Plus graph an inequality and spot the functions. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/math-samplers/grade9/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/math-samplers/grade9/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --ink: #1B2745; --muted: #5D6A86; --line: #D5DCE8; --bg: #F4F7FC; --accent: #2F63D8; --soft: #E3EBFC;
+    --ok: #1E9E62; --ok-soft: #DDF4E8; --bad: #D2483A; --bad-soft: #FBE4E1; --warn: #A86A00; --warn-soft: #FFF3D6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Nunito", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  header.hero { background: linear-gradient(120deg, #2F63D8, #1B2745); color: #fff; text-align: center; padding: 22px 16px 26px; }
+  .eyebrow { margin: 0; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+  .eyebrow a { color: #fff; }
+  h1 { margin: 6px 0 4px; font-size: 2.2rem; }
+  .lead { margin: 0 auto; max-width: 560px; color: #dfe8fb; }
+  main { max-width: 820px; margin: 0 auto; padding: 18px 14px 40px; display: grid; gap: 18px; }
+  nav.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  nav.tabs button { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 10px 8px; cursor: pointer; font-weight: 800; text-align: left;
+    display: grid; gap: 2px; }
+  nav.tabs button small { font-weight: 600; color: var(--muted); font-size: .8rem; }
+  nav.tabs button[aria-selected="true"] { border-color: var(--accent); background: var(--soft); }
+  nav.tabs .done::after { content: " ✅"; }
+  .card { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 12px; }
+  .card h2 { margin: 0; font-size: 1.35rem; }
+  .teks { color: var(--accent); font-weight: 800; font-size: .82rem; }
+  .why { margin: 0; color: var(--muted); font-size: .95rem; }
+  .q { font-size: 1.25rem; font-weight: 800; margin: 0; }
+  .btn { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 900; cursor: pointer; background: var(--accent); color: #fff; }
+  .btn.ghost { background: var(--soft); color: var(--ink); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .msg { font-weight: 800; min-height: 1.4em; }
+  .msg.ok { color: var(--ok); } .msg.bad { color: var(--bad); } .msg.hint { color: var(--warn); }
+  @keyframes pop { 0%,100% { transform: scale(1); } 45% { transform: scale(1.12); } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+  .shake { animation: shake .35s ease; }
+  [hidden] { display: none !important; }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .choices button { border: 2px solid var(--line); border-radius: 12px; background: #fff; padding: 12px 6px; font-weight: 900; font-size: 1.05rem; cursor: pointer; }
+  .choices button.right { border-color: var(--ok); background: var(--ok-soft); }
+  .choices button.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .tutor { display: grid; gap: 6px; }
+  .bubble { background: #EEF3FD; border-radius: 12px; padding: 8px 12px; max-width: 92%; }
+  .bubble::before { content: "🤖 "; }
+  .bubble.me { background: #DFF5C8; justify-self: end; }
+  .bubble.me::before { content: ""; }
+  .answer { display: flex; gap: 8px; align-items: center; }
+  .answer input { width: 140px; height: 48px; border: 2px solid var(--line); border-radius: 10px; font-size: 1.5rem; font-weight: 900; text-align: center; }
+  .answer input:focus { border-color: var(--accent); outline: none; }
+  .dollar { font-size: 1.6rem; font-weight: 900; }
+  .answer .btn { white-space: nowrap; }
+
+  .cta { background: linear-gradient(120deg, #2F63D8, #1B2745); color: #fff; border: 0; }
+  .cta p { margin: 0; color: #dfe8fb; }
+  .cta a.btn { text-decoration: none; display: inline-block; }
+  .cta a.btn.light { background: #fff; color: var(--ink); }
+  a.btn.reg { text-decoration: none; display: inline-block; background: var(--ok); color: #fff; }
+  .cta a.btn.reg { background: #FFD166; color: var(--ink); font-size: 1.15rem; padding: 12px 22px; }
+  .pulse { animation: pulse 1.2s ease-in-out 3; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,209,102,.0); } 50% { box-shadow: 0 0 0 10px rgba(255,209,102,.45); } }
+  .note { color: var(--muted); font-size: .85rem; text-align: center; margin: 0; }
+  .note a { color: var(--accent); }
+  @media (max-width: 560px) { nav.tabs small { display: none; } .choices { grid-template-columns: 1fr; } h1 { font-size: 1.8rem; } }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
+
+  /* sneaker sale */
+  .shop { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  .tag { background: var(--bg); border-radius: 14px; padding: 12px; display: grid; gap: 10px; }
+  .item { display: flex; align-items: center; gap: 12px; }
+  .item .emo { font-size: 54px; line-height: 1; }
+  .item b { font-size: 1.2rem; display: block; }
+  .sticker { display: inline-block; background: var(--bad); color: #fff; font-weight: 900; border-radius: 8px; padding: 2px 8px; transform: rotate(-4deg); margin-top: 4px; }
+  .tiles { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+  .tiles div { border: 2px solid var(--accent); background: #C9DAFB; border-radius: 6px; height: 34px; display: grid; place-items: center; font-weight: 800; font-size: .7rem; transition: background .3s, opacity .3s; }
+  .tiles div.off { background: repeating-linear-gradient(45deg, #FBE4E1, #FBE4E1 5px, #fff 5px, #fff 10px); border-color: var(--bad); color: var(--bad); text-decoration: line-through; }
+  .tiles-cap { margin: 0; font-size: .85rem; font-weight: 700; color: var(--muted); }
+  .receipt { background: #FFFEF8; border: 2px dashed #C8C1A5; border-radius: 6px; padding: 12px 14px; font-family: "Courier New", ui-monospace, monospace; font-size: .98rem; }
+  .receipt h3 { margin: 0 0 6px; text-align: center; font-size: 1rem; letter-spacing: .1em; }
+  .receipt .ln { display: flex; justify-content: space-between; gap: 10px; padding: 3px 4px; border-radius: 4px; }
+  .receipt .ln span:last-child { font-weight: 900; }
+  .receipt .ln.now { background: var(--warn-soft); }
+  .receipt .ln.tot { border-top: 2px solid var(--ink); margin-top: 4px; padding-top: 6px; font-size: 1.1rem; }
+  .receipt .ln.tot.got { background: var(--ok-soft); animation: pop .45s ease; }
+  .receipt .ln.wait { color: #B4B9C6; }
+
+  /* inequality */
+  .ineq { font-size: 1.9rem; font-weight: 900; text-align: center; letter-spacing: .02em; display: grid; gap: 2px; }
+  .ineq .old { font-size: 1.15rem; color: var(--muted); font-weight: 800; }
+  .ineq .new { animation: pop .45s ease; }
+  .ineq .flip { color: var(--accent); }
+  .stage-lbl { margin: 0; font-weight: 900; color: var(--accent); }
+  #nl-svg { width: 100%; max-width: 620px; height: auto; display: block; margin: 0 auto; cursor: pointer; touch-action: manipulation; }
+  .nl-axis { stroke: #1B2745; stroke-width: 3; }
+  .nl-tick { stroke: #1B2745; stroke-width: 2; }
+  .nl-num { font: 800 14px system-ui, sans-serif; fill: #1B2745; }
+  .nl-ray { stroke: #2F63D8; stroke-width: 9; stroke-linecap: round; }
+  .nl-arrow { fill: #2F63D8; }
+  .nl-dot { stroke: #2F63D8; stroke-width: 4; }
+  .nl-ghost { fill: rgba(47,99,216,.12); }
+  .seg { display: inline-flex; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; padding: 8px 12px; font-weight: 900; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .seg-lbl { font-weight: 800; color: var(--muted); font-size: .9rem; }
+
+  /* function or not */
+  .maps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .map { border: 3px solid var(--line); border-radius: 14px; background: #fff; padding: 6px 6px 8px; cursor: pointer; display: grid; gap: 2px; text-align: center; transition: border-color .15s, background .15s; }
+  .map svg { width: 100%; height: auto; }
+  .map .lbl { font-weight: 900; color: var(--muted); font-size: .85rem; }
+  .map[aria-pressed="true"] { border-color: var(--accent); background: var(--soft); }
+  .map[aria-pressed="true"] .lbl::after { content: " · picked"; color: var(--accent); }
+  .map.right { border-color: var(--ok); background: var(--ok-soft); box-shadow: 0 0 0 2px var(--ok); }
+  .map.wrong { border-color: var(--bad); background: var(--bad-soft); box-shadow: 0 0 0 2px var(--bad); }
+  .map .why-map { font-size: .82rem; font-weight: 800; min-height: 1.1em; }
+  .map.right .why-map { color: var(--ok); } .map.wrong .why-map { color: var(--bad); }
+  .oval { fill: #EEF3FD; stroke: #8DA6D9; stroke-width: 2; }
+  .mv { font: 900 17px system-ui, sans-serif; fill: #1B2745; }
+  .mh { font: 800 11px system-ui, sans-serif; fill: #5D6A86; letter-spacing: .06em; }
+  .arw { stroke: #1B2745; stroke-width: 2.2; fill: none; }
+  .arw.bad { stroke: #D2483A; stroke-width: 3.5; }
+  @media (max-width: 560px) { .answer input { width: 110px; } .shop { grid-template-columns: 1fr; } .maps { grid-template-columns: 1fr; } .ineq { font-size: 1.5rem; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <p class="eyebrow"><a href="../../">← iCode trial classes</a> · MathQuest samplers · Algebra I</p>
+  <h1>Algebra in 3 minutes</h1>
+  <p class="lead">Three one-minute challenges from our 9th grade Algebra I STAAR lessons. Try them with your teen: no login, nothing saved.</p>
+</header>
+<main>
+  <nav class="tabs" role="tablist" aria-label="Samplers">
+    <button role="tab" id="tab-sneakers" aria-controls="sneakers" aria-selected="true">👟 Sneaker sale math<small>Percent off plus tax</small></button>
+    <button role="tab" id="tab-ineq" aria-controls="ineq" aria-selected="false">📏 Graph the inequality<small>Solve it, then graph it</small></button>
+    <button role="tab" id="tab-func" aria-controls="func" aria-selected="false">🔀 Function or not?<small>Mapping diagrams</small></button>
+  </nav>
+
+  <!-- 1. Sneaker sale -->
+  <section class="card" id="sneakers" role="tabpanel" aria-labelledby="tab-sneakers">
+    <div><span class="teks">Algebra I · TEKS A.1A · Real-world modeling</span><h2>👟 Sneaker sale math</h2></div>
+    <p class="q" id="sn-q"></p>
+    <div class="shop">
+      <div class="tag">
+        <div class="item"><span class="emo" id="sn-emo" aria-hidden="true"></span><div><b id="sn-name"></b><span id="sn-price"></span><br><span class="sticker" id="sn-off"></span></div></div>
+        <div class="tiles" id="sn-tiles" aria-hidden="true"></div>
+        <p class="tiles-cap" id="sn-cap"></p>
+      </div>
+      <div class="receipt" id="sn-receipt" aria-live="polite"></div>
+    </div>
+    <div class="tutor" id="sn-chat" aria-live="polite"></div>
+    <form class="answer" id="sn-form"><span class="dollar">$</span><input id="sn-in" inputmode="decimal" maxlength="9" aria-label="Amount in dollars" autocomplete="off"><button class="btn" type="submit">Check</button><button class="btn ghost" type="button" id="sn-hint">💡 Hint</button></form>
+    <div class="row"><button class="btn" id="sn-next" hidden>Another sale ➡️</button><a class="btn reg" data-reg hidden href="https://icodeschool.com/mckinney104/events/">🎟️ Register for an event</a></div>
+    <p class="why">💡 Texas sales tax is up to 8.25%, and it's charged on the sale price, not the tag price. Percents, money and order of steps: real Algebra I.</p>
+  </section>
+
+  <!-- 2. Graph the inequality -->
+  <section class="card" id="ineq" role="tabpanel" aria-labelledby="tab-ineq" hidden>
+    <div><span class="teks">Algebra I · TEKS A.5B · Linear inequalities</span><h2>📏 Graph the inequality</h2></div>
+    <p class="q" id="iq-q"></p>
+    <div class="ineq" id="iq-work" aria-live="polite"></div>
+    <p class="stage-lbl" id="iq-stage"></p>
+    <div class="choices" id="iq-choices"></div>
+    <div id="iq-build" hidden>
+      <svg id="nl-svg" viewBox="0 0 620 96" role="img" aria-label="number line from −6 to 6. Tap a number to place the point."></svg>
+      <div class="row" style="justify-content:center;margin-top:6px">
+        <span class="seg-lbl">Circle</span><span class="seg" id="iq-dot"><button type="button" data-v="open" aria-pressed="true">○ open</button><button type="button" data-v="closed" aria-pressed="false">● closed</button></span>
+        <span class="seg-lbl">Shade</span><span class="seg" id="iq-dir"><button type="button" data-v="-1" aria-pressed="false">⬅ left</button><button type="button" data-v="1" aria-pressed="true">right ➡</button></span>
+        <button class="btn" type="button" id="iq-check">Check my graph</button>
+      </div>
+    </div>
+    <div class="msg" id="iq-msg" aria-live="polite"></div>
+    <div class="row"><button class="btn" id="iq-next" hidden>Next inequality ➡️</button><a class="btn reg" data-reg hidden href="https://icodeschool.com/mckinney104/events/">🎟️ Register for an event</a></div>
+    <p class="why">💡 The step most students miss on STAAR: dividing both sides by a negative number flips the inequality sign.</p>
+  </section>
+
+  <!-- 3. Function or not -->
+  <section class="card" id="func" role="tabpanel" aria-labelledby="tab-func" hidden>
+    <div><span class="teks">Algebra I · TEKS A.12A · Functions</span><h2>🔀 Function or not?</h2></div>
+    <p class="q">Tap every mapping diagram that shows a <u>function</u>, then press Check.</p>
+    <div class="maps" id="fn-maps"></div>
+    <div class="row"><button class="btn" id="fn-check">Check</button><button class="btn" id="fn-next" hidden>New diagrams ➡️</button><a class="btn reg" data-reg hidden href="https://icodeschool.com/mckinney104/events/">🎟️ Register for an event</a></div>
+    <div class="msg" id="fn-msg" aria-live="polite"></div>
+    <p class="why">💡 A function gives each input exactly one output. Two inputs can share an output, but one input can never point to two.</p>
+  </section>
+
+  <section class="card cta" id="solo-cta" hidden>
+    <h2>Want more like this? Join an iCode event.</h2>
+    <p>Our math and coding events turn STAAR skills into games, robots and projects. Spots are limited.</p>
+    <div class="row"><a class="btn reg" data-reg href="https://icodeschool.com/mckinney104/events/">🎟️ Register for an event</a><a class="btn ghost" id="solo-more" href="./">📈 Try 2 more challenges</a></div>
+  </section>
+
+  <section class="card cta" id="all-cta">
+    <h2>Liked it? There are 350 more Algebra I problems.</h2>
+    <p>MathQuest has 7 Algebra I lessons for November, built from the real STAAR formats: typed algebra, number lines, hot spot, drag and drop and more, each with a step-by-step tutor.</p>
+    <div class="row"><a class="btn light" href="../../mathquest/?grade=9">📚 Open the Algebra I lessons</a><a class="btn ghost" href="../../">🎟️ See all free trial classes</a></div>
+  </section>
+  <p class="note">Nothing is saved and nobody signs in. Reloading the page starts over. Younger kids? Try the <a href="../">grade 3 division games</a> or the <a href="../grade6/">grade 6 negative numbers games</a>.</p>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const shake = (el) => { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); };
+  const sgn = (n) => (n < 0 ? "−" + Math.abs(n) : String(n));
+
+  // ---------------------------------------------------------------- tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const show = (tab) => {
+    tabs.forEach((t) => { const on = t === tab; t.setAttribute("aria-selected", on); $(t.getAttribute("aria-controls")).hidden = !on; });
+    if (!document.querySelector("nav.tabs").hidden) history.replaceState(null, "", "#" + tab.getAttribute("aria-controls"));
+  };
+  tabs.forEach((t) => t.addEventListener("click", () => show(t)));
+  const start = tabs.find((t) => "#" + t.getAttribute("aria-controls") === location.hash);
+  if (start) show(start);
+
+  // Single-game mode (?game=sneakers|ineq|func, used by the share links): only that exercise, plus Register.
+  const params = new URLSearchParams(location.search);
+  const SOLO = {
+    sneakers: ["Sneaker sale math 👟", "$120 sneakers, 30% off, plus 8.25% tax. What does your teen actually pay? A free one-minute challenge."],
+    ineq: ["Graph the inequality 📏", "Solve −3x + 5 > 11, then graph it. Does the sign flip? A free one-minute Algebra I challenge."],
+    func: ["Function or not? 🔀", "Which mapping diagrams are functions? A free one-minute Algebra I challenge."],
+  };
+  const solo = SOLO[params.get("game")] ? params.get("game") : null;
+  // Pass any utm_ tags on to the events page so sign-ups can be traced to the link that brought them.
+  const utm = [...params].filter(([k]) => k.startsWith("utm_"));
+  if (utm.length) document.querySelectorAll("[data-reg]").forEach((a) => {
+    const u = new URL(a.href);
+    utm.forEach(([k, v]) => u.searchParams.set(k, v));
+    a.href = u.toString();
+  });
+  if (solo) {
+    document.querySelector("nav.tabs").hidden = true;
+    $("all-cta").hidden = true;
+    $("solo-cta").hidden = false;
+    show(tabs.find((t) => t.getAttribute("aria-controls") === solo));
+    history.replaceState(null, "", location.pathname + location.search);
+    document.querySelector(".hero h1").textContent = SOLO[solo][0];
+    document.querySelector(".hero .lead").textContent = SOLO[solo][1] + " No login, nothing saved.";
+    document.title = SOLO[solo][0] + " · MathQuest · iCode";
+    const keep = new URLSearchParams(utm);
+    $("solo-more").href = "./" + (utm.length ? "?" + keep : "");
+  }
+  const markDone = (id) => {
+    $(id).classList.add("done");
+    if (!solo) return;
+    document.querySelectorAll(".card:not([hidden]) a[data-reg][hidden]").forEach((a) => { a.hidden = false; a.classList.add("pulse"); });
+    $("solo-cta").classList.add("pulse");
+  };
+
+  // ---------------------------------------------------------------- 1. sneaker sale
+  // Money is kept in cents. Tax is 8.25% of the sale price, rounded to the nearest cent.
+  const TAX = 825;  // basis points
+  const ITEMS = [
+    { name: "Sneakers", emo: "👟", price: 12000, off: 30 },
+    { name: "Hoodie", emo: "🧥", price: 8000, off: 25 },
+    { name: "Headphones", emo: "🎧", price: 6000, off: 15 },
+  ];
+  const usd = (c) => (c < 0 ? "−" : "") + "$" + (Math.abs(c) / 100).toFixed(2);
+  const parseUsd = (t) => {
+    const s = String(t).replace(/[\s$,]/g, "").replace(/−/g, "-");
+    const m = /^(-?)(\d*)(?:\.(\d+))?$/.exec(s);
+    if (!m || (!m[2] && !m[3])) return null;
+    const cents = Math.round(parseFloat((m[2] || "0") + "." + (m[3] || "0")) * 100);
+    return m[1] ? -cents : cents;
+  };
+  const sn = { round: 0 };
+  const saySn = (t, me = false) => { $("sn-chat").insertAdjacentHTML("beforeend", `<div class="bubble${me ? " me" : ""}">${t}</div>`); $("sn-chat").lastElementChild.scrollIntoView({ block: "nearest" }); };
+  function snNew() {
+    const it = ITEMS[sn.round++ % ITEMS.length];
+    const disc = it.price * it.off / 100, sale = it.price - disc, tax = Math.round(sale * TAX / 10000), total = sale + tax;
+    Object.assign(sn, { it, disc, sale, tax, total, step: 0, misses: 0 });
+    $("sn-emo").textContent = it.emo; $("sn-name").textContent = it.name; $("sn-price").textContent = "Tag price " + usd(it.price);
+    $("sn-off").textContent = `${it.off}% OFF`;
+    const one = it.name === "Hoodie";
+    $("sn-q").textContent = `The ${it.name.toLowerCase()} ${one ? "costs" : "cost"} ${usd(it.price)} and ${one ? "is" : "are"} ${it.off}% off. Sales tax is 8.25%. How much do you pay at the register?`;
+    $("sn-chat").innerHTML = ""; $("sn-next").hidden = true; $("sn-form").hidden = false; $("sn-in").value = "";
+    snDraw();
+    saySn(`Let's build the receipt one line at a time. First: <b>how much money is ${it.off}% off ${usd(it.price)}</b>?`);
+  }
+  function snDraw() {
+    const { it, disc, sale, tax, total, step } = sn;
+    const tile = it.price / 10;
+    const offTiles = it.off / 10;
+    // ten tiles = 100%; a 15% discount shades one and a half tiles
+    $("sn-tiles").innerHTML = Array.from({ length: 10 }, (_, i) => {
+      const off = step >= 1 && i < Math.floor(offTiles);
+      const half = step >= 1 && i === Math.floor(offTiles) && offTiles % 1;
+      return `<div class="${off ? "off" : ""}" style="${half ? "background:linear-gradient(90deg,#FBE4E1 50%,#C9DAFB 50%)" : ""}">${usd(tile).replace(".00", "")}</div>`;
+    }).join("");
+    $("sn-cap").textContent = step >= 1 ? `${it.off}% of ${usd(it.price)} = ${usd(disc)} off. You keep paying for ${100 - it.off}%.` : `Each tile is 10% of ${usd(it.price)}, which is ${usd(tile)}.`;
+    const ln = (k, label, val) => `<div class="ln${k === step ? " now" : k > step ? " wait" : ""}${k === 3 ? " tot" + (step > 3 ? " got" : "") : ""}"><span>${label}</span><span>${k < step ? val : k === step ? "?" : ""}</span></div>`;
+    $("sn-receipt").innerHTML = `<h3>🧾 RECEIPT</h3>
+      <div class="ln"><span>${it.name}</span><span>${usd(it.price)}</span></div>
+      ${ln(0, `Discount (${it.off}%)`, "−" + usd(disc))}${ln(1, "Sale price", usd(sale))}${ln(2, "Sales tax (8.25%)", "+" + usd(tax))}${ln(3, "TOTAL", usd(total))}`;
+  }
+  const SN_ASK = [
+    () => `Now the <b>sale price</b>: what is left after taking ${usd(sn.disc)} off?`,
+    () => `Tax time. Texas sales tax is <b>8.25% of the sale price</b>. How much tax, to the nearest cent?`,
+    () => `Last line: what is the <b>total</b> you pay at the register?`,
+  ];
+  const SN_HINT = [
+    () => `${sn.it.off}% means ${sn.it.off} out of every 100, so multiply ${usd(sn.it.price)} × 0.${String(sn.it.off).padStart(2, "0")}. The tiles help: each one is 10%.`,
+    () => `"Off" means subtract: ${usd(sn.it.price)} − ${usd(sn.disc)}.`,
+    () => `8.25% = 0.0825. Multiply ${usd(sn.sale)} × 0.0825, then round to the nearest cent.`,
+    () => `Tax is added on top: ${usd(sn.sale)} + ${usd(sn.tax)}.`,
+  ];
+  $("sn-hint").addEventListener("click", () => { if (sn.step < 4) saySn(SN_HINT[sn.step]()); });
+  $("sn-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (sn.step > 3) return;
+    const v = parseUsd($("sn-in").value);
+    if (v === null) { saySn("Type an amount in dollars, like 36 or 6.93."); return; }
+    saySn(usd(v), true);
+    $("sn-in").value = "";
+    const { it, disc, sale, tax, total, step } = sn;
+    const want = [disc, sale, tax, total][step];
+    if (v === want) {
+      sn.step++; sn.misses = 0;
+      const praise = [
+        `Yes! ${it.off}% × ${usd(it.price)} = <b>${usd(disc)}</b> off. ⭐`,
+        `Right: ${usd(it.price)} − ${usd(disc)} = <b>${usd(sale)}</b>. ⭐`,
+        `Nice: ${usd(sale)} × 0.0825 = ${(sale * 0.0825 / 100).toFixed(4).replace(/0+$/, "").replace(/\.$/, "")}, which rounds to <b>${usd(tax)}</b>. ⭐`,
+        `🎉 You pay <b>${usd(total)}</b>. Shortcut for next time: ${usd(it.price)} × ${(1 - it.off / 100).toFixed(2)} × 1.0825 = ${usd(total)}. Keep ${100 - it.off}%, then pay 108.25%.`,
+      ][step];
+      saySn(praise);
+      snDraw();
+      if (sn.step <= 3) saySn(SN_ASK[sn.step - 1]());
+      else { $("sn-form").hidden = true; $("sn-next").hidden = false; markDone("tab-sneakers"); }
+      return;
+    }
+    sn.misses++;
+    shake($("sn-in"));
+    let tip = null;
+    if (step === 0) {
+      if (v === it.off * 100) tip = `That's ${usd(v)} off, but the sticker says ${it.off} <b>percent</b>. Find ${it.off}% of ${usd(it.price)}.`;
+      else if (v === sale) tip = `That's the sale price! First, the receipt wants just the <b>discount</b>: how much comes off?`;
+    } else if (step === 1) {
+      if (v === it.price + disc) tip = `"Off" means the price goes <b>down</b>. Subtract the discount.`;
+      else if (v === it.price - it.off * 100) tip = `Careful: take off ${usd(disc)} (the ${it.off}%), not ${usd(it.off * 100)}.`;
+    } else if (step === 2) {
+      if (v === Math.round(it.price * TAX / 10000)) tip = `That's tax on the tag price. Tax is charged on what you actually pay: the <b>sale price</b>, ${usd(sale)}.`;
+      else if (v === Math.round(sale * TAX / 1000)) tip = `Check the decimal: 8.25% is 0.0825, not 0.825.`;
+      else if (Math.abs(v - sale * 0.0825) < 1.5) tip = `So close! Round to the nearest cent: look at the third decimal place to decide whether to round up.`;
+    } else if (step === 3) {
+      if (v === sale - tax) tip = `Tax is <b>added</b> to the price, not taken off.`;
+      else if (v === it.price + Math.round(it.price * TAX / 10000) - disc) tip = `Close, but use the tax on the sale price (${usd(tax)}).`;
+    }
+    saySn(tip || (sn.misses < 2 ? "Not quite. Try again, or tap 💡 Hint." : SN_HINT[step]()));
+  });
+  $("sn-next").addEventListener("click", snNew);
+  snNew();
+
+  // ---------------------------------------------------------------- 2. graph the inequality
+  // first: pick the first move; then: does the sign stay or flip when we divide; then: build the graph.
+  const INEQS = [
+    { start: "−3x + 5 > 11", moves: ["Subtract 5 from both sides", "Divide both sides by −3", "Add 5 to both sides"], mid: "−3x > 6",
+      by: "−3", flip: true, stays: "x > −2", flips: "x < −2", v: -2, closed: false, dir: -1,
+      test: "Test x = −3: −3(−3) + 5 = 14, and 14 > 11 is true. But −3 > −2 is false, so the sign has to flip." },
+    { start: "3x + 1 ≥ 7", moves: ["Subtract 1 from both sides", "Divide both sides by 3", "Add 1 to both sides"], mid: "3x ≥ 6",
+      by: "3", flip: false, stays: "x ≥ 2", flips: "x ≤ 2", v: 2, closed: true, dir: 1,
+      test: "Test x = 3: 3(3) + 1 = 10, and 10 ≥ 7 is true. Dividing by a positive number keeps the sign the same." },
+    { start: "7 − 2x ≥ 15", moves: ["Subtract 7 from both sides", "Divide both sides by −2", "Add 7 to both sides"], mid: "−2x ≥ 8",
+      by: "−2", flip: true, stays: "x ≥ −4", flips: "x ≤ −4", v: -4, closed: true, dir: -1,
+      test: "Test x = −5: 7 − 2(−5) = 17, and 17 ≥ 15 is true. But −5 ≥ −4 is false, so the sign has to flip." },
+    { start: "−5x − 2 < 13", moves: ["Add 2 to both sides", "Divide both sides by −5", "Subtract 2 from both sides"], mid: "−5x < 15",
+      by: "−5", flip: true, stays: "x < −3", flips: "x > −3", v: -3, closed: false, dir: 1,
+      test: "Test x = 0: −5(0) − 2 = −2, and −2 < 13 is true. But 0 < −3 is false, so the sign has to flip." },
+  ];
+  const iq = { round: 0 };
+  const NL = { lo: -6, hi: 6, x0: 40, x1: 580, y: 46 };
+  const nx = (v) => NL.x0 + (v - NL.lo) * (NL.x1 - NL.x0) / (NL.hi - NL.lo);
+  function iqNew() {
+    const p = INEQS[iq.round++ % INEQS.length];
+    Object.assign(iq, { p, stage: "move", pt: null, closed: false, dir: 1, done: false, tries: 0 });
+    $("iq-q").textContent = `Solve ${p.start}, then graph the answer on the number line.`;
+    $("iq-work").innerHTML = `<div class="new">${p.start}</div>`;
+    $("iq-msg").textContent = ""; $("iq-msg").className = "msg";
+    $("iq-next").hidden = true; $("iq-build").hidden = true;
+    setSeg("iq-dot", "open"); setSeg("iq-dir", "1");
+    $("iq-stage").textContent = "Step 1 · What's the best first move? (Get the x-term by itself.)";
+    iqChoices(shuffle(p.moves.map((m, i) => [m, i === 0])));
+    nlDraw();
+  }
+  function iqChoices(opts) {
+    const box = $("iq-choices");
+    box.hidden = false;
+    box.innerHTML = opts.map(([t, ok], i) => `<button type="button" data-i="${i}" data-ok="${ok ? 1 : 0}">${t}</button>`).join("");
+  }
+  $("iq-choices").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.classList.contains("right")) return;
+    const p = iq.p, ok = b.dataset.ok === "1", m = $("iq-msg");
+    if (!ok) {
+      b.classList.add("wrong"); shake(b); m.className = "msg bad";
+      if (iq.stage === "move") m.textContent = /^Divide/.test(b.textContent) ? `You could, but it makes fractions. Undo the + or − first, then divide.` : `That makes the constant bigger, not zero. Do the opposite of what's next to the x-term.`;
+      else m.textContent = p.test;
+      return;
+    }
+    b.classList.add("right"); m.className = "msg ok";
+    if (iq.stage === "move") {
+      m.textContent = `Right: ${b.textContent.toLowerCase()} gives ${p.mid}.`;
+      $("iq-work").innerHTML = `<div class="old">${p.start}</div><div class="new">${p.mid}</div>`;
+      iq.stage = "flip";
+      setTimeout(() => {
+        $("iq-stage").textContent = `Step 2 · Divide both sides by ${p.by}. What happens to the sign?`;
+        iqChoices(shuffle([[`${p.stays} (sign stays)`, !p.flip], [`${p.flips} (sign flips)`, p.flip]]));
+      }, 650);
+    } else {
+      const ans = p.flip ? p.flips : p.stays;
+      m.textContent = p.flip ? `Yes! Dividing by a negative flips the sign. ${p.test.split(". But")[0]}.` : `Yes! ${p.test}`;
+      $("iq-work").innerHTML = `<div class="old">${p.start} → ${p.mid}</div><div class="new${p.flip ? " flip" : ""}">${ans}</div>`;
+      iq.stage = "graph";
+      $("iq-choices").hidden = true;
+      $("iq-stage").textContent = "Step 3 · Graph it. Tap a number to place the point, pick the circle, and pick a direction.";
+      $("iq-build").hidden = false;
+    }
+  });
+  function setSeg(id, v) { $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === String(v))); }
+  ["iq-dot", "iq-dir"].forEach((id) => $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || iq.done) return;
+    setSeg(id, b.dataset.v);
+    if (id === "iq-dot") iq.closed = b.dataset.v === "closed"; else iq.dir = +b.dataset.v;
+    nlDraw();
+  }));
+  function nlDraw(color) {
+    let s = `<line class="nl-axis" x1="14" y1="${NL.y}" x2="606" y2="${NL.y}"/><path d="M4 ${NL.y} l14 -8 v16z M616 ${NL.y} l-14 -8 v16z" fill="#1B2745"/>`;
+    for (let v = NL.lo; v <= NL.hi; v++) {
+      const x = nx(v);
+      s += `<line class="nl-tick" x1="${x}" y1="${NL.y - 9}" x2="${x}" y2="${NL.y + 9}"/><text class="nl-num" x="${x}" y="${NL.y + 32}" text-anchor="middle">${sgn(v)}</text>`;
+      s += `<rect class="nl-hit" data-v="${v}" x="${x - 21}" y="0" width="42" height="96" fill="transparent"/>`;
+    }
+    if (iq.pt !== null && iq.pt !== undefined) {
+      const x = nx(iq.pt), c = color || "#2F63D8", end = iq.dir < 0 ? 22 : 598;
+      s += `<line class="nl-ray" x1="${x}" y1="${NL.y}" x2="${end + (iq.dir < 0 ? 10 : -10)}" y2="${NL.y}" style="stroke:${c}"/>`;
+      s += iq.dir < 0 ? `<path d="M${end - 6} ${NL.y} l20 -13 v26z" fill="${c}"/>` : `<path d="M${end + 6} ${NL.y} l-20 -13 v26z" fill="${c}"/>`;
+      s += `<circle class="nl-dot" cx="${x}" cy="${NL.y}" r="10" fill="${iq.closed ? c : "#fff"}" style="stroke:${c}"/>`;
+    }
+    $("nl-svg").innerHTML = s;
+  }
+  $("nl-svg").addEventListener("click", (e) => {
+    if (iq.stage !== "graph" || iq.done) return;
+    const r = $("nl-svg").getBoundingClientRect(), k = 620 / r.width;
+    const x = (e.clientX - r.left) * k;
+    const v = Math.round(NL.lo + (x - NL.x0) * (NL.hi - NL.lo) / (NL.x1 - NL.x0));
+    if (v < NL.lo || v > NL.hi) return;
+    iq.pt = v; nlDraw();
+    $("iq-msg").className = "msg"; $("iq-msg").textContent = `Point at ${sgn(v)}. Now pick open or closed, and left or right.`;
+  });
+  $("iq-check").addEventListener("click", () => {
+    if (iq.done) return;
+    const p = iq.p, m = $("iq-msg"), ans = p.flip ? p.flips : p.stays;
+    if (iq.pt === null) { m.className = "msg hint"; m.textContent = "Tap the number line first to place your point."; return; }
+    const bad = [];
+    if (iq.pt !== p.v) bad.push(iq.pt === -p.v ? `The point goes at ${sgn(p.v)}, not ${sgn(iq.pt)}. Watch the sign.` : `The point goes at the number in ${ans}: ${sgn(p.v)}.`);
+    if (iq.closed !== p.closed) bad.push(p.closed ? `${ans.includes("≥") ? "≥" : "≤"} means "or equal to", so ${sgn(p.v)} is included: use a closed ● circle.` : `${ans.includes(">") ? ">" : "<"} does not include ${sgn(p.v)}: use an open ○ circle.`);
+    if (iq.dir !== p.dir) bad.push(p.dir < 0 ? `x is less than ${sgn(p.v)}, so shade to the left, toward smaller numbers.` : `x is greater than ${sgn(p.v)}, so shade to the right, toward bigger numbers.`);
+    if (bad.length) { m.className = "msg bad"; m.textContent = bad.join(" "); nlDraw("#D2483A"); shake($("nl-svg")); return; }
+    iq.done = true; nlDraw("#1E9E62");
+    m.className = "msg ok";
+    m.textContent = `🎉 That's the graph of ${ans}: ${p.closed ? "closed" : "open"} circle at ${sgn(p.v)}, shaded ${p.dir < 0 ? "left" : "right"}.${p.flip ? " And you caught the sign flip!" : ""}`;
+    $("iq-next").hidden = false;
+    markDone("tab-ineq");
+  });
+  $("iq-next").addEventListener("click", iqNew);
+  iqNew();
+
+  // ---------------------------------------------------------------- 3. function or not
+  const SETS = [
+    [ { pairs: [[1, 4], [2, 5], [3, 6]] },
+      { pairs: [[1, 7], [1, 8], [2, 9]] },
+      { pairs: [[-1, 3], [0, 3], [1, 3]] },
+      { pairs: [[2, 5], [4, 6], [4, 8], [6, 10]] } ],
+    [ { pairs: [[3, 9], [-3, 9], [2, 4]] },
+      { pairs: [[4, 2], [4, -2], [9, 3]] },
+      { pairs: [[5, 1], [6, 2], [7, 3], [8, 4]] },
+      { pairs: [[0, 1], [1, 2], [1, 0], [2, 3]] } ],
+  ];
+  const fn = { round: 0 };
+  const uniq = (a) => [...new Set(a)];
+  const twoOut = (pairs) => uniq(pairs.map(([x]) => x)).filter((x) => pairs.filter(([a]) => a === x).length > 1);
+  function mapSVG(pairs, badIns = []) {
+    const ins = uniq(pairs.map(([x]) => x)), outs = uniq(pairs.map(([, y]) => y));
+    const H = 40 + Math.max(ins.length, outs.length) * 34, yi = (i, n) => 30 + (H - 30) * (i + .5) / n;
+    let s = `<svg viewBox="0 0 260 ${H + 6}" aria-hidden="true"><text class="mh" x="58" y="14" text-anchor="middle">INPUT</text><text class="mh" x="202" y="14" text-anchor="middle">OUTPUT</text>
+      <ellipse class="oval" cx="58" cy="${(H + 30) / 2}" rx="36" ry="${(H - 26) / 2}"/><ellipse class="oval" cx="202" cy="${(H + 30) / 2}" rx="36" ry="${(H - 26) / 2}"/>`;
+    ins.forEach((v, i) => { s += `<text class="mv" x="58" y="${yi(i, ins.length) + 6}" text-anchor="middle">${sgn(v)}</text>`; });
+    outs.forEach((v, i) => { s += `<text class="mv" x="202" y="${yi(i, outs.length) + 6}" text-anchor="middle">${sgn(v)}</text>`; });
+    pairs.forEach(([x, y]) => {
+      const y1 = yi(ins.indexOf(x), ins.length), y2 = yi(outs.indexOf(y), outs.length), bad = badIns.includes(x);
+      s += `<line class="arw${bad ? " bad" : ""}" x1="76" y1="${y1}" x2="178" y2="${y2}" marker-end="url(#ah${bad ? "r" : "k"})"/>`;
+    });
+    return s + `<defs><marker id="ahk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#1B2745"/></marker>
+      <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#D2483A"/></marker></defs></svg>`;
+  }
+  function fnNew() {
+    const set = shuffle(SETS[fn.round++ % SETS.length].slice());
+    Object.assign(fn, { set, checked: false });
+    $("fn-maps").innerHTML = set.map((m, i) => `<button type="button" class="map" data-i="${i}" aria-pressed="false"><span class="lbl">Diagram ${"ABCD"[i]}</span>${mapSVG(m.pairs)}<span class="why-map"></span></button>`).join("");
+    $("fn-msg").textContent = ""; $("fn-msg").className = "msg";
+    $("fn-check").hidden = false; $("fn-next").hidden = true;
+  }
+  $("fn-maps").addEventListener("click", (e) => {
+    const b = e.target.closest(".map");
+    if (!b || fn.checked) return;
+    $("fn-maps").querySelectorAll(".map").forEach((x) => { x.classList.remove("right", "wrong"); x.querySelector(".why-map").textContent = ""; x.querySelector("svg").outerHTML = mapSVG(fn.set[+x.dataset.i].pairs); });
+    b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+    $("fn-msg").textContent = "";
+  });
+  $("fn-check").addEventListener("click", () => {
+    if (fn.checked) return;
+    const cards = [...$("fn-maps").querySelectorAll(".map")].map((b) => {
+      const pairs = fn.set[+b.dataset.i].pairs, bad = twoOut(pairs), isFn = !bad.length;
+      return { b, pairs, bad, isFn, ok: (b.getAttribute("aria-pressed") === "true") === isFn };
+    });
+    const wrong = cards.filter((c) => !c.ok).length;
+    cards.forEach(({ b, pairs, bad, isFn, ok }) => {
+      b.classList.toggle("right", ok); b.classList.toggle("wrong", !ok);
+      // While some picks are wrong, only those get a note, so the retry still takes some thinking.
+      const explain = !ok || !wrong;
+      b.querySelector("svg").outerHTML = mapSVG(pairs, explain ? bad : []);
+      const sameOut = uniq(pairs.map(([, y]) => y)).length < pairs.length;
+      b.querySelector(".why-map").textContent = !explain ? "" : !isFn ? `Not a function: input ${sgn(bad[0])} points to two outputs.`
+        : sameOut ? "Function: inputs can share an output." : "Function: every input has one output.";
+    });
+    const m = $("fn-msg");
+    if (!wrong) {
+      fn.checked = true; m.className = "msg ok";
+      m.textContent = "🎉 All four right! Look for one input with two arrows: that's the only thing that breaks a function.";
+      $("fn-check").hidden = true; $("fn-next").hidden = false;
+      markDone("tab-func");
+    } else {
+      m.className = "msg bad";
+      m.textContent = `${wrong} ${wrong === 1 ? "diagram is" : "diagrams are"} marked wrong. Read the red ${wrong === 1 ? "note" : "notes"}, change your picks, and check again.`;
+    }
+  });
+  $("fn-next").addEventListener("click", fnNew);
+  fnNew();
+})();
+</script>
+</body>
+</html>

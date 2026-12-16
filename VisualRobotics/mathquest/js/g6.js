@@ -47,6 +47,8 @@ export function showNum(f, style = "mixed") {
   return (neg ? "−" : "") + s;
 }
 
+import { gradeAlgebra } from "./g9.js?v=e2eb5861c9";
+
 const SUPS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 /** '2² × 3 × 7', '2^2*3*7', '2 x 2 x 3 x 7' -> [[2,2],[3,1],[7,1]] (bases may repeat) or null. */
 export function parsePowers(text) {
@@ -179,12 +181,14 @@ export function gradeG6(problem, raw) {
     else if (!ok) tip = wrong === 1 ? "One spot needs another look." : `${wrong} spots need another look.`;
     return result(ok, ok ? null : "labels_off", tip);
   }
-  if (fmt === "equation") return gradeEntry(m.entry, raw);
+  if (fmt === "equation" || fmt === "number_entry") return gradeEntry(m.entry, raw);
   return result(false, "unknown_format");
 }
 
 function gradeEntry(e, raw) {
   if (!raw) return result(false, "format_hint", "Type your answer in the box first.");
+  if (e.kind === "algebra") return gradeAlgebra(e, raw);
+  if (e.percent) raw = String(raw).replace(/\s*%\s*$/, "");
   if (e.kind === "pair") {
     const got = parsePair(raw);
     if (!got) return result(false, "format_hint", "Type an ordered pair with parentheses and a comma, like (−2, 6).");
@@ -220,7 +224,11 @@ function gradeEntry(e, raw) {
   }
   if (!eqFrac(got, want)) {
     const flip = got.n === -want.n && got.d === want.d && want.n !== 0;
-    return result(false, "number_off", flip ? "Check the sign: should the answer be positive or negative?" : "");
+    const g = got.n / got.d, w = want.n / want.d;
+    let tip = flip ? "Check the sign: should the answer be positive or negative?" : "";
+    if (!tip && e.round && Math.abs(g - w) < 0.01) tip = "So close! Round to the nearest cent (2 decimal places).";
+    if (!tip && e.percent && Math.abs(g * 100 - w) < 1e-9) tip = `That's the decimal. Write it as a percent: ${g} = ${w}%.`;
+    return result(false, "number_off", tip);
   }
   if (e.mixed && got.form !== "mixed" && want.d !== 1) return result(false, "format_hint", "That's the right value! Now write it as a mixed number, like 3 1/3.");
   if ((e.simplest || e.mixed) && got.form !== "decimal" && !got.reduced) return result(false, "format_hint", "That's the right value! Now write it in simplest form.");
@@ -232,6 +240,7 @@ function gradeEntry(e, raw) {
 export function displayG6(problem, raw) {
   const m = problem.metadata;
   raw = String(raw || "");
+  if (raw.startsWith("picks:") && m.picks && m.picks.names) return `I picked ${decodePicks(raw).map((x) => m.picks.names[x] || x).join(" and ")}.`;
   if (raw.startsWith("picks:")) return `I picked ${decodePicks(raw).map((x) => x.replace(/^b(\d+)$/, "the Row $1 balance").replace(/^r(\d+)$/, "Row $1")).join(" and ")}.`;
   if (raw.startsWith("points:")) return "I plotted " + decodePoints(raw).map((p) => `(${showNum(p[0])}, ${showNum(p[1])})`).join(" and ") + ".";
   if (raw.startsWith("place:")) {
