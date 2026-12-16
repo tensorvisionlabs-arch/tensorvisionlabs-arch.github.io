@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predict the Run · iCode VEX GO Winter Camp</title>
+<meta name="description" content="Read the code, predict where the snow rover stops on the fraction number line, then fix the code to reach the crystal. A free 3-minute robotics and fractions game for grades 2–5 from iCode's VEX GO Winter Camp.">
+<meta property="og:title" content="Where will the robot stop? Predict the run 🤖❄️">
+<meta property="og:description" content="Read the code blocks, guess the stop on a fraction number line, then fix the code. Robotics meets 3rd grade fractions. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/vexgo-camp/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/vexgo-camp/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#123a5a">
+<style>
+  :root {
+    --ink: #13283f;
+    --muted: #56697f;
+    --accent: #ff5a3d;
+    --gold: #ffc23d;
+    --b1: #1f9d74;
+    --b2: #2f7de1;
+    --b3: #8e5bd9;
+    font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#123a5a, #2c6d97 55%, #e2f1fb); color: var(--ink); min-height: 100vh; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
+  header { color: #fff; text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #bfe3ff; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 7.5vw, 2.4rem); line-height: 1.05; }
+  .lead { margin: 0; color: #e4f3ff; }
+  .stage { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  canvas { display: block; width: 100%; height: auto; background: #cfeafc; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.94); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .95rem; }
+  .card { background: #fff; border-radius: 16px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.25rem; }
+  .card p { margin: 0; }
+  .say { font-size: 1.05rem; min-height: 2.6em; }
+  .say b { color: var(--accent); }
+  .label { font-weight: 700; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .phase { display: grid; gap: 10px; }
+  .guesses { display: flex; flex-wrap: wrap; gap: 6px; }
+  .guess { min-width: 58px; min-height: 48px; border-radius: 12px; border: 3px solid #cfdceb; background: #f4f8fc; font: inherit; font-weight: 700; font-size: 1.05rem; color: var(--ink); cursor: pointer; padding: 4px 8px; touch-action: manipulation; }
+  .guess.picked { border-color: var(--gold); background: #fff4d6; }
+  .guess.right { border-color: #1f9d74; background: #ddf5ea; }
+  .guess:disabled { cursor: default; }
+  .palette { display: flex; flex-wrap: wrap; gap: 8px; }
+  .blk { min-height: 48px; border-radius: 12px; border: none; color: #fff; font-weight: 700; font-size: 1.05rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+         box-shadow: 0 4px 0 rgba(0,0,0,.22); user-select: none; -webkit-user-select: none; touch-action: none; cursor: grab; padding: 6px 12px; font-family: inherit; }
+  .blk .fr { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; font-size: .95rem; }
+  .blk .fr span:first-child { border-bottom: 2px solid currentColor; padding: 0 2px 1px; }
+  .blk .fr span:last-child { padding-top: 1px; }
+  .program { min-height: 64px; border: 3px dashed #c6d6e8; border-radius: 14px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #f4f8fc; }
+  .program.over { border-color: var(--b2); background: #e9f2fd; }
+  .program.locked { border-style: solid; }
+  .program .empty { color: var(--muted); font-size: .95rem; }
+  .program .blk { min-height: 44px; position: relative; cursor: pointer; }
+  .program:not(.locked) .blk { padding-right: 26px; }
+  .program .blk .x { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); font-size: .8rem; opacity: .85; }
+  .program .blk.running { outline: 4px solid var(--gold); }
+  .ghost { position: fixed; pointer-events: none; z-index: 10; opacity: .9; transform: translate(-50%, -50%) rotate(-4deg); }
+  .eq { font-size: 1.1rem; font-weight: 700; background: #f2f7fc; border-radius: 12px; padding: 8px 10px; }
+  button.ui, a.btn {
+    min-height: 52px; border-radius: 14px; border: 3px solid #d0dceb; background: #f3f7fc; color: var(--ink);
+    font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 8px 10px; text-align: center;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  button:disabled { opacity: .45; cursor: default; }
+  .go, a.btn.cta { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; font-size: 1.2rem !important; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row3 { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+  .teks { font-size: .85rem; color: var(--muted); }
+  .final { text-align: center; border: 4px solid var(--gold); }
+  .bigstars { font-size: 2.2rem; color: var(--gold); letter-spacing: .1em; margin: 0; }
+  .camp { background: #fff8e6; border: 2px dashed #f0b429; }
+  .camp ul { margin: 0; padding-left: 1.2em; }
+  .camp li { margin: 2px 0; }
+  footer { color: #26445f; font-size: .85rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow" id="brand">iCode VEX GO Winter Camp</p>
+    <h1>Predict the Run</h1>
+    <p class="lead">Read the code. Guess where the snow rover stops. Then fix the code so it reaches the crystal 💎.</p>
+  </header>
+
+  <section class="stage" aria-label="Fraction track">
+    <canvas id="scene" width="640" height="340" role="img" aria-label="A snow rover at 0 on a number line track"></canvas>
+    <div class="hud"><span class="pill" id="levelName">Run 1 of 3</span><span class="pill" id="score">⭐ 0/9</span></div>
+  </section>
+
+  <section class="card" id="play" aria-label="Game">
+    <p class="say" id="say" aria-live="polite"></p>
+    <span class="label" id="codeLabel">The rover's code</span>
+    <div class="program locked" id="program" aria-label="Rover code" aria-live="polite"></div>
+    <p class="eq" id="eq" hidden></p>
+
+    <div class="phase" id="predict">
+      <span class="label">Step 1 · Where will it stop? Tap your guess</span>
+      <div class="guesses" id="guesses"></div>
+    </div>
+
+    <div class="phase" id="fix" hidden>
+      <span class="label">Step 2 · Fix it! Drag or tap blocks into the code</span>
+      <div class="palette" id="palette"></div>
+      <div class="row3">
+        <button type="button" class="ui" id="clear">🧹 Clear</button>
+        <button type="button" class="ui go" id="run">▶ Go!</button>
+      </div>
+    </div>
+
+    <div class="row" id="after" hidden>
+      <button type="button" class="ui" id="retry">Try fewer blocks</button>
+      <button type="button" class="ui go" id="next">Next run ➜</button>
+    </div>
+    <p class="teks">Math inside: fractions on a number line, equivalent fractions and adding parts of a whole (3rd grade STAAR, TEKS 3.3).</p>
+  </section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>🏁 Mission complete!</h2>
+    <p class="bigstars" id="finalStars"></p>
+    <p id="finalText"></p>
+    <p>At VEX GO Winter Camp, kids build real robots, code them with blocks and test their predictions on the field, using the same fraction and measuring skills from class.</p>
+    <a class="btn cta" id="cta1" href="#" target="_top">Join VEX GO Winter Camp 🤖</a>
+    <div class="row">
+      <button type="button" class="ui" id="share">Challenge a friend</button>
+      <button type="button" class="ui" id="again">Play again</button>
+    </div>
+  </section>
+
+  <section class="card camp" id="campInfo">
+    <h2>🤖 iCode VEX GO Winter Camp</h2>
+    <p id="campBlurb"></p>
+    <ul id="campList"></ul>
+    <a class="btn cta" id="cta2" href="#" target="_top">Save my spot</a>
+  </section>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX and VEX GO are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script>
+// ================== EDIT THESE FOR YOUR CAMP ==================
+const CAMP = {
+  brand: "iCode VEX GO Winter Camp",
+  signupUrl: "https://icodeschool.com/mckinney104/camps/",
+  blurb: "Build a real robot, code it with blocks and send it on missions. Kids predict, test and fix, just like engineers.",
+  details: [
+    "📅 Winter break camps · Dec 29 – Jan 4",
+    "🧒 2nd – 5th grade",
+    "🤖 VEX GO robots, block coding, measuring and fractions",
+    "💲 $129 per day · Full day",
+    "📍 iCode McKinney · 4041 S Custer Rd, STE 2130",
+    "📞 (469) 712-7500",
+  ],
+};
+// ==============================================================
+
+// Each run: a track from 0 to `len` wholes, cut into `den` parts per whole.
+// `given` is the code to predict; `target` (in parts) is where the crystal sits.
+// Blocks are [numerator, denominator] in feet.
+const LEVELS = [
+  { name: "Ice Bridge", len: 1, den: 4, given: [[1, 4], [1, 4]], target: 3, palette: [[1, 4], [1, 2]], best: 2,
+    intro: "Run 1: The rover drives <b>1/4</b> foot, then <b>1/4</b> foot more. Where will it stop?" },
+  { name: "Snowy Ridge", len: 2, den: 4, given: [[1, 2], [1, 2], [1, 4]], target: 7, palette: [[1, 4], [1, 2], [1, 1]], best: 3,
+    intro: "Run 2: A longer track, from 0 to 2 feet. Add up the blocks. Where will it stop?" },
+  { name: "Crystal Cave", len: 1, den: 8, given: [[1, 4], [1, 4], [1, 8]], target: 7, palette: [[1, 8], [1, 4], [1, 2]], best: 3,
+    intro: "Run 3: Now the track is cut into <b>eighths</b>. Hint: 1/4 is the same as 2/8!" },
+];
+
+const $ = (id) => document.getElementById(id);
+const canvas = $("scene"), ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height, X0 = 70, X1 = W - 56, TRACK = 230;
+const COLORS = { 1: "#8e5bd9", 2: "#2f7de1", 4: "#1f9d74", 8: "#d9822b" };
+
+let level = 0, phase = "predict", program = [], busy = false, score = [0, 0, 0], guess = null;
+let rover = 0, anim = null, runIdx = -1, roverMood = "ok", party = [], fixed = [0, 0, 0];
+
+// ---------- Camp info ----------
+$("brand").textContent = CAMP.brand;
+$("campBlurb").textContent = CAMP.blurb;
+for (const d of CAMP.details) { const li = document.createElement("li"); li.textContent = d; $("campList").append(li); }
+for (const id of ["cta1", "cta2"]) $(id).href = CAMP.signupUrl;
+
+// ---------- Fractions ----------
+const L = () => LEVELS[level];
+const parts = ([n, d]) => n * L().den / d;                // block value in track parts
+const total = (prog) => prog.reduce((s, b) => s + parts(b), 0);
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+function label(p, den = L().den) {                          // parts -> "1 3/4" written in track units
+  const whole = Math.floor(p / den), rem = p % den;
+  if (!rem) return String(whole);
+  return whole ? `${whole} ${rem}/${den}` : `${rem}/${den}`;
+}
+function simplest(p, den = L().den) {
+  const whole = Math.floor(p / den), rem = p % den;
+  if (!rem) return String(whole);
+  const g = gcd(rem, den), s = `${rem / g}/${den / g}`;
+  return whole ? `${whole} ${s}` : s;
+}
+const blockText = ([n, d]) => (d === 1 ? `${n}` : `${n}/${d}`);
+const px = (p) => X0 + (X1 - X0) * p / (L().len * L().den);
+
+// ---------- Drawing ----------
+const flakes = Array.from({ length: 34 }, (_, i) => [(i * 151) % W, (i * 67) % H, 1.2 + (i % 3) * 0.8]);
+function draw(t) {
+  const lv = L(), max = lv.len * lv.den;
+  const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#9fd3f7"); sky.addColorStop(1, "#e6f5ff");
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  // mountains
+  ctx.fillStyle = "#b7d4ea"; ctx.beginPath(); ctx.moveTo(0, 170); ctx.lineTo(120, 70); ctx.lineTo(230, 160); ctx.lineTo(360, 50); ctx.lineTo(500, 150); ctx.lineTo(590, 90); ctx.lineTo(W, 140); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+  ctx.fillStyle = "#fff"; for (const [x, y] of [[120, 70], [360, 50], [590, 90]]) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y + 22); ctx.lineTo(x - 26, y + 22); ctx.fill(); }
+  // snow ground
+  ctx.fillStyle = "#f7fbff"; ctx.fillRect(0, TRACK, W, H - TRACK);
+  // track
+  ctx.fillStyle = "#3b4b5e"; ctx.beginPath(); ctx.roundRect(X0 - 14, TRACK - 6, X1 - X0 + 28, 14, 7); ctx.fill();
+  // ticks and labels
+  ctx.textAlign = "center"; ctx.fillStyle = "#13283f";
+  for (let p = 0; p <= max; p++) {
+    const x = px(p), whole = p % lv.den === 0;
+    ctx.strokeStyle = "#13283f"; ctx.lineWidth = whole ? 4 : 2;
+    ctx.beginPath(); ctx.moveTo(x, TRACK + 8); ctx.lineTo(x, TRACK + (whole ? 30 : 22)); ctx.stroke();
+    if (guess === p) { ctx.fillStyle = "#ffc23d"; ctx.beginPath(); ctx.roundRect(x - 34, TRACK + 34, 68, 36, 12); ctx.fill(); ctx.fillStyle = "#13283f"; }
+    ctx.font = `bold ${whole ? 28 : lv.den > 4 ? 21 : 24}px Trebuchet MS, sans-serif`;
+    ctx.fillText(label(p), x, TRACK + 61);
+  }
+  if (guess !== null) { ctx.font = "bold 16px Trebuchet MS, sans-serif"; ctx.fillStyle = "#a0700a"; ctx.fillText("▲ your guess", Math.min(W - 60, px(guess)), TRACK + 92); }
+  // crystal target
+  const tx = px(lv.target), bob = Math.sin(t * 3) * 4;
+  ctx.fillStyle = "rgba(120,220,255,.35)"; ctx.beginPath(); ctx.arc(tx, TRACK - 70 + bob, 30 + Math.sin(t * 5) * 3, 0, 7); ctx.fill();
+  ctx.fillStyle = "#58c9f5"; ctx.strokeStyle = "#1b7fb0"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(tx, TRACK - 100 + bob); ctx.lineTo(tx + 16, TRACK - 78 + bob); ctx.lineTo(tx, TRACK - 44 + bob); ctx.lineTo(tx - 16, TRACK - 78 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.moveTo(tx - 4, TRACK - 92 + bob); ctx.lineTo(tx + 4, TRACK - 80 + bob); ctx.lineTo(tx - 6, TRACK - 78 + bob); ctx.fill();
+  ctx.setLineDash([4, 5]); ctx.strokeStyle = "#1b7fb0"; ctx.beginPath(); ctx.moveTo(tx, TRACK - 40); ctx.lineTo(tx, TRACK - 8); ctx.stroke(); ctx.setLineDash([]);
+  drawRover(px(rover), t);
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  for (const f of flakes) { const y = (f[1] + t * 18 * f[2]) % H, x = (f[0] + Math.sin(t + f[1]) * 8); ctx.beginPath(); ctx.arc(x, y, f[2], 0, 7); ctx.fill(); }
+  for (const p of party) { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 7, 7); }
+  ctx.textAlign = "left";
+}
+
+function drawRover(x, t) {
+  const moving = busy && anim, y = TRACK - 8, jig = moving ? Math.sin(t * 30) * 1.2 : 0;
+  ctx.save(); ctx.translate(x, y + jig);
+  if (roverMood === "spin") ctx.rotate(Math.sin(t * 25) * 0.08);
+  // chassis: the rover's nose (sensor) sits exactly over its stop point
+  ctx.fillStyle = "#ff7a2f"; ctx.beginPath(); ctx.roundRect(-58, -40, 58, 26, 6); ctx.fill();
+  ctx.fillStyle = "#ffd23f"; ctx.fillRect(-52, -34, 30, 12);
+  ctx.fillStyle = "#2a3646"; ctx.beginPath(); ctx.roundRect(-12, -52, 14, 14, 4); ctx.fill(); // sensor
+  ctx.fillStyle = "#7df9ff"; ctx.beginPath(); ctx.arc(-3, -45, 3.5, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#2a3646"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-46, -40); ctx.lineTo(-50, -62); ctx.stroke();
+  ctx.fillStyle = roverMood === "happy" ? "#ffc23d" : "#ff5a3d"; ctx.beginPath(); ctx.arc(-50, -64, 5, 0, 7); ctx.fill();
+  const spin = moving ? t * 14 : 0;
+  for (const wx of [-46, -12]) {
+    ctx.fillStyle = "#2a3646"; ctx.beginPath(); ctx.arc(wx, -10, 11, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#9aa7b8"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(wx + Math.cos(spin) * 7, -10 + Math.sin(spin) * 7); ctx.lineTo(wx - Math.cos(spin) * 7, -10 - Math.sin(spin) * 7); ctx.stroke();
+  }
+  // stop pointer
+  ctx.fillStyle = "#ff5a3d"; ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(-6, -6); ctx.lineTo(6, -6); ctx.fill();
+  ctx.restore();
+}
+
+function loop(now) {
+  if (anim) anim(now);
+  for (const p of party) { p.x += p.vx; p.y += p.vy; p.vy += 0.22; }
+  party = party.filter((p) => p.y < H + 20);
+  draw(now / 1000);
+  requestAnimationFrame(loop);
+}
+
+// ---------- Blocks ----------
+function makeBlock(b) {
+  const el = document.createElement("div");
+  el.className = "blk"; el.style.background = COLORS[b[1]];
+  const word = document.createElement("span"); word.textContent = "Drive";
+  el.append(word);
+  if (b[1] === 1) { const s = document.createElement("span"); s.textContent = `${b[0]}`; el.append(s); }
+  else { const f = document.createElement("span"); f.className = "fr"; const n = document.createElement("span"); n.textContent = b[0]; const d = document.createElement("span"); d.textContent = b[1]; f.append(n, d); el.append(f); }
+  const ft = document.createElement("span"); ft.textContent = "ft"; ft.style.fontSize = ".85rem"; el.append(ft);
+  el.setAttribute("aria-label", `Drive ${blockText(b)} foot`);
+  return el;
+}
+
+function renderProgram() {
+  const p = $("program"); p.textContent = "";
+  const editable = phase === "fix" && !busy;
+  p.classList.toggle("locked", phase !== "fix");
+  if (!program.length) { const s = document.createElement("span"); s.className = "empty"; s.textContent = "Drop blocks here ⬇️"; p.append(s); }
+  program.forEach((b, i) => {
+    const el = makeBlock(b);
+    if (i === runIdx) el.classList.add("running");
+    if (phase === "fix") {
+      const x = document.createElement("span"); x.className = "x"; x.textContent = "✕"; el.append(x);
+      el.setAttribute("role", "button"); el.tabIndex = 0;
+      el.setAttribute("aria-label", `Drive ${blockText(b)} foot, step ${i + 1}. Tap to remove.`);
+      const rm = () => { if (!editable) return; program.splice(i, 1); renderProgram(); };
+      el.addEventListener("click", rm);
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); rm(); } });
+    }
+    p.append(el);
+  });
+  $("run").disabled = busy || !program.length;
+  $("clear").disabled = busy || !program.length;
+}
+
+function addBlock(b, at = program.length) {
+  if (busy || phase !== "fix") return;
+  if (program.length >= 6) { say("That's 6 blocks, the most for this run. Tap one to remove it."); return; }
+  program.splice(at, 0, b); renderProgram();
+}
+
+function renderPalette() {
+  const pal = $("palette"); pal.textContent = "";
+  for (const b of L().palette) {
+    const el = makeBlock(b); el.setAttribute("role", "button"); el.tabIndex = 0;
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); addBlock(b); } });
+    el.addEventListener("pointerdown", (e) => dragStart(e, el, b));
+    pal.append(el);
+  }
+}
+
+function dragStart(e, src, b) {
+  if (busy) return;
+  e.preventDefault();
+  const start = { x: e.clientX, y: e.clientY }, prog = $("program");
+  let ghost = null;
+  const over = (ev) => { const r = prog.getBoundingClientRect(); return ev.clientX >= r.left - 10 && ev.clientX <= r.right + 10 && ev.clientY >= r.top - 20 && ev.clientY <= r.bottom + 20; };
+  const moveH = (ev) => {
+    if (!ghost && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 8) { ghost = src.cloneNode(true); ghost.classList.add("ghost"); document.body.append(ghost); }
+    if (ghost) { ghost.style.left = ev.clientX + "px"; ghost.style.top = ev.clientY + "px"; prog.classList.toggle("over", over(ev)); }
+  };
+  const upH = (ev) => {
+    window.removeEventListener("pointermove", moveH); window.removeEventListener("pointerup", upH); window.removeEventListener("pointercancel", upH);
+    prog.classList.remove("over");
+    if (!ghost) { addBlock(b); return; }
+    ghost.remove();
+    if (!over(ev)) return;
+    const kids = [...prog.querySelectorAll(".blk")];
+    let at = kids.length;
+    for (let i = 0; i < kids.length; i++) { const r = kids[i].getBoundingClientRect(); if (ev.clientY < r.bottom && ev.clientX < r.left + r.width / 2) { at = i; break; } }
+    addBlock(b, at);
+  };
+  window.addEventListener("pointermove", moveH); window.addEventListener("pointerup", upH); window.addEventListener("pointercancel", upH);
+}
+
+// ---------- Predict ----------
+function renderGuesses() {
+  const g = $("guesses"); g.textContent = "";
+  const max = L().len * L().den;
+  for (let p = 1; p <= max; p++) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "guess"; b.textContent = label(p);
+    b.addEventListener("click", () => pickGuess(p, b));
+    g.append(b);
+  }
+}
+function pickGuess(p, btn) {
+  if (busy || phase !== "predict") return;
+  guess = p;
+  document.querySelectorAll(".guess").forEach((b) => { b.disabled = true; });
+  btn.classList.add("picked");
+  say(`You guessed <b>${label(p)}</b>. Let's run the code and see! 🤞`);
+  setTimeout(() => drive(program, afterPredict), 600);
+}
+function afterPredict(stop) {
+  const lv = L(), right = stop === guess;
+  if (right) score[level] = Math.max(score[level], 1);
+  const idx = [...$("guesses").children];
+  idx[stop - 1] && idx[stop - 1].classList.add("right");
+  const eqv = simplest(stop) !== label(stop) ? ` That's the same as <b>${simplest(stop)}</b>!` : "";
+  say((right ? `⭐ You got it! The rover stopped at <b>${label(stop)}</b>.` : `So close! The rover stopped at <b>${label(stop)}</b>, not ${label(guess)}.`) + eqv +
+      ` But the crystal is at <b>${label(lv.target)}</b>. Fix the code! 🔧`);
+  updateHud();
+  setTimeout(() => {
+    phase = "fix"; $("predict").hidden = true; $("fix").hidden = false; $("codeLabel").textContent = "Your code (tap a block to remove it)";
+    renderProgram();
+  }, 200);
+}
+
+// ---------- Driving ----------
+function showEq(prog, upto) {
+  const shown = prog.slice(0, upto + 1);
+  $("eq").hidden = false;
+  $("eq").textContent = shown.map(blockText).join(" + ") + (upto + 1 === prog.length ? ` = ${label(total(prog))}` : " + …") + " ft";
+}
+function drive(prog, then) {
+  busy = true; roverMood = "ok"; rover = 0; renderProgram();
+  const max = L().len * L().den;
+  let k = 0, pos = 0;
+  const next = () => {
+    if (k >= prog.length) { busy = false; runIdx = -1; renderProgram(); return then(pos); }
+    const i = k++, from = pos, to = Math.min(max, pos + parts(prog[i])), start = performance.now(), dur = 350 + 300 * (to - from) / L().den * L().len;
+    runIdx = i; renderProgram(); showEq(prog, i);
+    anim = (now) => {
+      const p = Math.min(1, (now - start) / Math.max(450, dur));
+      rover = from + (to - from) * (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
+      if (p >= 1) {
+        anim = null; pos = to;
+        if (from + parts(prog[i]) > max) { pos = from + parts(prog[i]); busy = false; runIdx = -1; renderProgram(); return then(pos); }
+        setTimeout(next, 160);
+      }
+    };
+  };
+  next();
+}
+
+function runFix() {
+  if (busy || !program.length) return;
+  $("after").hidden = true;
+  drive(program, (stop) => {
+    const lv = L(), max = lv.len * lv.den;
+    if (stop === lv.target) {
+      const got = program.length <= lv.best ? 2 : 1;
+      fixed[level] = Math.max(fixed[level], got);
+      roverMood = "happy"; celebrate();
+      say(got === 2 ? `⭐⭐ Crystal found! ${program.map(blockText).join(" + ")} = <b>${label(stop)}</b>. Perfect code!`
+        : `⭐ Crystal found! Can you reach it with only ${lv.best} blocks?`);
+      $("fix").hidden = true; $("after").hidden = false; $("retry").hidden = got === 2;
+      $("next").textContent = level < LEVELS.length - 1 ? "Next run ➜" : "Finish 🏁";
+    } else if (stop > max) {
+      roverMood = "spin";
+      say(`Whoa! That adds up to <b>${label(stop)}</b>, past the end of the track. Take a block out and try again.`);
+      setTimeout(() => { rover = 0; roverMood = "ok"; }, 900);
+    } else if (stop > lv.target) {
+      say(`Too far! It stopped at <b>${label(stop)}</b>. The crystal is at <b>${label(lv.target)}</b>. Swap a block for a smaller one.`);
+    } else {
+      say(`Not far enough. It stopped at <b>${label(stop)}</b>. The crystal is at <b>${label(lv.target)}</b>. How much more does it need?`);
+    }
+    updateHud();
+  });
+}
+
+function celebrate() {
+  const tx = px(L().target);
+  const cols = ["#ff5a3d", "#ffc23d", "#2f7de1", "#1f9d74", "#8e5bd9"];
+  for (let i = 0; i < 60; i++) party.push({ x: tx, y: TRACK - 70, vx: (Math.random() - 0.5) * 9, vy: -Math.random() * 7 - 2, c: cols[i % cols.length] });
+}
+
+// ---------- Flow ----------
+function say(html) { $("say").innerHTML = html; } // only ever our own strings
+const points = () => score.reduce((a, b) => a + b, 0) + fixed.reduce((a, b) => a + b, 0);
+function updateHud() {
+  $("levelName").textContent = `Run ${level + 1} of ${LEVELS.length} · ${L().name}`;
+  $("score").textContent = `⭐ ${points()}/${LEVELS.length * 3}`;
+}
+function startLevel(i) {
+  level = i; phase = "predict"; guess = null; rover = 0; roverMood = "ok"; runIdx = -1;
+  program = LEVELS[i].given.map((b) => [...b]);
+  say(LEVELS[i].intro);
+  $("predict").hidden = false; $("fix").hidden = true; $("after").hidden = true; $("eq").hidden = true;
+  $("codeLabel").textContent = "The rover's code";
+  renderGuesses(); renderPalette(); renderProgram(); updateHud();
+}
+function showFinal() {
+  const tot = points(), max = LEVELS.length * 3;
+  $("play").hidden = true; $("final").hidden = false;
+  $("finalStars").textContent = `⭐ ${tot}/${max}`;
+  $("finalText").textContent = tot === max ? "Perfect! Every prediction right and every fix in the fewest blocks. That's engineer thinking." : "Great run! Play again to try for all 9 stars.";
+  $("final").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+$("run").addEventListener("click", runFix);
+$("clear").addEventListener("click", () => { if (!busy) { program = []; rover = 0; renderProgram(); } });
+$("retry").addEventListener("click", () => {
+  program = []; rover = 0; roverMood = "ok"; $("after").hidden = true; $("fix").hidden = false; $("eq").hidden = true;
+  say(`Can you reach <b>${label(L().target)}</b> with only ${L().best} blocks?`); renderProgram();
+});
+$("next").addEventListener("click", () => (level < LEVELS.length - 1 ? startLevel(level + 1) : showFinal()));
+$("again").addEventListener("click", () => { score = [0, 0, 0]; fixed = [0, 0, 0]; $("final").hidden = true; $("play").hidden = false; startLevel(0); window.scrollTo({ top: 0, behavior: "smooth" }); });
+$("share").addEventListener("click", async () => {
+  const text = `I predicted the robot's runs and scored ${points()}/9 stars! Can you beat me? 🤖❄️`;
+  const url = location.href.split("#")[0];
+  if (navigator.share) { try { await navigator.share({ title: "Predict the Run", text, url }); } catch (_) {} }
+  else { try { await navigator.clipboard.writeText(`${text} ${url}`); $("share").textContent = "Link copied!"; } catch (_) {} }
+});
+
+startLevel(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

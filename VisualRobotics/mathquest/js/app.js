@@ -3,10 +3,10 @@
 // STAAR answer widget, tutor chat with "Try it now" / "Guide me", streaks, Mastery Checks and levels.
 // Everything runs in the browser. Nothing is stored or sent anywhere.
 
-import { makeTopics } from "./topics.js?v=0643a73b22";
-import { Tutor, applyOutcome, CONFIG, LEVEL_NAMES } from "./tutor.js?v=0643a73b22";
-import { WidgetModel, itemPayload, solutionPayload, FORMAT_LABELS } from "./widget.js?v=0643a73b22";
-import { GeminiTutor } from "./llm.js?v=0643a73b22";
+import { makeTopics } from "./topics.js?v=19fce88bed";
+import { Tutor, applyOutcome, CONFIG, LEVEL_NAMES } from "./tutor.js?v=19fce88bed";
+import { WidgetModel, itemPayload, solutionPayload, FORMAT_LABELS } from "./widget.js?v=19fce88bed";
+import { GeminiTutor } from "./llm.js?v=19fce88bed";
 
 const { useState, useRef, useEffect, useCallback } = React;
 const html = htm.bind(React.createElement);
@@ -182,9 +182,9 @@ function Practice({ topic, render, progressRef, onBack, gemini }) {
 export const SHORT_FORMAT = {
   multiple_choice: "Multiple choice", multiselect: "Multiselect", inline_choice: "Inline choice",
   number_entry: "Number entry", fraction_entry: "Fraction entry", equation: "Equation editor",
-  hot_spot: "Hot spot", drag_and_drop: "Drag and drop",
+  hot_spot: "Hot spot", drag_and_drop: "Drag and drop", match_grid: "Match table grid", graphing: "Graphing",
 };
-export const GRADES = [3, 4];
+export const GRADES = [3, 4, 6];
 
 function TopicCard({ t, progress, onPick }) {
   const p = progress[t.id];
@@ -318,8 +318,8 @@ async function boot() {
   const root = document.getElementById("root");
   try {
     const [bank, staar] = await Promise.all([
-      fetch("bank.json?v=0643a73b22").then((r) => { if (!r.ok) throw new Error(`bank.json: ${r.status}`); return r.json(); }),
-      import("../widget/staar.js?v=0643a73b22"),
+      fetch("bank.json?v=19fce88bed").then((r) => { if (!r.ok) throw new Error(`bank.json: ${r.status}`); return r.json(); }),
+      import("../widget/staar.js?v=19fce88bed"),
     ]);
     const topics = makeTopics(bank.items);
     ReactDOM.createRoot(root).render(html`<${App} topics=${topics} render=${staar.default.render} />`);

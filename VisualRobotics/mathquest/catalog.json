@@ -23,6 +23,113 @@
     ]
    },
    {
+    "source": "grade3_2027_01_multiplication_division.tsv",
+    "title": "Multiplication & division",
+    "when": "January 2027",
+    "topics": [
+     {
+      "id": "sharing_into_equal_groups",
+      "title": "Sharing into equal groups",
+      "teks": [
+       "3.4H"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Drag and drop"
+      ],
+      "count": 20
+     },
+     {
+      "id": "division_word_problems",
+      "title": "Division word problems",
+      "teks": [
+       "3.4H"
+      ],
+      "formats": [
+       "Number entry",
+       "Multiple choice"
+      ],
+      "count": 20
+     },
+     {
+      "id": "fact_families",
+      "title": "Fact families",
+      "teks": [
+       "3.4J"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Multiselect"
+      ],
+      "count": 20
+     },
+     {
+      "id": "division_as_a_missing_factor",
+      "title": "Division as a missing factor",
+      "teks": [
+       "3.4J"
+      ],
+      "formats": [
+       "Number entry",
+       "Multiple choice"
+      ],
+      "count": 20
+     },
+     {
+      "id": "show_it_with_a_model",
+      "title": "Show it with a model",
+      "teks": [
+       "3.5B"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Equation editor",
+       "Drag and drop"
+      ],
+      "count": 30
+     },
+     {
+      "id": "one_and_two_step_and_problems",
+      "title": "One- and two-step × and ÷ problems",
+      "teks": [
+       "3.4K"
+      ],
+      "formats": [
+       "Number entry",
+       "Multiple choice"
+      ],
+      "count": 40
+     },
+     {
+      "id": "even_or_odd",
+      "title": "Even or odd?",
+      "teks": [
+       "3.4I"
+      ],
+      "formats": [
+       "Multiselect",
+       "Match table grid",
+       "Multiple choice"
+      ],
+      "count": 30
+     },
+     {
+      "id": "input_output_tables",
+      "title": "Input-output tables",
+      "teks": [
+       "3.5E"
+      ],
+      "formats": [
+       "Number entry",
+       "Drag and drop",
+       "Multiple choice",
+       "Inline choice"
+      ],
+      "count": 40
+     }
+    ]
+   },
+   {
     "source": "grade3_2027_02_fractions.tsv",
     "title": "Fractions",
     "when": "February 2027",
@@ -104,6 +211,249 @@
        "Multiple choice"
       ],
       "count": 40
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "source": "grade6_2026_11_number_sense_fractions.tsv",
+    "title": "Number sense & fraction operations",
+    "when": "November 2026",
+    "topics": [
+     {
+      "id": "prime_factorization_and_factor_trees",
+      "title": "Prime factorization and factor trees",
+      "teks": [
+       "6.7A"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Equation editor",
+       "Drag and drop"
+      ],
+      "count": 30
+     },
+     {
+      "id": "exponents_and_order_of_operations",
+      "title": "Exponents and order of operations",
+      "teks": [
+       "6.7A"
+      ],
+      "formats": [
+       "Multiselect",
+       "Match table grid",
+       "Equation editor",
+       "Multiple choice",
+       "Inline choice"
+      ],
+      "count": 60
+     },
+     {
+      "id": "fractions_as_division",
+      "title": "Fractions as division",
+      "teks": [
+       "6.2E"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Inline choice",
+       "Equation editor"
+      ],
+      "count": 50
+     },
+     {
+      "id": "reciprocals_and_predicting_product_size",
+      "title": "Reciprocals and predicting product size",
+      "teks": [
+       "6.3A",
+       "6.3B"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Inline choice",
+       "Match table grid",
+       "Multiselect"
+      ],
+      "count": 60
+     },
+     {
+      "id": "multiply_and_divide_fractions_and_decimals",
+      "title": "Multiply and divide fractions and decimals",
+      "teks": [
+       "6.3E"
+      ],
+      "formats": [
+       "Equation editor",
+       "Multiple choice"
+      ],
+      "count": 60
+     },
+     {
+      "id": "number_sets_and_venn_diagrams",
+      "title": "Number sets and Venn diagrams",
+      "teks": [
+       "6.2A"
+      ],
+      "formats": [
+       "Drag and drop",
+       "Match table grid",
+       "Multiselect",
+       "Multiple choice",
+       "Hot spot"
+      ],
+      "count": 60
+     },
+     {
+      "id": "opposites_and_absolute_value",
+      "title": "Opposites and absolute value",
+      "teks": [
+       "6.2B"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Equation editor",
+       "Multiselect",
+       "Hot spot"
+      ],
+      "count": 50
+     },
+     {
+      "id": "locate_and_compare_rational_numbers",
+      "title": "Locate and compare rational numbers",
+      "teks": [
+       "6.2C"
+      ],
+      "formats": [
+       "Hot spot",
+       "Drag and drop",
+       "Multiple choice",
+       "Inline choice",
+       "Multiselect"
+      ],
+      "count": 50
+     },
+     {
+      "id": "order_rational_numbers",
+      "title": "Order rational numbers",
+      "teks": [
+       "6.2D"
+      ],
+      "formats": [
+       "Drag and drop",
+       "Multiple choice"
+      ],
+      "count": 40
+     }
+    ]
+   },
+   {
+    "source": "grade6_2026_12_integers_coordinates.tsv",
+    "title": "Integers, coordinates & check registers",
+    "when": "December 2026",
+    "topics": [
+     {
+      "id": "integers_with_counters_and_number_lines",
+      "title": "Integers with counters and number lines",
+      "teks": [
+       "6.3C"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Inline choice",
+       "Hot spot"
+      ],
+      "count": 40
+     },
+     {
+      "id": "add_subtract_multiply_and_divide_integers",
+      "title": "Add, subtract, multiply and divide integers",
+      "teks": [
+       "6.3D"
+      ],
+      "formats": [
+       "Equation editor",
+       "Multiple choice",
+       "Multiselect",
+       "Match table grid"
+      ],
+      "count": 40
+     },
+     {
+      "id": "integer_word_problems_and_error_hunt",
+      "title": "Integer word problems and error hunt",
+      "teks": [
+       "6.3D"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Equation editor"
+      ],
+      "count": 30
+     },
+     {
+      "id": "plot_and_name_points_in_four_quadrants",
+      "title": "Plot and name points in four quadrants",
+      "teks": [
+       "6.11A"
+      ],
+      "formats": [
+       "Graphing",
+       "Multiple choice",
+       "Equation editor",
+       "Hot spot"
+      ],
+      "count": 40
+     },
+     {
+      "id": "quadrants_and_axes",
+      "title": "Quadrants and axes",
+      "teks": [
+       "6.11A"
+      ],
+      "formats": [
+       "Match table grid",
+       "Inline choice",
+       "Drag and drop"
+      ],
+      "count": 30
+     },
+     {
+      "id": "coordinate_maps",
+      "title": "Coordinate maps",
+      "teks": [
+       "6.11A"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Hot spot"
+      ],
+      "count": 20
+     },
+     {
+      "id": "balance_a_check_register",
+      "title": "Balance a check register",
+      "teks": [
+       "6.14C"
+      ],
+      "formats": [
+       "Equation editor",
+       "Drag and drop",
+       "Match table grid"
+      ],
+      "count": 40
+     },
+     {
+      "id": "spot_the_error_or_overdraft",
+      "title": "Spot the error or overdraft",
+      "teks": [
+       "6.14C"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Hot spot"
+      ],
+      "count": 20
      }
     ]
    }

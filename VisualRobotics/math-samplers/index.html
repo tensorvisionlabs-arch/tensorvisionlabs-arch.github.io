@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Division in 3 minutes · MathQuest samplers · iCode</title>
+<meta name="description" content="Three one-minute grade 3 division games from MathQuest: share the cookies, guess the robot's rule, and a two-step field trip problem with a step-by-step tutor.">
+<meta property="og:title" content="Division in 3 minutes: 3 free math games for 3rd graders ➗">
+<meta property="og:description" content="Share the cookies, crack the robot's rule, and solve a real two-step STAAR problem with a step-by-step tutor. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/math-samplers/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/math-samplers/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --ink: #1B2745; --muted: #5D6A86; --line: #D5DCE8; --bg: #F4F7FC; --accent: #2F63D8; --soft: #E3EBFC;
+    --ok: #1E9E62; --ok-soft: #DDF4E8; --bad: #D2483A; --bad-soft: #FBE4E1; --warn: #A86A00; --warn-soft: #FFF3D6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Nunito", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  header.hero { background: linear-gradient(120deg, #2F63D8, #1B2745); color: #fff; text-align: center; padding: 22px 16px 26px; }
+  .eyebrow { margin: 0; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+  .eyebrow a { color: #fff; }
+  h1 { margin: 6px 0 4px; font-size: 2.2rem; }
+  .lead { margin: 0 auto; max-width: 560px; color: #dfe8fb; }
+  main { max-width: 820px; margin: 0 auto; padding: 18px 14px 40px; display: grid; gap: 18px; }
+  nav.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  nav.tabs button { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 10px 8px; cursor: pointer; font-weight: 800; text-align: left;
+    display: grid; gap: 2px; }
+  nav.tabs button small { font-weight: 600; color: var(--muted); font-size: .8rem; }
+  nav.tabs button[aria-selected="true"] { border-color: var(--accent); background: var(--soft); }
+  nav.tabs .done::after { content: " ✅"; }
+  .card { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 12px; }
+  .card h2 { margin: 0; font-size: 1.35rem; }
+  .teks { color: var(--accent); font-weight: 800; font-size: .82rem; }
+  .why { margin: 0; color: var(--muted); font-size: .95rem; }
+  .q { font-size: 1.25rem; font-weight: 800; margin: 0; }
+  .btn { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 900; cursor: pointer; background: var(--accent); color: #fff; }
+  .btn.ghost { background: var(--soft); color: var(--ink); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .msg { font-weight: 800; min-height: 1.4em; }
+  .msg.ok { color: var(--ok); } .msg.bad { color: var(--bad); } .msg.hint { color: var(--warn); }
+  .eq { font-size: 1.8rem; font-weight: 900; text-align: center; color: var(--muted); }
+  .eq.done { color: var(--ok); animation: pop .45s ease; }
+  @keyframes pop { 0%,100% { transform: scale(1); } 45% { transform: scale(1.15); } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+  .shake { animation: shake .35s ease; }
+
+  /* share the cookies */
+  .jar { display: flex; flex-wrap: wrap; gap: 2px; background: var(--bg); border-radius: 12px; padding: 10px; min-height: 52px; align-items: center; }
+  .cookie { font-size: 30px; line-height: 1; cursor: grab; user-select: none; touch-action: none; }
+  .plates { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .plate { position: relative; width: clamp(88px, 27vw, 150px); border-radius: 50%; aspect-ratio: 1; border: 4px dashed #B9772F; background: radial-gradient(#fff 55%, #FFF3DE 56%);
+    display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 1px; padding: 14px; cursor: pointer; transition: box-shadow .2s, border-color .2s; }
+  .plate .cookie { font-size: 24px; }
+  .plate .n { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); font-weight: 900; color: var(--muted); }
+  .plate.hover { border-color: var(--accent); }
+  .plates.even .plate { border-style: solid; border-color: var(--ok); box-shadow: 0 0 18px rgba(30,158,98,.45); }
+  [hidden] { display: none !important; }
+  .drag-ghost { position: fixed; z-index: 99; pointer-events: none; font-size: 34px; transform: rotate(-8deg); }
+
+  /* robot rule machine */
+  .machine { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+  .slot { background: var(--bg); border-radius: 14px; padding: 12px; text-align: center; font-weight: 900; font-size: 2rem; min-height: 72px; display: grid; place-items: center; }
+  .robot { font-size: 64px; line-height: 1; text-align: center; }
+  .robot.work { animation: wiggle .5s ease 2; }
+  @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+  table.io { border-collapse: collapse; margin: 0 auto; font-size: 1.15rem; font-weight: 800; }
+  table.io th, table.io td { border: 2px solid var(--line); padding: 6px 22px; text-align: center; }
+  table.io th { background: var(--soft); font-size: .9rem; }
+  table.io tr.new td { background: var(--warn-soft); }
+  .feed { display: flex; flex-wrap: wrap; gap: 6px; }
+  .feed button { min-width: 52px; border: 2px solid var(--line); border-radius: 10px; background: #fff; padding: 8px; font-weight: 900; font-size: 1.1rem; cursor: pointer; }
+  .feed button:disabled { opacity: .4; cursor: default; }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .choices button { border: 2px solid var(--line); border-radius: 12px; background: #fff; padding: 12px 6px; font-weight: 900; font-size: 1.05rem; cursor: pointer; }
+  .choices button.right { border-color: var(--ok); background: var(--ok-soft); }
+  .choices button.wrong { border-color: var(--bad); background: var(--bad-soft); }
+
+  /* field trip */
+  .bar { display: grid; gap: 4px; }
+  .bar-label { font-weight: 800; color: var(--muted); font-size: .9rem; }
+  .strip { display: flex; height: 46px; border: 3px solid var(--ink); border-radius: 6px; overflow: hidden; }
+  .strip > div { display: grid; place-items: center; font-weight: 900; border-right: 2px solid var(--ink); transition: flex .5s ease, background .3s; }
+  .strip > div:last-child { border-right: 0; }
+  .here { background: #C9DAFB; } .away { background: repeating-linear-gradient(45deg, #FBE4E1, #FBE4E1 6px, #fff 6px, #fff 12px); }
+  .team { background: #DDF4E8; }
+  .tutor { display: grid; gap: 6px; }
+  .bubble { background: #EEF3FD; border-radius: 12px; padding: 8px 12px; max-width: 92%; }
+  .bubble::before { content: "🤖 "; }
+  .bubble.me { background: #DFF5C8; justify-self: end; }
+  .bubble.me::before { content: ""; }
+  .answer { display: flex; gap: 8px; }
+  .answer input { width: 110px; height: 48px; border: 2px solid var(--line); border-radius: 10px; font-size: 1.5rem; font-weight: 900; text-align: center; }
+  .answer input:focus { border-color: var(--accent); outline: none; }
+
+  .cta { background: linear-gradient(120deg, #2F63D8, #1B2745); color: #fff; border: 0; }
+  .cta p { margin: 0; color: #dfe8fb; }
+  .cta a.btn { text-decoration: none; display: inline-block; }
+  .cta a.btn.light { background: #fff; color: var(--ink); }
+  a.btn.reg { text-decoration: none; display: inline-block; background: var(--ok); color: #fff; }
+  .cta a.btn.reg { background: #FFD166; color: var(--ink); font-size: 1.15rem; padding: 12px 22px; }
+  .pulse { animation: pulse 1.2s ease-in-out 3; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,209,102,.0); } 50% { box-shadow: 0 0 0 10px rgba(255,209,102,.45); } }
+  .note { color: var(--muted); font-size: .85rem; text-align: center; margin: 0; }
+  @media (max-width: 560px) { nav.tabs small { display: none; } .choices { grid-template-columns: 1fr; } h1 { font-size: 1.8rem; } }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <p class="eyebrow"><a href="../">← iCode trial classes</a> · MathQuest samplers</p>
+  <h1>Division in 3 minutes</h1>
+  <p class="lead">Three one-minute games from our grade 3 STAAR lessons. Play them with your child: no login, nothing saved.</p>
+</header>
+<main>
+  <nav class="tabs" role="tablist" aria-label="Samplers">
+    <button role="tab" id="tab-cookies" aria-controls="cookies" aria-selected="true">🍪 Share the cookies<small>What division means</small></button>
+    <button role="tab" id="tab-robot" aria-controls="robot" aria-selected="false">🤖 Guess my rule<small>Patterns and × rules</small></button>
+    <button role="tab" id="tab-trip" aria-controls="trip" aria-selected="false">🚌 Field trip<small>A two-step STAAR problem</small></button>
+  </nav>
+
+  <!-- 1. Share the cookies -->
+  <section class="card" id="cookies" role="tabpanel" aria-labelledby="tab-cookies">
+    <div><span class="teks">Grade 3 · TEKS 3.4H · Drag and drop</span><h2>🍪 Share the cookies</h2></div>
+    <p class="q" id="ck-q"></p>
+    <div class="jar" id="ck-jar" aria-label="cookie jar"></div>
+    <div class="plates" id="ck-plates"></div>
+    <div class="row"><button class="btn ghost" id="ck-deal">🃏 Deal 1 to each plate</button><button class="btn ghost" id="ck-reset">↺ Start over</button>
+      <button class="btn" id="ck-next" hidden>New cookies ➡️</button><a class="btn reg" data-reg hidden href="https://icodeschool.com/mckinney104/events/">🎟️ Register for an event</a></div>
+    <div class="eq" id="ck-eq" aria-live="polite"></div>
+    <p class="why">💡 Dealing one at a time is exactly how kids first understand division. When every plate matches, the equation writes itself.</p>
+  </section>
+
+  <!-- 2. Guess my rule -->
+  <section class="card" id="robot" role="tabpanel" aria-labelledby="tab-robot" hidden>
+    <div><span class="teks">Grade 3 · TEKS 3.5E · Input-output tables</span><h2>🤖 Guess my rule</h2></div>
+    <p class="q">Robo-Rule changes every number the same way. Feed it numbers, then guess the rule!</p>
+    <div class="machine"><div class="slot" id="rb-in">?</div><div class="robot" id="rb-bot" aria-hidden="true">🤖</div><div class="slot" id="rb-out">?</div></div>
+    <div class="feed" id="rb-feed" aria-label="numbers to feed the robot"></div>
+    <table class="io" id="rb-table"><thead><tr><th>In</th><th>Out</th></tr></thead><tbody></tbody></table>
+    <p class="q" style="font-size:1.05rem">What is Robo-Rule's rule?</p>
+    <div class="choices" id="rb-choices"></div>
+    <div class="msg" id="rb-msg" aria-live="polite"></div>
+    <div class="row"><button class="btn" id="rb-next" hidden>New robot rule ➡️</button><a class="btn reg" data-reg hidden href="https://icodeschool.com/mckinney104/events/">🎟️ Register for an event</a></div>
+    <p class="why">💡 "Multiply by 7" rules are where division hides: if 63 came out, what went in? That's 63 ÷ 7.</p>
+  </section>
+
+  <!-- 3. Field trip -->
+  <section class="card" id="trip" role="tabpanel" aria-labelledby="tab-trip" hidden>
+    <div><span class="teks">Grade 3 · TEKS 3.4K · Two-step word problem</span><h2>🚌 Field trip teams</h2></div>
+    <p class="q" id="tr-q"></p>
+    <div class="bar"><span class="bar-label" id="tr-label">All the students</span><div class="strip" id="tr-strip"></div></div>
+    <div class="tutor" id="tr-chat" aria-live="polite"></div>
+    <form class="answer" id="tr-form"><input id="tr-in" inputmode="numeric" maxlength="3" aria-label="Your answer" autocomplete="off"><button class="btn" type="submit">Check</button></form>
+    <div class="row"><button class="btn" id="tr-next" hidden>Another field trip ➡️</button><a class="btn reg" data-reg hidden href="https://icodeschool.com/mckinney104/events/">🎟️ Register for an event</a></div>
+    <p class="why">💡 This is the MathQuest "Guide me" tutor: it splits a hard STAAR problem into small steps and draws the model as your child goes.</p>
+  </section>
+
+  <section class="card cta" id="solo-cta" hidden>
+    <h2>Want more like this? Join an iCode event.</h2>
+    <p>Our math and coding events turn STAAR skills into games, robots and projects. Spots are limited.</p>
+    <div class="row"><a class="btn reg" data-reg href="https://icodeschool.com/mckinney104/events/">🎟️ Register for an event</a><a class="btn ghost" id="solo-more" href="./">➗ Try 2 more games</a></div>
+  </section>
+
+  <section class="card cta" id="all-cta">
+    <h2>Liked it? There are 220 more January problems.</h2>
+    <p>MathQuest has 8 multiplication and division lessons built from the real STAAR formats: drag and drop, multiselect, equation editor and more, each with a step-by-step tutor.</p>
+    <div class="row"><a class="btn light" href="../mathquest/?grade=3">📚 Open the grade 3 lessons</a><a class="btn ghost" href="../">🎟️ See all free trial classes</a></div>
+  </section>
+  <p class="note">Nothing is saved and nobody signs in. Reloading the page starts over. Grade 6? <a href="grade6/" style="color:var(--accent)">Try the negative numbers games</a>.</p>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const shake = (el) => { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); };
+
+  // ---------------------------------------------------------------- tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const show = (tab) => {
+    tabs.forEach((t) => { const on = t === tab; t.setAttribute("aria-selected", on); $(t.getAttribute("aria-controls")).hidden = !on; });
+    if (!document.querySelector("nav.tabs").hidden) history.replaceState(null, "", "#" + tab.getAttribute("aria-controls"));
+  };
+  tabs.forEach((t) => t.addEventListener("click", () => show(t)));
+  const start = tabs.find((t) => "#" + t.getAttribute("aria-controls") === location.hash);
+  if (start) show(start);
+
+  // Single-game mode (?game=cookies|robot|trip, used by the share links): only that exercise, plus Register.
+  const params = new URLSearchParams(location.search);
+  const SOLO = {
+    cookies: ["Share the cookies 🍪", "Can your 3rd grader share the cookies fairly? A free one-minute division game."],
+    robot: ["Guess my rule 🤖", "Feed the robot numbers and crack its secret rule. A free one-minute math game."],
+    trip: ["Field trip teams 🚌", "A real two-step STAAR problem, solved one small step at a time."],
+  };
+  const solo = SOLO[params.get("game")] ? params.get("game") : null;
+  // Pass any utm_ tags on to the events page so sign-ups can be traced to the link that brought them.
+  const utm = [...params].filter(([k]) => k.startsWith("utm_"));
+  if (utm.length) document.querySelectorAll("[data-reg]").forEach((a) => {
+    const u = new URL(a.href);
+    utm.forEach(([k, v]) => u.searchParams.set(k, v));
+    a.href = u.toString();
+  });
+  if (solo) {
+    document.querySelector("nav.tabs").hidden = true;
+    $("all-cta").hidden = true;
+    $("solo-cta").hidden = false;
+    show(tabs.find((t) => t.getAttribute("aria-controls") === solo));
+    history.replaceState(null, "", location.pathname + location.search);
+    document.querySelector(".hero h1").textContent = SOLO[solo][0];
+    document.querySelector(".hero .lead").textContent = SOLO[solo][1] + " No login, nothing saved.";
+    document.title = SOLO[solo][0] + " · MathQuest · iCode";
+    const keep = new URLSearchParams(utm);
+    $("solo-more").href = "./" + (utm.length ? "?" + keep : "");
+  }
+  const markDone = (id) => {
+    $(id).classList.add("done");
+    if (!solo) return;
+    document.querySelectorAll(".card:not([hidden]) a[data-reg][hidden]").forEach((a) => { a.hidden = false; a.classList.add("pulse"); });
+    $("solo-cta").classList.add("pulse");
+  };
+
+  // ---------------------------------------------------------------- 1. share the cookies
+  const ck = { plates: [], left: 0, total: 0, n: 0 };
+  const ROUNDS = [[12, 3], [15, 5], [24, 4], [18, 6], [20, 4], [28, 7], [30, 5], [16, 2]];
+  let ckRound = 0;
+  function ckNew() {
+    const [total, n] = ROUNDS[ckRound++ % ROUNDS.length];
+    Object.assign(ck, { total, n, left: total, plates: Array(n).fill(0) });
+    $("ck-q").textContent = `Share ${total} cookies equally on ${n} plates. Drag them, or tap a plate.`;
+    $("ck-next").hidden = true;
+    ckDraw();
+  }
+  const ckDone = () => ck.left === 0 && ck.plates.every((k) => k === ck.plates[0]);
+  function ckDraw() {
+    $("ck-jar").innerHTML = ck.left ? Array.from({ length: ck.left }, () => '<span class="cookie" data-from="jar">🍪</span>').join("")
+      : '<span style="color:var(--muted);font-weight:700">The jar is empty!</span>';
+    $("ck-plates").innerHTML = ck.plates.map((k, i) => `<div class="plate" data-i="${i}" role="button" tabindex="0" aria-label="plate ${i + 1}: ${k} cookies">
+      ${Array.from({ length: k }, () => `<span class="cookie" data-from="${i}">🍪</span>`).join("")}<span class="n">${k}</span></div>`).join("");
+    const done = ckDone();
+    $("ck-plates").classList.toggle("even", done);
+    const eq = $("ck-eq");
+    eq.textContent = `${ck.total} ÷ ${ck.n} = ${done ? ck.plates[0] : "?"}`;
+    eq.classList.toggle("done", done);
+    if (done) { $("ck-next").hidden = false; markDone("tab-cookies"); }
+    else if (!ck.left) eq.textContent += "  (not equal yet!)";
+  }
+  const ckAdd = (i) => { if (ck.left) { ck.left--; ck.plates[i]++; ckDraw(); } };
+  const ckTake = (i) => { if (ck.plates[i]) { ck.plates[i]--; ck.left++; ckDraw(); } };
+  const plateAt = (x, y) => { const el = document.elementFromPoint(x, y); const p = el && el.closest(".plate"); return p ? +p.dataset.i : null; };
+  $("cookies").addEventListener("pointerdown", (e) => {
+    const c = e.target.closest(".cookie");
+    if (!c) return;
+    e.preventDefault();
+    const from = c.dataset.from, sx = e.clientX, sy = e.clientY;
+    let ghost = null;
+    const move = (ev) => {
+      if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+      if (!ghost) { ghost = document.createElement("div"); ghost.className = "drag-ghost"; ghost.textContent = "🍪"; document.body.appendChild(ghost); }
+      ghost.style.left = ev.clientX - 18 + "px"; ghost.style.top = ev.clientY - 18 + "px";
+      const p = plateAt(ev.clientX, ev.clientY);
+      document.querySelectorAll(".plate").forEach((x) => x.classList.toggle("hover", +x.dataset.i === p));
+    };
+    const up = (ev) => {
+      window.removeEventListener("pointermove", move);
+      document.querySelectorAll(".plate.hover").forEach((x) => x.classList.remove("hover"));
+      if (!ghost) {                               // tap: jar cookie goes to the emptiest plate, plate cookie goes back
+        if (from === "jar") ckAdd(ck.plates.indexOf(Math.min(...ck.plates))); else ckTake(+from);
+        return;
+      }
+      ghost.remove();
+      const p = plateAt(ev.clientX, ev.clientY);
+      if (from === "jar") { if (p !== null) ckAdd(p); }
+      else if (p === null) ckTake(+from);
+      else if (p !== +from) { ck.plates[+from]--; ck.plates[p]++; ckDraw(); }
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up, { once: true });
+  });
+  $("ck-plates").addEventListener("click", (e) => { if (!e.target.closest(".cookie")) { const p = e.target.closest(".plate"); if (p) ckAdd(+p.dataset.i); } });
+  $("ck-plates").addEventListener("keydown", (e) => { const p = e.target.closest(".plate"); if (p && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); ckAdd(+p.dataset.i); } });
+  $("ck-deal").addEventListener("click", () => { for (let i = 0; i < ck.n && ck.left; i++) { ck.left--; ck.plates[i]++; } ckDraw(); });
+  $("ck-reset").addEventListener("click", () => { ck.left = ck.total; ck.plates = Array(ck.n).fill(0); ckDraw(); });
+  $("ck-next").addEventListener("click", ckNew);
+  ckNew();
+
+  // ---------------------------------------------------------------- 2. guess my rule
+  const rb = {};
+  const RULES = [["multiply", 4], ["add", 6], ["subtract", 3], ["multiply", 7], ["add", 9], ["multiply", 9], ["multiply", 5]];
+  let rbRound = 0;
+  const ruleName = ([k, n]) => ({ add: `Add ${n}`, subtract: `Subtract ${n}`, multiply: `Multiply by ${n}` }[k]);
+  const apply = ([k, n], x) => (k === "add" ? x + n : k === "subtract" ? x - n : x * n);
+  function rbNew() {
+    rb.rule = RULES[rbRound++ % RULES.length];
+    rb.fed = [];
+    const [k, n] = rb.rule;
+    const others = k === "multiply" ? [["add", n], ["multiply", n + 1]] : [[k === "add" ? "multiply" : "add", n], [k, n + 1]];
+    rb.choices = shuffle([rb.rule, ...others]);
+    $("rb-feed").innerHTML = shuffle(k === "subtract" ? [5, 6, 7, 8, 10, 11, 12] : [1, 2, 3, 4, 5, 6, 8, 10]).slice(0, 6).sort((a, b) => a - b)
+      .map((x) => `<button type="button" data-x="${x}" aria-label="feed ${x}">${x}</button>`).join("");
+    $("rb-choices").innerHTML = rb.choices.map((r, i) => `<button type="button" data-i="${i}" disabled>${ruleName(r)}</button>`).join("");
+    $("rb-table").tBodies[0].innerHTML = "";
+    $("rb-in").textContent = "?"; $("rb-out").textContent = "?";
+    $("rb-msg").textContent = "Feed Robo-Rule a number to start."; $("rb-msg").className = "msg hint";
+    $("rb-next").hidden = true;
+  }
+  $("rb-feed").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-x]");
+    if (!b || b.disabled) return;
+    const x = +b.dataset.x, y = apply(rb.rule, x);
+    b.disabled = true;
+    $("rb-in").textContent = x; $("rb-out").textContent = "…";
+    const bot = $("rb-bot"); bot.classList.remove("work"); void bot.offsetWidth; bot.classList.add("work");
+    setTimeout(() => {
+      $("rb-out").textContent = y;
+      const tb = $("rb-table").tBodies[0];
+      tb.querySelectorAll("tr").forEach((r) => r.classList.remove("new"));
+      tb.insertAdjacentHTML("beforeend", `<tr class="new"><td>${x}</td><td>${y}</td></tr>`);
+      rb.fed.push(x);
+      if (rb.fed.length >= 2) {
+        $("rb-choices").querySelectorAll("button").forEach((c) => { if (!c.classList.contains("wrong")) c.disabled = false; });
+        $("rb-msg").textContent = "Got a guess? Pick a rule, or feed it another number.";
+      } else $("rb-msg").textContent = "Feed it one more number.";
+    }, 650);
+  });
+  $("rb-choices").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    const r = rb.choices[+b.dataset.i];
+    if (r === rb.rule) {
+      b.classList.add("right");
+      $("rb-choices").querySelectorAll("button").forEach((c) => { c.disabled = true; });
+      const [k, n] = rb.rule;
+      const big = apply(rb.rule, 9);
+      $("rb-msg").className = "msg ok";
+      $("rb-msg").textContent = k === "multiply"
+        ? `🎉 Yes! ${ruleName(rb.rule)}. Bonus: if ${big} came out, ${big} ÷ ${n} = 9 went in. That's division!`
+        : `🎉 Yes! ${ruleName(rb.rule)}. Check: 9 goes in, ${big} comes out.`;
+      $("rb-next").hidden = false;
+      markDone("tab-robot");
+    } else {
+      b.classList.add("wrong"); b.disabled = true; shake(b);
+      const x = rb.fed[0];
+      $("rb-msg").className = "msg bad";
+      $("rb-msg").textContent = `Not that one: "${ruleName(r)}" would turn ${x} into ${apply(r, x)}, but the robot made ${apply(rb.rule, x)}. Check every row!`;
+    }
+  });
+  $("rb-next").addEventListener("click", rbNew);
+  rbNew();
+
+  // ---------------------------------------------------------------- 3. field trip, two steps with a guide
+  const TRIPS = [[60, 4, 8], [64, 4, 6], [53, 8, 9], [84, 4, 10], [45, 5, 8], [50, 2, 6]];
+  let trRound = 0;
+  const tr = {};
+  const say = (text, me = false) => { $("tr-chat").insertAdjacentHTML("beforeend", `<div class="bubble${me ? " me" : ""}">${text}</div>`); };
+  function stripDraw(stage) {
+    const { total, absent, teams } = tr, here = total - absent, each = here / teams;
+    const s = $("tr-strip");
+    if (stage === 0) { s.innerHTML = `<div class="here" style="flex:1">${total} students</div>`; $("tr-label").textContent = "All the students"; }
+    if (stage === 1) {
+      s.innerHTML = `<div class="here" style="flex:${here}">${here} here</div><div class="away" style="flex:${Math.max(absent, 3)}">${absent} away</div>`;
+      $("tr-label").textContent = "Step 1: take away the students who are absent";
+    }
+    if (stage >= 2) {
+      s.innerHTML = Array.from({ length: teams }, () => `<div class="team" style="flex:1">${stage === 3 ? each : "?"}</div>`).join("");
+      $("tr-label").textContent = `Step 2: ${here} students in ${teams} equal teams`;
+    }
+  }
+  function trNew() {
+    const [total, absent, teams] = TRIPS[trRound++ % TRIPS.length];
+    Object.assign(tr, { total, absent, teams, step: 1, misses: 0 });
+    $("tr-q").textContent = `${total} students go on a field trip. ${absent} students are absent. The rest are split into ${teams} equal teams. How many students are on each team?`;
+    $("tr-chat").innerHTML = "";
+    $("tr-next").hidden = true;
+    $("tr-form").hidden = false;
+    stripDraw(0);
+    say("This one has <b>two steps</b>. Let's do them one at a time!");
+    say(`<b>Step 1:</b> ${total} students, ${absent} absent. How many students are <b>on the trip</b>?`);
+    $("tr-in").value = "";
+  }
+  $("tr-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = parseInt($("tr-in").value, 10);
+    if (Number.isNaN(v)) return;
+    say(String(v), true);
+    $("tr-in").value = "";
+    const here = tr.total - tr.absent, each = here / tr.teams;
+    if (tr.step === 1) {
+      if (v === here) {
+        tr.step = 2; tr.misses = 0; stripDraw(1);
+        say(`Yes! ${tr.total} − ${tr.absent} = <b>${here}</b>. ⭐`);
+        setTimeout(() => { stripDraw(2); say(`<b>Step 2:</b> ${here} students in ${tr.teams} equal teams. Think: <b>${tr.teams} × what = ${here}</b>?`); }, 700);
+      } else {
+        tr.misses++;
+        say(tr.misses < 2 ? `Not quite. Some students stayed home, so there are fewer. What is ${tr.total} − ${tr.absent}?`
+          : `Count back ${tr.absent} from ${tr.total}: ${Array.from({ length: tr.absent }, (_, i) => tr.total - i - 1).join(", ")}. Type the last number.`);
+        shake($("tr-in"));
+      }
+    } else if (tr.step === 2) {
+      if (v === each) {
+        tr.step = 3; stripDraw(3);
+        say(`🎉 That's it! ${here} ÷ ${tr.teams} = <b>${each}</b> students on each team.`);
+        say("Two steps, two small wins. That's how MathQuest helps with every STAAR word problem.");
+        $("tr-form").hidden = true; $("tr-next").hidden = false;
+        markDone("tab-trip");
+      } else {
+        tr.misses++;
+        const skip = Array.from({ length: 4 }, (_, i) => tr.teams * (i + 1)).join(", ");
+        say(tr.misses < 2 ? (v === here ? "That's everyone on the trip. Now split them into the teams!" : `Hmm, check it: is ${tr.teams} × ${v} = ${here}?`)
+          : `Count by ${tr.teams}s: ${skip}, … Keep going until you reach ${here}. How many jumps?`);
+        shake($("tr-in"));
+      }
+    }
+    $("tr-chat").lastElementChild.scrollIntoView({ block: "nearest" });
+  });
+  $("tr-next").addEventListener("click", trNew);
+  trNew();
+})();
+</script>
+</body>
+</html>

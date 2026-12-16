@@ -53,6 +53,8 @@
       <a class="card" href="sampler/?tier=1">🌋 Volcano Hill Climber · ages 5–8<small>Rabbit gears or Turtle gears? Climb the volcano, then picture questions with read-aloud.</small></a>
       <a class="card" href="sampler/?tier=2">🌋 Volcano Hill Climber · ages 9–11<small>Same climb, then short story problems with light numbers.</small></a>
       <a class="card" href="winter-camp/">☕ Cocoa Climb<small>Get the cocoa up the snowy hills. Winter Camp edition.</small></a>
+      <a class="card" href="vex123-camp/">🛷 Beep's Snow Day · PreK–2<small>Tap the arrows to drive Beep the robot across a snowy grid. VEX 123 Winter Camp.</small></a>
+      <a class="card" href="vexgo-camp/">💎 Predict the Run · grades 2–5<small>Guess where the rover stops on a fraction number line, then fix its code. VEX GO Winter Camp.</small></a>
       <a class="card" href="3d-design-camp/">🛠️ Build-a-Bot 3D<small>Snap parts onto a 3D robot and get it ready to print.</small></a>
     </div>
   </section>
@@ -67,12 +69,20 @@
   <section class="cat" id="math-grade-3">
     <h2>➗ 3rd grade Math STAAR <small>MathQuest, with a step-by-step tutor</small></h2>
     <p>Each lesson practises the real STAAR answer formats. Tap a lesson to start.</p>
-    <div id="grade3"><div class="cards"><a class="card" href="mathquest/?grade=3">📚 All grade 3 lessons<small>Fractions, money and more.</small></a></div></div>
+    <div class="cards"><a class="card" href="math-samplers/">➗ Division in 3 minutes<small>Three one-minute games for parents and kids: share the cookies, guess the robot's rule, and a two-step field trip problem.</small></a></div>
+    <div id="grade3"><div class="cards"><a class="card" href="mathquest/?grade=3">📚 All grade 3 lessons<small>Money, multiplication &amp; division, fractions and more.</small></a></div></div>
   </section>
 
   <section class="cat" id="math-grade-4">
     <h2>✖️ 4th grade Math STAAR</h2>
     <div id="grade4"><p class="soon"><b>Coming soon.</b> Grade 4 lessons will appear here once the grade 4 plan is added.</p></div>
+  </section>
+
+  <section class="cat" id="math-grade-6">
+    <h2>🧭 6th grade Math STAAR <small>MathQuest, with a step-by-step tutor</small></h2>
+    <p>Integers, fractions, coordinates and check registers in the real STAAR answer formats. Tap a lesson to start.</p>
+    <div class="cards"><a class="card" href="math-samplers/grade6/">🏴‍☠️ Negative numbers in 3 minutes<small>Three one-minute games for parents and kids: a treasure map in four quadrants, zero pairs, and catching an overdraft.</small></a></div>
+    <div id="grade6"><div class="cards"><a class="card" href="mathquest/?grade=6">📚 All grade 6 lessons<small>Number sense, fraction operations, integers, coordinates and check registers.</small></a></div></div>
   </section>
 
   <section class="cat" id="camp-games">
@@ -95,7 +105,7 @@
     if (!r.ok) return;
     cat = await r.json();
   } catch (e) { return; }
-  for (const grade of ["3", "4"]) {
+  for (const grade of ["3", "4", "6"]) {
     const units = (cat.grades || {})[grade];
     if (!units || !units.length) continue;
     document.getElementById(`grade${grade}`).innerHTML = units.slice().reverse().map((u) => `

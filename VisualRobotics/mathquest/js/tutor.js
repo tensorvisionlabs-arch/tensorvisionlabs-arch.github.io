@@ -9,10 +9,10 @@
 //   After MAX_GUIDANCE_ROUNDS wrong final answers the worked answer is shown and a similar problem follows.
 // Mastery mode: no hints and no picture for fractions, MASTERY_CHECK_ATTEMPTS tries.
 
-import { gradeItem, displayResponse, isItem, parseFraction, stripFiller, optionLetterFromText } from "./grading.js?v=0643a73b22";
-import { buildGuidancePlan, checkStepAnswer, looksLikeStepAnswer, graphicPhrase, glossaryAnswer } from "./guidance.js?v=0643a73b22";
-import { parseMoney, fmtMoney } from "./money.js?v=0643a73b22";
-import { verifyTutorOutput } from "./guardrails.js?v=0643a73b22";
+import { gradeItem, displayResponse, isItem, parseFraction, stripFiller, optionLetterFromText } from "./grading.js?v=19fce88bed";
+import { buildGuidancePlan, checkStepAnswer, looksLikeStepAnswer, graphicPhrase, glossaryAnswer } from "./guidance.js?v=19fce88bed";
+import { parseMoney, fmtMoney } from "./money.js?v=19fce88bed";
+import { verifyTutorOutput } from "./guardrails.js?v=19fce88bed";
 
 // Same settings as visuallearning/math/config.py
 export const CONFIG = {
@@ -280,6 +280,11 @@ export class Tutor {
   forbidden() {
     if (this.phase !== Phase.GUIDANCE || !this.plan.steps.length) return { numbers: [], strings: [] };
     const step = this.plan.steps[this.stepIndex];
+    if (step.kind === "num" && step.value != null) {
+      const shown = String(step.show || step.value);
+      const whole = /^-?\d+$/.test(String(step.value)) ? [Math.abs(parseInt(step.value, 10))] : [];
+      return { numbers: whole, strings: [shown, shown.replace("−", "-"), String(step.value)].filter((x) => x.length > 1 || !whole.length) };
+    }
     if (step.kind === "money" && step.value != null) {
       const v = step.value;
       const strings = [fmtMoney(v), `${v}¢`, `${v} cents`];
