@@ -78,6 +78,13 @@
     <div id="grade4"><p class="soon"><b>Coming soon.</b> Grade 4 lessons will appear here once the grade 4 plan is added.</p></div>
   </section>
 
+  <section class="cat" id="math-grade-6">
+    <h2>🧭 6th grade Math STAAR <small>MathQuest, with a step-by-step tutor</small></h2>
+    <p>Integers, fractions, coordinates and check registers in the real STAAR answer formats. Tap a lesson to start.</p>
+    <div class="cards"><a class="card" href="math-samplers/grade6/">🏴‍☠️ Negative numbers in 3 minutes<small>Three one-minute games for parents and kids: a treasure map in four quadrants, zero pairs, and catching an overdraft.</small></a></div>
+    <div id="grade6"><div class="cards"><a class="card" href="mathquest/?grade=6">📚 All grade 6 lessons<small>Number sense, fraction operations, integers, coordinates and check registers.</small></a></div></div>
+  </section>
+
   <section class="cat" id="camp-games">
     <h2>🎮 More camp games</h2>
     <div class="cards">
@@ -98,7 +105,7 @@
     if (!r.ok) return;
     cat = await r.json();
   } catch (e) { return; }
-  for (const grade of ["3", "4"]) {
+  for (const grade of ["3", "4", "6"]) {
     const units = (cat.grades || {})[grade];
     if (!units || !units.length) continue;
     document.getElementById(`grade${grade}`).innerHTML = units.slice().reverse().map((u) => `

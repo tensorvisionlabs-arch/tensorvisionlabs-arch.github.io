@@ -4,6 +4,7 @@
 
 import { parseMoney, fmtMoney, totalCents, parseCollection, denomName, describeCounts, pairs } from "./money.js";
 import { extractInt, normalizeAnswer, stripFiller } from "./grading.js";
+import { checkNumStep, looksLikeNum } from "./g6.js";
 
 const step = (s) => ({ accepted: [], rejected: [], focus: {}, concept: "", value: null, ...s });
 const plural = (n, one, many) => (n === 1 ? one : many);
@@ -19,6 +20,7 @@ const words = (t) => new Set((t.match(/[a-z+]+/g) || []));
 const RATIO_RE = /\d\s*(\/|,|out of|over)\s*\d/;
 
 export function checkStepAnswer(s, text) {
+  if (s.kind === "num") return checkNumStep(s, text);
   if (s.kind === "money") return moneyMatches(text, s.value);
   if (s.kind === "int") {
     if (RATIO_RE.test(text.toLowerCase())) return false;
@@ -32,6 +34,7 @@ export function checkStepAnswer(s, text) {
 /** True when the text is plausibly an attempt at this step (vs. a question). */
 export function looksLikeStepAnswer(s, text) {
   const t = stripFiller(text).toLowerCase();
+  if (s.kind === "num") return looksLikeNum(t) && t.split(/\s+/).length <= 4;
   if (s.kind === "money") return parseMoney(t)[0] !== null;
   if (s.kind === "int") {
     if (RATIO_RE.test(t)) return false;
@@ -279,7 +282,7 @@ const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 /** A plan written into the item itself (the January multiplication & division items, tools/build_january.py). */
 function itemGuidePlan(g) {
   const steps = g.steps.map((s) => step({
-    question: s.q, kind: s.kind, value: s.value, hint: s.hint, reveal: s.reveal, praise: s.praise, focus: s.focus || {},
+    question: s.q, kind: s.kind, value: s.value, show: s.show, hint: s.hint, reveal: s.reveal, praise: s.praise, focus: s.focus || {},
     accepted: s.accepted || [], rejected: s.rejected || [], concept: s.kind === "choice" ? s.value : "",
   }));
   return lplan(g.intro, steps, g.tie, g.final, g.help || "\"What does divide mean?\" or \"What is a product?\"");

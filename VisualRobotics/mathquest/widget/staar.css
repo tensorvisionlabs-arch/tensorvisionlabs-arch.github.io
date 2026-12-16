@@ -234,3 +234,153 @@
 .mq-gridbtn.on { background: var(--mq-accent); border-color: var(--mq-accent); }
 .mq-gridbtn.mq-reveal { background: var(--mq-ok); border-color: var(--mq-ok); }
 .mq.locked .mq-gbin, .mq.locked .mq-gi, .mq.locked .mq-gridbtn, .mq.locked .mq-dbox { cursor: default; }
+
+/* ================================================================ Grade 6 (widget/staar6.js) */
+.g6-scroll { overflow-x: auto; max-width: 100%; }
+.mq svg.g6-nl, .mq svg.g6-grid, .mq svg.g6-venn, .mq svg.g6-tree, .mq svg.g6-quads { max-width: 100%; height: auto; }
+.g6-num { display: inline-flex; align-items: center; gap: 3px; font-weight: 900; }
+.g6-axis { stroke: var(--mq-ink); stroke-width: 2.5; }
+.g6-axis-head { fill: var(--mq-ink); }
+.g6-tick { stroke: var(--mq-ink); stroke-width: 2; transition: stroke .2s; }
+.g6-tick.big { stroke-width: 3; }
+.g6-tick.g6-focus { stroke: var(--mq-accent); stroke-width: 5; }
+.g6-nl-num { font: 800 14px "Nunito", system-ui, sans-serif; fill: var(--mq-ink); }
+.g6-pt { fill: #E4572E; stroke: #fff; stroke-width: 2; }
+.g6-pt-label { font: 900 15px "Nunito", system-ui, sans-serif; fill: var(--mq-ink); paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+.g6-arrow { fill: none; stroke: var(--mq-accent); stroke-width: 3; }
+.g6-arrowhead { fill: var(--mq-accent); stroke: none; }
+.g6-arrow1 { stroke: #E4572E; } .g6-arrowhead.g6-arrow1 { fill: #E4572E; stroke: none; }
+.g6-arrowdot { fill: var(--mq-ink); }
+.g6-badges circle { fill: var(--mq-accent); }
+.g6-badges text { fill: #fff; font: 900 12px system-ui, sans-serif; }
+
+/* picks (hot spots) */
+.g6-pick { cursor: pointer; }
+.g6-pick .g6-hit { fill: transparent; stroke: transparent; stroke-width: 3; transition: fill .15s, stroke .15s; }
+.g6-pick:hover .g6-hit { fill: rgba(47,99,216,.12); }
+.g6-pick.sel .g6-hit { fill: rgba(47,99,216,.2); stroke: var(--mq-accent); }
+.g6-pick.right .g6-hit { fill: rgba(30,158,98,.22); stroke: var(--mq-ok); }
+.g6-pick:focus-visible { outline: none; }
+.g6-pick:focus-visible .g6-hit { stroke: var(--mq-accent); stroke-dasharray: 4 3; }
+.mq.locked .g6-pick { cursor: default; }
+
+/* coordinate grid */
+.g6-gridbg { fill: #fff; }
+.g6-gl { stroke: #D5DCE8; stroke-width: 1; }
+.g6-gl.axis { stroke: var(--mq-ink); stroke-width: 2.5; }
+.g6-gnum { font: 700 11px "Nunito", system-ui, sans-serif; fill: var(--mq-muted); }
+.g6-axlabel { font: italic 900 15px "Nunito", system-ui, sans-serif; fill: var(--mq-ink); }
+.g6-origin { fill: #F7C948; stroke: #A86A00; stroke-width: 1.2; }
+.g6-maplabel { font: 800 12px "Nunito", system-ui, sans-serif; fill: var(--mq-ink); paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+.g6-compass { font: 800 12px "Nunito", system-ui, sans-serif; fill: var(--mq-muted); }
+.g6-grid.plot .g6-plotcatch { fill: transparent; cursor: crosshair; }
+.mq.locked .g6-grid.plot .g6-plotcatch { cursor: default; }
+.g6-plotlayer { pointer-events: none; }
+.g6-plotted circle { fill: var(--mq-accent); stroke: #fff; stroke-width: 2.5; }
+.g6-plotted text { font: 900 13px "Nunito", system-ui, sans-serif; fill: var(--mq-accent); paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+.g6-plotted.right circle { fill: var(--mq-ok); }
+.g6-plotted.right text { fill: var(--mq-ok); }
+.g6-plotrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.g6-qname { font: 900 22px "Nunito", system-ui, sans-serif; fill: var(--mq-accent); }
+.g6-qsign { font: 800 14px "Nunito", system-ui, sans-serif; fill: var(--mq-muted); }
+
+/* two-color counters */
+.g6-counters { display: grid; gap: 6px; justify-items: center; }
+.g6-mat { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; background: #EAF3E5; border: 2px solid #B9D3AC;
+  border-radius: 12px; padding: 12px; min-width: 200px; max-width: 520px; }
+.g6-counters.small .g6-mat { padding: 6px; gap: 4px; min-width: 0; }
+.g6-ctr { display: inline-block; vertical-align: middle; }
+.g6-ctr.yellow circle { fill: #F7C948; stroke: #B98A12; stroke-width: 1.5; }
+.g6-ctr.red circle { fill: #E4572E; stroke: #9C2F12; stroke-width: 1.5; }
+.g6-ctr text { font: 900 16px system-ui, sans-serif; fill: #1B2745; }
+.g6-ctr.red text { fill: #fff; }
+.g6-counters.small .g6-ctr text, .mq-legend .g6-ctr text { font-size: 11px; }
+.g6-pair { display: inline-flex; gap: 2px; padding: 3px; border: 2px dashed var(--mq-muted); border-radius: 999px; }
+.g6-cgroup { display: inline-flex; gap: 3px; padding: 5px; border: 2px solid #B9D3AC; border-radius: 10px; background: #fff; }
+
+/* Venn diagram */
+.g6-oval { stroke-width: 2.5; }
+.g6-oval-outer { fill: #FFF6DB; stroke: #C99A1E; }
+.g6-oval-middle { fill: #E3EBFC; stroke: #2F63D8; }
+.g6-oval-inner { fill: #DDF4E8; stroke: #1E9E62; }
+.g6-venn-label { font: 900 15px "Nunito", system-ui, sans-serif; fill: var(--mq-ink); }
+.g6-rbadge circle { fill: #fff; stroke: var(--mq-ink); stroke-width: 2; }
+.g6-rbadge text { font: 900 14px system-ui, sans-serif; fill: var(--mq-ink); }
+.g6-region.g6-pick:hover .g6-oval, .g6-region.g6-drop.hover .g6-oval { filter: brightness(.95); }
+.g6-region.sel .g6-oval { stroke-width: 5; stroke: var(--mq-accent); }
+.g6-region.right .g6-oval { stroke-width: 5; stroke: var(--mq-ok); }
+
+/* check register */
+.g6-regwrap { overflow-x: auto; }
+.g6-reg { border-collapse: collapse; width: 100%; min-width: 520px; background: #fff; font-size: 14px; }
+.g6-reg caption { font-weight: 900; text-align: left; padding: 0 2px 6px; }
+.g6-reg th { background: #E8EEF8; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+.g6-reg th, .g6-reg td { border: 1.5px solid var(--mq-line); padding: 6px 8px; text-align: left; }
+.g6-reg .g6-amt, .g6-reg .g6-bal, .g6-reg .g6-cell { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
+.g6-reg .g6-rn { text-align: center; font-weight: 900; color: var(--mq-muted); }
+.g6-reg .g6-start td { background: #F7F9FD; font-style: italic; }
+.g6-reg .g6-q { color: var(--mq-accent); font-size: 18px; }
+.g6-reg tr.g6-focus td { background: #FFF3D6; }
+.g6-reg tr.g6-pick:hover td, .g6-reg td.g6-pick:hover { background: var(--mq-accent-soft); }
+.g6-reg tr.g6-pick.sel td, .g6-reg td.g6-pick.sel { background: var(--mq-accent-soft); box-shadow: inset 0 0 0 2px var(--mq-accent); }
+.g6-reg tr.g6-pick.right td, .g6-reg td.g6-pick.right { background: var(--mq-ok-soft); box-shadow: inset 0 0 0 2px var(--mq-ok); }
+.g6-reg td.g6-cell.g6-drop { background: #F7F9FD; border-style: dashed; border-color: #9DB4EA; cursor: pointer; min-width: 96px; }
+
+/* factor tree, powers, cards, tables */
+.g6-node { fill: #fff; stroke: var(--mq-accent); stroke-width: 2.5; }
+.g6-nodetext { font: 900 18px "Nunito", system-ui, sans-serif; fill: var(--mq-ink); }
+.g6-branch { stroke: var(--mq-muted); stroke-width: 2.5; }
+.g6-treehint { font: 700 12px "Nunito", system-ui, sans-serif; fill: var(--mq-muted); }
+.g6-powers { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 900; flex-wrap: wrap; justify-content: center; }
+.g6-pw { display: inline-flex; align-items: flex-start; gap: 2px; }
+.g6-pbox { min-width: 58px; height: 52px; border: 2px dashed #9DB4EA; border-radius: 10px; background: #fff; font-size: 22px; font-weight: 900; cursor: pointer; }
+.g6-pbox.sup { min-width: 44px; height: 36px; font-size: 16px; margin-top: -14px; }
+.g6-pbox .g6-dropval { color: var(--mq-muted); font-size: 13px; font-weight: 800; }
+.g6-pbox.on .g6-dropval { color: var(--mq-ink); font-size: inherit; font-weight: 900; }
+.g6-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.g6-card { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 10px; border: 2px solid var(--mq-line); border-radius: 12px; background: #fff; cursor: pointer; }
+.g6-card:hover { border-color: #9DB4EA; }
+.g6-card.sel { border-color: var(--mq-accent); background: var(--mq-accent-soft); }
+.g6-card.right { border-color: var(--mq-ok); background: var(--mq-ok-soft); }
+.g6-card span { font-size: 14px; font-weight: 700; }
+.g6-table { border-collapse: collapse; background: #fff; }
+.g6-table th, .g6-table td { border: 1.5px solid var(--mq-line); padding: 6px 14px; text-align: center; }
+.g6-table th { background: #E8EEF8; }
+
+/* drag and drop targets */
+.g6-drop { cursor: pointer; }
+.g6-drop rect { fill: rgba(255,255,255,.01); stroke: transparent; stroke-width: 2; }
+.g6-tickdrop rect { stroke: #C9D6F0; stroke-dasharray: 4 3; }
+.g6-tickdrop:hover rect, .g6-drop.hover rect { fill: rgba(47,99,216,.12); stroke: #9DB4EA; }
+.g6-tickdrop.on rect { fill: var(--mq-accent-soft); stroke: var(--mq-accent); }
+.g6-ovaldrop rect, .g6-treebox rect { fill: #fff; stroke: #9DB4EA; stroke-dasharray: 5 3; }
+.g6-ovaldrop.on rect, .g6-treebox.on rect { stroke: var(--mq-accent); stroke-dasharray: none; fill: var(--mq-accent-soft); }
+.g6-dropval { font: 900 14px "Nunito", system-ui, sans-serif; fill: var(--mq-ink); }
+.g6-ovaldrop .g6-dropval { font-size: 13px; }
+.g6-ovaldrop:not(.on) .g6-dropval, .g6-treebox:not(.on) .g6-dropval { fill: var(--mq-muted); }
+.g6-regionval { font-size: 13px; fill: var(--mq-accent); }
+.g6-drop.hover, td.g6-drop.hover, .g6-slot.hover { background: var(--mq-accent-soft); border-color: var(--mq-accent); }
+.g6-drop.mq-reveal rect, .g6-ovaldrop.mq-reveal rect { stroke: var(--mq-ok); fill: var(--mq-ok-soft); }
+td.g6-drop.mq-reveal, .g6-slot.mq-reveal, .g6-pbox.mq-reveal { border-color: var(--mq-ok); border-style: solid; background: var(--mq-ok-soft); }
+.g6-tray { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; padding: 8px; border: 2px dashed var(--mq-line); border-radius: 12px; background: var(--mq-bg); }
+.g6-chip { min-width: 52px; font-size: 17px; font-weight: 900; cursor: grab; touch-action: none; }
+.g6-tray.wide .g6-chip { font-size: 14px; max-width: 100%; text-align: left; }
+.g6-chip.sel { border-color: var(--mq-accent); background: var(--mq-accent-soft); box-shadow: 0 0 0 3px rgba(47,99,216,.25); }
+.g6-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.g6-slots.row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.g6-slots.wide { grid-template-columns: 1fr; }
+.g6-slot { display: grid; gap: 6px; align-content: start; min-height: 70px; padding: 8px; border: 2px dashed #9DB4EA; border-radius: 12px; background: #fff; }
+.g6-slots.row .g6-slot { min-width: 72px; min-height: 58px; justify-items: center; }
+.g6-slots.row .g6-slot > b { font-size: 11px; color: var(--mq-muted); }
+.g6-slot > b { font-size: 14px; }
+.g6-slot.on { border-style: solid; border-color: var(--mq-accent); }
+.g6-slotitems { display: flex; flex-wrap: wrap; gap: 5px; }
+.g6-placed { padding: 3px 9px; border: 2px solid var(--mq-accent); border-radius: 8px; background: var(--mq-accent-soft); font-weight: 900; cursor: pointer; }
+.g6-lt { font-weight: 900; color: var(--mq-muted); }
+.g6-gridtable th:first-child { text-align: left; }
+.g6-entry { display: inline-flex; align-items: center; gap: 4px; }
+.g6-focus { animation: mq-pulse 1.2s ease-in-out 3; }
+.mq-eq-key.g6-supkey { font-size: 30px; line-height: 1; padding: 2px 12px; }
+.mq-chip.g6-pickchip, .mq-chip.g6-readout { justify-self: start; width: fit-content; }
+.g6-reg td.g6-pick { cursor: pointer; text-decoration: underline dotted #9DB4EA; }
+.g6-gridtable tbody th { white-space: nowrap; }
