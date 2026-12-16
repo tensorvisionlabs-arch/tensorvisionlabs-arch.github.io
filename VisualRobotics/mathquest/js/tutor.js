@@ -280,6 +280,11 @@ export class Tutor {
   forbidden() {
     if (this.phase !== Phase.GUIDANCE || !this.plan.steps.length) return { numbers: [], strings: [] };
     const step = this.plan.steps[this.stepIndex];
+    if (step.kind === "num" && step.value != null) {
+      const shown = String(step.show || step.value);
+      const whole = /^-?\d+$/.test(String(step.value)) ? [Math.abs(parseInt(step.value, 10))] : [];
+      return { numbers: whole, strings: [shown, shown.replace("−", "-"), String(step.value)].filter((x) => x.length > 1 || !whole.length) };
+    }
     if (step.kind === "money" && step.value != null) {
       const v = step.value;
       const strings = [fmtMoney(v), `${v}¢`, `${v} cents`];

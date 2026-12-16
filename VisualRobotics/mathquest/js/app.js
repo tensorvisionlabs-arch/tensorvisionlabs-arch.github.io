@@ -182,9 +182,9 @@ function Practice({ topic, render, progressRef, onBack, gemini }) {
 export const SHORT_FORMAT = {
   multiple_choice: "Multiple choice", multiselect: "Multiselect", inline_choice: "Inline choice",
   number_entry: "Number entry", fraction_entry: "Fraction entry", equation: "Equation editor",
-  hot_spot: "Hot spot", drag_and_drop: "Drag and drop", match_grid: "Match table grid",
+  hot_spot: "Hot spot", drag_and_drop: "Drag and drop", match_grid: "Match table grid", graphing: "Graphing",
 };
-export const GRADES = [3, 4];
+export const GRADES = [3, 4, 6];
 
 function TopicCard({ t, progress, onPick }) {
   const p = progress[t.id];

@@ -8,9 +8,10 @@
 //   equal groups (drag and drop) "groups:3,3,3|left:0" · match_grid "grid:Even|Odd|Odd|Even"
 
 import { parseMoney, totalCents, fmtMoney, describeCounts, denomName, sameCounts } from "./money.js";
+import { gradeG6, displayG6 } from "./g6.js";
 
 export const ITEM_FORMATS = new Set(["number_entry", "multiple_choice", "multiselect", "drag_and_drop",
-  "fraction_entry", "hot_spot", "inline_choice", "equation", "match_grid"]);
+  "fraction_entry", "hot_spot", "inline_choice", "equation", "match_grid", "graphing"]);
 
 const NUMBER_WORDS = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
@@ -176,6 +177,7 @@ function gradeMulDiv(m, raw) {
 /** How the student's answer is echoed in the chat. */
 export function displayResponse(problem, raw) {
   const m = problem.metadata;
+  if (m.g6) return displayG6(problem, raw);
   const fmt = m.format;
   if (raw.startsWith("tick:")) return `I picked the point at tick mark ${raw.slice(5)} after 0.`;
   if (raw.startsWith("pick:")) return `I picked Model ${raw.slice(5)}.`;
@@ -242,6 +244,7 @@ export function gradeItem(problem, raw) {
   const m = problem.metadata;
   const fmt = m.format;
   raw = String(raw || "").trim();
+  if (m.g6) return gradeG6(problem, raw);
 
   if (fmt === "number_entry" && "answer_number" in m) {
     const got = extractInt(raw);

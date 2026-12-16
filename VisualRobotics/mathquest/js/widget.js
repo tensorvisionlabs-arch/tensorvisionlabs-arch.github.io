@@ -9,8 +9,60 @@ export const FORMAT_LABELS = {
   number_entry: "Number entry", multiple_choice: "Multiple choice",
   multiselect: "Multiselect · select ALL that apply", drag_and_drop: "Drag and drop",
   fraction_entry: "Number entry · fraction", hot_spot: "Hot spot · click the slices", inline_choice: "Inline choice",
-  equation: "Equation editor", match_grid: "Match table grid",
+  equation: "Equation editor", match_grid: "Match table grid", graphing: "Graphing · plot points",
 };
+
+const G6_LABELS = {
+  hot_spot: "Hot spot · click the picture", drag_and_drop: "Drag and drop", match_grid: "Match table grid",
+  equation: "Equation editor", graphing: "Graphing · click to plot", inline_choice: "Inline choice",
+  multiple_choice: "Multiple choice", multiselect: "Multiselect · select ALL that apply",
+};
+const ENTRY_KEYS = {
+  value: ["−", "/", "."], division: ["÷", "/"], factorization: ["×", "²", "³", "⁴", "⁵", "⁶"], pair: ["(", "−", ",", ")", "/", "."],
+};
+
+/** Grade 6 items (tools/build_grade6.py): the picture spec goes to the widget as it is. */
+function g6Payload(problem) {
+  const m = problem.metadata, fmt = m.format, spec = problem.graphic_spec;
+  const data = { format: fmt, format_label: G6_LABELS[fmt] || fmt, picture: null, g6: true };
+  if (spec && spec.type && spec.type !== "none") data.picture = { ...spec, kind: spec.type, g6: true };
+  if (fmt === "multiple_choice" || fmt === "multiselect") data.options = m.options.map((o) => ({ letter: o.letter, text: o.text, parts: [] }));
+  if (fmt === "inline_choice") data.inline = { ...m.inline };
+  if (fmt === "match_grid") {
+    data.grid = { rows: [...m.grid.rows], columns: [...m.grid.columns], multi: !!m.grid.multi };
+    if (m.grid.multi) data.format_label = "Match table grid · select every set";
+  }
+  if (fmt === "hot_spot") {
+    data.picks = { multi: !!m.picks.multi, noun: m.picks.noun };
+    data.format_label = `Hot spot · click ${m.picks.multi ? "ALL that apply" : `the ${m.picks.noun}`}`;
+  }
+  if (fmt === "graphing") data.plot = { count: m.plot.points.length };
+  if (fmt === "equation") data.entry = { kind: m.entry.kind, keys: ENTRY_KEYS[m.entry.kind] || ENTRY_KEYS.value, money: !!m.entry.money };
+  if (fmt === "drag_and_drop") {
+    const p = m.place;
+    let targets = p.targets;
+    if (targets === "ticks") targets = Array.from({ length: spec.n + 1 }, (_, t) => ({ id: `t${t}`, label: `tick ${t}`, cap: 1, where: "picture" }));
+    if (targets === "balances") targets = spec.rows.map((r) => ({ id: `r${r.row}`, label: `Row ${r.row} balance`, cap: 1, where: "picture" }));
+    data.place = { chips: [...p.chips], targets, reuse: !!p.reuse, row: !!p.row, wide: !!p.wide };
+    data.format_label = p.reuse ? "Drag and drop · tiles can be used again" : "Drag and drop";
+  }
+  return data;
+}
+
+function g6Solution(problem) {
+  const m = problem.metadata;
+  switch (m.format) {
+    case "multiple_choice":
+    case "multiselect": return { letters: [...m.correct] };
+    case "inline_choice": return Array.isArray(m.inline_answer) ? { symbols: [...m.inline_answer] } : { symbol: m.inline_answer };
+    case "match_grid": return { g6: { grid: m.grid.answer.map((a) => (Array.isArray(a) ? a : [a])) } };
+    case "hot_spot": return { g6: { picks: [...m.picks.answer] } };
+    case "graphing": return { g6: { points: m.plot.points } };
+    case "drag_and_drop": return { g6: { place: m.place.answer } };
+    case "equation": return { equation: String(m.answer_text || problem.correct_answer).replace(/\s*\(or .*\)$/, "") };
+    default: return {};
+  }
+}
 const LESSON_PICTURES = {
   strip: ["strips", "noun"], numberline: ["parts", "points", "boxes", "bracket", "second"], models: ["models"], note: ["text"],
   groups: ["total", "groups", "noun", "emoji"], array: ["rows", "cols"], triangle: ["top", "left", "right"],
@@ -35,6 +87,7 @@ export class WidgetModel {
 
 /** What the widget needs to draw the question. Multiselect groups get coin pictures in practice only. */
 export function itemPayload(problem) {
+  if (problem.metadata.g6) return g6Payload(problem);
   const m = problem.metadata, fmt = m.format, spec = problem.graphic_spec;
   const data = { format: fmt, format_label: FORMAT_LABELS[fmt] || fmt, picture: null };
   if (spec.type === "money") data.picture = { kind: "money", pairs: pairs(spec.counts) };
@@ -74,6 +127,7 @@ export function itemPayload(problem) {
 
 /** Shown in the widget when the answer is revealed. */
 export function solutionPayload(problem) {
+  if (problem.metadata.g6) return g6Solution(problem);
   const m = problem.metadata;
   switch (m.format) {
     case "multiple_choice":

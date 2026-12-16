@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Negative numbers in 3 minutes · MathQuest samplers · iCode</title>
+<meta name="description" content="Three one-minute grade 6 games from MathQuest: find the treasure on a four-quadrant map, cancel zero pairs to add integers, and catch the overdraft in a check register.">
+<meta property="og:title" content="Negative numbers in 3 minutes: 3 free math games for 6th graders 🏴‍☠️">
+<meta property="og:description" content="Find the treasure at (−3, 4), cancel zero pairs, and catch an overdraft in a real check register. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/math-samplers/grade6/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/math-samplers/grade6/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --ink: #1B2745; --muted: #5D6A86; --line: #D5DCE8; --bg: #F4F7FC; --accent: #2F63D8; --soft: #E3EBFC;
+    --ok: #1E9E62; --ok-soft: #DDF4E8; --bad: #D2483A; --bad-soft: #FBE4E1; --warn: #A86A00; --warn-soft: #FFF3D6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Nunito", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  header.hero { background: linear-gradient(120deg, #2F63D8, #1B2745); color: #fff; text-align: center; padding: 22px 16px 26px; }
+  .eyebrow { margin: 0; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+  .eyebrow a { color: #fff; }
+  h1 { margin: 6px 0 4px; font-size: 2.2rem; }
+  .lead { margin: 0 auto; max-width: 560px; color: #dfe8fb; }
+  main { max-width: 820px; margin: 0 auto; padding: 18px 14px 40px; display: grid; gap: 18px; }
+  nav.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  nav.tabs button { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 10px 8px; cursor: pointer; font-weight: 800; text-align: left;
+    display: grid; gap: 2px; }
+  nav.tabs button small { font-weight: 600; color: var(--muted); font-size: .8rem; }
+  nav.tabs button[aria-selected="true"] { border-color: var(--accent); background: var(--soft); }
+  nav.tabs .done::after { content: " ✅"; }
+  .card { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 12px; }
+  .card h2 { margin: 0; font-size: 1.35rem; }
+  .teks { color: var(--accent); font-weight: 800; font-size: .82rem; }
+  .why { margin: 0; color: var(--muted); font-size: .95rem; }
+  .q { font-size: 1.25rem; font-weight: 800; margin: 0; }
+  .btn { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 900; cursor: pointer; background: var(--accent); color: #fff; }
+  .btn.ghost { background: var(--soft); color: var(--ink); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .msg { font-weight: 800; min-height: 1.4em; }
+  .msg.ok { color: var(--ok); } .msg.bad { color: var(--bad); } .msg.hint { color: var(--warn); }
+  .eq { font-size: 1.8rem; font-weight: 900; text-align: center; color: var(--muted); }
+  .eq.done { color: var(--ok); animation: pop .45s ease; }
+  @keyframes pop { 0%,100% { transform: scale(1); } 45% { transform: scale(1.15); } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+  .shake { animation: shake .35s ease; }
+
+  /* share the cookies */
+  .jar { display: flex; flex-wrap: wrap; gap: 2px; background: var(--bg); border-radius: 12px; padding: 10px; min-height: 52px; align-items: center; }
+  .cookie { font-size: 30px; line-height: 1; cursor: grab; user-select: none; touch-action: none; }
+  .plates { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .plate { position: relative; width: clamp(88px, 27vw, 150px); border-radius: 50%; aspect-ratio: 1; border: 4px dashed #B9772F; background: radial-gradient(#fff 55%, #FFF3DE 56%);
+    display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 1px; padding: 14px; cursor: pointer; transition: box-shadow .2s, border-color .2s; }
+  .plate .cookie { font-size: 24px; }
+  .plate .n { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); font-weight: 900; color: var(--muted); }
+  .plate.hover { border-color: var(--accent); }
+  .plates.even .plate { border-style: solid; border-color: var(--ok); box-shadow: 0 0 18px rgba(30,158,98,.45); }
+  [hidden] { display: none !important; }
+  .drag-ghost { position: fixed; z-index: 99; pointer-events: none; font-size: 34px; transform: rotate(-8deg); }
+
+  /* robot rule machine */
+  .machine { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+  .slot { background: var(--bg); border-radius: 14px; padding: 12px; text-align: center; font-weight: 900; font-size: 2rem; min-height: 72px; display: grid; place-items: center; }
+  .robot { font-size: 64px; line-height: 1; text-align: center; }
+  .robot.work { animation: wiggle .5s ease 2; }
+  @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+  table.io { border-collapse: collapse; margin: 0 auto; font-size: 1.15rem; font-weight: 800; }
+  table.io th, table.io td { border: 2px solid var(--line); padding: 6px 22px; text-align: center; }
+  table.io th { background: var(--soft); font-size: .9rem; }
+  table.io tr.new td { background: var(--warn-soft); }
+  .feed { display: flex; flex-wrap: wrap; gap: 6px; }
+  .feed button { min-width: 52px; border: 2px solid var(--line); border-radius: 10px; background: #fff; padding: 8px; font-weight: 900; font-size: 1.1rem; cursor: pointer; }
+  .feed button:disabled { opacity: .4; cursor: default; }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .choices button { border: 2px solid var(--line); border-radius: 12px; background: #fff; padding: 12px 6px; font-weight: 900; font-size: 1.05rem; cursor: pointer; }
+  .choices button.right { border-color: var(--ok); background: var(--ok-soft); }
+  .choices button.wrong { border-color: var(--bad); background: var(--bad-soft); }
+
+  /* field trip */
+  .bar { display: grid; gap: 4px; }
+  .bar-label { font-weight: 800; color: var(--muted); font-size: .9rem; }
+  .strip { display: flex; height: 46px; border: 3px solid var(--ink); border-radius: 6px; overflow: hidden; }
+  .strip > div { display: grid; place-items: center; font-weight: 900; border-right: 2px solid var(--ink); transition: flex .5s ease, background .3s; }
+  .strip > div:last-child { border-right: 0; }
+  .here { background: #C9DAFB; } .away { background: repeating-linear-gradient(45deg, #FBE4E1, #FBE4E1 6px, #fff 6px, #fff 12px); }
+  .team { background: #DDF4E8; }
+  .tutor { display: grid; gap: 6px; }
+  .bubble { background: #EEF3FD; border-radius: 12px; padding: 8px 12px; max-width: 92%; }
+  .bubble::before { content: "🤖 "; }
+  .bubble.me { background: #DFF5C8; justify-self: end; }
+  .bubble.me::before { content: ""; }
+  .answer { display: flex; gap: 8px; }
+  .answer input { width: 110px; height: 48px; border: 2px solid var(--line); border-radius: 10px; font-size: 1.5rem; font-weight: 900; text-align: center; }
+  .answer input:focus { border-color: var(--accent); outline: none; }
+
+  .cta { background: linear-gradient(120deg, #2F63D8, #1B2745); color: #fff; border: 0; }
+  .cta p { margin: 0; color: #dfe8fb; }
+  .cta a.btn { text-decoration: none; display: inline-block; }
+  .cta a.btn.light { background: #fff; color: var(--ink); }
+  a.btn.reg { text-decoration: none; display: inline-block; background: var(--ok); color: #fff; }
+  .cta a.btn.reg { background: #FFD166; color: var(--ink); font-size: 1.15rem; padding: 12px 22px; }
+  .pulse { animation: pulse 1.2s ease-in-out 3; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,209,102,.0); } 50% { box-shadow: 0 0 0 10px rgba(255,209,102,.45); } }
+  .note { color: var(--muted); font-size: .85rem; text-align: center; margin: 0; }
+  @media (max-width: 560px) { nav.tabs small { display: none; } .choices { grid-template-columns: 1fr; } h1 { font-size: 1.8rem; } }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
+  nav.tabs a { color: inherit; }
+  .note a { color: var(--accent); }
+  /* treasure map */
+  .mapwrap { display: flex; justify-content: center; }
+  #tm-svg { width: 100%; max-width: 440px; height: auto; touch-action: manipulation; cursor: crosshair; border-radius: 14px; }
+  .sea { fill: #CFE6F7; } .sand { fill: #F6E7C1; }
+  .gl { stroke: #D8C495; stroke-width: 1; } .gl.ax { stroke: #1B2745; stroke-width: 2.5; }
+  .gn { font: 700 11px system-ui, sans-serif; fill: #6B5A33; }
+  .axl { font: italic 900 15px system-ui, sans-serif; fill: #1B2745; }
+  .lm { font-size: 22px; }
+  .lmt { font: 800 10px system-ui, sans-serif; fill: #6B5A33; }
+  .dig { font: 900 20px system-ui, sans-serif; fill: #D2483A; }
+  .path { fill: none; stroke: #2F63D8; stroke-width: 3; stroke-dasharray: 7 5; }
+  .found { font-size: 26px; }
+  .chest { font-weight: 900; font-size: 1.05rem; }
+  /* zero pairs */
+  .mat { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; min-height: 86px; padding: 16px; border-radius: 14px; background: #EAF3E5; border: 2px solid #B9D3AC; }
+  .ctr { width: 46px; height: 46px; border-radius: 50%; border: 2px solid; display: inline-grid; place-items: center; font-weight: 900; font-size: 1.5rem; cursor: pointer; transition: transform .2s, opacity .35s; padding: 0; }
+  .ctr.y { background: #F7C948; border-color: #B98A12; color: #1B2745; }
+  .ctr.r { background: #E4572E; border-color: #9C2F12; color: #fff; }
+  .ctr.sel { transform: scale(1.18); box-shadow: 0 0 0 4px rgba(47,99,216,.45); }
+  .ctr.gone { transform: scale(.2); opacity: 0; }
+  .ctr.mini { width: 22px; height: 22px; font-size: .9rem; cursor: default; vertical-align: middle; }
+  .zero { font-weight: 900; color: var(--muted); font-size: 1.2rem; padding: 0 4px; }
+  .legend { margin: 0; color: var(--muted); font-weight: 700; font-size: .9rem; text-align: center; }
+  /* check register */
+  .regwrap { overflow-x: auto; }
+  table.reg { border-collapse: collapse; width: 100%; min-width: 470px; font-size: .98rem; }
+  table.reg th, table.reg td { border: 1.5px solid var(--line); padding: 7px 9px; text-align: left; }
+  table.reg th { background: var(--soft); font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; }
+  table.reg td.n { text-align: right; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  table.reg tr.start td { font-style: italic; background: #F7F9FD; }
+  table.reg tr.now td { background: var(--warn-soft); }
+  table.reg td.neg { color: var(--bad); }
+  table.reg tr.pickable { cursor: pointer; }
+  table.reg tr.pickable:hover td { background: var(--soft); }
+  table.reg tr.right td { background: var(--ok-soft); }
+  table.reg tr.wrong td { background: var(--bad-soft); }
+  .dollar { font-size: 1.6rem; font-weight: 900; align-self: center; }
+  .answer input { width: 140px; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <p class="eyebrow"><a href="../../">← iCode trial classes</a> · MathQuest samplers · Grade 6</p>
+  <h1>Negative numbers in 3 minutes</h1>
+  <p class="lead">Three one-minute games from our grade 6 STAAR lessons. Play them with your child: no login, nothing saved.</p>
+</header>
+<main>
+  <nav class="tabs" role="tablist" aria-label="Samplers">
+    <button role="tab" id="tab-map" aria-controls="map" aria-selected="true">🏴‍☠️ Treasure map<small>All four quadrants</small></button>
+    <button role="tab" id="tab-pairs" aria-controls="pairs" aria-selected="false">🟡 Zero pairs<small>Adding integers</small></button>
+    <button role="tab" id="tab-bank" aria-controls="bank" aria-selected="false">🧾 Don't overdraw!<small>A real check register</small></button>
+  </nav>
+
+  <!-- 1. Treasure map -->
+  <section class="card" id="map" role="tabpanel" aria-labelledby="tab-map">
+    <div><span class="teks">Grade 6 · TEKS 6.11A · Graphing</span><h2>🏴‍☠️ Treasure map</h2></div>
+    <p class="q" id="tm-q"></p>
+    <div class="mapwrap"><svg id="tm-svg" viewBox="0 0 440 440" role="img" aria-label="treasure map on a coordinate grid"></svg></div>
+    <div class="msg" id="tm-msg" aria-live="polite"></div>
+    <div class="row"><span class="chest" id="tm-count"></span><button class="btn" id="tm-next" hidden>Next treasure ➡️</button><a class="btn reg" data-reg hidden href="https://icodeschool.com/mckinney104/events/">🎟️ Register for an event</a></div>
+    <p class="why">💡 x first, then y: walk across the beach, then up or down the cliff. Negative numbers just mean left or down.</p>
+  </section>
+
+  <!-- 2. Zero pairs -->
+  <section class="card" id="pairs" role="tabpanel" aria-labelledby="tab-pairs" hidden>
+    <div><span class="teks">Grade 6 · TEKS 6.3C · Two-color counters</span><h2>🟡 Zero pairs</h2></div>
+    <p class="q" id="zp-q"></p>
+    <div class="mat" id="zp-mat" aria-label="counter mat"></div>
+    <p class="legend"><span class="ctr y mini">+</span> = +1 &nbsp; <span class="ctr r mini">−</span> = −1 &nbsp; A yellow and a red together make 0.</p>
+    <div class="msg" id="zp-msg" aria-live="polite"></div>
+    <div class="choices" id="zp-choices" hidden></div>
+    <div class="eq" id="zp-eq" aria-live="polite"></div>
+    <div class="row"><button class="btn ghost" id="zp-auto">✨ Cancel one pair for me</button><button class="btn" id="zp-next" hidden>New counters ➡️</button><a class="btn reg" data-reg hidden href="https://icodeschool.com/mckinney104/events/">🎟️ Register for an event</a></div>
+    <p class="why">💡 Seeing +1 and −1 cancel is why −5 + 3 = −2 makes sense, instead of a rule to memorize.</p>
+  </section>
+
+  <!-- 3. Don't overdraw -->
+  <section class="card" id="bank" role="tabpanel" aria-labelledby="tab-bank" hidden>
+    <div><span class="teks">Grade 6 · TEKS 6.14C · Check register</span><h2>🧾 Don't overdraw!</h2></div>
+    <p class="q" id="bk-q"></p>
+    <div class="regwrap"><table class="reg" id="bk-reg"></table></div>
+    <form class="answer" id="bk-form"><span class="dollar">$</span><input id="bk-in" inputmode="decimal" maxlength="9" aria-label="Balance" autocomplete="off"><button class="btn ghost" type="button" id="bk-neg" title="make it negative">±</button><button class="btn" type="submit">Check</button></form>
+    <div class="tutor" id="bk-chat" aria-live="polite"></div>
+    <div class="row"><button class="btn" id="bk-next" hidden>Another month ➡️</button><a class="btn reg" data-reg hidden href="https://icodeschool.com/mckinney104/events/">🎟️ Register for an event</a></div>
+    <p class="why">💡 Deposits add, payments subtract. A balance below $0 is an overdraft, and banks charge a fee for it. Real money, real integers.</p>
+  </section>
+
+  <section class="card cta" id="solo-cta" hidden>
+    <h2>Want more like this? Join an iCode event.</h2>
+    <p>Our math and coding events turn STAAR skills into games, robots and projects. Spots are limited.</p>
+    <div class="row"><a class="btn reg" data-reg href="https://icodeschool.com/mckinney104/events/">🎟️ Register for an event</a><a class="btn ghost" id="solo-more" href="./">➖ Try 2 more games</a></div>
+  </section>
+
+  <section class="card cta" id="all-cta">
+    <h2>Liked it? There are 720 more grade 6 problems.</h2>
+    <p>MathQuest has 17 grade 6 lessons for November and December, built from the real STAAR formats: graphing, hot spot, drag and drop, equation editor and more, each with a step-by-step tutor.</p>
+    <div class="row"><a class="btn light" href="../../mathquest/?grade=6">📚 Open the grade 6 lessons</a><a class="btn ghost" href="../../">🎟️ See all free trial classes</a></div>
+  </section>
+  <p class="note">Nothing is saved and nobody signs in. Reloading the page starts over. Grade 3? <a href="../">Try the division games</a>.</p>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const shake = (el) => { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); };
+  const sgn = (n) => (n < 0 ? "−" + Math.abs(n) : String(n));
+  const pair = ([x, y]) => `(${sgn(x)}, ${sgn(y)})`;
+
+  // ---------------------------------------------------------------- tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const show = (tab) => {
+    tabs.forEach((t) => { const on = t === tab; t.setAttribute("aria-selected", on); $(t.getAttribute("aria-controls")).hidden = !on; });
+    if (!document.querySelector("nav.tabs").hidden) history.replaceState(null, "", "#" + tab.getAttribute("aria-controls"));
+  };
+  tabs.forEach((t) => t.addEventListener("click", () => show(t)));
+  const start = tabs.find((t) => "#" + t.getAttribute("aria-controls") === location.hash);
+  if (start) show(start);
+
+  // Single-game mode (?game=map|pairs|bank, used by the share links): only that exercise, plus Register.
+  const params = new URLSearchParams(location.search);
+  const SOLO = {
+    map: ["Treasure map 🏴‍☠️", "Can your 6th grader find the treasure at (−3, 4)? A free one-minute coordinate game."],
+    pairs: ["Zero pairs 🟡", "Yellow is +1, red is −1. Cancel the pairs and see why −5 + 3 = −2. A free one-minute game."],
+    bank: ["Don't overdraw! 🧾", "Keep a real check register and catch the overdraft. Integers with real money, in one minute."],
+  };
+  const solo = SOLO[params.get("game")] ? params.get("game") : null;
+  // Pass any utm_ tags on to the events page so sign-ups can be traced to the link that brought them.
+  const utm = [...params].filter(([k]) => k.startsWith("utm_"));
+  if (utm.length) document.querySelectorAll("[data-reg]").forEach((a) => {
+    const u = new URL(a.href);
+    utm.forEach(([k, v]) => u.searchParams.set(k, v));
+    a.href = u.toString();
+  });
+  if (solo) {
+    document.querySelector("nav.tabs").hidden = true;
+    $("all-cta").hidden = true;
+    $("solo-cta").hidden = false;
+    show(tabs.find((t) => t.getAttribute("aria-controls") === solo));
+    history.replaceState(null, "", location.pathname + location.search);
+    document.querySelector(".hero h1").textContent = SOLO[solo][0];
+    document.querySelector(".hero .lead").textContent = SOLO[solo][1] + " No login, nothing saved.";
+    document.title = SOLO[solo][0] + " · MathQuest · iCode";
+    const keep = new URLSearchParams(utm);
+    $("solo-more").href = "./" + (utm.length ? "?" + keep : "");
+  }
+  const markDone = (id) => {
+    $(id).classList.add("done");
+    if (!solo) return;
+    document.querySelectorAll(".card:not([hidden]) a[data-reg][hidden]").forEach((a) => { a.hidden = false; a.classList.add("pulse"); });
+    $("solo-cta").classList.add("pulse");
+  };
+
+  // ---------------------------------------------------------------- 1. treasure map
+  const L = 6, S = 440, M = 34, CELL = (S - 2 * M) / (2 * L), C = S / 2;
+  const P = (x, y) => [C + x * CELL, C - y * CELL];
+  const LANDMARKS = [[[0, 0], "⚓", "ship"], [[2, 3], "🌴", "palm"], [[-4, 2], "⛰️", "hill"], [[4, -4], "🐊", "swamp"], [[-2, -3], "🛖", "hut"]];
+  // [kind, point]: "dig" = tap the spot; "name" = which ordered pair names the parrot?
+  const HUNT = [["dig", [-3, 4]], ["name", [5, -2]], ["dig", [-5, -4]], ["dig", [0, -5]], ["name", [-6, 3]], ["dig", [4, 1]]];
+  const tm = { round: 0, found: 0, misses: 0, digs: [], open: true };
+  function tmDraw(extra = "") {
+    let s = `<rect class="sea" width="${S}" height="${S}" rx="14"/><rect class="sand" x="${M - 8}" y="${M - 8}" width="${S - 2 * M + 16}" height="${S - 2 * M + 16}" rx="26"/>`;
+    for (let k = -L; k <= L; k++) {
+      const p = C + k * CELL, ax = k === 0 ? " ax" : "";
+      s += `<line class="gl${ax}" x1="${p}" y1="${M}" x2="${p}" y2="${S - M}"/><line class="gl${ax}" x1="${M}" y1="${p}" x2="${S - M}" y2="${p}"/>`;
+      if (k) s += `<text class="gn" x="${p}" y="${C + 15}" text-anchor="middle">${sgn(k)}</text><text class="gn" x="${C - 6}" y="${C - k * CELL + 4}" text-anchor="end">${sgn(k)}</text>`;
+    }
+    s += `<text class="axl" x="${S - M + 8}" y="${C + 5}">x</text><text class="axl" x="${C + 6}" y="${M - 10}">y</text>`;
+    LANDMARKS.forEach(([[x, y], e, name]) => { const [px, py] = P(x, y); s += `<text class="lm" x="${px}" y="${py + 8}" text-anchor="middle">${e}</text><text class="lmt" x="${px}" y="${py + 21}" text-anchor="middle">${name}</text>`; });
+    tm.digs.forEach(([x, y]) => { const [px, py] = P(x, y); s += `<text class="dig" x="${px}" y="${py + 7}" text-anchor="middle">✖</text>`; });
+    const [kind, pt] = HUNT[tm.round % HUNT.length];
+    if (kind === "name") { const [px, py] = P(...pt); s += `<text class="found" x="${px}" y="${py + 9}" text-anchor="middle">🦜</text>`; }
+    $("tm-svg").innerHTML = s + extra;
+  }
+  function tmPath([x, y]) {               // the walk from the ship: across first, then up or down
+    const [ox, oy] = P(0, 0), [ax] = P(x, 0), [, by] = P(x, y);
+    return `<path class="path" d="M${ox},${oy} H${ax} V${by}"/>`;
+  }
+  function tmNew() {
+    const [kind, pt] = HUNT[tm.round % HUNT.length];
+    Object.assign(tm, { misses: 0, digs: [], open: true });
+    $("tm-msg").textContent = ""; $("tm-msg").className = "msg";
+    $("tm-next").hidden = true;
+    $("tm-count").textContent = `💰 Treasures found: ${tm.found}`;
+    if (kind === "dig") {
+      $("tm-q").textContent = `The treasure is buried at ${pair(pt)}. Tap the map where you would dig.`;
+      $("tm-choices") && $("tm-choices").remove();
+    } else {
+      $("tm-q").textContent = "The parrot 🦜 knows where the treasure is. Which ordered pair names the parrot's spot?";
+      const [x, y] = pt;
+      const opts = shuffle([[x, y], [y, x], [-x, y], [x, -y]].filter((o, i, a) => a.findIndex((p) => p[0] === o[0] && p[1] === o[1]) === i));
+      const box = document.createElement("div"); box.className = "choices"; box.id = "tm-choices";
+      box.innerHTML = opts.map((o) => `<button type="button" data-x="${o[0]}" data-y="${o[1]}">${pair(o)}</button>`).join("");
+      $("tm-msg").before(box);
+      box.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b || !tm.open) return;
+        const g = [+b.dataset.x, +b.dataset.y];
+        if (g[0] === x && g[1] === y) { b.classList.add("right"); tmWin(pt); }
+        else { b.classList.add("wrong"); tmMiss(g, pt); }
+      });
+    }
+    tmDraw();
+  }
+  function tmWin(pt) {
+    tm.open = false; tm.found++;
+    const [px, py] = P(...pt);
+    tm.digs = [];
+    tmDraw(tmPath(pt) + `<text class="found" x="${px}" y="${py + 9}" text-anchor="middle">💰</text>`);
+    const [x, y] = pt;
+    const how = `${x ? `${Math.abs(x)} ${x < 0 ? "left" : "right"}` : "no steps across"}, then ${y ? `${Math.abs(y)} ${y < 0 ? "down" : "up"}` : "no steps up or down"}`;
+    $("tm-msg").className = "msg ok";
+    $("tm-msg").textContent = `💰 Treasure! ${pair(pt)} means ${how} from the ship.`;
+    $("tm-count").textContent = `💰 Treasures found: ${tm.found}`;
+    $("tm-next").hidden = false;
+    if (tm.found >= 3) markDone("tab-map");
+  }
+  function tmMiss(g, pt) {
+    tm.misses++;
+    const [x, y] = pt, m = $("tm-msg");
+    m.className = "msg bad";
+    if (g[0] === y && g[1] === x) m.textContent = "Close! You switched x and y. Go left or right first (x), then up or down (y).";
+    else if (Math.abs(g[0]) === Math.abs(x) && Math.abs(g[1]) === Math.abs(y)) m.textContent = "Right distances, wrong direction. Negative x means left, negative y means down.";
+    else m.textContent = `Not there. Start at the ship ⚓ (0, 0). x = ${sgn(x)} tells you how far across.`;
+    if (tm.misses >= 2) { tmDraw(tmPath(pt)); m.textContent += " Follow the dashed path!"; }
+    shake($("tm-svg"));
+  }
+  $("tm-svg").addEventListener("click", (e) => {
+    const [kind, pt] = HUNT[tm.round % HUNT.length];
+    if (kind !== "dig" || !tm.open) return;
+    const r = $("tm-svg").getBoundingClientRect(), k = S / r.width;
+    const x = Math.round(((e.clientX - r.left) * k - C) / CELL), y = Math.round((C - (e.clientY - r.top) * k) / CELL);
+    if (Math.abs(x) > L || Math.abs(y) > L) return;
+    if (x === pt[0] && y === pt[1]) { tmWin(pt); return; }
+    tm.digs.push([x, y]);
+    tmDraw(tm.misses >= 1 ? tmPath(pt) : "");
+    tmMiss([x, y], pt);
+  });
+  $("tm-next").addEventListener("click", () => { tm.round++; tmNew(); });
+  tmNew();
+
+  // ---------------------------------------------------------------- 2. zero pairs
+  const SUMS = [[-5, 3], [4, -7], [-2, 6], [6, -6], [-3, 8], [7, -4]];
+  const zp = { round: 0 };
+  function zpNew() {
+    const [a, b] = SUMS[zp.round++ % SUMS.length];
+    const yellow = Math.max(a, 0) + Math.max(b, 0), red = Math.max(-a, 0) + Math.max(-b, 0);
+    Object.assign(zp, { a, b, yellow, red, cancelled: 0, sel: null, done: false });
+    $("zp-q").innerHTML = `Model <b>${sgn(a)} + ${b < 0 ? `(${sgn(b)})` : b}</b>. Tap a yellow and a red to cancel a zero pair. Keep going until no pairs are left.`;
+    $("zp-choices").hidden = true; $("zp-next").hidden = true; $("zp-auto").hidden = false;
+    $("zp-msg").textContent = ""; $("zp-eq").textContent = `${sgn(a)} + ${b < 0 ? `(${sgn(b)})` : b} = ?`; $("zp-eq").classList.remove("done");
+    zpDraw();
+  }
+  function zpDraw() {
+    const ys = zp.yellow - zp.cancelled, rs = zp.red - zp.cancelled;
+    let h = "";
+    for (let i = 0; i < ys; i++) h += `<button type="button" class="ctr y" data-c="y" data-i="${i}" aria-label="plus one">+</button>`;
+    for (let i = 0; i < rs; i++) h += `<button type="button" class="ctr r" data-c="r" data-i="${i}" aria-label="minus one">−</button>`;
+    for (let i = 0; i < zp.cancelled; i++) h += `<span class="zero" title="a cancelled zero pair">0</span>`;
+    $("zp-mat").innerHTML = h || `<span class="zero">Nothing left: the mat is 0</span>`;
+    if (!ys || !rs) zpAsk();
+  }
+  function zpCancel() {
+    const y = zp.sel && zp.sel.dataset.c === "y" ? zp.sel : $("zp-mat").querySelector(".ctr.y");
+    const r = zp.sel && zp.sel.dataset.c === "r" ? zp.sel : $("zp-mat").querySelector(".ctr.r");
+    if (!y || !r) return;
+    [y, r].forEach((c) => c.classList.add("gone"));
+    zp.sel = null;
+    setTimeout(() => { zp.cancelled++; $("zp-msg").className = "msg ok"; $("zp-msg").textContent = `+1 and −1 make 0. Zero pairs cancelled: ${zp.cancelled}`; zpDraw(); }, 330);
+  }
+  function zpAsk() {
+    if (zp.done || !$("zp-choices").hidden) return;
+    const ans = zp.a + zp.b;
+    const left = ans > 0 ? `${ans} yellow` : ans < 0 ? `${-ans} red` : "no counters";
+    $("zp-msg").className = "msg"; $("zp-msg").textContent = `No zero pairs left. You have ${left}. So what is the sum?`;
+    $("zp-auto").hidden = true;
+    const opts = shuffle([...new Set([ans, -ans, Math.abs(zp.a) + Math.abs(zp.b), -(Math.abs(zp.a) + Math.abs(zp.b)), ans + (ans >= 0 ? 1 : -1)])].slice(0, 4));
+    if (!opts.includes(ans)) opts[0] = ans;
+    $("zp-choices").innerHTML = shuffle(opts).map((o) => `<button type="button" data-v="${o}">${sgn(o)}</button>`).join("");
+    $("zp-choices").hidden = false;
+  }
+  $("zp-mat").addEventListener("click", (e) => {
+    const c = e.target.closest(".ctr");
+    if (!c || zp.done) return;
+    if (!zp.sel) { zp.sel = c; c.classList.add("sel"); $("zp-msg").className = "msg"; $("zp-msg").textContent = `Now tap a ${c.dataset.c === "y" ? "red" : "yellow"} counter to make a zero pair.`; return; }
+    if (zp.sel === c) { c.classList.remove("sel"); zp.sel = null; return; }
+    if (zp.sel.dataset.c === c.dataset.c) {
+      zp.sel.classList.remove("sel"); zp.sel = c; c.classList.add("sel");
+      $("zp-msg").className = "msg hint"; $("zp-msg").textContent = "A zero pair needs one yellow (+1) and one red (−1).";
+      return;
+    }
+    // pair the selected counter with the one just tapped
+    const y = c.dataset.c === "y" ? c : zp.sel, r = c.dataset.c === "r" ? c : zp.sel;
+    [y, r].forEach((x) => x.classList.add("gone"));
+    zp.sel = null;
+    setTimeout(() => { zp.cancelled++; $("zp-msg").className = "msg ok"; $("zp-msg").textContent = `+1 and −1 make 0. Zero pairs cancelled: ${zp.cancelled}`; zpDraw(); }, 330);
+  });
+  $("zp-auto").addEventListener("click", zpCancel);
+  $("zp-choices").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || zp.done) return;
+    const v = +b.dataset.v, ans = zp.a + zp.b;
+    if (v === ans) {
+      b.classList.add("right"); zp.done = true;
+      $("zp-eq").textContent = `${sgn(zp.a)} + ${zp.b < 0 ? `(${sgn(zp.b)})` : zp.b} = ${sgn(ans)}`; $("zp-eq").classList.add("done");
+      $("zp-msg").className = "msg ok";
+      $("zp-msg").textContent = ans === 0 ? "🎉 Every counter found a partner, so the sum is 0. Opposites add to 0!" : `🎉 ${zp.cancelled} zero pairs cancel out, and ${Math.abs(ans)} ${ans > 0 ? "yellow (+)" : "red (−)"} are left.`;
+      $("zp-next").hidden = false;
+      markDone("tab-pairs");
+    } else {
+      b.classList.add("wrong"); shake(b);
+      $("zp-msg").className = "msg bad";
+      $("zp-msg").textContent = Math.abs(v) === Math.abs(ans) ? "Right number, wrong sign. What color are the counters that are left?" : "Count only the counters still on the mat. The zero pairs are worth 0.";
+    }
+  });
+  $("zp-next").addEventListener("click", zpNew);
+  zpNew();
+
+  // ---------------------------------------------------------------- 3. don't overdraw
+  // amounts in cents; + is a deposit, − is a payment
+  const MONTHS = [
+    { name: "Maya", start: 8500, rows: [["Allowance", 2000], ["Movie tickets", -3250], ["Video game", -5999], ["Pizza with friends", -1875]] },
+    { name: "Jordan", start: 14000, rows: [["Groceries (debit card)", -6230], ["Paycheck", 4500], ["Phone bill", -7500], ["Concert tickets", -5500]] },
+    { name: "Ana", start: 6000, rows: [["New shoes", -6400], ["Birthday money", 3000], ["Book", -1250]] },
+  ];
+  const usd = (c) => (c < 0 ? "−" : "") + "$" + (Math.abs(c) / 100).toFixed(2);
+  const bk = { round: 0 };
+  const sayBk = (t, me = false) => { $("bk-chat").insertAdjacentHTML("beforeend", `<div class="bubble${me ? " me" : ""}">${t}</div>`); $("bk-chat").lastElementChild.scrollIntoView({ block: "nearest" }); };
+  function bkNew() {
+    const mo = MONTHS[bk.round++ % MONTHS.length];
+    const bal = []; let b = mo.start;
+    mo.rows.forEach(([, a]) => { b += a; bal.push(b); });
+    Object.assign(bk, { mo, bal, row: 0, misses: 0, stage: "fill", firstNeg: bal.findIndex((x) => x < 0) });
+    $("bk-q").textContent = `${mo.name} keeps a check register. Fill in the balance after each row. Will ${mo.name} overdraw the account?`;
+    $("bk-chat").innerHTML = ""; $("bk-next").hidden = true; $("bk-form").hidden = false; $("bk-in").value = "";
+    bkDraw();
+    sayBk(`Start with <b>${usd(mo.start)}</b>. Deposits <b>add</b>, payments <b>subtract</b>. What is the balance after row 1?`);
+  }
+  function bkDraw() {
+    const { mo, bal, row, stage } = bk;
+    $("bk-reg").innerHTML = `<thead><tr><th>Row</th><th>Description</th><th>Deposit</th><th>Payment</th><th>Balance</th></tr></thead><tbody>
+      <tr class="start"><td></td><td>Starting balance</td><td></td><td></td><td class="n">${usd(mo.start)}</td></tr>
+      ${mo.rows.map(([d, a], i) => `<tr data-r="${i}" class="${stage === "fill" && i === row ? "now" : ""}${stage === "pick" ? " pickable" : ""}"><td>${i + 1}</td><td>${d}</td>
+        <td class="n">${a > 0 ? usd(a) : ""}</td><td class="n">${a < 0 ? usd(-a) : ""}</td>
+        <td class="n${i < row && bal[i] < 0 ? " neg" : ""}">${i < row ? usd(bal[i]) : i === row && stage === "fill" ? "?" : ""}</td></tr>`).join("")}</tbody>`;
+  }
+  const parseUsd = (t) => {
+    const s = String(t).replace(/[\s$,]/g, "").replace(/−/g, "-");
+    const neg = /^\(.*\)$/.test(s) || s.startsWith("-");
+    const m = /^\(?-?(\d+)(?:\.(\d{1,2}))?\)?$/.exec(s);
+    if (!m) return null;
+    const c = +m[1] * 100 + +((m[2] || "0") + "0").slice(0, 2);
+    return neg ? -c : c;
+  };
+  $("bk-neg").addEventListener("click", () => { const i = $("bk-in"); i.value = i.value.startsWith("−") || i.value.startsWith("-") ? i.value.slice(1) : "−" + i.value; i.focus(); });
+  $("bk-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (bk.stage !== "fill") return;
+    const v = parseUsd($("bk-in").value);
+    if (v === null) { sayBk("Type the balance in dollars, like 72.50. Use ± for a negative balance."); return; }
+    sayBk(usd(v), true);
+    $("bk-in").value = "";
+    const { mo, bal, row } = bk, [d, a] = mo.rows[row], prev = row ? bal[row - 1] : mo.start, want = bal[row];
+    if (v === want) {
+      bk.row++; bk.misses = 0;
+      sayBk(`Yes! ${usd(prev)} ${a > 0 ? "+" : "−"} ${usd(Math.abs(a))} = <b>${usd(want)}</b>${want < 0 ? " 😬 That's below $0!" : ""} ⭐`);
+      if (bk.row < mo.rows.length) sayBk(`Row ${bk.row + 1}: ${mo.rows[bk.row][0]}. What's the new balance?`);
+      else {
+        bk.stage = "pick"; $("bk-form").hidden = true;
+        sayBk(`Register complete! Now the big question: <b>tap the row where ${mo.name} first overdrew the account</b> (the balance went below $0).`);
+      }
+      bkDraw();
+      return;
+    }
+    bk.misses++;
+    shake($("bk-in"));
+    if (v === prev - a) sayBk(`Careful: "${d}" is a ${a > 0 ? "deposit, so it <b>adds</b>" : "payment, so it <b>subtracts</b>"}.`);
+    else if (v === -want) sayBk(`The size is right, but check the sign. ${usd(prev)} − ${usd(-a)}: is that more or less than $0?`);
+    else if (bk.misses < 2) sayBk(`Not quite. Start from ${usd(prev)} and ${a > 0 ? "add" : "subtract"} ${usd(Math.abs(a))}.`);
+    else sayBk(want < 0 ? `The payment is bigger than the balance. Find ${usd(-a)} − ${usd(prev)}, then make it negative.` : `Line them up: ${usd(prev)} ${a > 0 ? "+" : "−"} ${usd(Math.abs(a))}. Work cents first, then dollars.`);
+  });
+  $("bk-reg").addEventListener("click", (e) => {
+    const tr = e.target.closest("tr[data-r]");
+    if (!tr || bk.stage !== "pick") return;
+    const i = +tr.dataset.r;
+    if (i === bk.firstNeg) {
+      bk.stage = "done"; bkDraw();
+      $("bk-reg").querySelector(`tr[data-r="${i}"]`).classList.add("right");
+      sayBk(`🎉 Right: row ${i + 1}, ${bk.mo.rows[i][0]}, took the balance to <b>${usd(bk.bal[i])}</b>. ${bk.mo.name} should wait for the next deposit before buying that!`);
+      $("bk-next").hidden = false;
+      markDone("tab-bank");
+    } else {
+      tr.classList.add("wrong");
+      sayBk(bk.bal[i] < 0 ? "That balance is negative, but it wasn't the first time. Look higher up." : `Row ${i + 1} still has ${usd(bk.bal[i])}, which is not below $0.`);
+    }
+  });
+  $("bk-next").addEventListener("click", bkNew);
+  bkNew();
+})();
+</script>
+</body>
+</html>

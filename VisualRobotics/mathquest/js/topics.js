@@ -437,7 +437,11 @@ const FRESH_GENERATORS = { "3.4C": freshMoneyItem };   // TEKS -> generator used
 
 /** "grade3_2027_02_fractions" -> {key, title: "Fractions", when: "February 2027"}. */
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const UNIT_TITLES = { multiplication_division: "Multiplication & division" };
+const UNIT_TITLES = {
+  multiplication_division: "Multiplication & division",
+  number_sense_fractions: "Number sense & fraction operations",
+  integers_coordinates: "Integers, coordinates & check registers",
+};
 export function unitOf(source) {
   const key = String(source || "").replace(/\.tsv$/, "");
   const m = /^grade\d+_(\d{4})_(\d{2})_(.+)$/.exec(key);
@@ -531,6 +535,24 @@ const TITLE_LOOKS = {
   "One- and two-step × and ÷ problems": { emoji: "🚌", blurb: "STAAR-style word problems, including two-step ones." },
   "Even or odd?": { emoji: "🧦", blurb: "Even numbers split into 2 equal groups with none left over." },
   "Input-output tables": { emoji: "🤖", blurb: "Find the rule the number machine uses, then fill in the table." },
+  // Grade 6
+  "Prime factorization and factor trees": { emoji: "🌳", blurb: "Break a number into primes with a factor tree, then write it with exponents." },
+  "Exponents and order of operations": { emoji: "🧮", blurb: "Powers first, then × and ÷, then + and −. Find the value and spot the mistake." },
+  "Fractions as division": { emoji: "🍕", blurb: "7 pizzas shared by 4 friends is 7 ÷ 4 = 1 3/4. A fraction bar means divide." },
+  "Reciprocals and predicting product size": { emoji: "🔮", blurb: "Flip a fraction to divide, and predict if a product gets bigger or smaller." },
+  "Multiply and divide fractions and decimals": { emoji: "✖️", blurb: "Multiply, divide, add and subtract fractions and decimals, with recipes and real stories." },
+  "Number sets and Venn diagrams": { emoji: "⭕", blurb: "Whole numbers sit inside integers, which sit inside rational numbers. Sort numbers into the right ring." },
+  "Opposites and absolute value": { emoji: "🪞", blurb: "Opposites are the same distance from 0 on each side. Absolute value is that distance." },
+  "Locate and compare rational numbers": { emoji: "📍", blurb: "Find fractions, decimals and negatives on a number line, then compare them with < and >." },
+  "Order rational numbers": { emoji: "📶", blurb: "Line up temperatures, depths and scores from least to greatest." },
+  "Integers with counters and number lines": { emoji: "🟡", blurb: "Yellow is +1, red is −1, and a zero pair cancels out. Model integer sums with counters." },
+  "Add, subtract, multiply and divide integers": { emoji: "➕", blurb: "Use the sign rules to add, subtract, multiply and divide positive and negative numbers." },
+  "Integer word problems and error hunt": { emoji: "🕵️", blurb: "Elevators, temperatures and bank balances. Then find the step where someone went wrong." },
+  "Plot and name points in four quadrants": { emoji: "🗺️", blurb: "Go across for x, then up or down for y. Plot points with negatives, fractions and decimals." },
+  "Quadrants and axes": { emoji: "✳️", blurb: "Signs tell the quadrant: (+,+) is I, (−,+) is II, (−,−) is III, (+,−) is IV." },
+  "Coordinate maps": { emoji: "🏴‍☠️", blurb: "Use a map grid to find places and the distance between them." },
+  "Balance a check register": { emoji: "🧾", blurb: "Add deposits, subtract payments, and keep a running balance." },
+  "Spot the error or overdraft": { emoji: "🚨", blurb: "Find the row where the balance went wrong, or where the account went below $0." },
 };
 
 /** All topics, grade 3 first, in the same order as the Colab portal. bankItems: the items from bank.json. */

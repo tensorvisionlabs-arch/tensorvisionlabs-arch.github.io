@@ -16,6 +16,8 @@
 //               shown when the answer is revealed
 //   enabled     whether the answer can still be changed / submitted
 
+import { drawG6Picture, mountG6 } from "./staar6.js";
+
 const COIN = {
   25: { r: 30, face: "#D3D8E0", edge: "#7D8794", name: "quarter" },
   10: { r: 21, face: "#DCE0E6", edge: "#7D8794", name: "dime" },
@@ -212,6 +214,7 @@ function iotableHTML(pic) {
 function drawPicture(pic, fmt) {
   if (!pic) return "";
   if (Array.isArray(pic)) return pictureHTML(pic);
+  if (pic.g6) return drawG6Picture(pic);
   if (pic.kind === "money") return pictureHTML(pic.pairs);
   if (pic.kind === "pizza") return pizzaHTML(pic, fmt === "hot_spot");
   if (pic.kind === "bars") return barsHTML(pic);
@@ -275,6 +278,8 @@ function render({ model, el }) {
 
   // ------------------------------------------------------------ formats
   let getRaw = () => "";
+  // Grade 6 items bring their own interactions for these formats (widget/staar6.js)
+  const own = !!item.g6 && ["hot_spot", "graphing", "drag_and_drop", "match_grid", "equation"].includes(fmt);
 
   if (fmt === "number_entry") {
     body.innerHTML = item.whole
@@ -315,7 +320,9 @@ function render({ model, el }) {
     getRaw = () => (nIn.value.trim() && dIn.value.trim() ? `${nIn.value.trim()}/${dIn.value.trim()}` : "");
   }
 
-  if (fmt === "hot_spot" && item.hot === "tick") {
+  if (own) {
+    // handled below by mountG6
+  } else if (fmt === "hot_spot" && item.hot === "tick") {
     body.innerHTML = `<div class="mq-note">Click a tick mark on the number line to place the point.</div><div class="mq-chip mq-pick-chip">No point yet</div>`;
     const chip = body.querySelector(".mq-pick-chip");
     let picked = null;
@@ -381,7 +388,7 @@ function render({ model, el }) {
     getRaw = () => (sel.value ? "inline:" + sel.value : "");
   }
 
-  if (fmt === "equation") {
+  if (fmt === "equation" && !own) {
     const eq = item.eq;
     const keys = eq ? eq.keys : ["+", "=", "/"];
     const note = eq
@@ -403,7 +410,7 @@ function render({ model, el }) {
     getRaw = () => input.value.trim().replace(/\s+/g, " ");
   }
 
-  if (fmt === "match_grid") {
+  if (fmt === "match_grid" && !own) {
     const g = item.grid, picks = Array(g.rows.length).fill("");
     body.innerHTML = `<table class="mq-grid"><thead><tr><th></th>${g.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>
       ${g.rows.map((r, i) => `<tr><th>${esc(r)}</th>${g.columns.map((c) => `<td><button class="mq-gridbtn" type="button" data-r="${i}" data-c="${esc(c)}"
@@ -421,7 +428,9 @@ function render({ model, el }) {
     root._grid = (answer) => { answer.forEach((a, i) => { picks[i] = a; }); draw(); body.querySelectorAll(".mq-gridbtn.on").forEach((x) => x.classList.add("mq-reveal")); };
   }
 
-  if (fmt === "drag_and_drop" && item.groups) {
+  if (own) {
+    // handled below by mountG6
+  } else if (fmt === "drag_and_drop" && item.groups) {
     // Equal groups: share a total into a fixed number of containers, or make groups of a given size in as many circles as needed.
     const t = item.groups, share = t.mode === "share";
     const ICONS = { bag: "👜", basket: "🧺", box: "📦", bin: "🗃️", plate: "🍽️", pile: "", circle: "" };
@@ -707,6 +716,12 @@ function render({ model, el }) {
     };
   }
 
+  if (item.g6) {
+    const g = mountG6({ fmt, item, root, body, model, submit });
+    if (own && g.getRaw) getRaw = g.getRaw;
+    root._g6 = g;
+  }
+
   // ------------------------------------------------------------ actions
   function submit() {
     if (!model.get("enabled")) return;
@@ -821,10 +836,12 @@ function render({ model, el }) {
     if (h.bars) root.querySelectorAll(".mq-bar-row").forEach((x) => x.classList.add("mq-focus"));
     if (h.option) root.querySelectorAll(`.mq-opt[data-letter="${h.option}"]`).forEach((x) => x.classList.add("mq-focus"));
     if (h.tile) root.querySelectorAll(`.mq-tile[data-denom="${h.tile}"]`).forEach((x) => x.classList.add("mq-focus"));
+    if (root._g6) root._g6.highlight(h);
   };
 
   const onSolution = async () => {
     const s = model.get("solution") || {};
+    if (s.g6 && root._g6 && root._g6.solve) root._g6.solve(s.g6);
     if (s.letters) body.querySelectorAll(".mq-opt").forEach((x) => {
       x.classList.toggle("right", s.letters.includes(x.dataset.letter));
       x.classList.toggle("wrong", x.classList.contains("sel") && !s.letters.includes(x.dataset.letter));
