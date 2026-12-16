@@ -7,7 +7,7 @@
 
 import {
   totalCents, fmtMoney, describeCounts, fewestBreakdown, BILLS, COINS, pairs,
-} from "./money.js";
+} from "./money.js?v=e2eb5861c9";
 
 // ------------------------------------------------------------------ random helpers
 /** Seeded random numbers in [0, 1) (mulberry32). Pass Math.random for unseeded. */
@@ -552,6 +552,14 @@ const TITLE_LOOKS = {
   "Quadrants and axes": { emoji: "✳️", blurb: "Signs tell the quadrant: (+,+) is I, (−,+) is II, (−,−) is III, (+,−) is IV." },
   "Coordinate maps": { emoji: "🏴‍☠️", blurb: "Use a map grid to find places and the distance between them." },
   "Balance a check register": { emoji: "🧾", blurb: "Add deposits, subtract payments, and keep a running balance." },
+  // grade 9 (Algebra I), visuallearning/math/curriculum/web_lessons/build_grade9.py
+  "Real-world modeling and reasonableness": { emoji: "🧾", blurb: "Plan costs, sale price plus tax, and checking whether an answer makes sense." },
+  "Laws of exponents": { emoji: "⚡", blurb: "Product, quotient and power rules, negative and zero exponents, and spotting the mistake." },
+  "Multi-step linear equations": { emoji: "⚖️", blurb: "Distribute, collect like terms, write equations from stories, and order the solution steps." },
+  "Linear inequalities": { emoji: "↔️", blurb: "Solve them, flip the sign when you divide by a negative, and pick the right number line." },
+  "Functions, domain and range": { emoji: "🔁", blurb: "Function or not, mapping diagrams, reasonable domain and range, and function notation." },
+  "Sequences": { emoji: "🔢", blurb: "Arithmetic and geometric sequences: find a term, write the nth term, and sort them." },
+  "Literal equations and formulas": { emoji: "📐", blurb: "Solve a formula for any variable and use the STAAR reference sheet." },
   "Spot the error or overdraft": { emoji: "🚨", blurb: "Find the row where the balance went wrong, or where the account went below $0." },
 };
 

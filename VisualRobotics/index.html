@@ -45,6 +45,8 @@
     <a href="#robotics-advanced">🦾 Robotics advanced</a>
     <a href="#math-grade-3">➗ 3rd grade Math STAAR</a>
     <a href="#math-grade-4">✖️ 4th grade Math STAAR</a>
+    <a href="#math-grade-6">🧭 6th grade Math STAAR</a>
+    <a href="#math-grade-9">📈 9th grade Algebra I STAAR</a>
   </nav>
 
   <section class="cat" id="robotics-elementary">
@@ -85,6 +87,13 @@
     <div id="grade6"><div class="cards"><a class="card" href="mathquest/?grade=6">📚 All grade 6 lessons<small>Number sense, fraction operations, integers, coordinates and check registers.</small></a></div></div>
   </section>
 
+  <section class="cat" id="math-grade-9">
+    <h2>📈 9th grade Algebra I STAAR <small>MathQuest, with a step-by-step tutor</small></h2>
+    <p>Equations, inequalities, exponents, functions and sequences in the real STAAR answer formats, including typed algebra. Tap a lesson to start.</p>
+    <div class="cards"><a class="card" href="math-samplers/grade9/">👟 Algebra in 3 minutes<small>Three one-minute challenges for teens: sneaker sale math, graph the inequality, and function or not.</small></a></div>
+    <div id="grade9"><div class="cards"><a class="card" href="mathquest/?grade=9">📚 All Algebra I lessons<small>Linear equations and inequalities, laws of exponents, functions, sequences and formulas.</small></a></div></div>
+  </section>
+
   <section class="cat" id="camp-games">
     <h2>🎮 More camp games</h2>
     <div class="cards">
@@ -101,11 +110,11 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let cat;
   try {
-    const r = await fetch("mathquest/catalog.json");
+    const r = await fetch("mathquest/catalog.json", { cache: "no-cache" });   // always the latest lessons
     if (!r.ok) return;
     cat = await r.json();
   } catch (e) { return; }
-  for (const grade of ["3", "4", "6"]) {
+  for (const grade of ["3", "4", "6", "9"]) {
     const units = (cat.grades || {})[grade];
     if (!units || !units.length) continue;
     document.getElementById(`grade${grade}`).innerHTML = units.slice().reverse().map((u) => `

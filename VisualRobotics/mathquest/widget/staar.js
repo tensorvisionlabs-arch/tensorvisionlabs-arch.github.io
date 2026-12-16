@@ -16,7 +16,7 @@
 //               shown when the answer is revealed
 //   enabled     whether the answer can still be changed / submitted
 
-import { drawG6Picture, mountG6 } from "./staar6.js";
+import { drawG6Picture, mountG6 } from "./staar6.js?v=e2eb5861c9";
 
 const COIN = {
   25: { r: 30, face: "#D3D8E0", edge: "#7D8794", name: "quarter" },
@@ -279,9 +279,9 @@ function render({ model, el }) {
   // ------------------------------------------------------------ formats
   let getRaw = () => "";
   // Grade 6 items bring their own interactions for these formats (widget/staar6.js)
-  const own = !!item.g6 && ["hot_spot", "graphing", "drag_and_drop", "match_grid", "equation"].includes(fmt);
+  const own = !!item.g6 && ["hot_spot", "graphing", "drag_and_drop", "match_grid", "equation", "number_entry"].includes(fmt);
 
-  if (fmt === "number_entry") {
+  if (fmt === "number_entry" && !own) {
     body.innerHTML = item.whole
       ? `<label class="mq-ne"><input class="mq-input" inputmode="numeric" aria-label="Your answer" maxlength="6"></label>`
       : `<label class="mq-ne"><span class="mq-dollar">$</span><input class="mq-input" inputmode="decimal" placeholder="0.00" aria-label="Your answer in dollars" maxlength="8"></label>`;
@@ -295,7 +295,7 @@ function render({ model, el }) {
     body.innerHTML = `${multi ? `<div class="mq-note">Select ALL that are correct.</div>` : ""}<div class="mq-options ${multi ? "multi" : ""}">${item.options.map((o) => `
       <button class="mq-opt" type="button" data-letter="${o.letter}" aria-pressed="false">
         <span class="mq-letter">${o.letter}</span>
-        <span class="mq-opt-text">${fracHTML(o.text)}${o.parts && o.parts.length ? pictureHTML(o.parts, "mq-mini", 0.55) : ""}</span>
+        <span class="mq-opt-text">${fracHTML(o.text)}${o.parts && o.parts.length ? pictureHTML(o.parts, "mq-mini", 0.55) : ""}${o.pic ? drawG6Picture(o.pic) : ""}</span>
       </button>`).join("")}</div>`;
     body.querySelectorAll(".mq-opt").forEach((b) => b.addEventListener("click", () => {
       if (!model.get("enabled")) return;

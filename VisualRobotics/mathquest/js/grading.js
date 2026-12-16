@@ -7,8 +7,8 @@
 //   equation "1/4 + 1/4 = 2/4" or, for multiplication / division items, "16 ÷ 4 = f"
 //   equal groups (drag and drop) "groups:3,3,3|left:0" · match_grid "grid:Even|Odd|Odd|Even"
 
-import { parseMoney, totalCents, fmtMoney, describeCounts, denomName, sameCounts } from "./money.js";
-import { gradeG6, displayG6 } from "./g6.js";
+import { parseMoney, totalCents, fmtMoney, describeCounts, denomName, sameCounts } from "./money.js?v=e2eb5861c9";
+import { gradeG6, displayG6 } from "./g6.js?v=e2eb5861c9";
 
 export const ITEM_FORMATS = new Set(["number_entry", "multiple_choice", "multiselect", "drag_and_drop",
   "fraction_entry", "hot_spot", "inline_choice", "equation", "match_grid", "graphing"]);
