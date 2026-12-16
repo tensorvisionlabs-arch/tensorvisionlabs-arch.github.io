@@ -276,8 +276,18 @@ const countPartsStep = (parts, noun, focus) => lstep(`First, count: how many equ
 const jumps = (k) => (k === 1 ? `${k} jump` : `${k} jumps`);
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
+/** A plan written into the item itself (the January multiplication & division items, tools/build_january.py). */
+function itemGuidePlan(g) {
+  const steps = g.steps.map((s) => step({
+    question: s.q, kind: s.kind, value: s.value, hint: s.hint, reveal: s.reveal, praise: s.praise, focus: s.focus || {},
+    accepted: s.accepted || [], rejected: s.rejected || [], concept: s.kind === "choice" ? s.value : "",
+  }));
+  return lplan(g.intro, steps, g.tie, g.final, g.help || "\"What does divide mean?\" or \"What is a product?\"");
+}
+
 export function lessonPlan(p) {
   const m = p.metadata, spec = p.graphic_spec, fmt = m.format, stem = p.prompt, kind = spec.type;
+  if (m.guide) return itemGuidePlan(m.guide);
   if (fmt === "hot_spot" && "target_tick" in m && kind === "numberline") {
     const [n, d] = m.target_fraction.split("/");
     const k = m.target_tick, parts = spec.parts;
@@ -421,6 +431,12 @@ const LESSON_PHRASES = {
   numberline: "the number line above — notice how many equal jumps there are from 0 to 1",
   models: "the models above — check whether each one has EQUAL parts",
   note: "the picture described above",
+  groups: "the picture above — count the groups, then look inside just one group",
+  array: "the array above — notice the equal rows of dots",
+  triangle: "the fact triangle above — the biggest number (the product) sits on top",
+  tape: "the strip diagram above — the whole strip is the total, and each box is one equal part",
+  eqboxes: "the equation boxes above",
+  iotable: "the table above — notice how each input changes into its output",
 };
 
 export function buildGuidancePlan(problem) {
@@ -441,7 +457,14 @@ export function buildGuidancePlan(problem) {
 
 export function graphicPhrase(problem) {
   const type = problem.graphic_spec.type, fmt = problem.metadata.format;
-  if (problem.metadata.lesson_item) return LESSON_PHRASES[type] || "the question above — read each number carefully";
+  const m = problem.metadata;
+  if (m.groups_task) {
+    const t = m.groups_task;
+    return t.mode === "share" ? `the ${t.total} ${t.noun} and the ${t.groups} ${t.container}s in the answer box`
+      : `the ${t.total} ${t.noun} in the answer box — you'll make circles with ${t.size} in each`;
+  }
+  if (m.grid) return "the numbers in the table — look closely at the last digit of each one";
+  if (m.lesson_item) return LESSON_PHRASES[type] || "the question above — read each number carefully";
   if (fmt === "hot_spot") return "the pizza picture above — notice how it's cut into equal slices. You'll click slices to shade them";
   if (type === "pizza") return "the pizza picture above — notice how it's cut into equal slices and some are shaded red";
   if (type === "chocolate_bar") return "the two chocolate bars above — notice how many pieces each bar is cut into, and how many were eaten";
@@ -466,6 +489,20 @@ export const GLOSSARY = {
   money: "To add money, add the **dollars** first, then the **cents**. 100 cents make one dollar.",
   cent: "A **cent** is one hundredth of a dollar. A penny is 1 cent; 100 cents make $1.00.",
   compare: "To **compare** means to figure out which one is bigger, smaller, or if they're equal.",
+  quotient: "The **quotient** is the answer to a division problem. In 12 ÷ 3 = 4, the quotient is 4.",
+  divide: "To **divide** means to split a total into equal groups. 12 ÷ 3 can mean \"12 shared into 3 equal groups\" or \"how many groups of 3 are in 12\".",
+  division: "**Division** splits a total into equal groups. It's the opposite of multiplication: 12 ÷ 3 = 4 because 3 × 4 = 12.",
+  product: "The **product** is the answer to a multiplication problem. In 3 × 4 = 12, the product is 12.",
+  factor: "A **factor** is a number you multiply. In 3 × 4 = 12, the factors are 3 and 4.",
+  "equal groups": "**Equal groups** all have the same number of things in them — like 3 bags with 4 apples in every bag.",
+  "fact family": "A **fact family** is a set of facts that use the same three numbers, like 3 × 4 = 12, 4 × 3 = 12, 12 ÷ 3 = 4 and 12 ÷ 4 = 3.",
+  even: "An **even** number can be split into 2 equal groups with none left over. Its ones digit is 0, 2, 4, 6 or 8.",
+  odd: "An **odd** number has 1 left over when you split it into 2 equal groups. Its ones digit is 1, 3, 5, 7 or 9.",
+  array: "An **array** is things arranged in equal rows. 3 rows of 5 dots is 3 × 5 = 15.",
+  rule: "A table's **rule** is what you do to every input to get its output, like \"add 6\" or \"multiply by 4\".",
+  input: "The **input** is the number that goes in. The rule changes it into the **output**, the number that comes out.",
+  output: "The **output** is the number that comes out after the rule is used on the input.",
+  "strip diagram": "A **strip diagram** is a bar that stands for the total, cut into parts. For equal groups, every part is the same size.",
 };
 
 export function glossaryAnswer(question) {

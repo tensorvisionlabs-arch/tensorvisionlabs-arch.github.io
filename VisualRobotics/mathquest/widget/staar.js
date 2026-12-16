@@ -3,13 +3,16 @@
 // by passing any object with get / set / save_changes / on / off (a "model").
 //
 // Synced state (Python <-> browser):
-//   item        {format, picture:{kind:"money"|"pizza"|"bars"|"strip"|"numberline"|"models"|"note", ...},
-//                options:[{letter,text,parts}], tiles:[cents] or [fraction labels], inline, hot:"shade"|"tick"|"pick", whole}
+//   item        {format, picture:{kind:"money"|"pizza"|"bars"|"strip"|"numberline"|"models"|"note"
+//                                  |"groups"|"array"|"triangle"|"tape"|"eqboxes"|"iotable", ...},
+//                options:[{letter,text,parts}], tiles:[cents] or [fraction / number labels], inline, hot:"shade"|"tick"|"pick", whole,
+//                groups:{mode:"share"|"group", total, groups|size, noun, emoji, container}, grid:{rows, columns}, eq:{keys, letter}}
 //   response    the student's answer, in the same strings the Python grader reads
 //   submit_count / next_count   counters the browser bumps; Python observes them
 //   feedback    {state:"ok"|"bad"|"hint", msg, next:bool, nonce}
-//   highlight   {denom | option | tile | slices | bar | bar_eaten | bars | jumps | models, nonce}   guidance-mode focus (animated)
-//   solution    {letters | amount | counts | fraction | shade | symbol | symbols | tick | pick | labels | equation | number}
+//   highlight   {denom | option | tile | slices | bar | bar_eaten | bars | jumps | models | groups | group | row | rows, nonce}
+//               guidance-mode focus (animated)
+//   solution    {letters | amount | counts | fraction | shade | symbol | symbols | tick | pick | labels | equation | number | groups | grid}
 //               shown when the answer is revealed
 //   enabled     whether the answer can still be changed / submitted
 
@@ -155,6 +158,57 @@ function modelsHTML(pic, interactive) {
   }).join("")}</div>`;
 }
 
+// ------------------------------------------------------------ multiplication & division pictures
+const dboxHTML = (label) => `<button class="mq-dbox" type="button" data-box="${esc(label)}" aria-label="box ${esc(label)}"><span class="mq-dbox-val">?</span></button>`;
+
+// Things sorted into equal groups (circles), e.g. 20 stickers in 4 groups.
+function groupsPictureHTML(pic) {
+  const each = Math.floor(pic.total / pic.groups);
+  let s = "";
+  for (let g = 0; g < pic.groups; g++) {
+    s += `<div class="mq-grp" data-g="${g}">${Array.from({ length: each }, () => `<span class="mq-gi">${esc(pic.emoji)}</span>`).join("")}</div>`;
+  }
+  return `<div class="mq-picture mq-grps" role="img" aria-label="${pic.total} ${esc(pic.noun)} in ${pic.groups} equal groups">${s}</div>`;
+}
+// Rows of dots.
+function arrayHTML(pic) {
+  const gap = 34, W = pic.cols * gap + 40, H = pic.rows * gap + 12;
+  let s = "";
+  for (let r = 0; r < pic.rows; r++) {
+    s += `<g class="mq-arow" data-r="${r}" data-cx="14" data-cy="${r * gap + 23}">`;
+    for (let c = 0; c < pic.cols; c++) s += `<circle cx="${c * gap + 46}" cy="${r * gap + 23}" r="11"/>`;
+    s += "</g>";
+  }
+  return `<div class="mq-picture mq-center"><svg class="mq-array" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="an array with ${pic.rows} rows and ${pic.cols} columns of dots">${s}<g class="mq-badges"></g></svg></div>`;
+}
+// Fact triangle: the product on top, the two factors at the bottom.
+function triangleHTML(pic) {
+  const t = (x, y, v) => `<text x="${x}" y="${y}" text-anchor="middle" class="${v === "?" ? "mq-tri-q" : ""}">${esc(v)}</text>`;
+  return `<div class="mq-picture mq-center"><svg class="mq-tri" width="230" height="190" viewBox="0 0 230 190" role="img" aria-label="fact triangle with ${esc(pic.top)} on top and ${esc(pic.left)} and ${esc(pic.right)} at the bottom">
+    <path d="M115 12 L218 178 L12 178 Z"/>${t(115, 64, pic.top)}${t(52, 162, pic.left)}${t(178, 162, pic.right)}
+    <text x="115" y="140" text-anchor="middle" class="mq-tri-ops">× ÷</text></svg>
+    <span class="mq-legend">Fact triangle: the product sits on top.</span></div>`;
+}
+// Strip diagram for equal groups: the total on top, one box per equal part.
+function tapeHTML(pic) {
+  const parts = Array.from({ length: pic.parts }, () => dboxHTML("Each part")).join("");
+  return `<div class="mq-picture mq-center"><div class="mq-tape" role="group" aria-label="strip diagram with ${pic.parts} equal parts">
+    <div class="mq-tape-top"><span class="mq-tape-brace"></span><span class="mq-tape-label">Total</span>${dboxHTML("Total")}</div>
+    <div class="mq-tape-row" style="grid-template-columns: repeat(${pic.parts}, 1fr)">${parts}</div></div></div>`;
+}
+function eqboxesHTML(pic) {
+  const [a, b, c] = pic.boxes.map((x) => x.label);
+  return `<div class="mq-picture mq-center"><div class="mq-eqboxes">${dboxHTML(a)}<span>${esc(pic.op)}</span>${dboxHTML(b)}<span>=</span>${dboxHTML(c)}</div></div>`;
+}
+// Input-output table. "?" is a missing number; a row whose input has a box gets a drop box.
+function iotableHTML(pic) {
+  const boxes = new Set((pic.boxes || []).map((b) => b.label));
+  const cell = (v, input) => (v === "?" && boxes.has(input) ? `<td>${dboxHTML(input)}</td>`
+    : `<td class="${v === "?" ? "mq-io-q" : ""}">${esc(v)}</td>`);
+  return `<div class="mq-picture mq-center"><table class="mq-io"><thead><tr><th>Input</th><th>Output</th></tr></thead><tbody>
+    ${pic.rows.map((r, i) => `<tr class="mq-io-row" data-r="${i}">${cell(r[0], null)}${cell(r[1], r[0])}</tr>`).join("")}</tbody></table></div>`;
+}
+
 function drawPicture(pic, fmt) {
   if (!pic) return "";
   if (Array.isArray(pic)) return pictureHTML(pic);
@@ -165,6 +219,12 @@ function drawPicture(pic, fmt) {
   if (pic.kind === "numberline") return numberLineHTML(pic, fmt);
   if (pic.kind === "models") return modelsHTML(pic, fmt === "hot_spot");
   if (pic.kind === "note") return `<div class="mq-picture mq-note-pic">🖼️ ${esc(pic.text)}</div>`;
+  if (pic.kind === "groups") return groupsPictureHTML(pic);
+  if (pic.kind === "array") return arrayHTML(pic);
+  if (pic.kind === "triangle") return triangleHTML(pic);
+  if (pic.kind === "tape") return tapeHTML(pic);
+  if (pic.kind === "eqboxes") return eqboxesHTML(pic);
+  if (pic.kind === "iotable") return iotableHTML(pic);
   return "";
 }
 function svgBadge(svg, x, y, n) {
@@ -322,11 +382,16 @@ function render({ model, el }) {
   }
 
   if (fmt === "equation") {
+    const eq = item.eq;
+    const keys = eq ? eq.keys : ["+", "=", "/"];
+    const note = eq
+      ? `Use × or ÷ and =.${eq.letter ? ` Use the letter <b>${esc(eq.letter)}</b> for the unknown number.` : ""}`
+      : "Type fractions with a slash, like 1/4. Use + and = between them.";
     body.innerHTML = `<div class="mq-eq"><input class="mq-input mq-eq-input" inputmode="text" autocomplete="off" spellcheck="false"
-        placeholder="1/4 + 1/4 = 2/4" aria-label="Your equation" maxlength="80">
-      <div class="mq-eq-keys">${["+", "=", "/"].map((k) => `<button class="mq-btn ghost mq-eq-key" type="button" data-k="${k}">${k}</button>`).join("")}
+        placeholder="${eq ? "Type the equation" : "1/4 + 1/4 = 2/4"}" aria-label="Your equation" maxlength="80">
+      <div class="mq-eq-keys">${keys.map((k) => `<button class="mq-btn ghost mq-eq-key" type="button" data-k="${k}">${k}</button>`).join("")}
         <button class="mq-btn ghost mq-eq-key" type="button" data-k="⌫" aria-label="delete">⌫</button></div>
-      <div class="mq-note">Type fractions with a slash, like 1/4. Use + and = between them.</div></div>`;
+      <div class="mq-note">${note}</div></div>`;
     const input = body.querySelector("input");
     body.querySelectorAll(".mq-eq-key").forEach((b) => b.addEventListener("click", () => {
       if (!model.get("enabled")) return;
@@ -338,14 +403,157 @@ function render({ model, el }) {
     getRaw = () => input.value.trim().replace(/\s+/g, " ");
   }
 
-  if (fmt === "drag_and_drop" && item.boxes) {
+  if (fmt === "match_grid") {
+    const g = item.grid, picks = Array(g.rows.length).fill("");
+    body.innerHTML = `<table class="mq-grid"><thead><tr><th></th>${g.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>
+      ${g.rows.map((r, i) => `<tr><th>${esc(r)}</th>${g.columns.map((c) => `<td><button class="mq-gridbtn" type="button" data-r="${i}" data-c="${esc(c)}"
+        aria-pressed="false" aria-label="${esc(r)}: ${esc(c)}"></button></td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    const draw = () => body.querySelectorAll(".mq-gridbtn").forEach((b) => {
+      const on = picks[+b.dataset.r] === b.dataset.c;
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.textContent = on ? "✔" : "";
+    });
+    body.querySelectorAll(".mq-gridbtn").forEach((b) => b.addEventListener("click", () => {
+      if (!model.get("enabled")) return;
+      picks[+b.dataset.r] = b.dataset.c;
+      draw();
+    }));
+    getRaw = () => (picks.some(Boolean) ? "grid:" + picks.join("|") : "");
+    root._grid = (answer) => { answer.forEach((a, i) => { picks[i] = a; }); draw(); body.querySelectorAll(".mq-gridbtn.on").forEach((x) => x.classList.add("mq-reveal")); };
+  }
+
+  if (fmt === "drag_and_drop" && item.groups) {
+    // Equal groups: share a total into a fixed number of containers, or make groups of a given size in as many circles as needed.
+    const t = item.groups, share = t.mode === "share";
+    const ICONS = { bag: "👜", basket: "🧺", box: "📦", bin: "🗃️", plate: "🍽️", pile: "", circle: "" };
+    const where = share ? t.container : "circle";
+    let counts = share ? Array(t.groups).fill(0) : [0];
+    const left = () => t.total - counts.reduce((a, b) => a + b, 0);
+    body.innerHTML = `
+      <div class="mq-note">Drag each ${esc(t.emoji)} into a ${esc(where)}, or tap a ${esc(where)} to drop one in. Tap one inside a ${esc(where)} to take it back.</div>
+      <div class="mq-gtray" aria-label="${esc(t.noun)} still to place"><div class="mq-gtray-items"></div><span class="mq-chip mq-gleft"></span></div>
+      <div class="mq-gbins${share ? "" : " circles"}"></div>
+      <div class="mq-gactions">
+        <button class="mq-btn ghost mq-gdeal" type="button">🃏 Deal 1 to each</button>
+        ${share ? "" : `<button class="mq-btn ghost mq-gadd" type="button">➕ Add a circle</button><button class="mq-btn ghost mq-gdel" type="button">➖ Remove a circle</button>`}
+        <button class="mq-btn ghost mq-greset" type="button">↺ Start over</button>
+      </div>
+      <div class="mq-geq" aria-live="polite"></div>`;
+    const tray = body.querySelector(".mq-gtray-items"), bins = body.querySelector(".mq-gbins");
+    const done = () => {
+      if (left()) return false;
+      if (share) return counts[0] > 0 && counts.every((k) => k === counts[0]);
+      const used = counts.filter(Boolean);
+      return used.length > 0 && used.every((k) => k === t.size);
+    };
+    const draw = (pop = -1) => {
+      const k = left();
+      tray.innerHTML = k ? Array.from({ length: k }, () => `<span class="mq-gi" data-g="tray">${esc(t.emoji)}</span>`).join("")
+        : `<span class="mq-empty-note">All ${t.total} placed!</span>`;
+      body.querySelector(".mq-gleft").textContent = `${k} left`;
+      bins.innerHTML = counts.map((n, i) => `
+        <div class="mq-gbin${i === pop ? " mq-pop" : ""}" data-g="${i}" role="button" tabindex="0" aria-label="${esc(where)} ${i + 1}: ${n}">
+          ${ICONS[t.container] && share ? `<span class="mq-gbin-icon" aria-hidden="true">${ICONS[t.container]}</span>` : ""}
+          <div class="mq-gbin-items">${Array.from({ length: n }, () => `<span class="mq-gi" data-g="${i}">${esc(t.emoji)}</span>`).join("")}</div>
+          <span class="mq-gbin-n">${n}</span></div>`).join("");
+      const ok = done();
+      bins.classList.toggle("even", ok);
+      const eqEl = body.querySelector(".mq-geq");
+      eqEl.classList.toggle("done", ok);
+      eqEl.textContent = share ? `${t.total} ÷ ${t.groups} = ${ok ? counts[0] : "?"}` : `${t.total} ÷ ${t.size} = ${ok ? counts.filter(Boolean).length : "?"}`;
+      const del = body.querySelector(".mq-gdel");
+      if (del) del.disabled = counts.length <= 1;
+      const add = body.querySelector(".mq-gadd");
+      if (add) add.disabled = counts.length >= 12;
+    };
+    const on = () => model.get("enabled");
+    const addTo = (i) => { if (on() && left() > 0) { counts[i] += 1; draw(i); } };
+    const takeFrom = (i) => { if (on() && counts[i] > 0) { counts[i] -= 1; draw(); } };
+    const moveTo = (from, to) => { if (on() && counts[from] > 0) { counts[from] -= 1; counts[to] += 1; draw(to); } };
+    const fewest = () => counts.indexOf(Math.min(...counts));
+    const binAt = (x, y) => {
+      const over = document.elementFromPoint(x, y);
+      const b = over && over.closest && over.closest(".mq-gbin");
+      return b && bins.contains(b) ? +b.dataset.g : null;
+    };
+    body.addEventListener("pointerdown", (e) => {
+      const gi = e.target.closest(".mq-gi");
+      if (!gi || !on()) return;
+      e.preventDefault();
+      const from = gi.dataset.g, sx = e.clientX, sy = e.clientY;
+      let ghost = null;
+      const move = (ev) => {
+        if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+        if (!ghost) {
+          ghost = document.createElement("div");
+          ghost.className = "mq-ghost mq-gghost";
+          ghost.textContent = t.emoji;
+          document.body.appendChild(ghost);
+          gi.classList.add("mq-lifting");
+        }
+        ghost.style.left = `${ev.clientX - 18}px`;
+        ghost.style.top = `${ev.clientY - 18}px`;
+        const b = binAt(ev.clientX, ev.clientY);
+        bins.querySelectorAll(".mq-gbin").forEach((x) => x.classList.toggle("hover", +x.dataset.g === b));
+      };
+      const up = (ev) => {
+        window.removeEventListener("pointermove", move);
+        bins.querySelectorAll(".mq-gbin.hover").forEach((x) => x.classList.remove("hover"));
+        if (!ghost) {                         // a tap: from the tray, deal to the emptiest; from a container, take it back
+          if (from === "tray") addTo(fewest()); else takeFrom(+from);
+          return;
+        }
+        ghost.remove();
+        const b = binAt(ev.clientX, ev.clientY);
+        if (from === "tray") { if (b !== null) addTo(b); else draw(); }
+        else if (b === null) takeFrom(+from);
+        else if (b !== +from) moveTo(+from, b);
+        else draw();
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up, { once: true });
+    });
+    bins.addEventListener("click", (e) => {
+      if (e.target.closest(".mq-gi")) return;
+      const b = e.target.closest(".mq-gbin");
+      if (b) addTo(+b.dataset.g);
+    });
+    bins.addEventListener("keydown", (e) => {
+      const b = e.target.closest(".mq-gbin");
+      if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); addTo(+b.dataset.g); }
+      if (b && (e.key === "Backspace" || e.key === "Delete")) { e.preventDefault(); takeFrom(+b.dataset.g); }
+    });
+    body.querySelector(".mq-gdeal").addEventListener("click", () => {
+      if (!on()) return;
+      counts = counts.map((n) => n);
+      for (let i = 0; i < counts.length && left() > 0; i++) counts[i] += 1;
+      draw();
+    });
+    body.querySelector(".mq-greset").addEventListener("click", () => { if (on()) { counts = share ? Array(t.groups).fill(0) : [0]; draw(); } });
+    const addBtn = body.querySelector(".mq-gadd"), delBtn = body.querySelector(".mq-gdel");
+    if (addBtn) addBtn.addEventListener("click", () => { if (on() && counts.length < 12) { counts.push(0); draw(counts.length - 1); } });
+    if (delBtn) delBtn.addEventListener("click", () => { if (on() && counts.length > 1) { counts.pop(); draw(); } });
+    draw();
+    getRaw = () => (left() === t.total ? "" : `groups:${counts.join(",")}|left:${left()}`);
+    root._setGroups = async (target) => {
+      counts = Array(target.length).fill(0);
+      draw();
+      for (let r = 0; r < Math.max(...target); r++) {
+        for (let i = 0; i < target.length; i++) if (r < target[i]) counts[i] += 1;
+        draw();
+        await sleep(160);
+      }
+      bins.querySelectorAll(".mq-gbin").forEach((x) => x.classList.add("mq-reveal"));
+    };
+  } else if (fmt === "drag_and_drop" && item.boxes) {
     // Fraction tiles into labelled boxes on the number line. Drag a tile onto a box, or click a tile and then a box.
     const filled = {};
     let held = null;
+    const fractions = item.picture && item.picture.kind === "numberline";
+    const what = fractions ? "fraction" : "number";
     body.innerHTML = `
-      <div class="mq-note">Drag each fraction into a box (or click a fraction, then click a box). Click a filled box to empty it.</div>
+      <div class="mq-note">Drag each ${what} into a box (or click a ${what}, then click a box). Click a filled box to empty it.</div>
       <div class="mq-tray">${item.tiles.map((t) => `<button class="mq-tile mq-ftile" type="button" data-tile="${esc(t)}">${fracHTML(t)}</button>`).join("")}</div>
-      <div class="mq-slots">${item.boxes.map((b) => `<button class="mq-slot" type="button" data-box="${esc(b)}"><b>${esc(b)}</b><span class="mq-slot-val">?</span></button>`).join("")}</div>`;
+      ${fractions ? `<div class="mq-slots">${item.boxes.map((b) => `<button class="mq-slot" type="button" data-box="${esc(b)}"><b>${esc(b)}</b><span class="mq-slot-val">?</span></button>`).join("")}</div>` : ""}`;
     const draw = () => {
       body.querySelectorAll(".mq-slot").forEach((sl) => {
         const v = filled[sl.dataset.box];
@@ -356,6 +564,11 @@ function render({ model, el }) {
         const v = filled[g.dataset.box];
         g.classList.toggle("on", !!v);
         g.querySelector("text").textContent = v || g.dataset.box;
+      });
+      root.querySelectorAll(".mq-dbox").forEach((d) => {
+        const v = filled[d.dataset.box];
+        d.querySelector(".mq-dbox-val").innerHTML = v ? fracHTML(v) : "?";
+        d.classList.toggle("on", !!v);
       });
       body.querySelectorAll(".mq-ftile").forEach((t) => t.classList.toggle("sel", held === t.dataset.tile));
     };
@@ -408,10 +621,10 @@ function render({ model, el }) {
     });
     const onBox = (box) => { if (held) put(box, held); else if (filled[box]) clear(box); };
     body.querySelectorAll(".mq-slot").forEach((sl) => sl.addEventListener("click", () => onBox(sl.dataset.box)));
-    root.querySelectorAll(".mq-nl-box").forEach((g) => g.addEventListener("click", () => onBox(g.dataset.box)));
+    root.querySelectorAll(".mq-nl-box, .mq-dbox").forEach((g) => g.addEventListener("click", () => onBox(g.dataset.box)));
     draw();
     getRaw = () => (Object.keys(filled).length ? "labels:" + item.boxes.map((b) => `${b}=${filled[b] || ""}`).join(",") : "");
-    root._labels = (labels) => { Object.assign(filled, labels); held = null; draw(); body.querySelectorAll(".mq-slot").forEach((x) => x.classList.add("mq-reveal")); };
+    root._labels = (labels) => { Object.assign(filled, labels); held = null; draw(); root.querySelectorAll(".mq-slot, .mq-dbox").forEach((x) => x.classList.add("mq-reveal")); };
   } else if (fmt === "drag_and_drop") {
     body.innerHTML = `
       <div class="mq-note">Drag bills and coins into the wallet (or click them). Drag one out — or click it — to take it back.</div>
@@ -522,7 +735,7 @@ function render({ model, el }) {
     const on = !!model.get("enabled");
     root.classList.toggle("locked", !on);
     submitBtn.disabled = !on;
-    root.querySelectorAll(".mq-input, .mq-select").forEach((i) => { i.disabled = !on; });
+    root.querySelectorAll(".mq-input, .mq-select, .mq-gactions .mq-btn").forEach((i) => { i.disabled = !on; });
   };
 
   const onFeedback = () => {
@@ -586,6 +799,24 @@ function render({ model, el }) {
         await countUp(ticks.slice(0, h.jumps === "all" ? ticks.length : h.jumps), svg);
       }
     }
+    if (h.groups) root.querySelectorAll(".mq-grp").forEach((x) => x.classList.add("mq-focus"));
+    if (h.group !== undefined) {                 // count the things in one group, with number badges
+      const items = [...root.querySelectorAll(`.mq-grp[data-g="${h.group}"] .mq-gi`)];
+      root.querySelectorAll(`.mq-grp[data-g="${h.group}"]`).forEach((x) => x.classList.add("mq-focus"));
+      for (let i = 0; i < items.length; i++) {
+        if (run !== focusRun) return;
+        items[i].classList.add("mq-pop");
+        const b = document.createElement("span"); b.className = "mq-badge"; b.textContent = i + 1;
+        items[i].appendChild(b);
+        await sleep(380);
+        items[i].classList.remove("mq-pop");
+      }
+    }
+    if (h.row !== undefined) root.querySelectorAll(`.mq-io-row[data-r="${h.row}"]`).forEach((x) => x.classList.add("mq-focus"));
+    if (h.rows) {
+      const svg = root.querySelector(".mq-array");
+      if (svg) await countUp([...svg.querySelectorAll(".mq-arow")], svg);
+    }
     if (h.models) root.querySelectorAll(".mq-model").forEach((x) => x.classList.add("mq-focus"));
     if (h.bars) root.querySelectorAll(".mq-bar-row").forEach((x) => x.classList.add("mq-focus"));
     if (h.option) root.querySelectorAll(`.mq-opt[data-letter="${h.option}"]`).forEach((x) => x.classList.add("mq-focus"));
@@ -610,6 +841,8 @@ function render({ model, el }) {
     if (s.tick !== undefined && root._tick) root._tick(s.tick);
     if (s.pick && root._pick) root._pick(s.pick);
     if (s.labels && root._labels) root._labels(s.labels);
+    if (s.groups && root._setGroups) await root._setGroups(s.groups);
+    if (s.grid && root._grid) root._grid(s.grid);
     if (s.equation || s.number !== undefined) {
       const i = body.querySelector(".mq-input");
       if (i) { i.value = s.equation || s.number; i.classList.add("mq-reveal"); }

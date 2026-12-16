@@ -23,6 +23,113 @@
     ]
    },
    {
+    "source": "grade3_2027_01_multiplication_division.tsv",
+    "title": "Multiplication & division",
+    "when": "January 2027",
+    "topics": [
+     {
+      "id": "sharing_into_equal_groups",
+      "title": "Sharing into equal groups",
+      "teks": [
+       "3.4H"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Drag and drop"
+      ],
+      "count": 20
+     },
+     {
+      "id": "division_word_problems",
+      "title": "Division word problems",
+      "teks": [
+       "3.4H"
+      ],
+      "formats": [
+       "Number entry",
+       "Multiple choice"
+      ],
+      "count": 20
+     },
+     {
+      "id": "fact_families",
+      "title": "Fact families",
+      "teks": [
+       "3.4J"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Multiselect"
+      ],
+      "count": 20
+     },
+     {
+      "id": "division_as_a_missing_factor",
+      "title": "Division as a missing factor",
+      "teks": [
+       "3.4J"
+      ],
+      "formats": [
+       "Number entry",
+       "Multiple choice"
+      ],
+      "count": 20
+     },
+     {
+      "id": "show_it_with_a_model",
+      "title": "Show it with a model",
+      "teks": [
+       "3.5B"
+      ],
+      "formats": [
+       "Multiple choice",
+       "Equation editor",
+       "Drag and drop"
+      ],
+      "count": 30
+     },
+     {
+      "id": "one_and_two_step_and_problems",
+      "title": "One- and two-step × and ÷ problems",
+      "teks": [
+       "3.4K"
+      ],
+      "formats": [
+       "Number entry",
+       "Multiple choice"
+      ],
+      "count": 40
+     },
+     {
+      "id": "even_or_odd",
+      "title": "Even or odd?",
+      "teks": [
+       "3.4I"
+      ],
+      "formats": [
+       "Multiselect",
+       "Match table grid",
+       "Multiple choice"
+      ],
+      "count": 30
+     },
+     {
+      "id": "input_output_tables",
+      "title": "Input-output tables",
+      "teks": [
+       "3.5E"
+      ],
+      "formats": [
+       "Number entry",
+       "Drag and drop",
+       "Multiple choice",
+       "Inline choice"
+      ],
+      "count": 40
+     }
+    ]
+   },
+   {
     "source": "grade3_2027_02_fractions.tsv",
     "title": "Fractions",
     "when": "February 2027",
