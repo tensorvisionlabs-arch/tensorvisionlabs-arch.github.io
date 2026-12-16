@@ -99,6 +99,10 @@
   .cta p { margin: 0; color: #dfe8fb; }
   .cta a.btn { text-decoration: none; display: inline-block; }
   .cta a.btn.light { background: #fff; color: var(--ink); }
+  a.btn.reg { text-decoration: none; display: inline-block; background: var(--ok); color: #fff; }
+  .cta a.btn.reg { background: #FFD166; color: var(--ink); font-size: 1.15rem; padding: 12px 22px; }
+  .pulse { animation: pulse 1.2s ease-in-out 3; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,209,102,.0); } 50% { box-shadow: 0 0 0 10px rgba(255,209,102,.45); } }
   .note { color: var(--muted); font-size: .85rem; text-align: center; margin: 0; }
   @media (max-width: 560px) { nav.tabs small { display: none; } .choices { grid-template-columns: 1fr; } h1 { font-size: 1.8rem; } }
   @media (prefers-reduced-motion: reduce) { * { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
@@ -124,7 +128,7 @@
     <div class="jar" id="ck-jar" aria-label="cookie jar"></div>
     <div class="plates" id="ck-plates"></div>
     <div class="row"><button class="btn ghost" id="ck-deal">🃏 Deal 1 to each plate</button><button class="btn ghost" id="ck-reset">↺ Start over</button>
-      <button class="btn" id="ck-next" hidden>New cookies ➡️</button></div>
+      <button class="btn" id="ck-next" hidden>New cookies ➡️</button><a class="btn reg" data-reg hidden href="https://icodeschool.com/mckinney104/events/">🎟️ Register for an event</a></div>
     <div class="eq" id="ck-eq" aria-live="polite"></div>
     <p class="why">💡 Dealing one at a time is exactly how kids first understand division. When every plate matches, the equation writes itself.</p>
   </section>
@@ -139,7 +143,7 @@
     <p class="q" style="font-size:1.05rem">What is Robo-Rule's rule?</p>
     <div class="choices" id="rb-choices"></div>
     <div class="msg" id="rb-msg" aria-live="polite"></div>
-    <div class="row"><button class="btn" id="rb-next" hidden>New robot rule ➡️</button></div>
+    <div class="row"><button class="btn" id="rb-next" hidden>New robot rule ➡️</button><a class="btn reg" data-reg hidden href="https://icodeschool.com/mckinney104/events/">🎟️ Register for an event</a></div>
     <p class="why">💡 "Multiply by 7" rules are where division hides: if 63 came out, what went in? That's 63 ÷ 7.</p>
   </section>
 
@@ -150,11 +154,17 @@
     <div class="bar"><span class="bar-label" id="tr-label">All the students</span><div class="strip" id="tr-strip"></div></div>
     <div class="tutor" id="tr-chat" aria-live="polite"></div>
     <form class="answer" id="tr-form"><input id="tr-in" inputmode="numeric" maxlength="3" aria-label="Your answer" autocomplete="off"><button class="btn" type="submit">Check</button></form>
-    <div class="row"><button class="btn" id="tr-next" hidden>Another field trip ➡️</button></div>
+    <div class="row"><button class="btn" id="tr-next" hidden>Another field trip ➡️</button><a class="btn reg" data-reg hidden href="https://icodeschool.com/mckinney104/events/">🎟️ Register for an event</a></div>
     <p class="why">💡 This is the MathQuest "Guide me" tutor: it splits a hard STAAR problem into small steps and draws the model as your child goes.</p>
   </section>
 
-  <section class="card cta">
+  <section class="card cta" id="solo-cta" hidden>
+    <h2>Want more like this? Join an iCode event.</h2>
+    <p>Our math and coding events turn STAAR skills into games, robots and projects. Spots are limited.</p>
+    <div class="row"><a class="btn reg" data-reg href="https://icodeschool.com/mckinney104/events/">🎟️ Register for an event</a><a class="btn ghost" id="solo-more" href="./">➗ Try 2 more games</a></div>
+  </section>
+
+  <section class="card cta" id="all-cta">
     <h2>Liked it? There are 220 more January problems.</h2>
     <p>MathQuest has 8 multiplication and division lessons built from the real STAAR formats: drag and drop, multiselect, equation editor and more, each with a step-by-step tutor.</p>
     <div class="row"><a class="btn light" href="../mathquest/?grade=3">📚 Open the grade 3 lessons</a><a class="btn ghost" href="../">🎟️ See all free trial classes</a></div>
@@ -174,12 +184,45 @@
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   const show = (tab) => {
     tabs.forEach((t) => { const on = t === tab; t.setAttribute("aria-selected", on); $(t.getAttribute("aria-controls")).hidden = !on; });
-    history.replaceState(null, "", "#" + tab.getAttribute("aria-controls"));
+    if (!document.querySelector("nav.tabs").hidden) history.replaceState(null, "", "#" + tab.getAttribute("aria-controls"));
   };
   tabs.forEach((t) => t.addEventListener("click", () => show(t)));
   const start = tabs.find((t) => "#" + t.getAttribute("aria-controls") === location.hash);
   if (start) show(start);
-  const markDone = (id) => $(id).classList.add("done");
+
+  // Single-game mode (?game=cookies|robot|trip, used by the share links): only that exercise, plus Register.
+  const params = new URLSearchParams(location.search);
+  const SOLO = {
+    cookies: ["Share the cookies 🍪", "Can your 3rd grader share the cookies fairly? A free one-minute division game."],
+    robot: ["Guess my rule 🤖", "Feed the robot numbers and crack its secret rule. A free one-minute math game."],
+    trip: ["Field trip teams 🚌", "A real two-step STAAR problem, solved one small step at a time."],
+  };
+  const solo = SOLO[params.get("game")] ? params.get("game") : null;
+  // Pass any utm_ tags on to the events page so sign-ups can be traced to the link that brought them.
+  const utm = [...params].filter(([k]) => k.startsWith("utm_"));
+  if (utm.length) document.querySelectorAll("[data-reg]").forEach((a) => {
+    const u = new URL(a.href);
+    utm.forEach(([k, v]) => u.searchParams.set(k, v));
+    a.href = u.toString();
+  });
+  if (solo) {
+    document.querySelector("nav.tabs").hidden = true;
+    $("all-cta").hidden = true;
+    $("solo-cta").hidden = false;
+    show(tabs.find((t) => t.getAttribute("aria-controls") === solo));
+    history.replaceState(null, "", location.pathname + location.search);
+    document.querySelector(".hero h1").textContent = SOLO[solo][0];
+    document.querySelector(".hero .lead").textContent = SOLO[solo][1] + " No login, nothing saved.";
+    document.title = SOLO[solo][0] + " · MathQuest · iCode";
+    const keep = new URLSearchParams(utm);
+    $("solo-more").href = "./" + (utm.length ? "?" + keep : "");
+  }
+  const markDone = (id) => {
+    $(id).classList.add("done");
+    if (!solo) return;
+    document.querySelectorAll(".card:not([hidden]) a[data-reg][hidden]").forEach((a) => { a.hidden = false; a.classList.add("pulse"); });
+    $("solo-cta").classList.add("pulse");
+  };
 
   // ---------------------------------------------------------------- 1. share the cookies
   const ck = { plates: [], left: 0, total: 0, n: 0 };
