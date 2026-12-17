@@ -1,17 +1,17 @@
 /* MathQuest page layout. The answer widget brings its own styles (widget/staar.css, scoped under .mq). */
 :root {
-  --ink: #1B2745; --muted: #5D6A86; --line: #D5DCE8; --bg: #F4F7FC; --accent: #2F63D8; --accent-soft: #E3EBFC;
-  --gold: #F7C948;
+  --ink: #1B2745; --muted: #5D6A86; --line: #D5DCE8; --bg: #F4F7FC; --accent: #196bd0; --accent-soft: #E3EBFC;
+  --gold: #fbae26;
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Nunito", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
-.hero { background: linear-gradient(135deg, #2F63D8, #1B2745); color: #fff; padding: 22px 16px 26px; text-align: center; }
+.hero { background: linear-gradient(120deg, #FF3131, #0070f7); color: #fff; padding: 22px 16px 26px; text-align: center; }
 .hero h1 { margin: 2px 0; font-size: 2.2rem; letter-spacing: .5px; }
 .eyebrow { margin: 0; text-transform: uppercase; font-size: .8rem; letter-spacing: 1.5px; opacity: .85; }
 .lead { margin: 4px 0 0; opacity: .92; }
 main { max-width: 800px; margin: 0 auto; padding: 16px 12px 40px; display: grid; gap: 14px; }
 .loading, .error { text-align: center; padding: 40px 16px; color: var(--muted); }
-.error { color: #D2483A; }
+.error { color: #FF3131; }
 
 .btn { font: inherit; font-weight: 800; border: 2px solid var(--line); background: #fff; color: var(--ink);
   border-radius: 12px; padding: 9px 16px; cursor: pointer; }

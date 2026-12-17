@@ -16,7 +16,7 @@
 //               shown when the answer is revealed
 //   enabled     whether the answer can still be changed / submitted
 
-import { drawG6Picture, mountG6 } from "./staar6.js?v=e2eb5861c9";
+import { drawG6Picture, mountG6 } from "./staar6.js?v=6813234d28";
 
 const COIN = {
   25: { r: 30, face: "#D3D8E0", edge: "#7D8794", name: "quarter" },

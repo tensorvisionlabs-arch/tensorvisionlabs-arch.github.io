@@ -39,3 +39,8 @@ footer, footer p, footer a { color: #fff !important; }
 .more-games:hover { filter: brightness(1.08); }
 .more-games:focus-visible { outline: 3px solid var(--brand-gold); outline-offset: 2px; }
 .more-games::after { content: " \2192"; margin-left: 6px; }
+
+/* Answer choices keep their exact letters (x and X are different in algebra) */
+.choices button, .feed button, .guess, .mq button, .gtab, .fchip, .topic, .topic-main, nav.tabs button, .no-caps {
+  text-transform: none !important; letter-spacing: normal;
+}

@@ -47,7 +47,7 @@ export function showNum(f, style = "mixed") {
   return (neg ? "−" : "") + s;
 }
 
-import { gradeAlgebra } from "./g9.js?v=e2eb5861c9";
+import { gradeAlgebra } from "./g9.js?v=6813234d28";
 
 const SUPS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 /** '2² × 3 × 7', '2^2*3*7', '2 x 2 x 3 x 7' -> [[2,2],[3,1],[7,1]] (bases may repeat) or null. */

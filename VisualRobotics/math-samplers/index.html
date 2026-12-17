@@ -12,13 +12,13 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  :root { --ink: #1B2745; --muted: #5D6A86; --line: #D5DCE8; --bg: #F4F7FC; --accent: #2F63D8; --soft: #E3EBFC;
-    --ok: #1E9E62; --ok-soft: #DDF4E8; --bad: #D2483A; --bad-soft: #FBE4E1; --warn: #A86A00; --warn-soft: #FFF3D6; }
+  :root { --ink: #1B2745; --muted: #5D6A86; --line: #D5DCE8; --bg: #F4F7FC; --accent: #196bd0; --soft: #E3EBFC;
+    --ok: #319B51; --ok-soft: #DDF4E8; --bad: #FF3131; --bad-soft: #FBE4E1; --warn: #A86A00; --warn-soft: #FFF3D6; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: "Nunito", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
   button { font: inherit; color: inherit; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  header.hero { background: linear-gradient(120deg, #2F63D8, #1B2745); color: #fff; text-align: center; padding: 22px 16px 26px; }
+  header.hero { background: linear-gradient(120deg, #FF3131, #0070f7); color: #fff; text-align: center; padding: 22px 16px 26px; }
   .eyebrow { margin: 0; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
   .eyebrow a { color: #fff; }
   h1 { margin: 6px 0 4px; font-size: 2.2rem; }
@@ -95,18 +95,19 @@
   .answer input { width: 110px; height: 48px; border: 2px solid var(--line); border-radius: 10px; font-size: 1.5rem; font-weight: 900; text-align: center; }
   .answer input:focus { border-color: var(--accent); outline: none; }
 
-  .cta { background: linear-gradient(120deg, #2F63D8, #1B2745); color: #fff; border: 0; }
+  .cta { background: linear-gradient(120deg, #FF3131, #0070f7); color: #fff; border: 0; }
   .cta p { margin: 0; color: #dfe8fb; }
   .cta a.btn { text-decoration: none; display: inline-block; }
   .cta a.btn.light { background: #fff; color: var(--ink); }
   a.btn.reg { text-decoration: none; display: inline-block; background: var(--ok); color: #fff; }
-  .cta a.btn.reg { background: #FFD166; color: var(--ink); font-size: 1.15rem; padding: 12px 22px; }
+  .cta a.btn.reg { background: #fbae26; color: var(--ink); font-size: 1.15rem; padding: 12px 22px; }
   .pulse { animation: pulse 1.2s ease-in-out 3; }
   @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,209,102,.0); } 50% { box-shadow: 0 0 0 10px rgba(255,209,102,.45); } }
   .note { color: var(--muted); font-size: .85rem; text-align: center; margin: 0; }
   @media (max-width: 560px) { nav.tabs small { display: none; } .choices { grid-template-columns: 1fr; } h1 { font-size: 1.8rem; } }
   @media (prefers-reduced-motion: reduce) { * { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
 </style>
+<link rel="stylesheet" href="../brand/brand.css">
 </head>
 <body>
 <header class="hero">
@@ -169,6 +170,7 @@
     <p>MathQuest has 8 multiplication and division lessons built from the real STAAR formats: drag and drop, multiselect, equation editor and more, each with a step-by-step tutor.</p>
     <div class="row"><a class="btn light" href="../mathquest/?grade=3">📚 Open the grade 3 lessons</a><a class="btn ghost" href="../">🎟️ See all free trial classes</a></div>
   </section>
+  <a class="more-games" href="../games/">Find more games</a>
   <p class="note">Nothing is saved and nobody signs in. Reloading the page starts over. Grade 6? <a href="grade6/" style="color:var(--accent)">Try the negative numbers games</a>. Algebra I? <a href="grade9/" style="color:var(--accent)">Try the algebra challenges</a>.</p>
 </main>
 
