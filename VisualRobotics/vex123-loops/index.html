@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loop Saver · iCode VEX 123 Winter Camp</title>
+<meta name="description" content="Beep the robot&#x27;s code is too long for the Coder. Use Repeat cards to squeeze it down. A free loops game for K to 2nd grade from iCode&#x27;s VEX 123 Winter Camp. No login.">
+<meta property="og:title" content="4 cards or just 2? Shrink the robot&#x27;s code 🔁🤖">
+<meta property="og:description" content="Use Repeat cards to fit Beep&#x27;s long code into the Coder. Loops for ages 5–8. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/vex123-loops/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/vex123-loops/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<style>
+  :root {
+    --ink: #17304f;
+    --muted: #5b6f88;
+    --accent: #FF3131;
+    --gold: #fbae26;
+    --fwd: #196bd0;
+    --left: #319B51;
+    --right: #FF3131;
+    font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
+  main { max-width: 560px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
+  header { color: #fff; text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #cfe3ff; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 8vw, 2.5rem); line-height: 1.05; }
+  .lead { margin: 0; color: #eef5ff; }
+  .stage { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); background: #f4faff; }
+  canvas { display: block; width: 100%; height: auto; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.94); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .95rem; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .card { background: #fff; border-radius: 18px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.25rem; }
+  .card p { margin: 0; }
+  .sayrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
+  .say { font-size: 1.1rem; min-height: 2.6em; }
+  .label { font-weight: 700; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .key { min-height: 78px; border-radius: 18px; border: none; color: #fff; font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer;
+         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 5px 0 rgba(0,0,0,.22);
+         -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .key:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.22); }
+  .key .ic { font-size: 2rem; line-height: 1; }
+  .key.fwd { background: var(--fwd); } .key.left { background: var(--left); } .key.right { background: var(--right); }
+  .key.glow { outline: 5px solid var(--gold); outline-offset: 2px; animation: pulse .8s ease-in-out infinite alternate; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+  .key:disabled { opacity: .45; cursor: default; }
+  .program { min-height: 62px; border: 3px dashed #c4d6ee; border-radius: 14px; padding: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #f4f9ff; }
+  .program .empty { color: var(--muted); font-size: .95rem; }
+  .tile { width: 44px; height: 44px; border-radius: 10px; color: #fff; font-size: 1.5rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: none; padding: 0; }
+  .tile.F { background: var(--fwd); } .tile.L { background: var(--left); } .tile.R { background: var(--right); }
+  .tile.running { outline: 4px solid var(--gold); outline-offset: 1px; }
+  .tile.bad { outline: 4px solid var(--accent); outline-offset: 1px; }
+  button.ui, a.btn {
+    min-height: 52px; border-radius: 14px; border: 3px solid #d3deee; background: #f3f7fd; color: var(--ink);
+    font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 8px 10px; text-align: center;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  button.ui:disabled { opacity: .45; cursor: default; }
+  button.small { min-height: 44px; padding: 6px 10px; }
+  .go, a.btn.cta { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; font-size: 1.2rem !important; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 8px; }
+  .tip { background: #eef6ff; border-radius: 12px; padding: 8px 10px; font-size: .92rem; color: #33506f; }
+  .final { text-align: center; border: 4px solid var(--gold); }
+  .bigstars { font-size: 2.2rem; color: var(--gold); letter-spacing: .1em; margin: 0; }
+  .camp { background: #fff8e6; border: 2px dashed #f0b429; }
+  .camp ul { margin: 0; padding-left: 1.2em; }
+  .camp li { margin: 2px 0; }
+  footer { color: #2f4a6b; font-size: .85rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+  .deck { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .pcard { min-height: 74px; border-radius: 12px; border: 3px solid #d3deee; background: #fff; color: var(--ink); cursor: grab; padding: 4px;
+           display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .78rem; font-weight: 700;
+           box-shadow: 0 4px 0 rgba(0,0,0,.12); user-select: none; -webkit-user-select: none; touch-action: none; text-transform: uppercase; }
+  .pcard .ic { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.4rem; }
+  .pcard.glow { outline: 5px solid var(--gold); outline-offset: 2px; animation: pulse .8s ease-in-out infinite alternate; }
+  .coder { display: flex; gap: 6px; padding: 10px; border-radius: 16px; background: #2c3e66; overflow-x: auto; align-items: stretch; }
+  .coder.over { box-shadow: 0 0 0 4px var(--gold) inset; }
+  .slot { flex: 1 1 0; min-width: 0; min-height: 74px; border-radius: 10px; border: 3px dashed rgba(255,255,255,.45); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.7); font-weight: 700; }
+  .slot .pcard { width: 100%; height: 100%; min-height: 0; cursor: pointer; }
+  .slot.on .pcard { outline: 4px solid var(--gold); outline-offset: 1px; }
+  .slot.bad .pcard { outline: 4px solid var(--accent); outline-offset: 1px; }
+  .slot.fixed .pcard { cursor: default; }
+  .ghost { position: fixed; pointer-events: none; z-index: 10; opacity: .9; transform: translate(-50%, -50%) rotate(-4deg); width: 70px; }
+  .rules { display: grid; gap: 8px; }
+  .rule { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; background: #f4f9ff; border-radius: 14px; padding: 8px; }
+  .rule .sw { width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+  .rule .when { font-size: .85rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .rule button.ui { width: 100%; justify-content: space-between; }
+  .rule.flash { outline: 4px solid var(--gold); }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choices button.ui { min-width: 56px; font-size: 1.3rem; }
+  .choices button.ui.on { background: var(--gold); border-color: var(--gold); color: #17304f; }
+  .choices button.ui.right { background: #319B51; border-color: #319B51; color: #fff; }
+  .stepper { display: grid; grid-template-columns: 64px 1fr 64px; gap: 8px; align-items: center; }
+  .stepper output { text-align: center; font-size: 2rem; font-weight: 700; }
+  .phase { display: grid; gap: 10px; }
+  .coder .pcard { font-size: .6rem; padding: 2px; border-width: 2px; text-align: center; line-height: 1.1; }
+  .coder .pcard .ic { width: 30px; height: 30px; font-size: 1.1rem; }
+  @media (min-width: 480px) { .coder .pcard { font-size: .72rem; } .coder .pcard .ic { width: 36px; height: 36px; font-size: 1.3rem; } }
+  .coder.long { background: #8a97b3; opacity: .85; }
+  .coder.long .pcard { cursor: default; }
+</style>
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow" id="brand">iCode VEX 123 Winter Camp</p>
+    <h1>Loop Saver</h1>
+    <p class="lead">Beep's code is too long! Use Repeat cards to make it fit in the Coder.</p>
+  </header>
+
+  <section class="stage" aria-label="Game board">
+    <canvas id="scene" width="560" height="560" role="img" aria-label="Beep the robot on a snowy 5 by 5 grid"></canvas>
+    <div class="hud"><span class="pill" id="levelName"></span><span class="pill" id="stars"></span></div>
+  </section>
+
+  <section class="card" id="play" aria-label="Game controls">
+    <div class="sayrow">
+      <p class="say" id="say" aria-live="polite"></p>
+      <button type="button" class="ui small" id="speak" aria-label="Read it out loud">🔊</button>
+    </div>
+    <div class="phase" id="controls">
+      <span class="label">Beep's long code · <span id="longInfo"></span></span>
+      <div class="coder long" id="long" aria-hidden="true"></div>
+      <span class="label">Cards: tap or drag into the Coder</span>
+      <div class="deck" id="deck"></div>
+      <span class="label">The Coder · <span id="info"></span></span>
+      <div class="coder" id="coder" aria-label="The Coder" aria-live="polite"></div>
+      <div class="row3">
+        <button type="button" class="ui" id="undo">↩ Undo</button>
+        <button type="button" class="ui" id="hint">💡 Hint</button>
+        <button type="button" class="ui go" id="run">▶ Start</button>
+      </div>
+    </div>
+    <div class="row" id="after" hidden>
+      <button type="button" class="ui" id="retry">Try again</button>
+      <button type="button" class="ui go" id="next">Next ➜</button>
+    </div>
+    <p class="tip">👪 Grown-up tip: count the Forward cards in a row together. “Four forwards” is the same as “repeat forward 4 times.” That's a loop!</p>
+  </section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>🔁 Loop master!</h2>
+    <p class="bigstars" id="finalStars"></p>
+    <p id="finalText"></p>
+    <p>At VEX 123 Winter Camp, kids code a real robot by pressing buttons, snapping picture cards into a Coder and using a tablet, then send it on missions across a giant mat.</p>
+    <a class="btn cta" id="cta1" href="#" target="_top">Join VEX 123 Winter Camp 🤖</a>
+    <div class="row">
+      <button type="button" class="ui" id="share">Send to a friend</button>
+      <button type="button" class="ui" id="again">Play again</button>
+    </div>
+  </section>
+
+  <section class="card camp" id="campInfo">
+    <h2>🤖 iCode VEX 123 Winter Camp</h2>
+    <p id="campBlurb"></p>
+    <ul id="campList"></ul>
+    <a class="btn cta" id="cta2" href="#" target="_top">Save my spot</a>
+  </section>
+
+  <a class="more-games" href="../games/">Find more games</a>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX and VEX 123 are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script>
+// ================== EDIT THESE FOR YOUR CAMP ==================
+const CAMP = {
+  brand: "iCode VEX 123 Winter Camp",
+  signupUrl: "https://icodeschool.com/mckinney104/events/",
+  blurb: "Little coders meet their first robot: they push buttons, lay out coding cards and send it on missions across a giant mat.",
+  details: [
+    "🤖 VEX 123 robots, coding cards and early math",
+    "💲 $129 per day · Full day",
+    "📍 iCode McKinney · 4041 S Custer Rd, STE 2130",
+    "📞 (469) 712-7500",
+  ],
+};
+// ==============================================================
+
+const $ = (id) => document.getElementById(id);
+const canvas = $("scene"), ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+let N = 4, PAD = 24, CELL = (W - PAD * 2) / N, T = 0;
+const setGrid = (n) => { N = n; CELL = (W - PAD * 2) / N; };
+const cx = (c) => PAD + (c + 0.5) * CELL;
+const cy = (r) => PAD + (r + 0.5) * CELL;
+const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const ease = (p) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+function animate(ms, fn) {
+  return new Promise((done) => {
+    const start = performance.now();
+    const tick = (now) => { const p = Math.min(1, (now - start) / ms); fn(p); if (p < 1) requestAnimationFrame(tick); else done(); };
+    requestAnimationFrame(tick);
+  });
+}
+
+// ---------- Camp info ----------
+$("brand").textContent = CAMP.brand;
+$("campBlurb").textContent = CAMP.blurb;
+for (const d of CAMP.details) { const li = document.createElement("li"); li.textContent = d; $("campList").append(li); }
+for (const id of ["cta1", "cta2"]) $(id).href = CAMP.signupUrl;
+
+// ---------- Talking and sound ----------
+function say(html) { $("say").innerHTML = html; } // only ever our own strings
+$("speak").addEventListener("click", () => {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance($("say").textContent.replace(/[^\p{L}\p{N}\s.,!?'’+=-]/gu, ""));
+  u.rate = 0.9; speechSynthesis.speak(u);
+});
+let ac = null;
+function tone(freq, dur = 0.1, type = "triangle") {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = freq; o.type = type; g.gain.value = 0.08;
+    o.connect(g); g.connect(ac.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur); o.stop(ac.currentTime + dur + 0.02);
+  } catch (_) {}
+}
+const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.15), i * 110));
+
+// ---------- Drawing ----------
+const flakes = Array.from({ length: 40 }, (_, i) => [(i * 137) % W, (i * 89) % H, 1.5 + (i % 3)]);
+let party = [];
+function celebrate(x, y) {
+  const cols = ["#FF3131", "#fbae26", "#196bd0", "#319B51", "#9b51e0"];
+  for (let i = 0; i < 60; i++) party.push({ x, y, vx: (Math.random() - 0.5) * 10, vy: -Math.random() * 9 - 3, c: cols[i % cols.length] });
+  fanfare();
+}
+function drawSnowAndParty(t) {
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  for (const f of flakes) { const y = (f[1] + t * 20 * f[2]) % H, x = f[0] + Math.sin(t + f[1]) * 6; ctx.beginPath(); ctx.arc(x, y, f[2], 0, 7); ctx.fill(); }
+  for (const p of party) { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 8, 8); }
+}
+function drawBoard(colorAt) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#e9f4ff"); g.addColorStop(1, "#cfe5fb");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const col = colorAt && colorAt(c, r);
+    ctx.fillStyle = col || ((r + c) % 2 ? "#ffffff" : "#eef6ff");
+    ctx.strokeStyle = col ? "rgba(0,0,0,.18)" : "#b9d0ea"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(PAD + c * CELL + 4, PAD + r * CELL + 4, CELL - 8, CELL - 8, 14); ctx.fill(); ctx.stroke();
+  }
+}
+function drawPath(pts, color = "rgba(25,107,208,.4)") {
+  if (pts.length < 2) return;
+  ctx.strokeStyle = color; ctx.lineWidth = 10; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.setLineDash([2, 16]);
+  ctx.beginPath(); pts.forEach(([c, r], i) => (i ? ctx.lineTo(cx(c), cy(r)) : ctx.moveTo(cx(c), cy(r)))); ctx.stroke(); ctx.setLineDash([]);
+}
+function drawTree(c, r) {
+  const x = cx(c), y = cy(r), s = CELL / 120;
+  ctx.fillStyle = "#7a4b2a"; ctx.fillRect(x - 6 * s, y + 26 * s, 12 * s, 18 * s);
+  for (const [w, top, bot] of [[44, -8, 30], [36, -26, 8], [26, -44, -14]]) {
+    ctx.fillStyle = "#1f8a5b"; ctx.beginPath(); ctx.moveTo(x, y + top * s - 14 * s); ctx.lineTo(x + w * s, y + bot * s); ctx.lineTo(x - w * s, y + bot * s); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(x, y + top * s - 14 * s); ctx.lineTo(x + w * 0.35 * s, y + (top - 2) * s); ctx.lineTo(x - w * 0.35 * s, y + (top - 2) * s); ctx.closePath(); ctx.fill();
+  }
+}
+function drawGoal(kind, c, r, t) {
+  const x = cx(c), y = cy(r) + Math.sin(t * 3) * 3, s = CELL / 120;
+  ctx.fillStyle = "rgba(251,174,38,.35)"; ctx.beginPath(); ctx.arc(x, cy(r), 46 * s + Math.sin(t * 4) * 3, 0, 7); ctx.fill();
+  if (kind === "gift") {
+    ctx.fillStyle = "#FF3131"; ctx.beginPath(); ctx.roundRect(x - 28 * s, y - 18 * s, 56 * s, 44 * s, 6 * s); ctx.fill();
+    ctx.fillStyle = "#d42525"; ctx.fillRect(x - 32 * s, y - 28 * s, 64 * s, 14 * s);
+    ctx.fillStyle = "#fbae26"; ctx.fillRect(x - 6 * s, y - 28 * s, 12 * s, 54 * s);
+    ctx.beginPath(); ctx.ellipse(x - 12 * s, y - 34 * s, 12 * s, 7 * s, -0.5, 0, 7); ctx.ellipse(x + 12 * s, y - 34 * s, 12 * s, 7 * s, 0.5, 0, 7); ctx.fill();
+  } else if (kind === "cocoa") {
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(x - 24 * s, y - 20 * s, 48 * s, 46 * s, 8 * s); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 7 * s; ctx.beginPath(); ctx.arc(x + 26 * s, y + 2 * s, 11 * s, -1.4, 1.4); ctx.stroke();
+    ctx.fillStyle = "#FF3131"; ctx.fillRect(x - 24 * s, y - 2 * s, 48 * s, 9 * s);
+    ctx.fillStyle = "#7b4a2b"; ctx.beginPath(); ctx.ellipse(x, y - 20 * s, 22 * s, 6 * s, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 3 * s;
+    for (const dx of [-8, 6]) { ctx.beginPath(); ctx.moveTo(x + dx * s, y - 30 * s); ctx.bezierCurveTo(x + (dx - 8) * s, y - 40 * s, x + (dx + 8) * s, y - 46 * s, x + dx * s, y - 56 * s); ctx.stroke(); }
+  } else if (kind === "snowman") {
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#c9dbef"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y + 14 * s, 26 * s, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y - 24 * s, 18 * s, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#17304f"; ctx.beginPath(); ctx.arc(x - 6 * s, y - 28 * s, 2.6 * s, 0, 7); ctx.arc(x + 6 * s, y - 28 * s, 2.6 * s, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ff8c1a"; ctx.beginPath(); ctx.moveTo(x, y - 23 * s); ctx.lineTo(x + 16 * s, y - 20 * s); ctx.lineTo(x, y - 18 * s); ctx.fill();
+    ctx.fillStyle = "#196bd0"; ctx.fillRect(x - 18 * s, y - 10 * s, 36 * s, 7 * s);
+    ctx.fillStyle = "#17304f"; ctx.fillRect(x - 14 * s, y - 52 * s, 28 * s, 10 * s); ctx.fillRect(x - 20 * s, y - 44 * s, 40 * s, 4 * s);
+  }
+}
+// Beep, seen from above. a is in quarter turns (0 = facing up). st: { wobble, hop, bubble }
+function drawBotAt(x, y, a, s, st = {}) {
+  const hop = st.hop ? Math.abs(Math.sin(st.hop * 12)) * 14 * s : 0;
+  ctx.save(); ctx.translate(x, y - hop);
+  ctx.fillStyle = "rgba(0,0,0,.15)"; ctx.beginPath(); ctx.ellipse(4 * s, 8 * s + hop, 40 * s, 36 * s, 0, 0, 7); ctx.fill();
+  ctx.save();
+  ctx.rotate(a * Math.PI / 2 + (st.wobble ? Math.sin(st.wobble * 40) * 0.18 : 0));
+  ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#17304f"; ctx.lineWidth = 4 * s;
+  ctx.beginPath(); ctx.roundRect(-36 * s, -36 * s, 72 * s, 72 * s, 18 * s); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#ffcc33"; ctx.beginPath(); ctx.roundRect(-26 * s, -26 * s, 52 * s, 52 * s, 12 * s); ctx.fill();
+  ctx.fillStyle = "#ff8c1a"; ctx.beginPath(); ctx.moveTo(0, -20 * s); ctx.lineTo(14 * s, 0); ctx.lineTo(5 * s, 0); ctx.lineTo(5 * s, 16 * s); ctx.lineTo(-5 * s, 16 * s); ctx.lineTo(-5 * s, 0); ctx.lineTo(-14 * s, 0); ctx.closePath(); ctx.fill();
+  const blink = (Math.floor(T * 10) % 40 === 0) ? 1 : 4;
+  ctx.fillStyle = "#17304f";
+  ctx.beginPath(); ctx.ellipse(-14 * s, -31 * s, 5 * s, blink * s, 0, 0, 7); ctx.ellipse(14 * s, -31 * s, 5 * s, blink * s, 0, 0, 7); ctx.fill();
+  ctx.fillRect(-42 * s, -18 * s, 6 * s, 36 * s); ctx.fillRect(36 * s, -18 * s, 6 * s, 36 * s);
+  ctx.restore();
+  if (st.bubble) {
+    ctx.font = "bold 20px Roboto, Trebuchet MS, sans-serif";
+    const w = ctx.measureText(st.bubble).width + 22, bx = Math.max(-x + 6, Math.min(W - x - w - 6, -w / 2)), by = Math.max(-y + 6, -48 * s - 40);
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#17304f"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(bx, by, w, 34, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#17304f"; ctx.textAlign = "left"; ctx.fillText(st.bubble, bx + 11, by + 24);
+  }
+  ctx.restore();
+}
+
+// ---------- Main loop (each game defines draw(t)) ----------
+function loop(now) {
+  T = now / 1000;
+  for (const p of party) { p.x += p.vx; p.y += p.vy; p.vy += 0.25; }
+  party = party.filter((p) => p.y < H + 20);
+  draw(T);
+  requestAnimationFrame(loop);
+}
+
+// ---------- Shared end screen ----------
+function showFinal(big, text) {
+  $("play").hidden = true; $("final").hidden = false;
+  $("finalStars").textContent = big; $("finalText").textContent = text;
+  $("final").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("again").addEventListener("click", () => { $("final").hidden = true; $("play").hidden = false; restart(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+$("share").addEventListener("click", async () => {
+  const text = shareText(), url = location.href.split("#")[0];
+  if (navigator.share) { try { await navigator.share({ title: document.title, text, url }); } catch (_) {} }
+  else { try { await navigator.clipboard.writeText(`${text} ${url}`); $("share").textContent = "Link copied!"; } catch (_) {} }
+});
+
+// ================== This game ==================
+const MODE = "loops", LABEL = "Loop";
+const FINAL_PERFECT = "Perfect! Every long code squeezed down with Repeat cards. That's how real coders write loops!";
+const shareText = () => `We shrank a robot's code with Repeat cards and got ${sum(stars)}/9 stars! Try it with your kiddo 🔁🤖`;
+// long = the long way to write it; sol = the shortest with Repeat cards. Only `slots` cards fit.
+const LEVELS = [
+  { n: 5, name: "Four in a Row", start: [2, 4, 0], goal: [2, 0], kind: "gift", trees: [[0, 1], [4, 3]], long: "FFFF", slots: 2, sol: "4F", deck: "FLR234",
+    intro: "Loop 1: Beep's code uses 4 Forward cards, but only <b>2</b> cards fit in the Coder! A <b>Repeat</b> card does the next card again and again." },
+  { n: 5, name: "Up and Over", start: [0, 4, 0], goal: [3, 1], kind: "cocoa", trees: [[1, 3], [2, 3]], long: "FFFRFFF", slots: 5, sol: "3FR3F", deck: "FLR234",
+    intro: "Loop 2: This code is 7 cards long. Can you fit it into <b>5</b>?" },
+  { n: 5, name: "Two Numbers", start: [0, 4, 0], goal: [4, 2], kind: "snowman", trees: [[2, 4], [1, 0]], long: "FFRFFFF", slots: 5, sol: "2FR4F", deck: "FLR234",
+    intro: "Loop 3: This time the two straight parts are different lengths. Pick the right Repeat numbers!" },
+];
+
+const CARDS = {
+  F: { ic: "⬆", name: "Forward", col: "#196bd0" },
+  L: { ic: "↶", name: "Turn left", col: "#319B51" },
+  R: { ic: "↷", name: "Turn right", col: "#9b51e0" },
+  S: { ic: "🔊", name: "Honk", col: "#fbae26" },
+  2: { ic: "×2", name: "Repeat 2", col: "#FF3131" },
+  3: { ic: "×3", name: "Repeat 3", col: "#FF3131" },
+  4: { ic: "×4", name: "Repeat 4", col: "#FF3131" },
+};
+const isRep = (k) => "234".includes(k);
+let level = 0, program = [], busy = false, stars = [0, 0, 0], active = [], badSlot = -1, hinted = false;
+let bot = { x: 0, y: 0, a: 0 }, st = {};
+function resetBot() { const [c, r, d] = LEVELS[level].start; bot = { x: c, y: r, a: d }; st = {}; }
+const isTree = (c, r) => LEVELS[level].trees.some(([a, b]) => a === c && b === r);
+
+function draw(t) {
+  const L = LEVELS[level];
+  drawBoard();
+  if (!busy && program.length) drawPath(simulate(program).pts);
+  for (const [c, r] of L.trees) drawTree(c, r);
+  drawGoal(L.kind, L.goal[0], L.goal[1], t);
+  drawBotAt(cx(bot.x), cy(bot.y), bot.a, CELL / 120, st);
+  drawSnowAndParty(t);
+}
+// A Repeat card repeats the card after it 2, 3 or 4 times.
+function expand(prog) {
+  const out = [];
+  for (let i = 0; i < prog.length; i++) {
+    if (isRep(prog[i])) {
+      const nx = prog[i + 1];
+      if (!nx || isRep(nx)) return { err: i };
+      for (let k = 0; k < +prog[i]; k++) out.push({ cmd: nx, slots: [i, i + 1] });
+      i++;
+    } else out.push({ cmd: prog[i], slots: [i] });
+  }
+  return { steps: out };
+}
+function simulate(prog) {
+  let [c, r, d] = LEVELS[level].start; const pts = [[c, r]];
+  const ex = expand(prog); if (ex.err !== undefined) return { pts };
+  for (const s of ex.steps) {
+    if (s.cmd === "L") d = (d + 3) % 4; else if (s.cmd === "R") d = (d + 1) % 4;
+    else if (s.cmd === "F") { const nc = c + DIRS[d][0], nr = r + DIRS[d][1]; if (nc < 0 || nr < 0 || nc >= N || nr >= N || isTree(nc, nr)) break; c = nc; r = nr; pts.push([c, r]); }
+  }
+  return { pts };
+}
+
+// ---------- Cards UI ----------
+function cardEl(k) {
+  const el = document.createElement("div"); el.className = "pcard"; el.dataset.k = k;
+  const ic = document.createElement("span"); ic.className = "ic"; ic.style.background = CARDS[k].col; ic.textContent = CARDS[k].ic;
+  el.append(ic, document.createTextNode(CARDS[k].name));
+  return el;
+}
+function renderDeck() {
+  const d = $("deck"); d.textContent = "";
+  if (MODE === "fix") return;
+  for (const k of LEVELS[level].deck) {
+    const el = cardEl(k); el.setAttribute("role", "button"); el.tabIndex = 0; el.setAttribute("aria-label", `Add a ${CARDS[k].name} card`);
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); add(k); } });
+    el.addEventListener("pointerdown", (e) => dragStart(e, el, k));
+    d.append(el);
+  }
+}
+function renderLong() {
+  if (MODE !== "loops") return;
+  const box = $("long"); box.textContent = "";
+  for (const k of LEVELS[level].long) { const el = cardEl(k); el.setAttribute("aria-hidden", "true"); const s = document.createElement("div"); s.className = "slot"; s.append(el); box.append(s); }
+  $("longInfo").textContent = `${LEVELS[level].long.length} cards`;
+}
+function slotsCount() { return MODE === "fix" ? LEVELS[level].given.length : LEVELS[level].slots; }
+function renderCoder() {
+  const box = $("coder"); box.textContent = "";
+  const start = document.createElement("div"); start.className = "slot fixed";
+  const sc = cardEl("F"); sc.querySelector(".ic").textContent = "▶"; sc.querySelector(".ic").style.background = "#17304f"; sc.lastChild.textContent = "Start";
+  start.append(sc); box.append(start);
+  for (let i = 0; i < slotsCount(); i++) {
+    const s = document.createElement("div"); s.className = "slot";
+    if (program[i]) {
+      const el = cardEl(program[i]); el.setAttribute("role", "button"); el.tabIndex = 0;
+      el.setAttribute("aria-label", MODE === "fix" ? `Card ${i + 1}: ${CARDS[program[i]].name}. Tap to change it.` : `Card ${i + 1}: ${CARDS[program[i]].name}. Tap to take it out.`);
+      const act = () => {
+        if (busy) return;
+        if (MODE === "fix") { const cyc = LEVELS[level].cycle; program[i] = cyc[(cyc.indexOf(program[i]) + 1) % cyc.length]; tone(620, 0.06); }
+        else program.splice(i, 1);
+        badSlot = -1; resetBot(); renderCoder();
+      };
+      el.addEventListener("click", act);
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
+      s.append(el);
+      if (active.includes(i)) s.classList.add("on");
+      if (i === badSlot) s.classList.add("bad");
+    } else s.textContent = i + 1;
+    box.append(s);
+  }
+  $("info").textContent = MODE === "fix" ? "tap a card to change it" : `${program.length} of ${slotsCount()} cards`;
+  $("run").disabled = busy || !program.length;
+  $("undo").disabled = busy || (MODE === "fix" ? program.join("") === LEVELS[level].given : !program.length);
+  $("hint").disabled = busy;
+  document.querySelectorAll("#deck .pcard").forEach((c) => c.classList.remove("glow"));
+}
+function add(k, at = program.length) {
+  if (busy) return;
+  if (program.length >= slotsCount()) { say("The Coder is full! Tap a card in the Coder to take it out."); return; }
+  program.splice(at, 0, k); badSlot = -1; renderCoder(); tone(620, 0.06);
+}
+function dragStart(e, src, k) {
+  if (busy) return;
+  e.preventDefault();
+  const start = { x: e.clientX, y: e.clientY }, box = $("coder");
+  let ghost = null;
+  const over = (ev) => { const r = box.getBoundingClientRect(); return ev.clientX >= r.left - 10 && ev.clientX <= r.right + 10 && ev.clientY >= r.top - 30 && ev.clientY <= r.bottom + 30; };
+  const moveH = (ev) => {
+    if (!ghost && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 8) { ghost = src.cloneNode(true); ghost.classList.add("ghost"); document.body.append(ghost); }
+    if (ghost) { ghost.style.left = ev.clientX + "px"; ghost.style.top = ev.clientY + "px"; box.classList.toggle("over", over(ev)); }
+  };
+  const upH = (ev) => {
+    window.removeEventListener("pointermove", moveH); window.removeEventListener("pointerup", upH); window.removeEventListener("pointercancel", upH);
+    box.classList.remove("over");
+    if (!ghost) { add(k); return; }
+    ghost.remove();
+    if (!over(ev)) return;
+    const slots = [...box.querySelectorAll(".slot:not(.fixed)")];
+    let at = program.length;
+    for (let i = 0; i < program.length; i++) { const r = slots[i].getBoundingClientRect(); if (ev.clientX < r.left + r.width / 2) { at = i; break; } }
+    add(k, at);
+  };
+  window.addEventListener("pointermove", moveH); window.addEventListener("pointerup", upH); window.addEventListener("pointercancel", upH);
+}
+
+$("undo").addEventListener("click", () => {
+  if (busy) return;
+  if (MODE === "fix") { program = [...LEVELS[level].given]; say("Back to Beep's buggy cards. Find the one that's wrong!"); }
+  else program.pop();
+  badSlot = -1; resetBot(); renderCoder();
+});
+$("hint").addEventListener("click", () => {
+  const sol = LEVELS[level].sol; hinted = true;
+  if (MODE === "fix") {
+    const i = program.findIndex((k, j) => k !== sol[j]);
+    if (i < 0) { say("Your cards look right! Press ▶ Start."); return; }
+    renderCoder(); badSlot = i; renderCoder();
+    say(`Look at card <b>${i + 1}</b>, it's glowing red. What should it be? Tap it to change it.`);
+    return;
+  }
+  if (!program.every((k, i) => sol[i] === k)) { say("Hmm, those cards go a different way. Take cards out until it looks right, then ask again."); return; }
+  if (program.length >= sol.length) { say("Your cards look great! Press ▶ Start."); return; }
+  const k = sol[program.length];
+  renderCoder();
+  document.querySelector(`#deck .pcard[data-k="${k}"]`).classList.add("glow");
+  say(`Try the <b>${CARDS[k].name}</b> card next. It's glowing!`);
+});
+
+// ---------- Running ----------
+async function run() {
+  if (busy || !program.length) return;
+  busy = true; badSlot = -1; resetBot(); renderCoder();
+  const L = LEVELS[level], ex = expand(program);
+  if (ex.err !== undefined) { busy = false; badSlot = ex.err; renderCoder(); say("A 🔁 Repeat card needs another card right after it. Which card should Beep repeat?"); return; }
+  let [c, r, d] = L.start, honked = false;
+  tone(880, 0.12);
+  for (const s of ex.steps) {
+    active = s.slots; renderCoder();
+    if (s.cmd === "F") {
+      const nc = c + DIRS[d][0], nr = r + DIRS[d][1];
+      if (nc < 0 || nr < 0 || nc >= N || nr >= N || isTree(nc, nr)) {
+        tone(180, 0.25);
+        await animate(220, (p) => { bot.x = c + DIRS[d][0] * 0.3 * p; bot.y = r + DIRS[d][1] * 0.3 * p; });
+        await animate(600, (p) => { st.wobble = p; bot.x = c + DIRS[d][0] * 0.3 * (1 - p); bot.y = r + DIRS[d][1] * 0.3 * (1 - p); });
+        st = {}; return end(false, (isTree(nc, nr) ? "Bonk! Beep bumped a tree 🌲." : "Whoa! Beep drove off the mat.") + (MODE === "fix" ? " Which card made that happen? Tap it to change it." : " Change the cards and try again."));
+      }
+      tone(660, 0.08);
+      await animate(380, (p) => { bot.x = c + (nc - c) * ease(p); bot.y = r + (nr - r) * ease(p); });
+      c = nc; r = nr;
+    } else if (s.cmd === "L" || s.cmd === "R") {
+      const dir = s.cmd === "L" ? -1 : 1, a0 = bot.a;
+      tone(s.cmd === "L" ? 520 : 780, 0.08);
+      await animate(320, (p) => { bot.a = a0 + dir * ease(p); });
+      d = (d + 4 + dir) % 4;
+    } else if (s.cmd === "S") {
+      st.bubble = "Honk honk! 📯"; tone(392, 0.18, "square"); await sleep(220); tone(392, 0.18, "square"); await sleep(380); st.bubble = "";
+      if (c === L.goal[0] && r === L.goal[1]) honked = true;
+    }
+    await sleep(100);
+  }
+  const there = c === L.goal[0] && r === L.goal[1];
+  if (there && (!L.honk || honked)) return end(true);
+  if (there) return end(false, "Beep made it! But Beep should 🔊 honk at the end to say hi. Which card should be a Honk?");
+  end(false, "Beep stopped in the wrong spot. Follow the dotted path and look for the card that goes the wrong way.");
+}
+function end(won, msg) {
+  busy = false; active = [];
+  const L = LEVELS[level];
+  if (won) {
+    const got = MODE === "fix" ? (hinted ? 2 : 3) : (program.length <= L.sol.length ? 3 : 2);
+    stars[level] = Math.max(stars[level], got);
+    celebrate(cx(L.goal[0]), cy(L.goal[1]));
+    animate(800, (p) => { st.hop = p < 1 ? p : 0; });
+    if (MODE === "fix") say(`${"⭐".repeat(got)} Bug fixed! 🐞 Coders call this <b>debugging</b>.${got < 3 ? " Try the next one without a hint!" : ""}`);
+    else say(got === 3 ? `⭐⭐⭐ Wow! ${L.long.length} cards became just ${program.length}. That's a <b>loop</b>!` : `⭐⭐ Beep made it! Can you use Repeat cards to do it with only ${L.sol.length} cards?`);
+    $("controls").hidden = true; $("after").hidden = false; $("retry").hidden = got === 3;
+    $("next").textContent = level < LEVELS.length - 1 ? "Next ➜" : "Finish 🏁";
+  } else {
+    say(msg);
+    setTimeout(() => { if (!busy) resetBot(); }, 900);
+  }
+  updateHud(); renderCoder();
+}
+function updateHud() {
+  $("levelName").textContent = `${LABEL} ${level + 1} of ${LEVELS.length}`;
+  $("stars").textContent = `⭐ ${sum(stars)}/${LEVELS.length * 3}`;
+}
+function startLevel(i) {
+  level = i; active = []; badSlot = -1; hinted = false; setGrid(LEVELS[i].n || 4); resetBot();
+  program = MODE === "fix" ? [...LEVELS[i].given] : [];
+  say(LEVELS[i].intro);
+  $("controls").hidden = false; $("after").hidden = true;
+  renderDeck(); renderLong(); renderCoder(); updateHud();
+}
+function restart() { stars = [0, 0, 0]; startLevel(0); }
+$("run").addEventListener("click", run);
+$("retry").addEventListener("click", () => { hinted = false; startLevel(level); });
+$("next").addEventListener("click", () => {
+  if (level < LEVELS.length - 1) return startLevel(level + 1);
+  const tot = sum(stars);
+  showFinal(`⭐ ${tot}/9`, tot === 9 ? FINAL_PERFECT : "Great coding! Play again to try for every star.");
+});
+restart();
+requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>
