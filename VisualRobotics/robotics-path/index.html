@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotics path · iCode Robotics</title>
+<meta name="description" content="iCode's robotics learning path: practice games for each level and unit, in the order students learn them.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #17304f; --muted: #56697f; --line: #d3deee; --bg: #f4f7fc; --accent: #FF3131; --blue: #196bd0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Roboto, system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: linear-gradient(120deg, #FF3131, #0070f7); color: #fff; text-align: center; padding: 26px 16px 30px; }
+  .eyebrow { margin: 0; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; opacity: .9; font-weight: 700; }
+  h1 { font-family: Oswald, sans-serif; margin: 6px 0; font-size: 2.4rem; }
+  .lead { margin: 0 auto; max-width: 560px; }
+  nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 820px; margin: -18px auto 0; padding: 0 14px; }
+  nav a { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; text-decoration: none; color: var(--ink); font-weight: 700; display: grid; box-shadow: 0 4px 10px rgba(0,0,0,.08); }
+  nav small { color: var(--muted); font-weight: 400; }
+  main { max-width: 820px; margin: 0 auto; padding: 18px 14px 40px; display: grid; gap: 26px; }
+  .level h2 { font-family: Oswald, sans-serif; font-size: 1.9rem; margin: 0 0 10px; }
+  .level h2 small { font-family: Roboto, sans-serif; font-size: .95rem; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .unit { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 14px; margin-bottom: 12px; display: grid; gap: 12px; }
+  .uh { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; }
+  .num { width: 44px; height: 44px; border-radius: 50%; background: var(--blue); color: #fff; font: 700 1.3rem Oswald, sans-serif; display: grid; place-items: center; }
+  h3 { margin: 0; font-size: 1.2rem; }
+  .goal { margin: 4px 0 0; color: var(--muted); font-size: .95rem; }
+  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .game { display: grid; gap: 4px; text-decoration: none; color: var(--ink); background: var(--bg); border-radius: 14px; padding: 8px; border: 2px solid transparent; }
+  .game:hover, .game:focus-visible { border-color: var(--blue); }
+  .game img { width: 100%; height: auto; border-radius: 10px; display: block; }
+  .gt { font-weight: 700; }
+  .gl { font-size: .85rem; color: var(--muted); }
+  .soon { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff8e6; border: 2px dashed #f0b429; font-weight: 700; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 16px 30px; }
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">iCode Robotics</p>
+  <h1>Robotics path</h1>
+  <p class="lead">Practice games for every unit, in the order students learn them. Pick your level and unit.</p>
+</header>
+<nav aria-label="Levels"><a href="#level1">Level 1<small>PreK – 2nd grade</small></a><a href="#level2">Level 2<small>2nd – 5th grade</small></a></nav>
+<main>
+  <section class="level" id="level1">
+    <h2>Level 1 <small>PreK – 2nd grade</small></h2>
+    <section class="unit" id="l1u1">
+      <div class="uh"><span class="num">1</span><div><h3>Counting Steps</h3><p class="goal">Count squares and steps, predict where the robot stops, and connect numbers to movement.</p></div></div>
+      <div class="games">
+        <a class="game" href="../vex123-count/"><img src="../vex123-count/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Count the Steps</span><span class="gl">How many steps to the goal? Guess, then watch Beep count!</span></a>
+        <a class="game" href="../vex123-bowling/"><img src="../vex123-bowling/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Robot Bowling</span><span class="gl">Pick a start spot and count the steps. Can Beep knock down all the pins?</span></a>
+      </div>
+    </section>
+    <section class="unit" id="l1u2">
+      <div class="uh"><span class="num">2</span><div><h3>Coding with Cards</h3><p class="goal">Build a sequence of picture cards, find and fix bugs, and shorten code with Repeat.</p></div></div>
+      <div class="games">
+        <a class="game" href="../vex123-cards/"><img src="../vex123-cards/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Card Coder</span><span class="gl">Line up picture cards in the Coder, press Start, and watch Beep go!</span></a>
+        <a class="game" href="../vex123-fixbugs/"><img src="../vex123-fixbugs/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Fix the Cards</span><span class="gl">One of Beep's cards is wrong. Watch Beep run, find the bug and fix it!</span></a>
+        <a class="game" href="../vex123-loops/"><img src="../vex123-loops/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Loop Saver</span><span class="gl">Beep's code is too long! Use Repeat cards to make it fit in the Coder.</span></a>
+      </div>
+    </section>
+    <section class="unit" id="l1u3">
+      <div class="uh"><span class="num">3</span><div><h3>Sensors</h3><p class="goal">Use if-then rules: what should the robot do when it sees a color or bumps into something?</p></div></div>
+      <div class="games">
+        <a class="game" href="../vex123-color/"><img src="../vex123-color/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Color Detective</span><span class="gl">Beep's eye sensor sees colors. Tell Beep what to do on each color!</span></a>
+        <a class="game" href="../vex123-bump/"><img src="../vex123-bump/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Bump and Turn</span><span class="gl">Beep drives until it bumps into something. What should Beep do on each bump?</span></a>
+      </div>
+    </section>
+  </section>
+  <section class="level" id="level2">
+    <h2>Level 2 <small>2nd – 5th grade</small></h2>
+    <section class="unit" id="l2u1">
+      <div class="uh"><span class="num">1</span><div><h3>Intro to Building</h3><p class="goal">Identify kit parts (pins, standoffs, beams), use spatial language, and design for stability and balance.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l2u2">
+      <div class="uh"><span class="num">2</span><div><h3>Simple Machines</h3><p class="goal">Investigate how simple machines change the direction or strength of a force; compare gear arrangements and pivot points.</p></div></div>
+      <div class="games">
+        <a class="game" href="../vexgo-machines/"><img src="../vexgo-machines/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Simple Machines Lab</span><span class="gl">Help the robot lift heavy things. Every machine trades force for distance. Find the sweet spot!</span></a>
+        <a class="game" href="../vexgo-clockwork/"><img src="../vexgo-clockwork/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Clockwork</span><span class="gl">Add gears to make the clock hand turn at the right speed, and clockwise!</span></a>
+        <a class="game" href="../vexgo-spirograph/"><img src="../vexgo-spirograph/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Gear Spirograph</span><span class="gl">Pick a wheel gear and a pen hole, then spin to draw. Can you match the pattern?</span></a>
+      </div>
+    </section>
+    <section class="unit" id="l2u3">
+      <div class="uh"><span class="num">3</span><div><h3>Super Car</h3><p class="goal">Test how stored elastic energy and friction affect travel distance; measure distance and speed.</p></div></div>
+      <div class="games">
+        <a class="game" href="../vexgo-supercar/"><img src="../vexgo-supercar/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Super Car Parking</span><span class="gl">Stretch the rubber band, add weights and launch. Can you stop in the parking spot?</span></a>
+      </div>
+    </section>
+    <section class="unit" id="l2u4">
+      <div class="uh"><span class="num">4</span><div><h3>Physical Science</h3><p class="goal">Contrast manual, motorized and coded motion; balanced vs. unbalanced forces; program velocity from 25% to 100%.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l2u5">
+      <div class="uh"><span class="num">5</span><div><h3>Code Base</h3><p class="goal">Move from remote control to autonomous block coding; use sensor feedback from the LED Bumper and Eye Sensor.</p></div></div>
+      <div class="games">
+        <a class="game" href="../vexgo-bumper/"><img src="../vexgo-bumper/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Bumper Blitz</span><span class="gl">Tap the LED Bumper the moment it turns green. How fast are you?</span></a>
+        <a class="game" href="../vexgo-bridge/"><img src="../vexgo-bridge/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Bridge Inspector</span><span class="gl">The Eye Sensor reads how bright each plank is. Set the rule so it flags only the bad ones.</span></a>
+      </div>
+    </section>
+    <section class="unit" id="l2u6">
+      <div class="uh"><span class="num">6</span><div><h3>Mars Rover</h3><p class="goal">Sequencing, loops and conditionals: detect surfaces, avoid hazards and collect samples with an electromagnet.</p></div></div>
+      <div class="games">
+        <a class="game" href="../vexgo-magnet/"><img src="../vexgo-magnet/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Mars Rock Collector</span><span class="gl">Build the rover's code: drive, turn the magnet ON over iron, and OFF over the bin.</span></a>
+      </div>
+    </section>
+    <section class="unit" id="l2u7">
+      <div class="uh"><span class="num">7</span><div><h3>Robot Arm</h3><p class="goal">Degrees of freedom and linkages: from manual control to precise pick-and-place.</p></div></div>
+      <div class="games">
+        <a class="game" href="../vexgo-arm/"><img src="../vexgo-arm/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Robot Arm</span><span class="gl">Bend the shoulder and elbow, then grab and drop blocks with the claw.</span></a>
+      </div>
+    </section>
+    <section class="unit" id="l2u8">
+      <div class="uh"><span class="num">8</span><div><h3>Helping Hand / Pantograph</h3><p class="goal">Use mechanical advantage and scaled geometry to reproduce drawings and solve assistive problems.</p></div></div>
+      <div class="games">
+        <a class="game" href="../vexgo-pantograph/"><img src="../vexgo-pantograph/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Pantograph</span><span class="gl">The pen copies whatever the stylus traces. Pick the hole that makes the copy fit the outline.</span></a>
+      </div>
+    </section>
+    <section class="unit" id="l2u9">
+      <div class="uh"><span class="num">9</span><div><h3>Competitions</h3><p class="goal">Combine attachments (claws, plows, lifts) with driver control and team strategy on mission fields.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+  </section>
+</main>
+<footer>Free to play. No login, no tracking. Nothing you do here is saved.</footer>
+</body>
+</html>

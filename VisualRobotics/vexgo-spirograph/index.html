@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gear Spirograph · iCode VEX GO</title>
-<meta name="description" content="Pick a ring gear, a wheel gear and a pen hole, then spin to draw spirograph art. Match the target patterns and learn how gear teeth make the shape. Free from iCode&#x27;s VEX GO.">
+<title>Gear Spirograph · iCode Robotics</title>
+<meta name="description" content="Pick a ring gear, a wheel gear and a pen hole, then spin to draw spirograph art. Match the target patterns and learn how gear teeth make the shape. Free from iCode Robotics.">
 <meta property="og:title" content="Can you draw a 12-point star with gears? 🌀">
 <meta property="og:description" content="Pick gears, spin, and make spirograph art. Gear math you can draw! Free, no login, grades 2–5.">
 <meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/vexgo-spirograph/preview.png">
@@ -114,7 +115,7 @@
 <body>
 <main>
   <header>
-    <p class="eyebrow" id="brand">iCode VEX GO</p>
+    <p class="eyebrow" id="brand">iCode Robotics · Level 2 · Unit 2: Simple Machines</p>
     <h1>Gear Spirograph</h1>
     <p class="lead">Pick a wheel gear and a pen hole, then spin to draw. Can you match the pattern?</p>
   </header>
@@ -160,7 +161,7 @@
     </div>
   </section>
 
-  <a class="more-games" href="../games/">Find more games</a>
+  <a class="more-games" href="../robotics-path/">See the whole robotics path</a>
 
   <footer>
     <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
@@ -171,7 +172,7 @@
 <script>
 // ================== EDIT THESE FOR YOUR CAMP ==================
 const CAMP = {
-  brand: "iCode VEX GO",
+  brand: "iCode Robotics · Level 2 · Unit 2: Simple Machines",
 };
 // ==============================================================
 
@@ -432,7 +433,7 @@ $("clear").addEventListener("click", () => { if (!busy) actx.clearRect(0, 0, W, 
 $("save").addEventListener("click", () => {
   const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
   x.fillStyle = "#fffdf7"; x.fillRect(0, 0, W, H); x.drawImage(art, 0, 0);
-  x.fillStyle = "#56697f"; x.font = "bold 14px Roboto, sans-serif"; x.fillText("Made with gears · iCode VEX GO", 14, H - 14);
+  x.fillStyle = "#56697f"; x.font = "bold 14px Roboto, sans-serif"; x.fillText("Made with gears · iCode Robotics", 14, H - 14);
   const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = "my-spirograph.png"; a.click();
 });
 $("next").addEventListener("click", () => {
