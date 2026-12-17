@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free iCode Games · Pick One by Age</title>
-<meta name="description" content="Free robotics, coding, design and math games from iCode McKinney. Pick your child's age and find a game that fits. No login.">
+<meta name="description" content="Free robotics, coding and design games from iCode McKinney. Pick your child's age and find a game that fits. No login.">
 <meta property="og:title" content="Free iCode games: find one for your kid">
-<meta property="og:description" content="Robotics, coding, 3D design, claymation and math games for ages 4 to 15. Free, no login, 1 to 3 minutes each.">
+<meta property="og:description" content="Robotics, coding, 3D design and claymation games for ages 4 to 13. Free, no login, 1 to 3 minutes each.">
 <meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/games/">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#FF3131">
@@ -53,7 +53,7 @@
   <header>
     <p class="eyebrow">iCode McKinney</p>
     <h1>Free games: pick one that fits your kid</h1>
-    <p class="lead">Robotics, coding, design and math games made by our instructors. Each one takes 1 to 3 minutes, works on a phone and needs no login.</p>
+    <p class="lead">Robotics, coding and design games made by our instructors. Each one takes 1 to 3 minutes, works on a phone and needs no login.</p>
   </header>
 
   <div class="filters" role="group" aria-label="Show games for an age">
@@ -85,6 +85,14 @@ const GAMES = [
     text: "Rabbit gears are fast, Turtle gears are strong. Pick the gears and see if your robot makes it up the volcano." },
   { title: "Beep's Snow Day", href: "../vex123-camp/", img: "../vex123-camp/preview.png", kind: "Coding", time: "2 min", ages: [4, 7], ageLabel: "PreK–2nd grade",
     text: "Tap Forward, Turn Left and Turn Right to program Beep the robot across a snowy grid. Best played together with a grown-up." },
+  { title: "Card Coder", href: "../vex123-cards/", img: "../vex123-cards/preview.png", kind: "Coding", time: "2 min", ages: [4, 7], ageLabel: "PreK–2nd grade",
+    text: "Drag Forward, Turn, Honk and Repeat picture cards into the Coder and send Beep the robot on 3 snowy missions." },
+  { title: "Color Detective", href: "../vex123-color/", img: "../vex123-color/preview.png", kind: "Coding", time: "2 min", ages: [5, 8], ageLabel: "K–2nd grade",
+    text: "Beep's eye sensor sees colors. Set an if-then rule for each color to guide Beep to the goal." },
+  { title: "Robot Bowling", href: "../vex123-bowling/", img: "../vex123-bowling/preview.png", kind: "Robotics + math", time: "2 min", ages: [4, 8], ageLabel: "Ages 4–8",
+    text: "Pick a start spot and count the steps to knock down the pins. 3 frames and a score to share." },
+  { title: "Count the Steps", href: "../vex123-count/", img: "../vex123-count/preview.png", kind: "Robotics + math", time: "2 min", ages: [4, 6], ageLabel: "PreK–1st grade",
+    text: "Count the squares on Beep's path, guess the steps, then watch Beep count along. Turns don't count!" },
   { title: "Predict the Run", href: "../vexgo-camp/", img: "../vexgo-camp/preview.png", kind: "Robotics + math", time: "3 min", ages: [7, 11], ageLabel: "2nd–5th grade",
     text: "Read the code, guess where the snow rover stops on a fraction number line, then fix the code to reach the crystal." },
   { title: "Cocoa Climb", href: "../winter-camp/", img: "../winter-camp/preview.png", kind: "Robotics", time: "1 min", ages: [6, 13], ageLabel: "Ages 6–13",
@@ -94,13 +102,7 @@ const GAMES = [
   { title: "Build-a-Bot 3D", href: "../3d-design-camp/", img: "../3d-design-camp/preview.png", kind: "3D design", time: "1 min", ages: [6, 13], ageLabel: "Ages 6–13",
     text: "Design your own 3D robot: spin it, snap on parts, paint it and get it ready to 3D print." },
   { title: "Flip-Book Studio", href: "../claymation-camp/", img: "../claymation-camp/preview.png", kind: "Animation", time: "1 min", ages: [6, 13], ageLabel: "Ages 6–13",
-    text: "Make a short clay stop-motion movie frame by frame, then save it as a GIF to share." },
-  { title: "Division in 3 minutes", href: "../math-samplers/", img: "../math-samplers/preview.png", kind: "Math", time: "3 min", ages: [8, 9], ageLabel: "3rd grade",
-    text: "Share the cookies, crack the robot's rule, and solve a real two-step STAAR problem with a step-by-step tutor." },
-  { title: "Negative numbers in 3 minutes", href: "../math-samplers/grade6/", img: "../math-samplers/grade6/preview.png", kind: "Math", time: "3 min", ages: [11, 12], ageLabel: "6th grade",
-    text: "Find the treasure on a four-quadrant map, cancel zero pairs, and catch an overdraft in a check register." },
-  { title: "Algebra in 3 minutes", href: "../math-samplers/grade9/", img: "../math-samplers/grade9/preview.png", kind: "Math", time: "3 min", ages: [14, 16], ageLabel: "9th grade",
-    text: "Work out the real price of sneakers on sale with tax, graph an inequality, and spot which graphs are functions." }
+    text: "Make a short clay stop-motion movie frame by frame, then save it as a GIF to share." }
 ];
 
 const VOLCANO = '<svg viewBox="0 0 1200 630" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A robot climbing a volcano">' +
