@@ -9,10 +9,10 @@
 //   After MAX_GUIDANCE_ROUNDS wrong final answers the worked answer is shown and a similar problem follows.
 // Mastery mode: no hints and no picture for fractions, MASTERY_CHECK_ATTEMPTS tries.
 
-import { gradeItem, displayResponse, isItem, parseFraction, stripFiller, optionLetterFromText } from "./grading.js?v=e2eb5861c9";
-import { buildGuidancePlan, checkStepAnswer, looksLikeStepAnswer, graphicPhrase, glossaryAnswer } from "./guidance.js?v=e2eb5861c9";
-import { parseMoney, fmtMoney } from "./money.js?v=e2eb5861c9";
-import { verifyTutorOutput } from "./guardrails.js?v=e2eb5861c9";
+import { gradeItem, displayResponse, isItem, parseFraction, stripFiller, optionLetterFromText } from "./grading.js?v=6813234d28";
+import { buildGuidancePlan, checkStepAnswer, looksLikeStepAnswer, graphicPhrase, glossaryAnswer } from "./guidance.js?v=6813234d28";
+import { parseMoney, fmtMoney } from "./money.js?v=6813234d28";
+import { verifyTutorOutput } from "./guardrails.js?v=6813234d28";
 
 // Same settings as visuallearning/math/config.py
 export const CONFIG = {
