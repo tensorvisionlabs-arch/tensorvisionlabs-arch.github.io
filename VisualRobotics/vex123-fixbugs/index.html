@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fix the Cards · iCode VEX 123 Winter Camp</title>
-<meta name="description" content="One of Beep the robot&#x27;s coding cards is wrong. Watch Beep run, find the bug and fix it. A free debugging game for K to 2nd grade from iCode&#x27;s VEX 123 Winter Camp. No login.">
+<title>Fix the Cards · iCode VEX 123</title>
+<meta name="description" content="One of Beep the robot&#x27;s coding cards is wrong. Watch Beep run, find the bug and fix it. A free debugging game for K to 2nd grade from iCode&#x27;s VEX 123. No login.">
 <meta property="og:title" content="Can your kid find the bug in the robot&#x27;s code? 🐞🤖">
 <meta property="og:description" content="One card is wrong. Watch Beep run, spot the mistake and fix it. Debugging for ages 5–8. Free, no login.">
 <meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/vex123-fixbugs/preview.png">
@@ -114,7 +114,7 @@
 <body>
 <main>
   <header>
-    <p class="eyebrow" id="brand">iCode VEX 123 Winter Camp</p>
+    <p class="eyebrow" id="brand">iCode VEX 123</p>
     <h1>Fix the Cards</h1>
     <p class="lead">One of Beep's cards is wrong. Watch Beep run, find the bug and fix it!</p>
   </header>
@@ -150,19 +150,10 @@
     <h2>🐞 All bugs fixed!</h2>
     <p class="bigstars" id="finalStars"></p>
     <p id="finalText"></p>
-    <p>At VEX 123 Winter Camp, kids code a real robot by pressing buttons, snapping picture cards into a Coder and using a tablet, then send it on missions across a giant mat.</p>
-    <a class="btn cta" id="cta1" href="#" target="_top">Join VEX 123 Winter Camp 🤖</a>
     <div class="row">
       <button type="button" class="ui" id="share">Send to a friend</button>
       <button type="button" class="ui" id="again">Play again</button>
     </div>
-  </section>
-
-  <section class="card camp" id="campInfo">
-    <h2>🤖 iCode VEX 123 Winter Camp</h2>
-    <p id="campBlurb"></p>
-    <ul id="campList"></ul>
-    <a class="btn cta" id="cta2" href="#" target="_top">Save my spot</a>
   </section>
 
   <a class="more-games" href="../games/">Find more games</a>
@@ -176,15 +167,7 @@
 <script>
 // ================== EDIT THESE FOR YOUR CAMP ==================
 const CAMP = {
-  brand: "iCode VEX 123 Winter Camp",
-  signupUrl: "https://icodeschool.com/mckinney104/events/",
-  blurb: "Little coders meet their first robot: they push buttons, lay out coding cards and send it on missions across a giant mat.",
-  details: [
-    "🤖 VEX 123 robots, coding cards and early math",
-    "💲 $129 per day · Full day",
-    "📍 iCode McKinney · 4041 S Custer Rd, STE 2130",
-    "📞 (469) 712-7500",
-  ],
+  brand: "iCode VEX 123",
 };
 // ==============================================================
 
@@ -209,9 +192,6 @@ function animate(ms, fn) {
 
 // ---------- Camp info ----------
 $("brand").textContent = CAMP.brand;
-$("campBlurb").textContent = CAMP.blurb;
-for (const d of CAMP.details) { const li = document.createElement("li"); li.textContent = d; $("campList").append(li); }
-for (const id of ["cta1", "cta2"]) $(id).href = CAMP.signupUrl;
 
 // ---------- Talking and sound ----------
 function say(html) { $("say").innerHTML = html; } // only ever our own strings
