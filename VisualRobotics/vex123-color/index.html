@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Color Detective · iCode VEX 123 Winter Camp</title>
-<meta name="description" content="Beep the robot&#x27;s eye sensor sees colors. Set if-then rules for each color to guide Beep to the goal. A free coding game for K to 2nd grade from iCode&#x27;s VEX 123 Winter Camp.">
+<title>Color Detective · iCode VEX 123</title>
+<meta name="description" content="Beep the robot&#x27;s eye sensor sees colors. Set if-then rules for each color to guide Beep to the goal. A free coding game for K to 2nd grade from iCode&#x27;s VEX 123.">
 <meta property="og:title" content="If the robot sees green, what should it do? 🕵️🤖">
 <meta property="og:description" content="Set a rule for each color and guide Beep through 3 cases. If-then coding for ages 5–8. Free, no login.">
 <meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/vex123-color/preview.png">
@@ -106,13 +106,15 @@
   .coder .pcard { font-size: .6rem; padding: 2px; border-width: 2px; text-align: center; line-height: 1.1; }
   .coder .pcard .ic { width: 30px; height: 30px; font-size: 1.1rem; }
   @media (min-width: 480px) { .coder .pcard { font-size: .72rem; } .coder .pcard .ic { width: 36px; height: 36px; font-size: 1.3rem; } }
+  .coder.long { background: #8a97b3; opacity: .85; }
+  .coder.long .pcard { cursor: default; }
 </style>
 <link rel="stylesheet" href="../brand/brand.css">
 </head>
 <body>
 <main>
   <header>
-    <p class="eyebrow" id="brand">iCode VEX 123 Winter Camp</p>
+    <p class="eyebrow" id="brand">iCode VEX 123</p>
     <h1>Color Detective</h1>
     <p class="lead">Beep's eye sensor sees colors. Tell Beep what to do on each color!</p>
   </header>
@@ -143,19 +145,10 @@
     <h2>🕵️ All cases solved!</h2>
     <p class="bigstars" id="finalStars"></p>
     <p id="finalText"></p>
-    <p>At VEX 123 Winter Camp, kids code a real robot by pressing buttons, snapping picture cards into a Coder and using a tablet, then send it on missions across a giant mat.</p>
-    <a class="btn cta" id="cta1" href="#" target="_top">Join VEX 123 Winter Camp 🤖</a>
     <div class="row">
       <button type="button" class="ui" id="share">Send to a friend</button>
       <button type="button" class="ui" id="again">Play again</button>
     </div>
-  </section>
-
-  <section class="card camp" id="campInfo">
-    <h2>🤖 iCode VEX 123 Winter Camp</h2>
-    <p id="campBlurb"></p>
-    <ul id="campList"></ul>
-    <a class="btn cta" id="cta2" href="#" target="_top">Save my spot</a>
   </section>
 
   <a class="more-games" href="../games/">Find more games</a>
@@ -169,15 +162,7 @@
 <script>
 // ================== EDIT THESE FOR YOUR CAMP ==================
 const CAMP = {
-  brand: "iCode VEX 123 Winter Camp",
-  signupUrl: "https://icodeschool.com/mckinney104/events/",
-  blurb: "Little coders meet their first robot: they push buttons, lay out coding cards and send it on missions across a giant mat.",
-  details: [
-    "🤖 VEX 123 robots, coding cards and early math",
-    "💲 $129 per day · Full day",
-    "📍 iCode McKinney · 4041 S Custer Rd, STE 2130",
-    "📞 (469) 712-7500",
-  ],
+  brand: "iCode VEX 123",
 };
 // ==============================================================
 
@@ -202,9 +187,6 @@ function animate(ms, fn) {
 
 // ---------- Camp info ----------
 $("brand").textContent = CAMP.brand;
-$("campBlurb").textContent = CAMP.blurb;
-for (const d of CAMP.details) { const li = document.createElement("li"); li.textContent = d; $("campList").append(li); }
-for (const id of ["cta1", "cta2"]) $(id).href = CAMP.signupUrl;
 
 // ---------- Talking and sound ----------
 function say(html) { $("say").innerHTML = html; } // only ever our own strings
