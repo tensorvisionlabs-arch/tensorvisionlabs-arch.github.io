@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pantograph · iCode VEX GO</title>
+<meta name="description" content="A pantograph copies a drawing bigger or smaller. Pick the right hole to fill the outline, then draw your own. A free VEX GO game from iCode.">
+<meta property="og:title" content="Make a drawing 3× bigger with a robot arm ✏️">
+<meta property="og:description" content="Pick the pantograph setting, trace, and see if the copy fits. Then free draw! Free, no login, grades 2–5.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/vexgo-pantograph/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/vexgo-pantograph/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<style>
+  :root {
+    --ink: #17304f;
+    --muted: #5b6f88;
+    --accent: #FF3131;
+    --gold: #fbae26;
+    --fwd: #196bd0;
+    --left: #319B51;
+    --right: #FF3131;
+    font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
+  main { max-width: 560px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
+  header { color: #fff; text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #cfe3ff; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 8vw, 2.5rem); line-height: 1.05; }
+  .lead { margin: 0; color: #eef5ff; }
+  .stage { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); background: #f4faff; }
+  canvas { display: block; width: 100%; height: auto; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.94); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .95rem; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .card { background: #fff; border-radius: 18px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.25rem; }
+  .card p { margin: 0; }
+  .sayrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
+  .say { font-size: 1.1rem; min-height: 2.6em; }
+  .label { font-weight: 700; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .key { min-height: 78px; border-radius: 18px; border: none; color: #fff; font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer;
+         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 5px 0 rgba(0,0,0,.22);
+         -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .key:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.22); }
+  .key .ic { font-size: 2rem; line-height: 1; }
+  .key.fwd { background: var(--fwd); } .key.left { background: var(--left); } .key.right { background: var(--right); }
+  .key.glow { outline: 5px solid var(--gold); outline-offset: 2px; animation: pulse .8s ease-in-out infinite alternate; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+  .key:disabled { opacity: .45; cursor: default; }
+  .program { min-height: 62px; border: 3px dashed #c4d6ee; border-radius: 14px; padding: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #f4f9ff; }
+  .program .empty { color: var(--muted); font-size: .95rem; }
+  .tile { width: 44px; height: 44px; border-radius: 10px; color: #fff; font-size: 1.5rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: none; padding: 0; }
+  .tile.F { background: var(--fwd); } .tile.L { background: var(--left); } .tile.R { background: var(--right); }
+  .tile.running { outline: 4px solid var(--gold); outline-offset: 1px; }
+  .tile.bad { outline: 4px solid var(--accent); outline-offset: 1px; }
+  button.ui, a.btn {
+    min-height: 52px; border-radius: 14px; border: 3px solid #d3deee; background: #f3f7fd; color: var(--ink);
+    font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 8px 10px; text-align: center;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  button.ui:disabled { opacity: .45; cursor: default; }
+  button.small { min-height: 44px; padding: 6px 10px; }
+  .go, a.btn.cta { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; font-size: 1.2rem !important; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 8px; }
+  .tip { background: #eef6ff; border-radius: 12px; padding: 8px 10px; font-size: .92rem; color: #33506f; }
+  .final { text-align: center; border: 4px solid var(--gold); }
+  .bigstars { font-size: 2.2rem; color: var(--gold); letter-spacing: .1em; margin: 0; }
+  .camp { background: #fff8e6; border: 2px dashed #f0b429; }
+  .camp ul { margin: 0; padding-left: 1.2em; }
+  .camp li { margin: 2px 0; }
+  footer { color: #2f4a6b; font-size: .85rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+  .deck { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .pcard { min-height: 74px; border-radius: 12px; border: 3px solid #d3deee; background: #fff; color: var(--ink); cursor: grab; padding: 4px;
+           display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .78rem; font-weight: 700;
+           box-shadow: 0 4px 0 rgba(0,0,0,.12); user-select: none; -webkit-user-select: none; touch-action: none; text-transform: uppercase; }
+  .pcard .ic { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.4rem; }
+  .pcard.glow { outline: 5px solid var(--gold); outline-offset: 2px; animation: pulse .8s ease-in-out infinite alternate; }
+  .coder { display: flex; gap: 6px; padding: 10px; border-radius: 16px; background: #2c3e66; overflow-x: auto; align-items: stretch; }
+  .coder.over { box-shadow: 0 0 0 4px var(--gold) inset; }
+  .slot { flex: 1 1 0; min-width: 0; min-height: 74px; border-radius: 10px; border: 3px dashed rgba(255,255,255,.45); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.7); font-weight: 700; }
+  .slot .pcard { width: 100%; height: 100%; min-height: 0; cursor: pointer; }
+  .slot.on .pcard { outline: 4px solid var(--gold); outline-offset: 1px; }
+  .slot.bad .pcard { outline: 4px solid var(--accent); outline-offset: 1px; }
+  .slot.fixed .pcard { cursor: default; }
+  .ghost { position: fixed; pointer-events: none; z-index: 10; opacity: .9; transform: translate(-50%, -50%) rotate(-4deg); width: 70px; }
+  .rules { display: grid; gap: 8px; }
+  .rule { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; background: #f4f9ff; border-radius: 14px; padding: 8px; }
+  .rule .sw { width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+  .rule .when { font-size: .85rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .rule button.ui { width: 100%; justify-content: space-between; }
+  .rule.flash { outline: 4px solid var(--gold); }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choices button.ui { min-width: 56px; font-size: 1.3rem; }
+  .choices button.ui.on { background: var(--gold); border-color: var(--gold); color: #17304f; }
+  .choices button.ui.right { background: #319B51; border-color: #319B51; color: #fff; }
+  .stepper { display: grid; grid-template-columns: 64px 1fr 64px; gap: 8px; align-items: center; }
+  .stepper output { text-align: center; font-size: 2rem; font-weight: 700; }
+  .phase { display: grid; gap: 10px; }
+  .coder .pcard { font-size: .6rem; padding: 2px; border-width: 2px; text-align: center; line-height: 1.1; }
+  .coder .pcard .ic { width: 30px; height: 30px; font-size: 1.1rem; }
+  @media (min-width: 480px) { .coder .pcard { font-size: .72rem; } .coder .pcard .ic { width: 36px; height: 36px; font-size: 1.3rem; } }
+  .coder.long { background: #8a97b3; opacity: .85; }
+  .coder.long .pcard { cursor: default; }
+</style>
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow" id="brand">iCode VEX GO</p>
+    <h1>Pantograph</h1>
+    <p class="lead">The pen copies whatever the stylus traces. Pick the hole that makes the copy fit the outline.</p>
+  </header>
+
+  <section class="stage" aria-label="Game board">
+    <canvas id="scene" width="560" height="560" role="img" aria-label="A pantograph linkage copying a star"></canvas>
+    <div class="hud"><span class="pill" id="levelName"></span><span class="pill" id="stars"></span></div>
+  </section>
+
+  <section class="card" id="play" aria-label="Game controls">
+    <div class="sayrow">
+      <p class="say" id="say" aria-live="polite"></p>
+      <button type="button" class="ui small" id="speak" aria-label="Read it out loud">🔊</button>
+    </div>
+    <div class="phase" id="controls">
+      <span class="label">Pantograph hole</span>
+      <div class="choices" id="opts"></div>
+      <div class="row">
+        <button type="button" class="ui" id="clear">🧽 Clear</button>
+        <button type="button" class="ui go" id="trace">✏️ Trace!</button>
+      </div>
+    </div>
+    <div class="row" id="after" hidden>
+      <button type="button" class="ui" id="retry">Try again</button>
+      <button type="button" class="ui go" id="next">Next ➜</button>
+    </div>
+    <p class="tip">👪 Grown-up tip: measure the small shape and the big copy with a ruler. Is the copy exactly 2× or 3× longer?</p>
+  </section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>✏️ Copy champion!</h2>
+    <p class="bigstars" id="finalStars"></p>
+    <p id="finalText"></p>
+    <button type="button" class="ui" id="freeplay">🎨 Free draw</button>
+    <div class="row">
+      <button type="button" class="ui" id="share">Send to a friend</button>
+      <button type="button" class="ui" id="again">Play again</button>
+    </div>
+  </section>
+
+  <a class="more-games" href="../games/">Find more games</a>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX and VEX GO are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script>
+// ================== EDIT THESE FOR YOUR CAMP ==================
+const CAMP = {
+  brand: "iCode VEX GO",
+};
+// ==============================================================
+
+const $ = (id) => document.getElementById(id);
+const canvas = $("scene"), ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+let N = 4, PAD = 24, CELL = (W - PAD * 2) / N, T = 0;
+const setGrid = (n) => { N = n; CELL = (W - PAD * 2) / N; };
+const cx = (c) => PAD + (c + 0.5) * CELL;
+const cy = (r) => PAD + (r + 0.5) * CELL;
+const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const ease = (p) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+function animate(ms, fn) {
+  return new Promise((done) => {
+    const start = performance.now();
+    const tick = (now) => { const p = Math.min(1, (now - start) / ms); fn(p); if (p < 1) requestAnimationFrame(tick); else done(); };
+    requestAnimationFrame(tick);
+  });
+}
+
+// ---------- Camp info ----------
+$("brand").textContent = CAMP.brand;
+
+// ---------- Talking and sound ----------
+function say(html) { $("say").innerHTML = html; } // only ever our own strings
+$("speak").addEventListener("click", () => {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance($("say").textContent.replace(/[^\p{L}\p{N}\s.,!?'’+=-]/gu, ""));
+  u.rate = 0.9; speechSynthesis.speak(u);
+});
+let ac = null;
+function tone(freq, dur = 0.1, type = "triangle") {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = freq; o.type = type; g.gain.value = 0.08;
+    o.connect(g); g.connect(ac.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur); o.stop(ac.currentTime + dur + 0.02);
+  } catch (_) {}
+}
+const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.15), i * 110));
+
+// ---------- Drawing ----------
+const flakes = Array.from({ length: 40 }, (_, i) => [(i * 137) % W, (i * 89) % H, 1.5 + (i % 3)]);
+let party = [];
+function celebrate(x, y) {
+  const cols = ["#FF3131", "#fbae26", "#196bd0", "#319B51", "#9b51e0"];
+  for (let i = 0; i < 60; i++) party.push({ x, y, vx: (Math.random() - 0.5) * 10, vy: -Math.random() * 9 - 3, c: cols[i % cols.length] });
+  fanfare();
+}
+function drawSnowAndParty(t) {
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  for (const f of flakes) { const y = (f[1] + t * 20 * f[2]) % H, x = f[0] + Math.sin(t + f[1]) * 6; ctx.beginPath(); ctx.arc(x, y, f[2], 0, 7); ctx.fill(); }
+  for (const p of party) { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 8, 8); }
+}
+function drawBoard(colorAt) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#e9f4ff"); g.addColorStop(1, "#cfe5fb");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const col = colorAt && colorAt(c, r);
+    ctx.fillStyle = col || ((r + c) % 2 ? "#ffffff" : "#eef6ff");
+    ctx.strokeStyle = col ? "rgba(0,0,0,.18)" : "#b9d0ea"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(PAD + c * CELL + 4, PAD + r * CELL + 4, CELL - 8, CELL - 8, 14); ctx.fill(); ctx.stroke();
+  }
+}
+function drawPath(pts, color = "rgba(25,107,208,.4)") {
+  if (pts.length < 2) return;
+  ctx.strokeStyle = color; ctx.lineWidth = 10; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.setLineDash([2, 16]);
+  ctx.beginPath(); pts.forEach(([c, r], i) => (i ? ctx.lineTo(cx(c), cy(r)) : ctx.moveTo(cx(c), cy(r)))); ctx.stroke(); ctx.setLineDash([]);
+}
+function drawTree(c, r) {
+  const x = cx(c), y = cy(r), s = CELL / 120;
+  ctx.fillStyle = "#7a4b2a"; ctx.fillRect(x - 6 * s, y + 26 * s, 12 * s, 18 * s);
+  for (const [w, top, bot] of [[44, -8, 30], [36, -26, 8], [26, -44, -14]]) {
+    ctx.fillStyle = "#1f8a5b"; ctx.beginPath(); ctx.moveTo(x, y + top * s - 14 * s); ctx.lineTo(x + w * s, y + bot * s); ctx.lineTo(x - w * s, y + bot * s); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(x, y + top * s - 14 * s); ctx.lineTo(x + w * 0.35 * s, y + (top - 2) * s); ctx.lineTo(x - w * 0.35 * s, y + (top - 2) * s); ctx.closePath(); ctx.fill();
+  }
+}
+function drawGoal(kind, c, r, t) {
+  const x = cx(c), y = cy(r) + Math.sin(t * 3) * 3, s = CELL / 120;
+  ctx.fillStyle = "rgba(251,174,38,.35)"; ctx.beginPath(); ctx.arc(x, cy(r), 46 * s + Math.sin(t * 4) * 3, 0, 7); ctx.fill();
+  if (kind === "gift") {
+    ctx.fillStyle = "#FF3131"; ctx.beginPath(); ctx.roundRect(x - 28 * s, y - 18 * s, 56 * s, 44 * s, 6 * s); ctx.fill();
+    ctx.fillStyle = "#d42525"; ctx.fillRect(x - 32 * s, y - 28 * s, 64 * s, 14 * s);
+    ctx.fillStyle = "#fbae26"; ctx.fillRect(x - 6 * s, y - 28 * s, 12 * s, 54 * s);
+    ctx.beginPath(); ctx.ellipse(x - 12 * s, y - 34 * s, 12 * s, 7 * s, -0.5, 0, 7); ctx.ellipse(x + 12 * s, y - 34 * s, 12 * s, 7 * s, 0.5, 0, 7); ctx.fill();
+  } else if (kind === "cocoa") {
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(x - 24 * s, y - 20 * s, 48 * s, 46 * s, 8 * s); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 7 * s; ctx.beginPath(); ctx.arc(x + 26 * s, y + 2 * s, 11 * s, -1.4, 1.4); ctx.stroke();
+    ctx.fillStyle = "#FF3131"; ctx.fillRect(x - 24 * s, y - 2 * s, 48 * s, 9 * s);
+    ctx.fillStyle = "#7b4a2b"; ctx.beginPath(); ctx.ellipse(x, y - 20 * s, 22 * s, 6 * s, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 3 * s;
+    for (const dx of [-8, 6]) { ctx.beginPath(); ctx.moveTo(x + dx * s, y - 30 * s); ctx.bezierCurveTo(x + (dx - 8) * s, y - 40 * s, x + (dx + 8) * s, y - 46 * s, x + dx * s, y - 56 * s); ctx.stroke(); }
+  } else if (kind === "snowman") {
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#c9dbef"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y + 14 * s, 26 * s, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y - 24 * s, 18 * s, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#17304f"; ctx.beginPath(); ctx.arc(x - 6 * s, y - 28 * s, 2.6 * s, 0, 7); ctx.arc(x + 6 * s, y - 28 * s, 2.6 * s, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ff8c1a"; ctx.beginPath(); ctx.moveTo(x, y - 23 * s); ctx.lineTo(x + 16 * s, y - 20 * s); ctx.lineTo(x, y - 18 * s); ctx.fill();
+    ctx.fillStyle = "#196bd0"; ctx.fillRect(x - 18 * s, y - 10 * s, 36 * s, 7 * s);
+    ctx.fillStyle = "#17304f"; ctx.fillRect(x - 14 * s, y - 52 * s, 28 * s, 10 * s); ctx.fillRect(x - 20 * s, y - 44 * s, 40 * s, 4 * s);
+  }
+}
+// Beep, seen from above. a is in quarter turns (0 = facing up). st: { wobble, hop, bubble }
+function drawBotAt(x, y, a, s, st = {}) {
+  const hop = st.hop ? Math.abs(Math.sin(st.hop * 12)) * 14 * s : 0;
+  ctx.save(); ctx.translate(x, y - hop);
+  ctx.fillStyle = "rgba(0,0,0,.15)"; ctx.beginPath(); ctx.ellipse(4 * s, 8 * s + hop, 40 * s, 36 * s, 0, 0, 7); ctx.fill();
+  ctx.save();
+  ctx.rotate(a * Math.PI / 2 + (st.wobble ? Math.sin(st.wobble * 40) * 0.18 : 0));
+  ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#17304f"; ctx.lineWidth = 4 * s;
+  ctx.beginPath(); ctx.roundRect(-36 * s, -36 * s, 72 * s, 72 * s, 18 * s); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#ffcc33"; ctx.beginPath(); ctx.roundRect(-26 * s, -26 * s, 52 * s, 52 * s, 12 * s); ctx.fill();
+  ctx.fillStyle = "#ff8c1a"; ctx.beginPath(); ctx.moveTo(0, -20 * s); ctx.lineTo(14 * s, 0); ctx.lineTo(5 * s, 0); ctx.lineTo(5 * s, 16 * s); ctx.lineTo(-5 * s, 16 * s); ctx.lineTo(-5 * s, 0); ctx.lineTo(-14 * s, 0); ctx.closePath(); ctx.fill();
+  const blink = (Math.floor(T * 10) % 40 === 0) ? 1 : 4;
+  ctx.fillStyle = "#17304f";
+  ctx.beginPath(); ctx.ellipse(-14 * s, -31 * s, 5 * s, blink * s, 0, 0, 7); ctx.ellipse(14 * s, -31 * s, 5 * s, blink * s, 0, 0, 7); ctx.fill();
+  ctx.fillRect(-42 * s, -18 * s, 6 * s, 36 * s); ctx.fillRect(36 * s, -18 * s, 6 * s, 36 * s);
+  ctx.restore();
+  if (st.bubble) {
+    ctx.font = "bold 20px Roboto, Trebuchet MS, sans-serif";
+    const w = ctx.measureText(st.bubble).width + 22, bx = Math.max(-x + 6, Math.min(W - x - w - 6, -w / 2)), by = Math.max(-y + 6, -48 * s - 40);
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#17304f"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(bx, by, w, 34, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#17304f"; ctx.textAlign = "left"; ctx.fillText(st.bubble, bx + 11, by + 24);
+  }
+  ctx.restore();
+}
+
+// ---------- Main loop (each game defines draw(t)) ----------
+function loop(now) {
+  T = now / 1000;
+  for (const p of party) { p.x += p.vx; p.y += p.vy; p.vy += 0.25; }
+  party = party.filter((p) => p.y < H + 20);
+  draw(T);
+  requestAnimationFrame(loop);
+}
+
+// ---------- Shared end screen ----------
+function showFinal(big, text) {
+  $("play").hidden = true; $("final").hidden = false;
+  $("finalStars").textContent = big; $("finalText").textContent = text;
+  $("final").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("again").addEventListener("click", () => { $("final").hidden = true; $("play").hidden = false; restart(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+$("share").addEventListener("click", async () => {
+  const text = shareText(), url = location.href.split("#")[0];
+  if (navigator.share) { try { await navigator.share({ title: document.title, text, url }); } catch (_) {} }
+  else { try { await navigator.clipboard.writeText(`${text} ${url}`); $("share").textContent = "Link copied!"; } catch (_) {} }
+});
+
+// ================== This game ==================
+// Pantograph: the pen is always on the line from the pivot through the stylus.
+// Pen = pivot + scale × (stylus − pivot). Pick the hole that gives the right scale.
+const SHAPES = {
+  star: (s) => Array.from({ length: 11 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? s * 0.45 : s; return [Math.cos(a) * r, Math.sin(a) * r]; }),
+  house: (s) => [[-s, s], [-s, -s * 0.2], [0, -s], [s, -s * 0.2], [s, s], [-s, s]],
+  heart: (s) => Array.from({ length: 41 }, (_, i) => { const t = i / 40 * Math.PI * 2; return [s * 0.06 * 16 * Math.sin(t) ** 3, -s * 0.06 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]; }),
+};
+const P = [40, 520];
+const SCALES = [0.5, 2, 3];
+const LEVELS = [
+  { shape: "star", at: [140, 430], size: 34, want: 2, intro: "Drawing 1: Trace the small <b>star</b> and make the pen draw it on the dashed outline. Which hole makes it the right size?" },
+  { shape: "house", at: [110, 470], size: 22, want: 3, intro: "Drawing 2: This <b>house</b> needs to be much bigger. Pick the hole, then press Trace." },
+  { shape: "heart", at: [380, 200], size: 60, want: 0.5, intro: "Drawing 3: Now <b>shrink</b> the big heart! Swap the stylus and the pen: which setting makes a half-size copy?" },
+];
+let level = 0, scale = null, busy = false, tries = 0, stars = [0, 0, 0], stylus = null, ink = [], free = false, verdict = null;
+const art = document.createElement("canvas"); art.width = W; art.height = H; const actx = art.getContext("2d");
+const pts = () => { const L = LEVELS[level]; return SHAPES[L.shape](L.size).map(([x, y]) => [L.at[0] + x, L.at[1] + y]); };
+const map = (q, k) => [P[0] + k * (q[0] - P[0]), P[1] + k * (q[1] - P[1])];
+function linkage(S, k) {
+  // arms of equal length ARM; elbow A above the pivot→pen line
+  const Q = map(S, k), dx = Q[0] - P[0], dy = Q[1] - P[1], d = Math.hypot(dx, dy), ARM = 0.6 * Math.max(d, free ? 400 : Math.max(...pts().map((q) => Math.hypot(...map(q, k).map((v, i) => v - P[i])))));
+  const h = Math.sqrt(Math.max(0, ARM * ARM - (d / 2) ** 2)), mx = P[0] + dx / 2, my = P[1] + dy / 2;
+  const A = [mx + dy / d * h, my - dx / d * h];
+  const B = [P[0] + (A[0] - P[0]) / k, P[1] + (A[1] - P[1]) / k], C = [A[0] + (Q[0] - A[0]) / k, A[1] + (Q[1] - A[1]) / k];
+  const bars = [[P, A], [A, Q], [B, S], [C, S]];
+  ctx.lineCap = "round";
+  for (const [u, v] of bars) { ctx.strokeStyle = "#56697f"; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(...u); ctx.lineTo(...v); ctx.stroke(); ctx.strokeStyle = "#9aa7b8"; ctx.lineWidth = 6; ctx.stroke(); }
+  ctx.lineCap = "butt";
+  for (const p of [A, B, C]) { ctx.fillStyle = "#17304f"; ctx.beginPath(); ctx.arc(...p, 6, 0, 7); ctx.fill(); }
+  ctx.fillStyle = "#17304f"; ctx.beginPath(); ctx.arc(...P, 10, 0, 7); ctx.fill();
+  ctx.fillStyle = "#fbae26"; ctx.beginPath(); ctx.arc(...S, 9, 0, 7); ctx.fill();
+  ctx.fillStyle = "#FF3131"; ctx.beginPath(); ctx.arc(...Q, 9, 0, 7); ctx.fill();
+  return Q;
+}
+function poly(c, ps, col, w, dash) { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); ps.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p))); c.stroke(); c.setLineDash([]); }
+function draw(t) {
+  ctx.fillStyle = "#fffdf6"; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "rgba(25,107,208,.08)"; ctx.lineWidth = 1; for (let x = 0; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); } for (let y = 0; y < H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  const L = LEVELS[level];
+  if (!free) {
+    poly(ctx, pts(), "#17304f", 4);
+    poly(ctx, pts().map((q) => map(q, L.want)), "#fbae26", 4, [10, 8]);
+  }
+  ctx.drawImage(art, 0, 0);
+  const k = scale ?? (free ? 2 : 2);
+  const S = stylus ?? (free ? [120, 440] : pts()[0]);
+  linkage(S, k);
+  ctx.fillStyle = "#17304f"; ctx.font = "bold 13px Roboto"; ctx.textAlign = "left"; ctx.fillText("pivot", P[0] - 20, P[1] + 28);
+  if (free) { ctx.fillStyle = "#56697f"; ctx.fillText("Drag anywhere to draw. The pen copies you.", 90, H - 14); }
+  drawSnowAndParty(t);
+}
+function renderControls() {
+  const box = $("opts"); box.innerHTML = "";
+  for (const k of SCALES) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "ui" + (scale === k ? " on" : ""); b.textContent = k < 1 ? "½× shrink" : `${k}× bigger`; b.disabled = busy;
+    b.addEventListener("click", () => { scale = k; stylus = null; if (!free) actx.clearRect(0, 0, W, H); tone(400 + k * 80, 0.05); renderControls(); });
+    box.append(b);
+  }
+  $("trace").disabled = busy || scale === null; $("trace").hidden = free;
+}
+async function trace() {
+  busy = true; tries++; renderControls(); actx.clearRect(0, 0, W, H);
+  const ps = pts(), segs = ps.length - 1; let last = map(ps[0], scale);
+  await animate(2200, (p) => {
+    const f = p * segs, i = Math.min(segs - 1, Math.floor(f)), u = f - i;
+    stylus = [ps[i][0] + (ps[i + 1][0] - ps[i][0]) * u, ps[i][1] + (ps[i + 1][1] - ps[i][1]) * u];
+    const q = map(stylus, scale); poly(actx, [last, q], "#FF3131", 5); last = q;
+  });
+  busy = false; renderControls();
+  const L = LEVELS[level];
+  if (scale === L.want) {
+    const got = tries === 1 ? 3 : tries === 2 ? 2 : 1; stars[level] = Math.max(stars[level], got);
+    fanfare(); celebrate(...map(L.at, L.want));
+    say(`${"⭐".repeat(got)} A perfect copy! The pen sits ${L.want < 1 ? "half as far" : L.want + "× as far"} from the pivot as the stylus, so every line is ${L.want < 1 ? "half" : L.want + "×"} as long.`);
+    $("controls").hidden = true; $("after").hidden = false; $("retry").hidden = true;
+    $("next").textContent = level < LEVELS.length - 1 ? "Next drawing ➜" : "Finish 🏁";
+  } else say(scale > L.want ? "Too big! 🔍 The pen is too far from the pivot. Pick a smaller setting." : "Too small! The pen needs to be farther from the pivot. Pick a bigger setting.");
+  updateHud();
+}
+// free draw: drag on the canvas
+function canvasPt(e) { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
+let drawing = null;
+canvas.addEventListener("pointerdown", (e) => { if (!free) return; drawing = map(canvasPt(e), scale ?? 2); stylus = canvasPt(e); canvas.setPointerCapture(e.pointerId); e.preventDefault(); });
+canvas.addEventListener("pointermove", (e) => { if (!free || !drawing) return; stylus = canvasPt(e); const q = map(stylus, scale ?? 2); poly(actx, [drawing, q], ["#FF3131", "#196bd0", "#319B51", "#9b51e0"][Math.floor(T) % 4], 4); drawing = q; });
+canvas.addEventListener("pointerup", () => { drawing = null; });
+canvas.style.touchAction = "none";
+function updateHud() { $("levelName").textContent = free ? "Free draw" : `Drawing ${level + 1} of 3`; $("stars").textContent = `⭐ ${sum(stars)}/9`; }
+function startLevel(i) { level = i; scale = null; stylus = null; tries = 0; free = false; actx.clearRect(0, 0, W, H); say(LEVELS[i].intro); $("play").hidden = false; $("controls").hidden = false; $("after").hidden = true; renderControls(); updateHud(); }
+function restart() { stars = [0, 0, 0]; startLevel(0); }
+const shareText = () => `I used a robot pantograph to copy drawings bigger and smaller and got ${sum(stars)}/9 stars! ✏️`;
+$("trace").addEventListener("click", trace);
+$("clear").addEventListener("click", () => actx.clearRect(0, 0, W, H));
+$("next").addEventListener("click", () => {
+  if (level < LEVELS.length - 1) return startLevel(level + 1);
+  const tot = sum(stars);
+  showFinal(`⭐ ${tot}/9`, tot === 9 ? "Perfect copies! You scaled drawings like an engineer with a real pantograph." : "Nice drawing! Play again to get every copy on the first try.");
+});
+$("freeplay").addEventListener("click", () => {
+  free = true; scale = 2; stylus = null; actx.clearRect(0, 0, W, H);
+  $("final").hidden = true; $("play").hidden = false; $("controls").hidden = false; $("after").hidden = true;
+  say("Free draw! Drag on the picture near the pivot and watch the pen copy you. Change the hole to change the size."); renderControls(); updateHud();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+restart();
+requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>
