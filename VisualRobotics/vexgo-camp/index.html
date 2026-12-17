@@ -11,21 +11,21 @@
 <meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/vexgo-camp/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#123a5a">
+<meta name="theme-color" content="#FF3131">
 <style>
   :root {
     --ink: #13283f;
     --muted: #56697f;
-    --accent: #ff5a3d;
-    --gold: #ffc23d;
-    --b1: #1f9d74;
-    --b2: #2f7de1;
-    --b3: #8e5bd9;
+    --accent: #FF3131;
+    --gold: #fbae26;
+    --b1: #319B51;
+    --b2: #196bd0;
+    --b3: #FF3131;
     font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; background: linear-gradient(#123a5a, #2c6d97 55%, #e2f1fb); color: var(--ink); min-height: 100vh; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
   main { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
   header { color: #fff; text-align: center; }
   .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #bfe3ff; }
@@ -45,7 +45,7 @@
   .guesses { display: flex; flex-wrap: wrap; gap: 6px; }
   .guess { min-width: 58px; min-height: 48px; border-radius: 12px; border: 3px solid #cfdceb; background: #f4f8fc; font: inherit; font-weight: 700; font-size: 1.05rem; color: var(--ink); cursor: pointer; padding: 4px 8px; touch-action: manipulation; }
   .guess.picked { border-color: var(--gold); background: #fff4d6; }
-  .guess.right { border-color: #1f9d74; background: #ddf5ea; }
+  .guess.right { border-color: #319B51; background: #ddf5ea; }
   .guess:disabled { cursor: default; }
   .palette { display: flex; flex-wrap: wrap; gap: 8px; }
   .blk { min-height: 48px; border-radius: 12px; border: none; color: #fff; font-weight: 700; font-size: 1.05rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -82,6 +82,7 @@
   footer { color: #26445f; font-size: .85rem; text-align: center; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
 </style>
+<link rel="stylesheet" href="../brand/brand.css">
 </head>
 <body>
 <main>
@@ -142,6 +143,8 @@
     <a class="btn cta" id="cta2" href="#" target="_top">Save my spot</a>
   </section>
 
+  <a class="more-games" href="../games/">Find more games</a>
+
   <footer>
     <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
     <p>VEX and VEX GO are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
@@ -180,7 +183,7 @@ const LEVELS = [
 const $ = (id) => document.getElementById(id);
 const canvas = $("scene"), ctx = canvas.getContext("2d");
 const W = canvas.width, H = canvas.height, X0 = 70, X1 = W - 56, TRACK = 230;
-const COLORS = { 1: "#8e5bd9", 2: "#2f7de1", 4: "#1f9d74", 8: "#d9822b" };
+const COLORS = { 1: "#FF3131", 2: "#196bd0", 4: "#319B51", 8: "#fbae26" };
 
 let level = 0, phase = "predict", program = [], busy = false, score = [0, 0, 0], guess = null;
 let rover = 0, anim = null, runIdx = -1, roverMood = "ok", party = [], fixed = [0, 0, 0];
@@ -229,7 +232,7 @@ function draw(t) {
     const x = px(p), whole = p % lv.den === 0;
     ctx.strokeStyle = "#13283f"; ctx.lineWidth = whole ? 4 : 2;
     ctx.beginPath(); ctx.moveTo(x, TRACK + 8); ctx.lineTo(x, TRACK + (whole ? 30 : 22)); ctx.stroke();
-    if (guess === p) { ctx.fillStyle = "#ffc23d"; ctx.beginPath(); ctx.roundRect(x - 34, TRACK + 34, 68, 36, 12); ctx.fill(); ctx.fillStyle = "#13283f"; }
+    if (guess === p) { ctx.fillStyle = "#fbae26"; ctx.beginPath(); ctx.roundRect(x - 34, TRACK + 34, 68, 36, 12); ctx.fill(); ctx.fillStyle = "#13283f"; }
     ctx.font = `bold ${whole ? 28 : lv.den > 4 ? 21 : 24}px Trebuchet MS, sans-serif`;
     ctx.fillText(label(p), x, TRACK + 61);
   }
@@ -258,14 +261,14 @@ function drawRover(x, t) {
   ctx.fillStyle = "#2a3646"; ctx.beginPath(); ctx.roundRect(-12, -52, 14, 14, 4); ctx.fill(); // sensor
   ctx.fillStyle = "#7df9ff"; ctx.beginPath(); ctx.arc(-3, -45, 3.5, 0, 7); ctx.fill();
   ctx.strokeStyle = "#2a3646"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-46, -40); ctx.lineTo(-50, -62); ctx.stroke();
-  ctx.fillStyle = roverMood === "happy" ? "#ffc23d" : "#ff5a3d"; ctx.beginPath(); ctx.arc(-50, -64, 5, 0, 7); ctx.fill();
+  ctx.fillStyle = roverMood === "happy" ? "#fbae26" : "#FF3131"; ctx.beginPath(); ctx.arc(-50, -64, 5, 0, 7); ctx.fill();
   const spin = moving ? t * 14 : 0;
   for (const wx of [-46, -12]) {
     ctx.fillStyle = "#2a3646"; ctx.beginPath(); ctx.arc(wx, -10, 11, 0, 7); ctx.fill();
     ctx.strokeStyle = "#9aa7b8"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(wx + Math.cos(spin) * 7, -10 + Math.sin(spin) * 7); ctx.lineTo(wx - Math.cos(spin) * 7, -10 - Math.sin(spin) * 7); ctx.stroke();
   }
   // stop pointer
-  ctx.fillStyle = "#ff5a3d"; ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(-6, -6); ctx.lineTo(6, -6); ctx.fill();
+  ctx.fillStyle = "#FF3131"; ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(-6, -6); ctx.lineTo(6, -6); ctx.fill();
   ctx.restore();
 }
 
@@ -280,7 +283,7 @@ function loop(now) {
 // ---------- Blocks ----------
 function makeBlock(b) {
   const el = document.createElement("div");
-  el.className = "blk"; el.style.background = COLORS[b[1]];
+  el.className = "blk"; el.style.background = COLORS[b[1]]; if (b[1] === 8) el.style.color = "#1d1d1d";
   const word = document.createElement("span"); word.textContent = "Drive";
   el.append(word);
   if (b[1] === 1) { const s = document.createElement("span"); s.textContent = `${b[0]}`; el.append(s); }
@@ -440,7 +443,7 @@ function runFix() {
 
 function celebrate() {
   const tx = px(L().target);
-  const cols = ["#ff5a3d", "#ffc23d", "#2f7de1", "#1f9d74", "#8e5bd9"];
+  const cols = ["#FF3131", "#fbae26", "#196bd0", "#319B51", "#FF3131"];
   for (let i = 0; i < 60; i++) party.push({ x: tx, y: TRACK - 70, vx: (Math.random() - 0.5) * 9, vy: -Math.random() * 7 - 2, c: cols[i % cols.length] });
 }
 

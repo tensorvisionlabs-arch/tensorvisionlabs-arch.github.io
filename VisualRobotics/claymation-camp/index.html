@@ -11,18 +11,18 @@
 <meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/claymation-camp/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#5b2a86">
+<meta name="theme-color" content="#FF3131">
 <style>
   :root {
     --ink: #2a1838;
     --muted: #6d5a7c;
-    --accent: #ff6b3d;
-    --gold: #ffc23d;
+    --accent: #fbae26;
+    --gold: #fbae26;
     font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; background: linear-gradient(#5b2a86, #8a4fb8 55%, #f6e3c8); color: var(--ink); min-height: 100vh; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
   main { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
   header { color: #fff; text-align: center; }
   .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #ffd7a8; }
@@ -53,7 +53,7 @@
   .shape .emoji { font-size: 1.5rem; line-height: 1; }
   .shape small { font-weight: 600; color: var(--muted); }
   .shape.selected { border-color: var(--accent); background: #fff1ea; }
-  .go, a.btn.cta { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 1.2rem; }
+  .go, a.btn.cta { background: var(--accent); border-color: var(--accent); color: #1d1d1d; font-size: 1.2rem; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .final { text-align: center; border: 4px solid var(--gold); }
   .final img { width: 100%; border-radius: 12px; background: #f6c27a; image-rendering: auto; }
@@ -63,6 +63,7 @@
   footer { color: #5a4630; font-size: .85rem; text-align: center; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
 </style>
+<link rel="stylesheet" href="../brand/brand.css">
 </head>
 <body>
 <main>
@@ -110,6 +111,8 @@
     <ul id="campList"></ul>
     <a class="btn cta" id="cta2" href="#">Save my spot</a>
   </section>
+
+  <a class="more-games" href="../games/">Find more games</a>
 
   <footer>
     <p>Free to play. No login, no tracking. Your movie stays on your phone unless you share it.</p>
@@ -234,7 +237,7 @@ function scene(c, f, opts = {}) {
   c.fillStyle = "#a3afba"; c.beginPath(); c.ellipse(ROCK.x - 10, FLOOR - 26, 10, 6, -0.4, 0, 7); c.fill();
   // flag on the far side
   c.strokeStyle = "#5a3a20"; c.lineWidth = 4; c.beginPath(); c.moveTo(430, FLOOR); c.lineTo(430, FLOOR - 70); c.stroke();
-  c.fillStyle = "#ff6b3d"; c.beginPath(); c.moveTo(432, FLOOR - 70); c.lineTo(466, FLOOR - 60); c.lineTo(432, FLOOR - 50); c.fill();
+  c.fillStyle = "#fbae26"; c.beginPath(); c.moveTo(432, FLOOR - 70); c.lineTo(466, FLOOR - 60); c.lineTo(432, FLOOR - 50); c.fill();
   if (opts.ghost) blob(c, opts.ghost, true);
   blob(c, f, false, opts.wobble);
   if (opts.label) {

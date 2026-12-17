@@ -12,22 +12,22 @@
 <meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/winter-camp/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0e2a47">
+<meta name="theme-color" content="#FF3131">
 <style>
   :root {
     --sky: #0e2a47;
     --panel: #ffffff;
     --ink: #102033;
     --muted: #4d6078;
-    --accent: #ff4f6d;
+    --accent: #FF3131;
     --accent-ink: #ffffff;
-    --gold: #ffc23d;
-    --ok: #20a46b;
+    --gold: #fbae26;
+    --ok: #319B51;
     font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; background: linear-gradient(#0e2a47, #1d4f7c 60%, #dbeaf7); color: var(--ink); min-height: 100vh; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
   main { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
   header { color: #fff; text-align: center; }
   .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #9fd3ff; }
@@ -63,6 +63,7 @@
   footer { color: #2b4a68; font-size: .85rem; text-align: center; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
+<link rel="stylesheet" href="../brand/brand.css">
 </head>
 <body>
 <main>
@@ -109,6 +110,8 @@
     <ul id="campList"></ul>
     <a class="btn cta" id="cta2" href="#">Save my spot</a>
   </section>
+
+  <a class="more-games" href="../games/">Find more games</a>
 
   <footer>
     <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
@@ -184,7 +187,7 @@ function snowman(x, y) {
   for (const [dy, r] of [[-14, 15], [-38, 11], [-56, 8]]) { ctx.beginPath(); ctx.arc(x, y + dy, r, 0, 7); ctx.fill(); ctx.stroke(); }
   ctx.fillStyle = "#102033"; ctx.fillRect(x - 9, y - 70, 18, 4); ctx.fillRect(x - 6, y - 82, 12, 12);
   ctx.beginPath(); ctx.arc(x - 3, y - 58, 1.6, 0, 7); ctx.arc(x + 3, y - 58, 1.6, 0, 7); ctx.fill();
-  ctx.fillStyle = "#ff8a1f"; ctx.beginPath(); ctx.moveTo(x, y - 55); ctx.lineTo(x - 10, y - 53); ctx.lineTo(x, y - 52); ctx.fill();
+  ctx.fillStyle = "#fbae26"; ctx.beginPath(); ctx.moveTo(x, y - 55); ctx.lineTo(x - 10, y - 53); ctx.lineTo(x, y - 52); ctx.fill();
   ctx.strokeStyle = "#5b3a24"; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(x + 10, y - 40); ctx.lineTo(x + 24, y - 52); ctx.stroke(); // waving arm
 }
@@ -195,12 +198,12 @@ function drawRobot(g, t) {
   ctx.translate(g.x0 + d * Math.cos(g.a), g.y0 - d * Math.sin(g.a));
   ctx.rotate(-g.a);
   // body
-  ctx.fillStyle = robot.mood === "bad" ? "#ff8fa0" : "#ffc23d";
+  ctx.fillStyle = robot.mood === "bad" ? "#ff8fa0" : "#fbae26";
   ctx.beginPath(); ctx.roundRect(-30, -42, 60, 28, 6); ctx.fill();
   ctx.fillStyle = "#102033"; ctx.beginPath(); ctx.roundRect(8, -36, 16, 10, 3); ctx.fill();
   ctx.fillStyle = "#7df9ff"; ctx.fillRect(16, -34, 5, 5);
   // scarf
-  ctx.fillStyle = "#ff4f6d"; ctx.fillRect(-30, -24, 60, 6);
+  ctx.fillStyle = "#FF3131"; ctx.fillRect(-30, -24, 60, 6);
   const flap = Math.sin(t * 12) * 4;
   ctx.beginPath(); ctx.moveTo(-30, -24); ctx.lineTo(-48, -20 + flap); ctx.lineTo(-46, -12 + flap); ctx.lineTo(-30, -18); ctx.fill();
   // cocoa mug + steam

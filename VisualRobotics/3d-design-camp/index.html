@@ -11,18 +11,18 @@
 <meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/3d-design-camp/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b3d3a">
+<meta name="theme-color" content="#FF3131">
 <style>
   :root {
     --ink: #0f2a2a;
     --muted: #4c6a68;
-    --accent: #12b5a5;
-    --gold: #ffc23d;
+    --accent: #196bd0;
+    --gold: #fbae26;
     font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; background: linear-gradient(#0b3d3a, #13706a 55%, #d8f3ee); color: var(--ink); min-height: 100vh; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
   main { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
   header { color: #fff; text-align: center; }
   .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #9ff5e8; }
@@ -39,7 +39,7 @@
   .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .tabs button { min-height: 44px; font-size: .9rem; padding: 4px; }
   .tabs button.on { border-color: var(--accent); background: #e3fbf7; }
-  .tabs button.done::after { content: " ✓"; color: #20a46b; }
+  .tabs button.done::after { content: " ✓"; color: #319B51; }
   .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .opts .emoji { font-size: 1.6rem; line-height: 1; }
   .opts button.on { border-color: var(--accent); background: #e3fbf7; }
@@ -54,7 +54,7 @@
   }
   button:disabled { opacity: .45; cursor: default; }
   .go, a.btn.cta { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 1.2rem; }
-  a.btn.cta { background: #ff6b3d; border-color: #ff6b3d; }
+  a.btn.cta { background: #fbae26; border-color: #fbae26; color: #1d1d1d; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .label { font-weight: 700; font-size: .9rem; color: var(--muted); }
   .final { text-align: center; border: 4px solid var(--gold); }
@@ -65,6 +65,7 @@
   footer { color: #2d5550; font-size: .85rem; text-align: center; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
 </style>
+<link rel="stylesheet" href="../brand/brand.css">
 </head>
 <body>
 <main>
@@ -107,6 +108,8 @@
     <a class="btn cta" id="cta2" href="#">Save my spot</a>
   </section>
 
+  <a class="more-games" href="../games/">Find more games</a>
+
   <footer>
     <p>Free to play. No login, no tracking. Your bot stays on your phone unless you share it.</p>
   </footer>
@@ -133,7 +136,7 @@ const $ = (id) => document.getElementById(id);
 const canvas = $("scene"), ctx = canvas.getContext("2d");
 
 // ---------- A tiny 3D engine: convex shapes, flat shading, painter's sort ----------
-const COLORS = ["#12b5a5", "#ff6b3d", "#ffc23d", "#8e44c9", "#2f80ed", "#ff5fa2", "#4caf50", "#f4f4f4"];
+const COLORS = ["#196bd0", "#fbae26", "#fbae26", "#8e44c9", "#2f80ed", "#ff5fa2", "#319B51", "#f4f4f4"];
 const DARK = "#24323a", WHITE = "#ffffff", GLOW = "#7df9ff";
 let faces = [], BIAS = 0;
 function face(pts, color, origin) { faces.push({ p: pts, c: color, o: origin, b: BIAS }); }
@@ -181,7 +184,7 @@ const PARTS = {
     label: "Body", required: true, opts: [
       { id: "box", name: "Boxy", emoji: "📦", build: (c) => {
         box(0, 0, 0, 1.6, 1.3, 1.1, c); decal(() => { box(0, 0.05, 0.56, 1.0, 0.7, 0.04, shade(c, 1.25));
-        cyl("z", -0.25, 0.1, 0.6, 0.11, 0.06, "#ff5f5f"); cyl("z", 0.05, 0.1, 0.6, 0.11, 0.06, "#ffc23d"); cyl("z", 0.35, 0.1, 0.6, 0.11, 0.06, "#4caf50"); }); } },
+        cyl("z", -0.25, 0.1, 0.6, 0.11, 0.06, "#FF3131"); cyl("z", 0.05, 0.1, 0.6, 0.11, 0.06, "#fbae26"); cyl("z", 0.35, 0.1, 0.6, 0.11, 0.06, "#319B51"); }); } },
       { id: "barrel", name: "Barrel", emoji: "🛢️", build: (c) => {
         cyl("y", 0, 0, 0, 0.78, 1.3, c, 20); cyl("y", 0, 0.45, 0, 0.82, 0.12, shade(c, 0.75), 20); cyl("y", 0, -0.45, 0, 0.82, 0.12, shade(c, 0.75), 20);
         decal(() => { box(0, 0.05, 0.76, 0.5, 0.35, 0.08, DARK); box(0, 0.05, 0.81, 0.32, 0.08, 0.04, GLOW); }); } },
@@ -324,7 +327,7 @@ function render(c, w, h, yw, pt, t, opts = {}) {
 function badge(c, w, h) {
   const s = w / 640, x = w - 118 * s, y = 112 * s;
   c.save(); c.translate(x, y); c.rotate(-0.18);
-  c.fillStyle = "#ffc23d"; c.beginPath();
+  c.fillStyle = "#fbae26"; c.beginPath();
   for (let i = 0; i < 24; i++) { const r = (i % 2 ? 78 : 90) * s, a = i / 24 * 6.2832; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
   c.closePath(); c.fill();
   c.fillStyle = "#fff"; c.beginPath(); c.arc(0, 0, 70 * s, 0, 7); c.fill();
