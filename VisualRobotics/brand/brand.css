@@ -1,0 +1,41 @@
+/* iCode website look, shared by every game page and the games roll-up.
+   Headlines: Oswald 600. Text: Roboto 400. Button labels: Roboto 500, all caps.
+   Button palette: blue #196bd0, gold #fbae26, green #319B51, red #FF3131.
+   Background: gradient from #FF3131 to #0070f7. */
+@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Roboto:wght@400;500;700&display=swap");
+
+:root {
+  --brand-blue: #196bd0;
+  --brand-gold: #fbae26;
+  --brand-green: #319B51;
+  --brand-red: #FF3131;
+  --brand-grad: linear-gradient(#FF3131, #0070f7);
+  font-family: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+body { font-family: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 400; }
+
+h1, h2, h3 { font-family: "Oswald", "Arial Narrow", Impact, sans-serif; font-weight: 600; letter-spacing: .01em; }
+h1 { font-weight: 700; }
+
+button, a.btn, a.primary, .blk, .key, .more-games {
+  font-family: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  font-weight: 500 !important;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+/* small helper text inside a button stays readable in normal case */
+button small, .key small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+
+/* The gradient runs dark at the bottom, so page text that sits on it is white */
+header, header .lead, header .eyebrow { color: #fff !important; }
+footer, footer p, footer a { color: #fff !important; }
+
+.more-games {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 52px; padding: 10px 16px; border-radius: 14px;
+  background: var(--brand-blue); color: #fff; text-decoration: none; font-size: 1.05rem;
+  border: 3px solid #fff; box-shadow: 0 4px 14px rgba(0,0,0,.2);
+}
+.more-games:hover { filter: brightness(1.08); }
+.more-games:focus-visible { outline: 3px solid var(--brand-gold); outline-offset: 2px; }
+.more-games::after { content: " \2192"; margin-left: 6px; }

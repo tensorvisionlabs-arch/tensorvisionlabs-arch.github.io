@@ -11,21 +11,21 @@
 <meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/roblox-camp/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1b1f4b">
+<meta name="theme-color" content="#FF3131">
 <style>
   :root {
     --ink: #161a3a;
     --muted: #59607f;
-    --accent: #ff4f6d;
-    --gold: #ffc23d;
-    --move: #3d7bff;
-    --jump: #20b26b;
-    --wait: #ff9f1c;
+    --accent: #FF3131;
+    --gold: #fbae26;
+    --move: #196bd0;
+    --jump: #319B51;
+    --wait: #fbae26;
     font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; background: linear-gradient(#1b1f4b, #3b3f8f 55%, #dfe3ff); color: var(--ink); min-height: 100vh; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
   main { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
   header { color: #fff; text-align: center; }
   .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #b8c0ff; }
@@ -43,7 +43,7 @@
   .palette { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .blk { min-height: 48px; border-radius: 12px; border: none; color: #fff; font-weight: 700; font-size: 1.05rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
          box-shadow: 0 4px 0 rgba(0,0,0,.22); user-select: none; -webkit-user-select: none; touch-action: none; cursor: grab; padding: 6px 10px; }
-  .blk.move { background: var(--move); } .blk.jump { background: var(--jump); } .blk.wait { background: var(--wait); }
+  .blk.move { background: var(--move); } .blk.jump { background: var(--jump); } .blk.wait { background: var(--wait); color: #1d1d1d; }
   .program { min-height: 64px; border: 3px dashed #c5cbef; border-radius: 14px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #f5f6ff; }
   .program.over { border-color: var(--move); background: #eaf0ff; }
   .program .empty { color: var(--muted); font-size: .95rem; }
@@ -62,7 +62,7 @@
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .row3 { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
   pre { margin: 0; background: #12142e; color: #e6e8ff; border-radius: 12px; padding: 12px; font-size: .82rem; line-height: 1.45; overflow-x: auto; }
-  pre .c { color: #8a91c7; } pre .k { color: #ff8fb1; } pre .f { color: #7df9ff; } pre .n { color: #ffc23d; }
+  pre .c { color: #8a91c7; } pre .k { color: #ff8fb1; } pre .f { color: #7df9ff; } pre .n { color: #fbae26; }
   pre .hl { background: rgba(255,194,61,.25); display: inline-block; width: 100%; }
   .final { text-align: center; border: 4px solid var(--gold); }
   .final pre { text-align: left; }
@@ -73,6 +73,7 @@
   footer { color: #2f3463; font-size: .85rem; text-align: center; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
 </style>
+<link rel="stylesheet" href="../brand/brand.css">
 </head>
 <body>
 <main>
@@ -129,6 +130,8 @@
     <ul id="campList"></ul>
     <a class="btn cta" id="cta2" href="#">Save my spot</a>
   </section>
+
+  <a class="more-games" href="../games/">Find more games</a>
 
   <footer>
     <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
@@ -211,7 +214,7 @@ function draw(t) {
     if (tile === "l") {
       const cx = x + tw / 2, on = laserOn(clock);
       ctx.fillStyle = "#3a3f5c"; ctx.fillRect(cx - 34, GROUND - 120, 12, 118); ctx.fillRect(cx + 22, GROUND - 120, 12, 118);
-      ctx.fillStyle = on ? "#ff3355" : "#555b7a"; ctx.beginPath(); ctx.arc(cx - 28, GROUND - 124, 7, 0, 7); ctx.arc(cx + 28, GROUND - 124, 7, 0, 7); ctx.fill();
+      ctx.fillStyle = on ? "#FF3131" : "#555b7a"; ctx.beginPath(); ctx.arc(cx - 28, GROUND - 124, 7, 0, 7); ctx.arc(cx + 28, GROUND - 124, 7, 0, 7); ctx.fill();
       if (on) {
         for (let y = GROUND - 110; y < GROUND - 6; y += 18) {
           ctx.strokeStyle = `rgba(255,51,85,${0.6 + 0.4 * Math.sin(t * 20 + y)})`; ctx.lineWidth = 4;
@@ -225,7 +228,7 @@ function draw(t) {
       const fx = x + tw / 2 + 10;
       ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(fx, GROUND - 4); ctx.lineTo(fx, GROUND - 90); ctx.stroke();
       const wv = Math.sin(t * 5) * 4;
-      ctx.fillStyle = "#ff4f6d"; ctx.beginPath(); ctx.moveTo(fx + 2, GROUND - 90); ctx.quadraticCurveTo(fx + 22, GROUND - 84 + wv, fx + 42, GROUND - 78); ctx.lineTo(fx + 2, GROUND - 62); ctx.fill();
+      ctx.fillStyle = "#FF3131"; ctx.beginPath(); ctx.moveTo(fx + 2, GROUND - 90); ctx.quadraticCurveTo(fx + 22, GROUND - 84 + wv, fx + 42, GROUND - 78); ctx.lineTo(fx + 2, GROUND - 62); ctx.fill();
     }
   });
   drawZip(t);
@@ -243,7 +246,7 @@ function drawZip(t) {
   // shadow
   if (zip.y < 200) { ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.beginPath(); ctx.ellipse(0, zip.y + 4 - bob, 20 - Math.min(12, zip.y / 8), 5, 0, 0, 7); ctx.fill(); }
   // body: a round capsule with a big visor
-  ctx.fillStyle = zip.mood === "zap" ? "#ffe066" : "#ffb02e";
+  ctx.fillStyle = zip.mood === "zap" ? "#ffe066" : "#fbae26";
   ctx.beginPath(); ctx.roundRect(-20, -62, 40, 58, 20); ctx.fill();
   ctx.fillStyle = "#e08a00"; ctx.fillRect(-20, -26, 40, 6);
   ctx.fillStyle = "#1c2140"; ctx.beginPath(); ctx.roundRect(-14, -54, 30, 18, 9); ctx.fill();
@@ -254,7 +257,7 @@ function drawZip(t) {
   ctx.beginPath(); ctx.roundRect(-16 + step, -6, 14, 8, 4); ctx.roundRect(2 - step, -6, 14, 8, 4); ctx.fill();
   // antenna
   ctx.strokeStyle = "#1c2140"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -62); ctx.lineTo(6, -76); ctx.stroke();
-  ctx.fillStyle = "#ff4f6d"; ctx.beginPath(); ctx.arc(6, -78, 5, 0, 7); ctx.fill();
+  ctx.fillStyle = "#FF3131"; ctx.beginPath(); ctx.arc(6, -78, 5, 0, 7); ctx.fill();
   if (zip.bubble) {
     ctx.font = "bold 18px Trebuchet MS, sans-serif";
     const w = ctx.measureText(zip.bubble).width + 20, bx = Math.max(-x + 6, Math.min(W - x - w - 6, -w / 2));

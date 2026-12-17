@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free iCode Games · Pick One by Age</title>
+<meta name="description" content="Free robotics, coding, design and math games from iCode McKinney. Pick your child's age and find a game that fits. No login.">
+<meta property="og:title" content="Free iCode games: find one for your kid">
+<meta property="og:description" content="Robotics, coding, 3D design, claymation and math games for ages 4 to 15. Free, no login, 1 to 3 minutes each.">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/games/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#FF3131">
+<style>
+  :root { --ink: #14213d; --muted: #4f5b73; }
+  * { box-sizing: border-box; min-width: 0; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; display: grid; gap: 18px; }
+  header { color: #fff; text-align: center; }
+  header .eyebrow { margin: 0; font-weight: 500; font-size: .95rem; }
+  h1 { margin: 4px 0 6px; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.05; }
+  header p.lead { margin: 0 auto; max-width: 560px; font-size: 1.05rem; }
+  .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .filters button { min-height: 46px; padding: 8px 16px; border-radius: 999px; border: 2px solid #fff; background: transparent; color: #fff; font-size: .95rem; cursor: pointer; }
+  .filters button[aria-pressed=true] { background: #fff; color: #196bd0; }
+  .filters button:focus-visible { outline: 3px solid #fbae26; outline-offset: 2px; }
+  .count { text-align: center; color: #fff; margin: -6px 0 0; font-size: .95rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .game { background: #fff; border-radius: 16px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+  .pic { aspect-ratio: 1200 / 630; background: #dfe9fb; display: block; }
+  .pic img, .pic svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .body { padding: 14px 16px 16px; display: grid; gap: 8px; align-content: start; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: .8rem; font-weight: 500; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .age { background: #196bd0; color: #fff; }
+  .kind { background: #eef2f9; color: var(--ink); }
+  .time { background: #fff4dc; color: #6b4700; }
+  .game h2 { margin: 0; font-size: 1.45rem; line-height: 1.1; }
+  .game p { margin: 0; color: var(--muted); font-size: .98rem; }
+  .play { margin-top: 6px; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 12px; background: #196bd0; color: #fff; text-decoration: none; font-size: 1rem; }
+  .play:hover { filter: brightness(1.08); }
+  .play:focus-visible { outline: 3px solid #fbae26; outline-offset: 2px; }
+  .camps { background: #fff; border-radius: 16px; padding: 18px; display: grid; gap: 10px; text-align: center; justify-items: center; }
+  .camps h2 { margin: 0; font-size: 1.6rem; }
+  .camps p { margin: 0; color: var(--muted); max-width: 560px; }
+  .camps a { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 10px 22px; border-radius: 12px; background: #319B51; color: #fff; text-decoration: none; }
+  footer { text-align: center; font-size: .9rem; }
+</style>
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode McKinney</p>
+    <h1>Free games: pick one that fits your kid</h1>
+    <p class="lead">Robotics, coding, design and math games made by our instructors. Each one takes 1 to 3 minutes, works on a phone and needs no login.</p>
+  </header>
+
+  <div class="filters" role="group" aria-label="Show games for an age">
+    <button type="button" data-age="all" aria-pressed="true">All ages</button>
+    <button type="button" data-age="4-7" aria-pressed="false">Ages 4–7</button>
+    <button type="button" data-age="8-10" aria-pressed="false">Ages 8–10</button>
+    <button type="button" data-age="11-16" aria-pressed="false">Ages 11+</button>
+  </div>
+  <p class="count" id="count" aria-live="polite"></p>
+
+  <div class="grid" id="grid"></div>
+
+  <section class="camps">
+    <h2>Liked a game? There's a whole class behind it</h2>
+    <p>Every game here comes from a real iCode class or camp. Book a free trial class and your child builds the real thing with an instructor.</p>
+    <a class="btn" href="https://icodeschool.com/mckinney104/camps/" target="_top">See classes and camps</a>
+  </section>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+  </footer>
+</main>
+
+<script>
+{
+// One entry per game. Ages are min and max in years, used by the age buttons.
+const GAMES = [
+  { title: "Volcano Hill Climber", href: "../sampler/", img: "", kind: "Robotics", time: "1 min", ages: [5, 16], ageLabel: "Ages 5+",
+    text: "Rabbit gears are fast, Turtle gears are strong. Pick the gears and see if your robot makes it up the volcano." },
+  { title: "Beep's Snow Day", href: "../vex123-camp/", img: "../vex123-camp/preview.png", kind: "Coding", time: "2 min", ages: [4, 7], ageLabel: "PreK–2nd grade",
+    text: "Tap Forward, Turn Left and Turn Right to program Beep the robot across a snowy grid. Best played together with a grown-up." },
+  { title: "Predict the Run", href: "../vexgo-camp/", img: "../vexgo-camp/preview.png", kind: "Robotics + math", time: "3 min", ages: [7, 11], ageLabel: "2nd–5th grade",
+    text: "Read the code, guess where the snow rover stops on a fraction number line, then fix the code to reach the crystal." },
+  { title: "Cocoa Climb", href: "../winter-camp/", img: "../winter-camp/preview.png", kind: "Robotics", time: "1 min", ages: [6, 13], ageLabel: "Ages 6–13",
+    text: "Help the robot deliver hot cocoa up the snowy hills by picking the right gears for each slope." },
+  { title: "Code the Obby", href: "../roblox-camp/", img: "../roblox-camp/preview.png", kind: "Game coding", time: "1 min", ages: [6, 13], ageLabel: "Ages 6–13",
+    text: "Snap Move, Jump and Wait blocks together to get Zip through 3 obstacle courses, then peek at the real Lua code." },
+  { title: "Build-a-Bot 3D", href: "../3d-design-camp/", img: "../3d-design-camp/preview.png", kind: "3D design", time: "1 min", ages: [6, 13], ageLabel: "Ages 6–13",
+    text: "Design your own 3D robot: spin it, snap on parts, paint it and get it ready to 3D print." },
+  { title: "Flip-Book Studio", href: "../claymation-camp/", img: "../claymation-camp/preview.png", kind: "Animation", time: "1 min", ages: [6, 13], ageLabel: "Ages 6–13",
+    text: "Make a short clay stop-motion movie frame by frame, then save it as a GIF to share." },
+  { title: "Division in 3 minutes", href: "../math-samplers/", img: "../math-samplers/preview.png", kind: "Math", time: "3 min", ages: [8, 9], ageLabel: "3rd grade",
+    text: "Share the cookies, crack the robot's rule, and solve a real two-step STAAR problem with a step-by-step tutor." },
+  { title: "Negative numbers in 3 minutes", href: "../math-samplers/grade6/", img: "../math-samplers/grade6/preview.png", kind: "Math", time: "3 min", ages: [11, 12], ageLabel: "6th grade",
+    text: "Find the treasure on a four-quadrant map, cancel zero pairs, and catch an overdraft in a check register." },
+  { title: "Algebra in 3 minutes", href: "../math-samplers/grade9/", img: "../math-samplers/grade9/preview.png", kind: "Math", time: "3 min", ages: [14, 16], ageLabel: "9th grade",
+    text: "Work out the real price of sneakers on sale with tax, graph an inequality, and spot which graphs are functions." }
+];
+
+const VOLCANO = '<svg viewBox="0 0 1200 630" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A robot climbing a volcano">' +
+  '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset="1" stop-color="#ff9a6b"/></linearGradient></defs>' +
+  '<rect width="1200" height="630" fill="url(#sky)"/><path d="M80 630 L560 170 L700 170 L1180 630Z" fill="#6b3b2a"/><path d="M560 170 L700 170 L760 228 L500 228Z" fill="#FF3131"/>' +
+  '<path d="M600 170 q30 -90 0 -150 q60 60 20 150Z" fill="#fbae26"/><g transform="translate(330 420) rotate(-44)"><rect x="-70" y="-60" width="140" height="70" rx="14" fill="#196bd0"/>' +
+  '<circle cx="-42" cy="18" r="26" fill="#1d1d1d"/><circle cx="42" cy="18" r="26" fill="#1d1d1d"/><rect x="-20" y="-92" width="40" height="34" rx="8" fill="#319B51"/></g></svg>';
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const grid = document.getElementById("grid");
+grid.innerHTML = GAMES.map((g, i) => `
+  <article class="game" data-i="${i}">
+    <a class="pic" href="${esc(g.href)}" tabindex="-1" aria-hidden="true">${g.img ? `<img src="${esc(g.img)}" alt="" loading="lazy" width="1200" height="630">` : VOLCANO}</a>
+    <div class="body">
+      <div class="tags"><span class="tag age">${esc(g.ageLabel)}</span><span class="tag kind">${esc(g.kind)}</span><span class="tag time">${esc(g.time)}</span></div>
+      <h2>${esc(g.title)}</h2>
+      <p>${esc(g.text)}</p>
+      <a class="btn play" href="${esc(g.href)}" aria-label="Play ${esc(g.title)}">Play</a>
+    </div>
+  </article>`).join("");
+
+const btns = document.querySelectorAll(".filters button");
+const cards = grid.querySelectorAll(".game");
+const count = document.getElementById("count");
+function show(range) {
+  let n = 0;
+  const [lo, hi] = range === "all" ? [0, 99] : range.split("-").map(Number);
+  cards.forEach(c => {
+    const g = GAMES[c.dataset.i];
+    const fits = g.ages[0] <= hi && g.ages[1] >= lo;
+    c.hidden = !fits; if (fits) n++;
+  });
+  btns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.age === range)));
+  count.textContent = range === "all" ? `${n} free games` : `${n} games for this age`;
+  try { history.replaceState(null, "", range === "all" ? location.pathname : `#ages-${range}`); } catch (e) {}
+}
+btns.forEach(b => b.addEventListener("click", () => show(b.dataset.age)));
+const m = location.hash.match(/^#ages-(\d+-\d+)$/);
+show(m && [...btns].some(b => b.dataset.age === m[1]) ? m[1] : "all");
+}
+</script>
+</body>
+</html>
