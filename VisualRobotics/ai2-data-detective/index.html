@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Detective: reading data, averages &amp; outliers · iCode AI &amp; Python</title>
+<meta name="description" content="A new class survey arrives as a CSV file every run. Use Python&#x27;s csv and statistics libraries to count, average and catch a sneaky typo. A practice game from iCode's AI &amp; Python path, Level 2.">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode AI &amp; Python · Level 2 · Unit 1 & 3 · reading data, averages &amp; outliers</p>
+    <h1>🔎 Data Detective</h1>
+    <p class="lead">A new class survey arrives as a CSV file every run. Use Python&#x27;s csv and statistics libraries to count, average and catch a sneaky typo.</p>
+  </header>
+  <div id="lab"></div>
+  <p class="tip card">👩‍🏫 Tip: open survey.csv in your head as a spreadsheet: each row is a student, each column is a question. A CSV file stores numbers as text, so &quot;7&quot; needs int() before math.</p>
+  <a class="more-games" href="../ai-python-path/#l2u1">Back to the AI &amp; Python path</a>
+  <footer>
+    <p>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Your Python runs right in this browser. Later, the same code works in a full Python editor.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+import csv
+
+with open("survey.csv") as f:
+    rows = list(csv.DictReader(f))    # each row is a dictionary
+
+print(rows[0])          # look at the first row!
+
+def how_many(pet):
+    count = 0
+    # TODO: loop through rows and count the ones where row["pet"] == pet
+    return count
+</script>
+<script type="text/x-python" id="answer-0">
+import csv
+
+with open("survey.csv") as f:
+    rows = list(csv.DictReader(f))
+
+def how_many(pet):
+    count = 0
+    for row in rows:
+        if row["pet"] == pet:
+            count += 1
+    return count
+</script>
+<script type="text/x-python" id="starter-1">
+import csv
+
+with open("survey.csv") as f:
+    rows = list(csv.DictReader(f))
+
+def average_books():
+    total = 0
+    for row in rows:
+        total = total + 1          # TODO: add this row's books, not 1
+    return total / len(rows)
+</script>
+<script type="text/x-python" id="answer-1">
+import csv
+
+with open("survey.csv") as f:
+    rows = list(csv.DictReader(f))
+
+def average_books():
+    total = 0
+    for row in rows:
+        total = total + int(row["books"])
+    return total / len(rows)
+</script>
+<script type="text/x-python" id="starter-2">
+import csv
+import statistics
+
+with open("survey.csv") as f:
+    rows = list(csv.DictReader(f))
+
+hours = [float(row["screen_hours"]) for row in rows]
+
+def typical_screen_time():
+    return statistics.mean(hours)    # TODO: one typo (99!) drags the mean way up
+</script>
+<script type="text/x-python" id="answer-2">
+import csv
+import statistics
+
+with open("survey.csv") as f:
+    rows = list(csv.DictReader(f))
+
+hours = [float(row["screen_hours"]) for row in rows]
+
+def typical_screen_time():
+    return statistics.median(hours)
+</script>
+
+<script src="../ai-python-lab/ai.js"></script>
+<script>
+window.MISSION = {
+  py: "survey",
+  pyBase: "../ai-python-lab/",
+  height: 320,
+  sceneLabel: "Data Detective picture",
+  stageWord: "Case",
+  api: "<pre>import csv                         # a library that reads CSV files\nwith open(\"survey.csv\") as f:\n    rows = list(csv.DictReader(f)) # a list of rows\nrows[0][\"pet\"]                     # \"dog\": look up a column by name\nint(\"7\"), float(\"2.5\")             # text to numbers\nimport statistics\nstatistics.mean(numbers)           # the average\nstatistics.median(numbers)         # the middle value\n[float(r[\"books\"]) for r in rows]  # a whole column as numbers</pre>\n<p>Columns: name, grade, pet, books, screen_hours.</p>",
+  apiTitle: "📘 Libraries and commands you can use",
+  finalTitle: "🔎 Case closed!",
+  perfect: "Perfect detective work! You read a real data file, turned text into numbers, and knew when the median beats the mean.",
+  good: "Good detective work! Play again to crack every case on the first run.",
+  stages: [
+  {
+    "intro": "Case 1: How many students have each kind of pet? Finish how_many(pet) using the rows from survey.csv.",
+    "hints": [
+      "for row in rows: goes through every student. row[\"pet\"] is their pet.",
+      "if row[\"pet\"] == pet: count += 1"
+    ]
+  },
+  {
+    "intro": "Case 2: What's the average number of books read? Fix average_books() so it adds up the books column.",
+    "hints": [
+      "row[\"books\"] is text like \"7\". int(row[\"books\"]) is the number 7.",
+      "total = total + int(row[\"books\"])"
+    ]
+  },
+  {
+    "intro": "Case 3: Someone typed 99 screen hours! Return a typical screen time that one typo can't drag away.",
+    "hints": [
+      "The mean adds everything up, so 99 pulls it way up.",
+      "The median is the middle value once sorted: statistics.median(hours)."
+    ]
+  }
+],
+  share: (s, m) => `I just finished Data Detective in iCode's AI & Python path and got ${s}/${m} stars! 🔎🐍`,
+  draw: (ctx, view) => AIDRAW.survey(ctx, view),
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neuron Lab: neurons, training &amp; layers · iCode AI &amp; Python</title>
+<meta name="description" content="Build an artificial neuron, train it to tell X from O, then use a layer of 10 neurons to read handwritten-style digits. A practice game from iCode's AI &amp; Python path, Level 3.">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode AI &amp; Python · Level 3 · Unit 5 · neurons, training &amp; layers</p>
+    <h1>🧠 Neuron Lab</h1>
+    <p class="lead">Build an artificial neuron, train it to tell X from O, then use a layer of 10 neurons to read handwritten-style digits.</p>
+  </header>
+  <div id="lab"></div>
+  <p class="tip card">👩‍🏫 Tip: the weight pictures show what each neuron learned. Blue pixels push toward &quot;yes, that&#x27;s me&quot;, red pixels push away. Deep learning stacks many layers of these.</p>
+  <a class="more-games" href="../ai-python-path/#l3u5">Back to the AI &amp; Python path</a>
+  <footer>
+    <p>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Your Python runs right in this browser. Later, the same code works in a full Python editor.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+def neuron(inputs, weights, bias):
+    total = bias
+    # TODO: add inputs[i] * weights[i] for every input
+    if total > 0:
+        return 1
+    return 0
+</script>
+<script type="text/x-python" id="answer-0">
+def neuron(inputs, weights, bias):
+    total = bias
+    for x, w in zip(inputs, weights):
+        total += x * w
+    if total > 0:
+        return 1
+    return 0
+</script>
+<script type="text/x-python" id="starter-1">
+def neuron(pixels, weights, bias):
+    total = bias
+    for x, w in zip(pixels, weights):
+        total += x * w
+    return 1 if total > 0 else 0
+
+weights = [0] * 25     # one weight per pixel, 5 x 5
+bias = 0
+lr = 0.1               # learning rate
+
+# TRAIN: 40 pictures. pixels = 25 zeros and ones; label = 1 for X, 0 for O
+for epoch in range(10):
+    for pixels, label in TRAIN:
+        guess = neuron(pixels, weights, bias)
+        error = label - guess              # 1, 0 or -1
+        # TODO: nudge each weight: weights[i] += lr * error * pixels[i]
+        # TODO: nudge the bias: bias += lr * error
+</script>
+<script type="text/x-python" id="answer-1">
+def neuron(pixels, weights, bias):
+    total = bias
+    for x, w in zip(pixels, weights):
+        total += x * w
+    return 1 if total > 0 else 0
+
+weights = [0] * 25
+bias = 0
+lr = 0.1
+
+for epoch in range(10):
+    for pixels, label in TRAIN:
+        guess = neuron(pixels, weights, bias)
+        error = label - guess
+        for i in range(25):
+            weights[i] += lr * error * pixels[i]
+        bias += lr * error
+</script>
+<script type="text/x-python" id="starter-2">
+# LAYER_WEIGHTS[d] = the 35 weights of the neuron for digit d (0 to 9)
+# LAYER_BIAS[d]    = its bias
+# Each neuron scores how much the picture looks like ITS digit.
+def predict(pixels):
+    scores = []
+    for d in range(10):
+        score = LAYER_BIAS[d]
+        # TODO: add pixels[i] * LAYER_WEIGHTS[d][i] for all 35 pixels
+        scores.append(score)
+    return 0        # TODO: return the digit with the highest score
+</script>
+<script type="text/x-python" id="answer-2">
+def predict(pixels):
+    scores = []
+    for d in range(10):
+        score = LAYER_BIAS[d]
+        for i in range(35):
+            score += pixels[i] * LAYER_WEIGHTS[d][i]
+        scores.append(score)
+    return scores.index(max(scores))
+</script>
+
+<script src="../ai-python-lab/ai.js"></script>
+<script>
+window.MISSION = {
+  py: "neuron",
+  pyBase: "../ai-python-lab/",
+  height: 370,
+  sceneLabel: "Neuron Lab picture",
+  stageWord: "Lab",
+  api: "<pre>total = bias + x1*w1 + x2*w2 + ...   # a neuron's weighted sum\n1 if total > 0 else 0                # fire or stay quiet\nzip(inputs, weights)                 # pair each input with its weight\nweights[i] += lr * error * pixels[i] # the perceptron learning rule\nscores.index(max(scores))            # position of the biggest score</pre>\n<p>Pictures are lists of pixels, row by row: 1 = ink, 0 = blank. X/O pictures are 5×5 (25 pixels); digits are 5×7 (35 pixels).</p>",
+  apiTitle: "📘 Python and AI ideas you can use",
+  finalTitle: "🧠 Neural network builder!",
+  perfect: "Perfect! One neuron, a learning rule, then a whole layer. Stack layers like this and you get deep learning.",
+  good: "Great neuroscience! Play again to pass every lab on the first run.",
+  stages: [
+  {
+    "intro": "Lab 1: Write neuron(). Multiply each input by its weight, add them up with the bias, and fire 1 if the total is more than 0.",
+    "hints": [
+      "for x, w in zip(inputs, weights): visits each input with its weight.",
+      "total += x * w inside the loop. The if below already decides 1 or 0."
+    ]
+  },
+  {
+    "intro": "Lab 2: Train a neuron to tell X from O on 5×5 pictures. After each guess, nudge every weight toward the right answer.",
+    "hints": [
+      "error is 1 if it should have fired, -1 if it shouldn't have, 0 if it was right.",
+      "for i in range(25): weights[i] += lr * error * pixels[i]  and then  bias += lr * error"
+    ]
+  },
+  {
+    "intro": "Lab 3: A layer of 10 trained neurons, one per digit. Score the picture with every neuron and return the digit whose neuron scores highest.",
+    "hints": [
+      "Inside the d loop: for i in range(35): score += pixels[i] * LAYER_WEIGHTS[d][i]",
+      "The answer is the position of the biggest score: scores.index(max(scores))"
+    ]
+  }
+],
+  share: (s, m) => `I just finished Neuron Lab in iCode's AI & Python path and got ${s}/${m} stars! 🧠🐍`,
+  draw: (ctx, view) => AIDRAW.neuron(ctx, view),
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

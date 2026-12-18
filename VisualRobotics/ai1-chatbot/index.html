@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot Builder: print, variables &amp; input · iCode AI &amp; Python</title>
+<meta name="description" content="Teach Robo to talk! Type real Python to make a chatbot that says hello, uses variables and listens to you. A practice game from iCode's AI &amp; Python path, Level 1.">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode AI &amp; Python · Level 1 · Unit 1 · print, variables &amp; input</p>
+    <h1>💬 Chatbot Builder</h1>
+    <p class="lead">Teach Robo to talk! Type real Python to make a chatbot that says hello, uses variables and listens to you.</p>
+  </header>
+  <div id="lab"></div>
+  <p class="tip card">👩‍🏫 Tip: text in quotes is printed exactly; a variable name without quotes is replaced by its value. Try printing &quot;age&quot; and age to see the difference.</p>
+  <a class="more-games" href="../ai-python-path/#l1u1">Back to the AI &amp; Python path</a>
+  <footer>
+    <p>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Your Python runs right in this browser. Later, the same code works in a full Python editor.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# Make Robo say hello!
+# print() shows a line of text. Text goes inside quotes.
+print("Beep boop")
+# TODO: print a line that says the bot's name, Robo
+# TODO: print a line that asks the user a question (end it with ?)
+</script>
+<script type="text/x-python" id="answer-0">
+print("Hi! I'm Robo.")
+print("What's your favorite game?")
+</script>
+<script type="text/x-python" id="starter-1">
+# The game gives you two variables, and they change every run:
+#   bot  -> the bot's name, like "Robo"
+#   age  -> the bot's age, like 3
+# Make the bot say BOTH lines, using the variables:
+#   My name is Robo and I am 3 years old.
+#   Next year I will be 4.
+print("My name is Robo and I am 3 years old.")
+</script>
+<script type="text/x-python" id="answer-1">
+print("My name is", bot, "and I am", age, "years old.")
+print("Next year I will be", age + 1)
+</script>
+<script type="text/x-python" id="starter-2">
+# Make Robo listen!
+# input("question") shows the question and returns what the user types.
+name = input("What's your name? ")
+print("Hello")
+# TODO: say "Nice to meet you, <their name>!"
+# TODO: ask for their favorite number, then say double it
+</script>
+<script type="text/x-python" id="answer-2">
+name = input("What's your name? ")
+print("Nice to meet you, " + name + "!")
+number = input("What's your favorite number? ")
+double = int(number) * 2
+print("Double that is", double)
+</script>
+
+<script src="../ai-python-lab/ai.js"></script>
+<script>
+window.MISSION = {
+  py: "chat",
+  pyBase: "../ai-python-lab/",
+  height: 340,
+  sceneLabel: "Chatbot Builder picture",
+  stageWord: "Chat",
+  api: "<pre>print(\"Hello!\")              # show a line of text\nprint(\"I am\", age, \"years\")  # commas add spaces between items\nname = \"Robo\"                # a variable holds a value\nage + 1                      # math with a number variable\nanswer = input(\"Question? \") # ask the user, get their text back\nint(\"7\")                     # text to a whole number: 7\nf\"Hi {name}!\"                # an f-string puts variables in text</pre>",
+  apiTitle: "📘 Python you can use",
+  finalTitle: "💬 Chatbot built!",
+  perfect: "Perfect! Your bot prints, remembers things in variables and listens with input(). Every app starts here.",
+  good: "Nice chatbot! Play again to get every chat on the first run.",
+  stages: [
+  {
+    "intro": "Chat 1: Make Robo say hello. Print one line with its name, Robo, and one line that asks a question.",
+    "hints": [
+      "print(\"Hi! I'm Robo.\") prints that line. Use one print() for each line.",
+      "A question ends with a question mark, like print(\"What's your favorite game?\")"
+    ]
+  },
+  {
+    "intro": "Chat 2: The game gives you two variables, bot and age, and they change every run. Use them so your bot introduces itself correctly every time.",
+    "hints": [
+      "print() can show several things with commas: print(\"My name is\", bot)",
+      "age + 1 is next year's age. Don't put it in quotes, or Python prints the words instead of the number."
+    ]
+  },
+  {
+    "intro": "Chat 3: Make Robo listen. Ask for the user's name and greet them, then ask for their favorite number and say what double that is.",
+    "hints": [
+      "number = input(\"What's your favorite number? \") stores what the user types.",
+      "input() always gives text. int(number) turns \"7\" into 7, so int(number) * 2 is 14."
+    ]
+  }
+],
+  share: (s, m) => `I just finished Chatbot Builder in iCode's AI & Python path and got ${s}/${m} stars! 💬🐍`,
+  draw: (ctx, view) => AIDRAW.chat(ctx, view),
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>
