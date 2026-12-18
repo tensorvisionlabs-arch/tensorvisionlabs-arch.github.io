@@ -7,7 +7,7 @@
 <title>Robotics path · iCode Robotics</title>
 <meta name="description" content="iCode's robotics learning path: practice games for each level and unit, in the order students learn them.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root { --ink: #17304f; --muted: #56697f; --line: #d3deee; --bg: #f4f7fc; --accent: #FF3131; --blue: #196bd0; }
   * { box-sizing: border-box; }
@@ -37,6 +37,13 @@
   .gl { font-size: .85rem; color: var(--muted); }
   .soon { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff8e6; border: 2px dashed #f0b429; font-weight: 700; }
   footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 16px 30px; }
+  .paths { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px auto 0; }
+  .paths a { display: inline-block; background: transparent; box-shadow: none; color: #fff; text-decoration: none; font: 500 .8rem Roboto, sans-serif; text-transform: uppercase; letter-spacing: .06em; padding: 5px 11px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.55); }
+  .paths a[aria-current] { background: #fff; color: var(--ink); border-color: #fff; }
+  .topics { display: flex; flex-wrap: wrap; gap: 6px; }
+  .topics a { text-decoration: none; color: var(--blue); background: var(--bg); border: 2px solid var(--line); border-radius: 999px; padding: 5px 11px; font-size: .88rem; font-weight: 700; }
+  .topics a:hover, .topics a:focus-visible { border-color: var(--blue); }
+  .tl { margin: 0; font-size: .85rem; color: var(--muted); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -44,6 +51,7 @@
   <p class="eyebrow">iCode Robotics</p>
   <h1>Robotics path</h1>
   <p class="lead">Practice games for every unit, in the order students learn them. Pick your level and unit.</p>
+  <nav class="paths" aria-label="Center paths"><a href="../paths/">All paths</a><a href="../robotics-path/" aria-current="page">Robotics</a><a href="../math-path/">Visual Math</a><a href="../gaming-path/">Gaming</a><a href="../ai-python-path/">AI &amp; Python</a></nav>
 </header>
 <nav aria-label="Levels"><a href="#level1">Level 1<small>PreK – 2nd grade</small></a><a href="#level2">Level 2<small>2nd – 5th grade</small></a><a href="#level3">Level 3<small>5th – 8th grade</small></a></nav>
 <main>

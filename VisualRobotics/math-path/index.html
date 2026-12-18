@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Math path · iCode Visual Math</title>
+<meta name="description" content="iCode's visual math path for center students: practice by level and unit, in the order students learn it.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #17304f; --muted: #56697f; --line: #d3deee; --bg: #f4f7fc; --accent: #FF3131; --blue: #196bd0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Roboto, system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: linear-gradient(120deg, #FF3131, #0070f7); color: #fff; text-align: center; padding: 26px 16px 30px; }
+  .eyebrow { margin: 0; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; opacity: .9; font-weight: 700; }
+  h1 { font-family: Oswald, sans-serif; margin: 6px 0; font-size: 2.4rem; }
+  .lead { margin: 0 auto; max-width: 560px; }
+  nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 820px; margin: -18px auto 0; padding: 0 14px; }
+  nav a { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; text-decoration: none; color: var(--ink); font-weight: 700; display: grid; box-shadow: 0 4px 10px rgba(0,0,0,.08); }
+  nav small { color: var(--muted); font-weight: 400; }
+  main { max-width: 820px; margin: 0 auto; padding: 18px 14px 40px; display: grid; gap: 26px; }
+  .level h2 { font-family: Oswald, sans-serif; font-size: 1.9rem; margin: 0 0 10px; }
+  .level h2 small { font-family: Roboto, sans-serif; font-size: .95rem; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .unit { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 14px; margin-bottom: 12px; display: grid; gap: 12px; }
+  .uh { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; }
+  .num { width: 44px; height: 44px; border-radius: 50%; background: var(--blue); color: #fff; font: 700 1.3rem Oswald, sans-serif; display: grid; place-items: center; }
+  h3 { margin: 0; font-size: 1.2rem; }
+  .build { margin: 4px 0 0; font-weight: 700; font-size: .9rem; color: var(--blue); }
+  .lintro { margin: -4px 0 12px; color: var(--muted); }
+  .goal { margin: 4px 0 0; color: var(--muted); font-size: .95rem; }
+  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .game { display: grid; gap: 4px; text-decoration: none; color: var(--ink); background: var(--bg); border-radius: 14px; padding: 8px; border: 2px solid transparent; }
+  .game:hover, .game:focus-visible { border-color: var(--blue); }
+  .game img { width: 100%; height: auto; border-radius: 10px; display: block; }
+  .gt { font-weight: 700; }
+  .gl { font-size: .85rem; color: var(--muted); }
+  .soon { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff8e6; border: 2px dashed #f0b429; font-weight: 700; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 16px 30px; }
+  .paths { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px auto 0; }
+  .paths a { display: inline-block; background: transparent; box-shadow: none; color: #fff; text-decoration: none; font: 500 .8rem Roboto, sans-serif; text-transform: uppercase; letter-spacing: .06em; padding: 5px 11px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.55); }
+  .paths a[aria-current] { background: #fff; color: var(--ink); border-color: #fff; }
+  .topics { display: flex; flex-wrap: wrap; gap: 6px; }
+  .topics a { text-decoration: none; color: var(--blue); background: var(--bg); border: 2px solid var(--line); border-radius: 999px; padding: 5px 11px; font-size: .88rem; font-weight: 700; }
+  .topics a:hover, .topics a:focus-visible { border-color: var(--blue); }
+  .tl { margin: 0; font-size: .85rem; color: var(--muted); font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">iCode Visual Math</p>
+  <h1>Visual Math path</h1>
+  <p class="lead">Picture-first math practice for every unit, in the order students learn it. Pick your level and unit.</p>
+  <nav class="paths" aria-label="Center paths"><a href="../paths/">All paths</a><a href="../robotics-path/">Robotics</a><a href="../math-path/" aria-current="page">Visual Math</a><a href="../gaming-path/">Gaming</a><a href="../ai-python-path/">AI &amp; Python</a></nav>
+</header>
+<nav aria-label="Levels"><a href="#level1">Level 1<small>3rd – 5th grade</small></a><a href="#level2">Level 2<small>6th – 8th grade</small></a><a href="#level3">Level 3<small>Algebra I · 8th – 9th grade</small></a></nav>
+<main>
+  <section class="level" id="level1">
+    <h2>Level 1 <small>3rd – 5th grade</small></h2><p class="lintro">See it, then solve it: every idea starts as a picture, a model or a number line before it becomes numbers on a page.</p>
+    <section class="unit" id="l1u1">
+      <div class="uh"><span class="num">1</span><div><h3>Money</h3><p class="goal">Count coins and bills, make change and solve money stories with pictures of real money.</p></div></div>
+      <p class="tl">📐 Practice now in MathQuest, grade 3:</p>
+      <div class="topics"><a href="../mathquest/?grade=3&amp;topic=value_of_coins_and_bills">Value of coins and bills</a></div>
+    </section>
+    <section class="unit" id="l1u2">
+      <div class="uh"><span class="num">2</span><div><h3>Multiplication &amp; Division</h3><p class="goal">Equal groups, arrays and fact families; turn word problems into a model, then an equation.</p></div></div>
+      <p class="tl">📐 Practice now in MathQuest, grade 3:</p>
+      <div class="topics"><a href="../mathquest/?grade=3&amp;topic=sharing_into_equal_groups">Sharing into equal groups</a><a href="../mathquest/?grade=3&amp;topic=division_word_problems">Division word problems</a><a href="../mathquest/?grade=3&amp;topic=fact_families">Fact families</a><a href="../mathquest/?grade=3&amp;topic=division_as_a_missing_factor">Division as a missing factor</a><a href="../mathquest/?grade=3&amp;topic=show_it_with_a_model">Show it with a model</a><a href="../mathquest/?grade=3&amp;topic=one_and_two_step_and_problems">One- and two-step × and ÷ problems</a><a href="../mathquest/?grade=3&amp;topic=even_or_odd">Even or odd?</a><a href="../mathquest/?grade=3&amp;topic=input_output_tables">Input-output tables</a></div>
+    </section>
+    <section class="unit" id="l1u3">
+      <div class="uh"><span class="num">3</span><div><h3>Fractions</h3><p class="goal">Fractions as parts of a whole and points on a number line; compare and find equivalent fractions with models.</p></div></div>
+      <p class="tl">📐 Practice now in MathQuest, grade 3:</p>
+      <div class="topics"><a href="../mathquest/?grade=3&amp;topic=represent_fractions_with_denominators_2_3_4_6_8">Represent fractions with denominators 2, 3, 4, 6, 8</a><a href="../mathquest/?grade=3&amp;topic=fractions_on_a_number_line">Fractions on a number line</a><a href="../mathquest/?grade=3&amp;topic=unit_fractions_and_composing_fractions_1_b_a_b">Unit fractions and composing fractions (1/b, a/b)</a><a href="../mathquest/?grade=3&amp;topic=fractions_from_equal_sharing_problems">Fractions from equal sharing problems</a><a href="../mathquest/?grade=3&amp;topic=equivalent_fractions_with_models_and_number_lines">Equivalent fractions with models and number lines</a><a href="../mathquest/?grade=3&amp;topic=compare_fractions_same_numerator_or_denominator">Compare fractions (same numerator or denominator)</a></div>
+    </section>
+    <section class="unit" id="l1u4">
+      <div class="uh"><span class="num">4</span><div><h3>Area &amp; Perimeter</h3><p class="goal">Tile shapes with unit squares, find area and perimeter, and see why area is multiplication.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l1u5">
+      <div class="uh"><span class="num">5</span><div><h3>Data &amp; Graphs</h3><p class="goal">Read and build bar graphs, pictographs and dot plots, then answer questions from the data.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+  </section>
+  <section class="level" id="level2">
+    <h2>Level 2 <small>6th – 8th grade</small></h2><p class="lintro">Number lines, coordinate grids and tables make the jump from arithmetic to pre-algebra visible.</p>
+    <section class="unit" id="l2u1">
+      <div class="uh"><span class="num">1</span><div><h3>Number Sense &amp; Fraction Operations</h3><p class="goal">Factor trees, exponents, order of operations, and multiplying and dividing fractions and decimals.</p></div></div>
+      <p class="tl">📐 Practice now in MathQuest, grade 6:</p>
+      <div class="topics"><a href="../mathquest/?grade=6&amp;topic=prime_factorization_and_factor_trees">Prime factorization and factor trees</a><a href="../mathquest/?grade=6&amp;topic=exponents_and_order_of_operations">Exponents and order of operations</a><a href="../mathquest/?grade=6&amp;topic=fractions_as_division">Fractions as division</a><a href="../mathquest/?grade=6&amp;topic=reciprocals_and_predicting_product_size">Reciprocals and predicting product size</a><a href="../mathquest/?grade=6&amp;topic=multiply_and_divide_fractions_and_decimals">Multiply and divide fractions and decimals</a><a href="../mathquest/?grade=6&amp;topic=number_sets_and_venn_diagrams">Number sets and Venn diagrams</a><a href="../mathquest/?grade=6&amp;topic=opposites_and_absolute_value">Opposites and absolute value</a><a href="../mathquest/?grade=6&amp;topic=locate_and_compare_rational_numbers">Locate and compare rational numbers</a><a href="../mathquest/?grade=6&amp;topic=order_rational_numbers">Order rational numbers</a></div>
+    </section>
+    <section class="unit" id="l2u2">
+      <div class="uh"><span class="num">2</span><div><h3>Integers, Coordinates &amp; Money</h3><p class="goal">Integers with counters and number lines, the four-quadrant grid, and balancing a check register.</p></div></div>
+      <p class="tl">📐 Practice now in MathQuest, grade 6:</p>
+      <div class="topics"><a href="../mathquest/?grade=6&amp;topic=integers_with_counters_and_number_lines">Integers with counters and number lines</a><a href="../mathquest/?grade=6&amp;topic=add_subtract_multiply_and_divide_integers">Add, subtract, multiply and divide integers</a><a href="../mathquest/?grade=6&amp;topic=integer_word_problems_and_error_hunt">Integer word problems and error hunt</a><a href="../mathquest/?grade=6&amp;topic=plot_and_name_points_in_four_quadrants">Plot and name points in four quadrants</a><a href="../mathquest/?grade=6&amp;topic=quadrants_and_axes">Quadrants and axes</a><a href="../mathquest/?grade=6&amp;topic=coordinate_maps">Coordinate maps</a><a href="../mathquest/?grade=6&amp;topic=balance_a_check_register">Balance a check register</a><a href="../mathquest/?grade=6&amp;topic=spot_the_error_or_overdraft">Spot the error or overdraft</a></div>
+    </section>
+    <section class="unit" id="l2u3">
+      <div class="uh"><span class="num">3</span><div><h3>Ratios, Rates &amp; Percents</h3><p class="goal">Use tape diagrams and double number lines for unit rates, discounts, tax and tips.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l2u4">
+      <div class="uh"><span class="num">4</span><div><h3>Expressions &amp; Equations</h3><p class="goal">Balance-scale models for one- and two-step equations; write and solve from word problems.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l2u5">
+      <div class="uh"><span class="num">5</span><div><h3>Area, Surface Area &amp; Volume</h3><p class="goal">Unfold nets, find surface area and volume, and scale shapes up and down.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+  </section>
+  <section class="level" id="level3">
+    <h2>Level 3 <small>Algebra I · 8th – 9th grade</small></h2><p class="lintro">Graph everything: each unit links the equation, the table and the graph so students see one idea three ways.</p>
+    <section class="unit" id="l3u1">
+      <div class="uh"><span class="num">1</span><div><h3>Algebra I Foundations</h3><p class="goal">Model real situations, use exponent rules, solve multi-step equations and inequalities, and work with functions and sequences.</p></div></div>
+      <p class="tl">📐 Practice now in MathQuest, grade 9:</p>
+      <div class="topics"><a href="../mathquest/?grade=9&amp;topic=real_world_modeling_and_reasonableness">Real-world modeling and reasonableness</a><a href="../mathquest/?grade=9&amp;topic=laws_of_exponents">Laws of exponents</a><a href="../mathquest/?grade=9&amp;topic=multi_step_linear_equations">Multi-step linear equations</a><a href="../mathquest/?grade=9&amp;topic=linear_inequalities">Linear inequalities</a><a href="../mathquest/?grade=9&amp;topic=functions_domain_and_range">Functions, domain and range</a><a href="../mathquest/?grade=9&amp;topic=sequences">Sequences</a><a href="../mathquest/?grade=9&amp;topic=literal_equations_and_formulas">Literal equations and formulas</a></div>
+    </section>
+    <section class="unit" id="l3u2">
+      <div class="uh"><span class="num">2</span><div><h3>Linear Functions &amp; Slope</h3><p class="goal">Find slope as rise over run, graph lines from tables and equations, and read the meaning of slope and intercept.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l3u3">
+      <div class="uh"><span class="num">3</span><div><h3>Systems of Equations</h3><p class="goal">Solve two equations by graphing, substitution and elimination, and see the solution as where two lines cross.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l3u4">
+      <div class="uh"><span class="num">4</span><div><h3>Quadratic Functions</h3><p class="goal">Graph parabolas, find the vertex, zeros and axis of symmetry, and factor to solve.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l3u5">
+      <div class="uh"><span class="num">5</span><div><h3>Exponential Functions</h3><p class="goal">Compare linear and exponential growth and decay with tables, graphs and real data.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+  </section>
+</main>
+<footer>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</footer>
+</body>
+</html>

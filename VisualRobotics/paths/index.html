@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning paths · iCode</title>
+<meta name="description" content="iCode's learning paths for center students: Robotics, Visual Math, Gaming, and AI and Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #17304f; --muted: #56697f; --line: #d3deee; --bg: #f4f7fc; --accent: #FF3131; --blue: #196bd0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Roboto, system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: linear-gradient(120deg, #FF3131, #0070f7); color: #fff; text-align: center; padding: 26px 16px 30px; }
+  .eyebrow { margin: 0; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; opacity: .9; font-weight: 700; }
+  h1 { font-family: Oswald, sans-serif; margin: 6px 0; font-size: 2.4rem; }
+  .lead { margin: 0 auto; max-width: 560px; }
+  nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 820px; margin: -18px auto 0; padding: 0 14px; }
+  nav a { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; text-decoration: none; color: var(--ink); font-weight: 700; display: grid; box-shadow: 0 4px 10px rgba(0,0,0,.08); }
+  nav small { color: var(--muted); font-weight: 400; }
+  main { max-width: 820px; margin: 0 auto; padding: 18px 14px 40px; display: grid; gap: 26px; }
+  .level h2 { font-family: Oswald, sans-serif; font-size: 1.9rem; margin: 0 0 10px; }
+  .level h2 small { font-family: Roboto, sans-serif; font-size: .95rem; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .unit { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 14px; margin-bottom: 12px; display: grid; gap: 12px; }
+  .uh { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; }
+  .num { width: 44px; height: 44px; border-radius: 50%; background: var(--blue); color: #fff; font: 700 1.3rem Oswald, sans-serif; display: grid; place-items: center; }
+  h3 { margin: 0; font-size: 1.2rem; }
+  .build { margin: 4px 0 0; font-weight: 700; font-size: .9rem; color: var(--blue); }
+  .lintro { margin: -4px 0 12px; color: var(--muted); }
+  .goal { margin: 4px 0 0; color: var(--muted); font-size: .95rem; }
+  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .game { display: grid; gap: 4px; text-decoration: none; color: var(--ink); background: var(--bg); border-radius: 14px; padding: 8px; border: 2px solid transparent; }
+  .game:hover, .game:focus-visible { border-color: var(--blue); }
+  .game img { width: 100%; height: auto; border-radius: 10px; display: block; }
+  .gt { font-weight: 700; }
+  .gl { font-size: .85rem; color: var(--muted); }
+  .soon { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff8e6; border: 2px dashed #f0b429; font-weight: 700; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 16px 30px; }
+  .paths { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px auto 0; }
+  .paths a { display: inline-block; background: transparent; box-shadow: none; color: #fff; text-decoration: none; font: 500 .8rem Roboto, sans-serif; text-transform: uppercase; letter-spacing: .06em; padding: 5px 11px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.55); }
+  .paths a[aria-current] { background: #fff; color: var(--ink); border-color: #fff; }
+  .topics { display: flex; flex-wrap: wrap; gap: 6px; }
+  .topics a { text-decoration: none; color: var(--blue); background: var(--bg); border: 2px solid var(--line); border-radius: 999px; padding: 5px 11px; font-size: .88rem; font-weight: 700; }
+  .topics a:hover, .topics a:focus-visible { border-color: var(--blue); }
+  .tl { margin: 0; font-size: .85rem; color: var(--muted); font-weight: 700; }
+  .hub { display: grid; gap: 14px; }
+  .card { display: grid; grid-template-columns: 56px 1fr; gap: 14px; background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 16px; text-decoration: none; color: var(--ink); }
+  .card:hover, .card:focus-visible { border-color: var(--blue); }
+  .ico { align-self: start; font-size: 2.2rem; line-height: 56px; text-align: center; background: var(--bg); border-radius: 14px; }
+  .card h2 { font-family: Oswald, sans-serif; margin: 0; font-size: 1.6rem; }
+  .card p { margin: 4px 0 0; }
+  .meta { color: var(--muted); font-size: .9rem; }
+  .stat { color: var(--blue); font-weight: 700; font-size: .9rem; }
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">iCode</p>
+  <h1>Learning paths</h1>
+  <p class="lead">Pick your class to see every level and unit, in the order students learn them.</p>
+</header>
+<main>
+  <section class="hub">
+    <a class="card" href="../robotics-path/"><span class="ico">🤖</span><div><h2>Robotics</h2><p>Build, code and test robots, from picture-card coding to block-coded competition robots.</p><p class="meta">Level 1 PreK–2nd · Level 2 2nd–5th · Level 3 5th–8th</p><p class="stat">20 units · 12 with practice games</p></div></a>
+    <a class="card" href="../math-path/"><span class="ico">📐</span><div><h2>Visual Math</h2><p>Picture-first math aligned to Texas standards, from 3rd grade money and fractions to Algebra I.</p><p class="meta">Level 1 3rd–5th · Level 2 6th–8th · Level 3 Algebra I</p><p class="stat">15 units · 6 with MathQuest practice</p></div></a>
+    <a class="card" href="../gaming-path/"><span class="ico">🎮</span><div><h2>Gaming</h2><p>Design and code games: code blocks first, then Lua in 3D worlds, then typed code with real physics.</p><p class="meta">Level 1 ages 7–10 · Level 2 ages 9–13 · Level 3 ages 12+</p><p class="stat">16 units · practice coming soon</p></div></a>
+    <a class="card" href="../ai-python-path/"><span class="ico">🧠</span><div><h2>AI &amp; Python</h2><p>Python from the first line, then data and simulations, then training your own AI models.</p><p class="meta">Level 1 ages 10+ · Level 2 ages 11+ · Level 3 ages 12+</p><p class="stat">16 units · practice coming soon</p></div></a>
+  </section>
+</main>
+<footer>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</footer>
+</body>
+</html>
