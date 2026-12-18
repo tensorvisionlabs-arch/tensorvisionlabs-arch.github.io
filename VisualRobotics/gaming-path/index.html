@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaming path · iCode Gaming</title>
+<meta name="description" content="iCode's game design and coding path for center students: projects by level and unit.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #17304f; --muted: #56697f; --line: #d3deee; --bg: #f4f7fc; --accent: #FF3131; --blue: #196bd0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Roboto, system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: linear-gradient(120deg, #FF3131, #0070f7); color: #fff; text-align: center; padding: 26px 16px 30px; }
+  .eyebrow { margin: 0; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; opacity: .9; font-weight: 700; }
+  h1 { font-family: Oswald, sans-serif; margin: 6px 0; font-size: 2.4rem; }
+  .lead { margin: 0 auto; max-width: 560px; }
+  nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 820px; margin: -18px auto 0; padding: 0 14px; }
+  nav a { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; text-decoration: none; color: var(--ink); font-weight: 700; display: grid; box-shadow: 0 4px 10px rgba(0,0,0,.08); }
+  nav small { color: var(--muted); font-weight: 400; }
+  main { max-width: 820px; margin: 0 auto; padding: 18px 14px 40px; display: grid; gap: 26px; }
+  .level h2 { font-family: Oswald, sans-serif; font-size: 1.9rem; margin: 0 0 10px; }
+  .level h2 small { font-family: Roboto, sans-serif; font-size: .95rem; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .unit { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 14px; margin-bottom: 12px; display: grid; gap: 12px; }
+  .uh { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; }
+  .num { width: 44px; height: 44px; border-radius: 50%; background: var(--blue); color: #fff; font: 700 1.3rem Oswald, sans-serif; display: grid; place-items: center; }
+  h3 { margin: 0; font-size: 1.2rem; }
+  .build { margin: 4px 0 0; font-weight: 700; font-size: .9rem; color: var(--blue); }
+  .lintro { margin: -4px 0 12px; color: var(--muted); }
+  .goal { margin: 4px 0 0; color: var(--muted); font-size: .95rem; }
+  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .game { display: grid; gap: 4px; text-decoration: none; color: var(--ink); background: var(--bg); border-radius: 14px; padding: 8px; border: 2px solid transparent; }
+  .game:hover, .game:focus-visible { border-color: var(--blue); }
+  .game img { width: 100%; height: auto; border-radius: 10px; display: block; }
+  .gt { font-weight: 700; }
+  .gl { font-size: .85rem; color: var(--muted); }
+  .soon { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff8e6; border: 2px dashed #f0b429; font-weight: 700; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 16px 30px; }
+  .paths { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px auto 0; }
+  .paths a { display: inline-block; background: transparent; box-shadow: none; color: #fff; text-decoration: none; font: 500 .8rem Roboto, sans-serif; text-transform: uppercase; letter-spacing: .06em; padding: 5px 11px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.55); }
+  .paths a[aria-current] { background: #fff; color: var(--ink); border-color: #fff; }
+  .topics { display: flex; flex-wrap: wrap; gap: 6px; }
+  .topics a { text-decoration: none; color: var(--blue); background: var(--bg); border: 2px solid var(--line); border-radius: 999px; padding: 5px 11px; font-size: .88rem; font-weight: 700; }
+  .topics a:hover, .topics a:focus-visible { border-color: var(--blue); }
+  .tl { margin: 0; font-size: .85rem; color: var(--muted); font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">iCode Gaming</p>
+  <h1>Gaming path</h1>
+  <p class="lead">Game design and coding projects for every unit, from code blocks to Lua to typed code. Pick your level and unit.</p>
+  <nav class="paths" aria-label="Center paths"><a href="../paths/">All paths</a><a href="../robotics-path/">Robotics</a><a href="../math-path/">Visual Math</a><a href="../gaming-path/" aria-current="page">Gaming</a><a href="../ai-python-path/">AI &amp; Python</a></nav>
+</header>
+<nav aria-label="Levels"><a href="#level1">Level 1<small>Ages 7 – 10</small></a><a href="#level2">Level 2<small>Ages 9 – 13</small></a><a href="#level3">Level 3<small>Ages 12+</small></a></nav>
+<main>
+  <section class="level" id="level1">
+    <h2>Level 1 <small>Ages 7 – 10</small></h2><p class="lintro">Make games with code blocks: each unit adds one new idea to a game students keep building.</p>
+    <section class="unit" id="l1u1">
+      <div class="uh"><span class="num">1</span><div><h3>Sprites &amp; Motion</h3><p class="build">🎮 Build: a maze chase</p><p class="goal">Add characters and backgrounds, then move them with coordinates, glides and turns.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l1u2">
+      <div class="uh"><span class="num">2</span><div><h3>Events &amp; Controls</h3><p class="build">🎮 Build: a catch-the-falling-objects game</p><p class="goal">Use key presses, clicks and when-touching events so the player controls the game.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l1u3">
+      <div class="uh"><span class="num">3</span><div><h3>Score, Lives &amp; Timers</h3><p class="build">🎮 Build: a clicker game</p><p class="goal">Create variables to keep score, count lives and run a countdown timer.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l1u4">
+      <div class="uh"><span class="num">4</span><div><h3>Loops &amp; Clones</h3><p class="build">🎮 Build: a dodge game</p><p class="goal">Repeat and forever loops, plus clones for enemies, coins and power-ups.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l1u5">
+      <div class="uh"><span class="num">5</span><div><h3>Levels &amp; Winning</h3><p class="build">🎮 Build: a two-level platformer</p><p class="goal">Add if/then rules for win and lose, then link levels together with broadcasts.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+  </section>
+  <section class="level" id="level2">
+    <h2>Level 2 <small>Ages 9 – 13</small></h2><p class="lintro">Build 3D worlds and script them in Lua: students design an obstacle course, then code what each part does.</p>
+    <section class="unit" id="l2u1">
+      <div class="uh"><span class="num">1</span><div><h3>3D Building Basics</h3><p class="build">🧱 Build: your first obstacle course</p><p class="goal">Place, size, color and anchor parts; use the camera and grid to build a playable course.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l2u2">
+      <div class="uh"><span class="num">2</span><div><h3>Scripts &amp; Events</h3><p class="build">🧱 Build: traps and checkpoints</p><p class="goal">Write Lua scripts that run when a player touches a part: kill bricks, checkpoints and jump pads.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l2u3">
+      <div class="uh"><span class="num">3</span><div><h3>Variables &amp; Properties</h3><p class="build">🧱 Build: disappearing platforms</p><p class="goal">Store numbers and text, and change a part's color, size or transparency from code.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l2u4">
+      <div class="uh"><span class="num">4</span><div><h3>Loops &amp; Moving Parts</h3><p class="build">🧱 Build: moving obstacles</p><p class="goal">Use while and for loops with waits to make spinners, sliders and elevators.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l2u5">
+      <div class="uh"><span class="num">5</span><div><h3>Leaderboards &amp; Rewards</h3><p class="build">🧱 Build: a coin collector</p><p class="goal">Track coins, stages and wins on a leaderboard, and give rewards with if/then.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l2u6">
+      <div class="uh"><span class="num">6</span><div><h3>Playtest &amp; Publish</h3><p class="build">🧱 Build: a finished obby</p><p class="goal">Playtest with classmates, fix bugs from their feedback and polish the course.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+  </section>
+  <section class="level" id="level3">
+    <h2>Level 3 <small>Ages 12+</small></h2><p class="lintro">Write games in typed code: the game loop, physics and simple AI are the same ideas real studios use.</p>
+    <section class="unit" id="l3u1">
+      <div class="uh"><span class="num">1</span><div><h3>The Game Loop</h3><p class="build">💻 Build: a top-down mover</p><p class="goal">Update, draw, repeat: write a loop that moves a player smoothly with the keyboard.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l3u2">
+      <div class="uh"><span class="num">2</span><div><h3>Collisions</h3><p class="build">💻 Build: a brick breaker</p><p class="goal">Detect when boxes and circles overlap, and react: bounce, collect or take damage.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l3u3">
+      <div class="uh"><span class="num">3</span><div><h3>Gravity &amp; Jumping</h3><p class="build">💻 Build: a side-scroller</p><p class="goal">Add velocity, gravity and friction so characters jump and land like real objects.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l3u4">
+      <div class="uh"><span class="num">4</span><div><h3>Enemy AI</h3><p class="build">💻 Build: a chase game</p><p class="goal">Program enemies that patrol, chase and flee using simple rules and distance checks.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="unit" id="l3u5">
+      <div class="uh"><span class="num">5</span><div><h3>Polish &amp; Juice</h3><p class="build">💻 Build: your own game</p><p class="goal">Add sound, particles, screen shake and menus that make a game feel finished.</p></div></div>
+      <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+  </section>
+</main>
+<footer>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</footer>
+</body>
+</html>
