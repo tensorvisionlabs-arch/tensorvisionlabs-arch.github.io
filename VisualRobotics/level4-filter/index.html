@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noisy Sensor: telemetry in Python · iCode Robotics</title>
+<meta name="description" content="Read a robot's live distance-sensor telemetry and write Python filters to clean it up: averages, medians for glitches, and predict-and-correct for a fast robot. A free coding game from iCode Robotics.">
+<meta property="og:title" content="Can your Python filter clean up a noisy robot sensor? 🐍📈">
+<meta property="og:description" content="Sensor telemetry, averages, medians and predict-and-correct in real Python. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-filter/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-filter/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 4 · Telemetry · Noisy Sensor</p>
+    <h1>Noisy Sensor</h1>
+    <p class="lead">A real distance sensor jitters and glitches. Write a Python filter that finds the true distance in the telemetry.</p>
+  </header>
+  <div id="lab"></div>
+  <p class="tip card">👪 Grown-up tip: ask “why not just average 100 readings?” Big averages are smooth but late. Every filter trades smoothness for delay, and Reading 3 shows the trick that beats it: predict, then correct.</p>
+  <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX and VEX IQ are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# Reading 1: the robot creeps toward a wall at 50 mm per second.
+# Its distance sensor sends a reading 50 times a second, but every
+# reading is a little off. smooth() gets each new reading and returns
+# your best guess of the real distance. Gray dots = raw readings.
+
+readings = []
+
+def smooth(reading):
+    readings.append(reading)
+    return reading          # TODO: return the average of the last 5 readings
+</script>
+<script type="text/x-python" id="answer-0">
+readings = []
+
+def smooth(reading):
+    readings.append(reading)
+    last = readings[-5:]              # the 5 newest readings
+    return sum(last) / len(last)
+</script>
+<script type="text/x-python" id="starter-1">
+# Reading 2: sometimes the sensor glitches and reads 0 or 2000 mm.
+# One glitch drags an average way off. Can you ignore glitches?
+
+readings = []
+
+def smooth(reading):
+    readings.append(reading)
+    last = readings[-5:]
+    return sum(last) / len(last)      # TODO: averages hate glitches
+</script>
+<script type="text/x-python" id="answer-1">
+readings = []
+
+def smooth(reading):
+    readings.append(reading)
+    last = sorted(readings[-5:])
+    return last[len(last) // 2]       # the median: the middle value
+</script>
+<script type="text/x-python" id="starter-2">
+# Reading 3: now the robot drives FAST (SPEED = 300 mm per second).
+# An average of old readings is always late. But you KNOW how the robot
+# moves: every DT seconds (0.02 s) it gets SPEED * DT mm closer.
+# Predict where it is now, then correct a little toward the sensor.
+
+estimate = None
+
+def smooth(reading):
+    global estimate
+    if estimate is None:
+        estimate = reading
+    estimate = estimate                    # TODO: predict: the robot moved closer
+    estimate = estimate + 0.2 * (reading - estimate)    # correct
+    return estimate
+</script>
+<script type="text/x-python" id="answer-2">
+estimate = None
+
+def smooth(reading):
+    global estimate
+    if estimate is None:
+        estimate = reading
+    estimate = estimate - SPEED * DT                    # predict: 6 mm closer
+    estimate = estimate + 0.2 * (reading - estimate)    # correct toward the sensor
+    return estimate
+</script>
+
+<script>
+const RUNS = [{ start: 800, speed: 50 }, { start: 800, speed: 50 }, { start: 1700, speed: 300 }];
+window.MISSION = {
+  py: "filter",
+  height: 220,
+  chart: true,
+  sceneLabel: "A robot driving toward a wall with a distance sensor beam",
+  stageWord: "Reading",
+  stages: [
+    { intro: "Reading 1: The sensor is noisy. Make smooth() return the average of the last 5 readings, then press Run and watch the telemetry chart.",
+      hints: ["readings[-5:] is a list of the 5 newest readings.", "The average is sum(last) / len(last). Use len, because at the very start there are fewer than 5."] },
+    { intro: "Reading 2: Glitches! Sometimes the sensor reads 0 or 2000 mm. An average gets dragged off by one bad reading. Find a way to ignore them.",
+      hints: ["Sort the last 5 readings and take the middle one. That's called the median, and one glitch can't move it far.", "sorted(readings[-5:]) gives a sorted list. The middle is at index len(last) // 2."] },
+    { intro: "Reading 3: The robot is fast now, so averages lag behind. Use what you know (SPEED and DT) to predict, then correct toward the sensor.",
+      hints: ["Each reading, the robot moves SPEED * DT = 6 mm closer to the wall.", "Predict with: estimate = estimate - SPEED * DT. The next line already corrects 20% of the way toward the reading."] },
+  ],
+  api: `<pre>def smooth(reading):        # called 50 times a second
+    ...
+    return best_guess       # a number in mm
+readings.append(x)          # add to a list
+readings[-5:]               # the 5 newest items
+sum(lst) / len(lst)         # average
+sorted(lst)                 # sorted copy
+global estimate             # change a variable outside the function
+SPEED, DT                   # robot speed (mm/s) and 0.02 s</pre>
+<p>Your score is the error between your line and the real distance. RMS error is a kind of average error: smaller is better.</p>`,
+  finalTitle: "📈 Telemetry wizard!",
+  perfect: "Perfect filtering! Averages, medians and predict-and-correct: that last one is the idea behind the Kalman filter.",
+  good: "Nice filtering! Play again to clean up every reading on the first run.",
+  share: (s, m) => `I wrote Python filters to clean up a robot's noisy sensor and got ${s}/${m} stars! 🐍📈`,
+  chartIdle: (stage) => ({ x: [0, 5], y: [RUNS[stage].start - 5 * RUNS[stage].speed - 70, RUNS[stage].start + 70], series: [], ylabel: "distance (mm)" }),
+  draw(ctx, { W, H, stage, state, result }) {
+    const R = RUNS[stage], WALL = W - 36, S = (WALL - 120) / 1800;
+    ctx.fillStyle = "#f4f7fc"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#dfe7f2"; ctx.fillRect(0, 150, W, H - 150);
+    ctx.fillStyle = "#56697f"; ctx.fillRect(WALL, 40, 22, 110);
+    for (let y = 46; y < 150; y += 16) { ctx.fillStyle = "#6c7d93"; ctx.fillRect(WALL + 2, y, 18, 2); }
+    const d = state ? state.d : R.start, f = state ? state.f : null;
+    const fx = WALL - d * S;
+    // sensor beam
+    ctx.strokeStyle = "rgba(19,163,155,.6)"; ctx.lineWidth = 2; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(fx, 118); ctx.lineTo(WALL, 118); ctx.stroke(); ctx.setLineDash([]);
+    // robot (side view), front at fx
+    ctx.fillStyle = "#196bd0"; ctx.beginPath(); ctx.roundRect(fx - 90, 96, 86, 40, 8); ctx.fill();
+    ctx.fillStyle = "#13a39b"; ctx.fillRect(fx - 6, 112, 8, 12);
+    ctx.fillStyle = "#17304f"; for (const wx of [fx - 72, fx - 24]) { ctx.beginPath(); ctx.arc(wx, 140, 11, 0, 7); ctx.fill(); }
+    if (f !== null) {
+      const gx = WALL - f * S;
+      ctx.fillStyle = "#196bd0"; ctx.beginPath(); ctx.moveTo(gx, 156); ctx.lineTo(gx - 8, 172); ctx.lineTo(gx + 8, 172); ctx.fill();
+    }
+    ctx.fillStyle = "#17304f"; ctx.font = "bold 15px Roboto, sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(`real distance: ${Math.round(d)} mm`, 16, 196);
+    if (f !== null) { ctx.fillStyle = "#196bd0"; ctx.fillText(`your smooth(): ${Math.round(f)} mm  ▲`, 250, 196); }
+    ctx.fillStyle = "#56697f"; ctx.font = "13px Roboto, sans-serif"; ctx.fillText(`speed ${R.speed} mm/s · a reading every 20 ms`, 16, 70);
+  },
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

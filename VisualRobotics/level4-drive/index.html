@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precise Driving in Python · iCode Robotics</title>
+<meta name="description" content="Code exact distances and turns in real Python, write a function that turns millimeters into wheel turns with pi, and climb a staircase with a loop. A free coding game from iCode Robotics.">
+<meta property="og:title" content="Can your Python code drive a robot right into the cube? 🐍📏">
+<meta property="og:description" content="Distances, wheel turns, pi and loops in real Python. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-drive/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-drive/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 4 · Python · Precise Driving</p>
+    <h1>Precise Driving in Python</h1>
+    <p class="lead">The Level 3 course in real code: exact distances, a function for wheel turns, and a loop up the staircase.</p>
+  </header>
+  <div id="lab"></div>
+  <p class="tip card">👪 Grown-up tip: measure a real wheel or a can and roll it once along a ruler. Is the distance about π × its width? That's exactly what mm_to_turns() uses.</p>
+  <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX and VEX IQ are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# Course 1: each square is 200 mm. Drive into the red cube.
+# Count the squares, then multiply by 200.
+
+drivetrain.drive_for(FORWARD, 200, MM)
+drivetrain.turn_for(RIGHT, 45, DEGREES)
+drivetrain.drive_for(FORWARD, 200, MM)
+</script>
+<script type="text/x-python" id="answer-0">
+drivetrain.drive_for(FORWARD, 3 * 200, MM)   # 3 squares up
+drivetrain.turn_for(RIGHT, 90, DEGREES)
+drivetrain.drive_for(FORWARD, 2 * 200, MM)   # 2 squares right
+</script>
+<script type="text/x-python" id="starter-1">
+# Course 2: the motors only count WHEEL TURNS now.
+# The wheel is 64 mm across. One full turn rolls pi x 64 mm.
+# Finish mm_to_turns(), then fix how many squares to drive.
+
+WHEEL_MM = 64
+SQUARE = 200
+
+def mm_to_turns(mm):
+    # TODO: how many turns does it take to roll mm millimeters?
+    return mm / 100
+
+print("1000 mm is", mm_to_turns(1000), "turns")
+
+drivetrain.drive_for(FORWARD, mm_to_turns(1 * SQUARE), TURNS)
+drivetrain.turn_for(RIGHT, 90, DEGREES)
+drivetrain.drive_for(FORWARD, mm_to_turns(1 * SQUARE), TURNS)
+</script>
+<script type="text/x-python" id="answer-1">
+WHEEL_MM = 64
+SQUARE = 200
+
+def mm_to_turns(mm):
+    return mm / (math.pi * WHEEL_MM)
+
+print("1000 mm is", mm_to_turns(1000), "turns")
+
+drivetrain.drive_for(FORWARD, mm_to_turns(4 * SQUARE), TURNS)
+drivetrain.turn_for(RIGHT, 90, DEGREES)
+drivetrain.drive_for(FORWARD, mm_to_turns(3 * SQUARE), TURNS)
+</script>
+<script type="text/x-python" id="starter-2">
+# Course 3: rocks everywhere! Climb the staircase: up one, right one, up one...
+# This robot has bigger wheels (80 mm) and bigger squares (250 mm).
+
+WHEEL_MM = 64        # TODO: check the wheel size
+SQUARE = 250
+
+def mm_to_turns(mm):
+    return mm / (math.pi * WHEEL_MM)
+
+for step in range(1):            # TODO: how many steps to the cube?
+    drivetrain.drive_for(FORWARD, mm_to_turns(SQUARE), TURNS)
+    drivetrain.turn_for(RIGHT, 90, DEGREES)
+    drivetrain.drive_for(FORWARD, mm_to_turns(SQUARE), TURNS)
+    # TODO: turn back to face up before the next step
+</script>
+<script type="text/x-python" id="answer-2">
+WHEEL_MM = 80
+SQUARE = 250
+
+def mm_to_turns(mm):
+    return mm / (math.pi * WHEEL_MM)
+
+for step in range(3):
+    drivetrain.drive_for(FORWARD, mm_to_turns(SQUARE), TURNS)
+    drivetrain.turn_for(RIGHT, 90, DEGREES)
+    drivetrain.drive_for(FORWARD, mm_to_turns(SQUARE), TURNS)
+    drivetrain.turn_for(LEFT, 90, DEGREES)
+</script>
+
+<script>
+const COURSES = [
+  { cell: 200, wheel: null, start: [0, 5], goal: [2, 2], rocks: [] },
+  { cell: 200, wheel: 64, start: [0, 5], goal: [3, 1], rocks: [] },
+  { cell: 250, wheel: 80, start: [0, 5], goal: [3, 2], rocks: [[0, 3], [0, 2], [1, 2], [2, 4], [3, 4], [3, 3]] },
+];
+window.MISSION = {
+  py: "drive",
+  height: 360,
+  sceneLabel: "A robot on a grid with a red cube to drive into",
+  stageWord: "Course",
+  stages: [
+    { intro: "Course 1: Each square is 200 mm. Change the numbers so the robot drives into the red cube, then press Run.",
+      hints: ["Count the squares from the robot up to the cube's row: that's 3 squares, 3 × 200 mm.", "A right-angle turn is 90 degrees. Then count the squares across to the cube."] },
+    { intro: "Course 2: These motors count wheel turns, not millimeters. Write mm_to_turns() using pi, then drive the right number of squares.",
+      hints: ["One wheel turn rolls the wheel's circumference: math.pi * WHEEL_MM millimeters.", "So mm_to_turns is mm divided by (math.pi * WHEEL_MM). Check the printed line: 1000 mm should be about 4.97 turns.", "The cube is 4 squares up and 3 squares right."] },
+    { intro: "Course 3: Rocks block the easy routes. Use a for loop to climb the staircase, and check the wheel size first!",
+      hints: ["This robot's wheel is 80 mm across, so set WHEEL_MM = 80.", "After going right, turn LEFT 90 degrees so the robot faces up again for the next step.", "The cube is 3 steps up the staircase: range(3)."] },
+  ],
+  api: `<pre>drivetrain.drive_for(FORWARD, 600, MM)
+drivetrain.drive_for(REVERSE, 2.5, TURNS)
+drivetrain.turn_for(RIGHT, 90, DEGREES)
+drivetrain.turn_for(LEFT, 45, DEGREES)
+math.pi                     # 3.14159...
+for i in range(3):          # repeat 3 times
+    ...
+def mm_to_turns(mm):        # make your own function
+    return ...</pre>
+<p>Course 1 drives in MM. Courses 2 and 3 only count wheel TURNS: one turn rolls π × wheel diameter.</p>`,
+  finalTitle: "📏 Python precision driver!",
+  perfect: "Perfect driving! Functions, pi and loops, like a real robotics programmer.",
+  good: "Nice driving! Play again to hit every cube on the first run.",
+  share: (s, m) => `I coded a robot in Python to drive exact distances with pi and got ${s}/${m} stars! 🐍📏`,
+  draw(ctx, { W, H, stage, state, result, t, T }) {
+    const C = COURSES[stage], CP = 52, OX = 22, OY = 24, G = 6;
+    const px = (mm) => (mm / C.cell) * CP;
+    ctx.fillStyle = "#f4f7fc"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#dfe7f2"; ctx.fillRect(OX, OY, G * CP, G * CP);
+    ctx.strokeStyle = "#b8c6da"; ctx.lineWidth = 1;
+    for (let i = 0; i <= G; i++) { ctx.beginPath(); ctx.moveTo(OX + i * CP, OY); ctx.lineTo(OX + i * CP, OY + G * CP); ctx.stroke(); ctx.beginPath(); ctx.moveTo(OX, OY + i * CP); ctx.lineTo(OX + G * CP, OY + i * CP); ctx.stroke(); }
+    for (const [rx, ry] of C.rocks) {
+      const x = OX + rx * CP, y = OY + ry * CP;
+      ctx.fillStyle = "#8a7766"; ctx.beginPath(); ctx.moveTo(x + 8, y + CP - 6); ctx.lineTo(x + 14, y + 14); ctx.lineTo(x + 28, y + 6); ctx.lineTo(x + CP - 8, y + 16); ctx.lineTo(x + CP - 6, y + CP - 6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.moveTo(x + 16, y + 16); ctx.lineTo(x + 28, y + 9); ctx.lineTo(x + 30, y + 22); ctx.closePath(); ctx.fill();
+    }
+    const sx = OX + (C.start[0] + 0.5) * CP, sy = OY + (C.start[1] + 0.5) * CP;
+    ctx.strokeStyle = "#319B51"; ctx.lineWidth = 3; ctx.strokeRect(sx - 22, sy - 22, 44, 44);
+    const gx = OX + (C.goal[0] + 0.5) * CP, gy = OY + (C.goal[1] + 0.5) * CP, hit = state && state.hit > 0.5;
+    if (!hit) { ctx.fillStyle = "#FF3131"; ctx.beginPath(); ctx.roundRect(gx - 14, gy - 14, 28, 28, 5); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(gx - 9, gy - 9, 8, 8); }
+    else for (let k = 0; k < 4; k++) { ctx.fillStyle = "#FF3131"; ctx.fillRect(gx - 22 + (k % 2) * 30 + Math.sin(T * 3 + k) * 3, gy - 22 + (k >> 1) * 30, 13, 13); }
+    // trail
+    if (result && result.frames && result.frames.length) {
+      ctx.strokeStyle = "rgba(25,107,208,.55)"; ctx.lineWidth = 3; ctx.setLineDash([7, 5]); ctx.beginPath();
+      const pts = result.frames.filter((f) => f.t <= t).map((f) => [OX + px(f.x), OY + px(f.y)]);
+      if (state) pts.push([OX + px(state.x), OY + px(state.y)]);
+      pts.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.stroke(); ctx.setLineDash([]);
+    }
+    // robot
+    const rx = state ? OX + px(state.x) : sx, ry = state ? OY + px(state.y) : sy, rh = state ? state.h : 0;
+    ctx.save(); ctx.translate(rx, ry); ctx.rotate((rh * Math.PI) / 180);
+    ctx.fillStyle = "#196bd0"; ctx.beginPath(); ctx.roundRect(-15, -18, 30, 36, 6); ctx.fill();
+    ctx.fillStyle = "#17304f"; ctx.fillRect(-20, -13, 5, 10); ctx.fillRect(15, -13, 5, 10); ctx.fillRect(-20, 4, 5, 10); ctx.fillRect(15, 4, 5, 10);
+    ctx.fillStyle = "#fbae26"; ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(-7, -5); ctx.lineTo(7, -5); ctx.fill();
+    ctx.restore();
+    // info panel
+    const ix = OX + G * CP + 22;
+    ctx.fillStyle = "#17304f"; ctx.textAlign = "left"; ctx.font = "bold 16px Roboto, sans-serif";
+    ctx.fillText(`Course ${stage + 1}`, ix, 70);
+    ctx.font = "14px Roboto, sans-serif";
+    const lines = [`each square = ${C.cell} mm`, C.wheel ? `wheel ⌀ ${C.wheel} mm` : "drive in MM", C.wheel ? `1 turn = π × ${C.wheel}` : "", C.wheel ? `       ≈ ${(Math.PI * C.wheel).toFixed(1)} mm` : ""];
+    lines.forEach((s, i) => ctx.fillText(s, ix, 98 + i * 22));
+    if (C.rocks.length) { ctx.fillStyle = "#8a7766"; ctx.fillText("🪨 rocks: don't touch!", ix, 200); }
+    if (result && result.info && result.info.turns_per_1000mm) { ctx.fillStyle = "#56697f"; ctx.fillText(`your 1000 mm = ${result.info.turns_per_1000mm} turns`, ix, 230); }
+  },
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

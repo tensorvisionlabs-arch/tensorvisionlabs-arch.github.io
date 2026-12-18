@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wall Stop: P and PD control in Python · iCode Robotics</title>
+<meta name="description" content="Park a robot exactly 100 mm from a wall using its distance sensor: on/off control, then proportional (P) control, then PD control for a heavy robot carrying an egg. Live telemetry charts. A free coding game from iCode Robotics.">
+<meta property="og:title" content="Can your Python code park a robot 100 mm from the wall? 🐍🧱">
+<meta property="og:description" content="Feedback control with a distance sensor: on/off, P and PD in real Python. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-wallstop/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-wallstop/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 4 · Control · Wall Stop</p>
+    <h1>Wall Stop</h1>
+    <p class="lead">Use the distance sensor to park exactly 100 mm from the wall. On/off, then P, then PD control, with live telemetry.</p>
+  </header>
+  <div id="lab"></div>
+  <p class="tip card">👪 Grown-up tip: ask “why does the robot stop a little short with P control?” Close to the target the power gets too small to beat friction. That leftover gap is called steady-state error.</p>
+  <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX and VEX IQ are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# Stop 1: drive at the wall and stop near TARGET (100 mm). Don't crash!
+# control() runs 50 times a second. It gets the distance sensor's
+# reading (mm) and returns motor power from -100 to 100.
+# Positive power drives toward the wall.
+
+def control(distance):
+    return 50              # TODO: stop when you get close
+</script>
+<script type="text/x-python" id="answer-0">
+def control(distance):
+    if distance > TARGET:
+        return 50          # far away: drive
+    return 0               # close enough: stop
+</script>
+<script type="text/x-python" id="starter-1">
+# Stop 2: on/off stopping coasts past the line. Now land within 5 mm.
+# P control: power = kP x error.  Far away = fast, close = gentle.
+
+kP = 0.2                   # TODO: tune me
+
+def control(distance):
+    error = distance - TARGET
+    return kP * error
+</script>
+<script type="text/x-python" id="answer-1">
+kP = 2
+
+def control(distance):
+    error = distance - TARGET
+    return kP * error
+</script>
+<script type="text/x-python" id="starter-2">
+# Stop 3: the robot carries an egg 🥚, so it's heavy and slow to stop.
+# P alone overshoots and has to back up, and the egg wobbles off.
+# D control brakes when the distance is shrinking fast.
+
+kP = 2
+kD = 0                     # TODO: tune me
+
+last_error = None
+
+def control(distance):
+    global last_error
+    error = distance - TARGET
+    if last_error is None:
+        last_error = error
+    change = (error - last_error) / DT    # mm per second, negative = closing in
+    last_error = error
+    return kP * error + kD * change
+</script>
+<script type="text/x-python" id="answer-2">
+kP = 3
+kD = 0.5
+
+last_error = None
+
+def control(distance):
+    global last_error
+    error = distance - TARGET
+    if last_error is None:
+        last_error = error
+    change = (error - last_error) / DT
+    last_error = error
+    return kP * error + kD * change
+</script>
+
+<script>
+window.MISSION = {
+  py: "wallstop",
+  height: 220,
+  chart: true,
+  power: true,
+  sceneLabel: "A robot driving toward a wall, trying to stop 100 mm away",
+  stageWord: "Stop",
+  stages: [
+    { intro: "Stop 1: Right now the robot drives at 50% power forever, straight into the wall. Make control() return 0 once the distance gets down to TARGET.",
+      hints: ["Use an if-statement: if distance > TARGET: return 50", "Otherwise return 0. The robot coasts a little after you cut the power, and that's OK this time."] },
+    { intro: "Stop 2: Now stop within 5 mm of 100 mm. P control makes the power proportional to the error. Tune kP and watch the power chart.",
+      hints: ["With kP = 0.2, close to the target the power drops below 8%, too weak to move the robot, so it stops early.", "Try kP between 1 and 6. Bigger kP pushes harder near the target."] },
+    { intro: "Stop 3: Carrying an egg makes the robot heavy, so it coasts past and backs up. Add a D term: change is how fast the error shrinks. Tune kD so it brakes in time.",
+      hints: ["When the robot speeds toward the wall, change is a big negative number, so kD * change cuts the power early.", "Try kD = 0.5, then tune kP and kD together. Aim for overshoot under 8 mm."] },
+  ],
+  api: `<pre>def control(distance):      # runs every DT = 0.02 s
+    error = distance - TARGET
+    ...
+    return power            # -100 to 100
+TARGET                      # 100 mm
+DT                          # 0.02 seconds
+global last_error           # remember a value between calls</pre>
+<p>The motor needs a moment to speed up and slow down, and below 8% power it can't beat friction. Closer than 20 mm and the bumper hits the wall.</p>`,
+  finalTitle: "🧱 Parking pro!",
+  perfect: "Perfect parking! On/off, P and PD control: the same ideas real robots use to stop precisely.",
+  good: "Nice parking! Play again to stop perfectly on the first run.",
+  share: (s, m) => `I coded P and PD control in Python to park a robot by a wall and got ${s}/${m} stars! 🐍🧱`,
+  chartIdle: () => ({ x: [0, 6], y: [0, 1050], series: [], ylabel: "distance (mm)", hlines: [{ y: 100, label: "target 100 mm", color: "#319B51" }] }),
+  draw(ctx, { W, H, stage, state, T }) {
+    const WALL = W - 36, S = (WALL - 130) / 1000;
+    ctx.fillStyle = "#f4f7fc"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#dfe7f2"; ctx.fillRect(0, 150, W, H - 150);
+    ctx.fillStyle = "#56697f"; ctx.fillRect(WALL, 30, 22, 120);
+    for (let y = 36; y < 150; y += 16) { ctx.fillStyle = "#6c7d93"; ctx.fillRect(WALL + 2, y, 18, 2); }
+    const tx = WALL - 100 * S;
+    ctx.strokeStyle = "#319B51"; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(tx, 60); ctx.lineTo(tx, 168); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#319B51"; ctx.font = "bold 12px Roboto, sans-serif"; ctx.textAlign = "center"; ctx.fillText("100 mm", tx, 54);
+    const d = state ? state.d : 1000, u = state ? state.u : 0, fx = WALL - d * S;
+    ctx.fillStyle = stage === 2 ? "#13579f" : "#196bd0"; ctx.beginPath(); ctx.roundRect(fx - 96, 96, 92, 40, 8); ctx.fill();
+    ctx.fillStyle = "#13a39b"; ctx.fillRect(fx - 6, 110, 8, 12);
+    ctx.fillStyle = "#17304f"; for (const wx of [fx - 76, fx - 26]) { ctx.beginPath(); ctx.arc(wx, 140, 11, 0, 7); ctx.fill(); }
+    if (stage === 2) { ctx.fillStyle = "#fff6e0"; ctx.strokeStyle = "#c9a96e"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(fx - 50, 82, 11, 14, Math.sin(T * 8) * Math.min(0.3, Math.abs(u) / 200), 0, 7); ctx.fill(); ctx.stroke(); }
+    ctx.fillStyle = "#17304f"; ctx.font = "bold 15px Roboto, sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(`distance: ${Math.round(d)} mm`, 16, 196);
+    ctx.fillStyle = "#e39b14"; ctx.fillText(`power: ${Math.round(u)}%`, 220, 196);
+    ctx.fillStyle = "#e9eef6"; ctx.fillRect(330, 184, 200, 14); ctx.fillStyle = "#e39b14";
+    ctx.fillRect(430, 184, (Math.max(-100, Math.min(100, u)) / 100) * 100, 14);
+  },
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

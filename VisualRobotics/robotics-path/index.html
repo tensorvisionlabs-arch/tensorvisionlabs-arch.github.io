@@ -16,7 +16,7 @@
   .eyebrow { margin: 0; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; opacity: .9; font-weight: 700; }
   h1 { font-family: Oswald, sans-serif; margin: 6px 0; font-size: 2.4rem; }
   .lead { margin: 0 auto; max-width: 560px; }
-  nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 820px; margin: -18px auto 0; padding: 0 14px; }
+  nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 820px; margin: -18px auto 0; padding: 0 14px; }
   nav a { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; text-decoration: none; color: var(--ink); font-weight: 700; display: grid; box-shadow: 0 4px 10px rgba(0,0,0,.08); }
   nav small { color: var(--muted); font-weight: 400; }
   main { max-width: 820px; margin: 0 auto; padding: 18px 14px 40px; display: grid; gap: 26px; }
@@ -53,7 +53,7 @@
   <p class="lead">Practice games for every unit, in the order students learn them. Pick your level and unit.</p>
   <nav class="paths" aria-label="Center paths"><a href="../paths/">All paths</a><a href="../robotics-path/" aria-current="page">Robotics</a><a href="../math-path/">Visual Math</a><a href="../gaming-path/">Gaming</a><a href="../ai-python-path/">AI &amp; Python</a></nav>
 </header>
-<nav aria-label="Levels"><a href="#level1">Level 1<small>PreK – 2nd grade</small></a><a href="#level2">Level 2<small>2nd – 5th grade</small></a><a href="#level3">Level 3<small>5th – 8th grade</small></a></nav>
+<nav aria-label="Levels"><a href="#level1">Level 1<small>PreK – 2nd grade</small></a><a href="#level2">Level 2<small>2nd – 5th grade</small></a><a href="#level3">Level 3<small>5th – 8th grade</small></a><a href="#level4">Level 4<small>Python · 7th +</small></a></nav>
 <main>
   <section class="level" id="level1">
     <h2>Level 1 <small>PreK – 2nd grade</small></h2>
@@ -172,6 +172,30 @@
       <div class="uh"><span class="num">8</span><div><h3>Quick Activities</h3><p class="build">🔧 30–45 minute challenges with an existing build</p><p class="goal">Precise Driving (code exact distances and turns), Golf Course (use the color sensor to avoid sand traps) and My Blocks (make your own blocks with inputs to shorten code).</p></div></div>
       <div class="games">
         <a class="game" href="../level3-drive/"><img src="../level3-drive/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Precise Driving</span><span class="gl">Fill in the blocks so the robot drives straight into the cube.</span></a>
+      </div>
+    </section>
+  </section>
+  <section class="level" id="level4">
+    <h2>Level 4 <small>Python · 7th grade and up</small></h2><p class="lintro">Same robots, real code. Students type Python in a code window, the robot simulator runs it, and live telemetry charts show what the sensors and motors did. The commands look like VEXcode Python, so the skills carry over to the real robot.</p>
+    <section class="unit" id="l4u1">
+      <div class="uh"><span class="num">1</span><div><h3>Level 3 Challenges in Python</h3><p class="build">🐍 Variables, functions, for and while loops</p><p class="goal">Replay Tug of War, Precise Driving and Treasure Hunt by writing the code: let a loop search for the winning gears, write a mm-to-wheel-turns function with π, and hunt a cube that moves every run.</p></div></div>
+      <div class="games">
+        <a class="game" href="../level4-tug/"><img src="../level4-tug/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Tug of War in Python</span><span class="gl">Set gears in code, then let a loop find the setup that wins.</span></a>
+        <a class="game" href="../level4-drive/"><img src="../level4-drive/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Precise Driving in Python</span><span class="gl">Write mm_to_turns() with π and climb the rocky staircase with a loop.</span></a>
+        <a class="game" href="../level4-treasure/"><img src="../level4-treasure/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Treasure Hunt in Python</span><span class="gl">A while loop and the color sensor find the red cube, wherever it hides.</span></a>
+      </div>
+    </section>
+    <section class="unit" id="l4u2">
+      <div class="uh"><span class="num">2</span><div><h3>Sensors and Telemetry</h3><p class="build">📈 Distance sensor readings, live charts</p><p class="goal">Read noisy sensor telemetry and write filters: moving averages, medians that ignore glitches, and predict-and-correct for a fast robot.</p></div></div>
+      <div class="games">
+        <a class="game" href="../level4-filter/"><img src="../level4-filter/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Noisy Sensor</span><span class="gl">The sensor jitters and glitches. Write a filter that finds the real distance.</span></a>
+      </div>
+    </section>
+    <section class="unit" id="l4u3">
+      <div class="uh"><span class="num">3</span><div><h3>Feedback Control (PID)</h3><p class="build">🎛️ P, I and D control with sensor feedback</p><p class="goal">Close the loop: stop exactly at a wall with P and PD control, then lift an arm against gravity and hold it steady with full PID, tuning gains from the telemetry.</p></div></div>
+      <div class="games">
+        <a class="game" href="../level4-wallstop/"><img src="../level4-wallstop/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Wall Stop</span><span class="gl">Park exactly 100 mm from the wall: on/off, then P, then PD with an egg on board.</span></a>
+        <a class="game" href="../level4-arm/"><img src="../level4-arm/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Arm Lift PID</span><span class="gl">P gets close, I beats gravity, D calms the swing. Hold the arm steady.</span></a>
       </div>
     </section>
   </section>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arm Lift: PID control in Python · iCode Robotics</title>
+<meta name="description" content="Lift a robot arm against gravity and hold it steady with PID control in Python: P gets close, I removes the sag, D calms the swing. Live telemetry charts. A free coding game from iCode Robotics.">
+<meta property="og:title" content="Can your Python PID hold a robot arm steady? 🐍🦾">
+<meta property="og:description" content="P, I and D control against gravity, with live telemetry. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-arm/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-arm/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 4 · Control · Arm Lift</p>
+    <h1>Arm Lift PID</h1>
+    <p class="lead">Gravity pulls the arm down. Write P, then I, then D control in Python to lift it to the target and hold it steady.</p>
+  </header>
+  <div id="lab"></div>
+  <p class="tip card">👪 Grown-up tip: ask “what does each letter fix?” P pushes toward the target, I adds up leftover error until gravity is beaten, and D brakes the swing. Competition robots use exactly this on their lifts.</p>
+  <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX and VEX IQ are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# Lift 1: raise the arm to TARGET (45 degrees) and hold it there.
+# control() runs 50 times a second with the arm's angle in degrees
+# (0 = level). It returns motor power from -100 to 100 (positive = lift).
+
+kP = 1                     # TODO: tune me
+
+def control(angle):
+    error = TARGET - angle
+    return kP * error
+</script>
+<script type="text/x-python" id="answer-0">
+kP = 5
+
+def control(angle):
+    error = TARGET - angle
+    return kP * error
+</script>
+<script type="text/x-python" id="starter-1">
+# Lift 2: a heavy load, and the arm must end within 1 degree of 60.
+# P control always sags a little: it needs an error to make power.
+# The I term adds up the error over time until it beats gravity.
+
+kP = 5
+kI = 0                     # TODO: tune me
+
+total = 0
+
+def control(angle):
+    global total
+    error = TARGET - angle
+    total = total + error * DT       # add up the error, a little each tick
+    return kP * error + kI * total
+</script>
+<script type="text/x-python" id="answer-1">
+kP = 5
+kI = 3
+
+total = 0
+
+def control(angle):
+    global total
+    error = TARGET - angle
+    total = total + error * DT
+    return kP * error + kI * total
+</script>
+<script type="text/x-python" id="starter-2">
+# Lift 3: full PID! Reach 75 degrees with at most 4 degrees of overshoot,
+# settle by 2.5 s, and hold steady when extra weight lands at 3.5 s.
+# D brakes the swing. Pro tip: only add to total when you're close
+# (that stops the I term from winding up during the big lift).
+
+kP = 5
+kI = 3
+kD = 0                     # TODO: tune me
+
+total = 0
+last_error = None
+
+def control(angle):
+    global total, last_error
+    error = TARGET - angle
+    total = total + error * DT
+    if last_error is None:
+        last_error = error
+    change = (error - last_error) / DT
+    last_error = error
+    return kP * error + kI * total + kD * change
+</script>
+<script type="text/x-python" id="answer-2">
+kP = 6
+kI = 8
+kD = 0.4
+
+total = 0
+last_error = None
+
+def control(angle):
+    global total, last_error
+    error = TARGET - angle
+    if abs(error) < 10:              # only add up error when close
+        total = total + error * DT
+    if last_error is None:
+        last_error = error
+    change = (error - last_error) / DT
+    last_error = error
+    return kP * error + kI * total + kD * change
+</script>
+
+<script>
+const LIFTS = [{ target: 45, s: 4 }, { target: 60, s: 5 }, { target: 75, s: 6, bump: 3.5 }];
+window.MISSION = {
+  py: "arm",
+  height: 260,
+  chart: true,
+  power: true,
+  sceneLabel: "A robot arm lifting a load toward a target angle",
+  stageWord: "Lift",
+  stages: [
+    { intro: "Lift 1: With kP = 1 the arm barely lifts: gravity wins. Tune kP so the arm ends within 5 degrees of 45. Watch the power line in the telemetry.",
+      hints: ["Holding the arm up takes steady power. P only makes power when there's error, so a small kP leaves a big sag.", "Try kP = 4 or 5."] },
+    { intro: "Lift 2: The load is heavier and you need to land within 1 degree. Bigger kP alone makes the arm shake. Add an I term with kI.",
+      hints: ["total keeps growing while the arm sags, so kI * total slowly adds the power gravity needs.", "Try kI between 2 and 4. Too much I swings past the target."] },
+    { intro: "Lift 3: Full PID. Land on 75 degrees with almost no overshoot, settle fast, and recover when extra weight lands. Tune kD to brake the swing.",
+      hints: ["Start with kD = 0.4. D pushes against fast motion, like a shock absorber.", "During the big lift the error is huge, so total grows a lot and causes overshoot. Only add to total when abs(error) < 10.", "One good set: kP = 6, kI = 8, kD = 0.4, adding to total only when abs(error) < 10."] },
+  ],
+  api: `<pre>def control(angle):         # runs every DT = 0.02 s
+    error = TARGET - angle
+    ...
+    return power            # -100 to 100, positive = lift
+TARGET                      # target angle in degrees
+DT                          # 0.02 seconds
+global total, last_error    # remember values between calls
+abs(x)                      # size of x without its sign</pre>
+<p>P = kP × error. I = kI × (error added up over time). D = kD × (how fast the error changes). 0° is level, 90° is straight up, and the arm hits a hard stop at 120°.</p>`,
+  finalTitle: "🦾 PID master!",
+  perfect: "Perfect PID! P pushes, I beats gravity, D calms the swing. That's how real robot lifts hold their height.",
+  good: "Nice lifting! Play again to tune every lift on the first run.",
+  share: (s, m) => `I tuned a PID controller in Python to lift a robot arm and got ${s}/${m} stars! 🐍🦾`,
+  chartIdle: (stage) => ({ x: [0, LIFTS[stage].s], y: [0, 120], series: [], ylabel: "arm angle (°)", hlines: [{ y: LIFTS[stage].target, label: `target ${LIFTS[stage].target}°`, color: "#319B51" }] }),
+  draw(ctx, { W, H, stage, state, t }) {
+    const Lf = LIFTS[stage], PX = 220, PY = 200, LEN = 128;
+    ctx.fillStyle = "#f4f7fc"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#dfe7f2"; ctx.fillRect(0, 226, W, H - 226);
+    // base
+    ctx.fillStyle = "#196bd0"; ctx.beginPath(); ctx.roundRect(PX - 70, PY - 10, 110, 36, 8); ctx.fill();
+    ctx.fillStyle = "#17304f"; for (const wx of [PX - 50, PX + 20]) { ctx.beginPath(); ctx.arc(wx, 228, 11, 0, 7); ctx.fill(); }
+    ctx.fillStyle = "#56697f"; ctx.fillRect(PX + 40, PY - 4, 26, 8); // rest stop
+    // target ray
+    const ta = (Lf.target * Math.PI) / 180;
+    ctx.strokeStyle = "#319B51"; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(PX, PY); ctx.lineTo(PX + Math.cos(ta) * (LEN + 40), PY - Math.sin(ta) * (LEN + 40)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#319B51"; ctx.font = "bold 13px Roboto, sans-serif"; ctx.textAlign = "left"; ctx.fillText(`target ${Lf.target}°`, PX + Math.cos(ta) * (LEN + 46), PY - Math.sin(ta) * (LEN + 46));
+    // arm
+    const a = state ? state.a : 0, r = (a * Math.PI) / 180, ex = PX + Math.cos(r) * LEN, ey = PY - Math.sin(r) * LEN;
+    ctx.strokeStyle = "#9b51e0"; ctx.lineWidth = 14; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(PX, PY); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.fillStyle = "#17304f"; ctx.beginPath(); ctx.arc(PX, PY, 10, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fbae26"; ctx.beginPath(); ctx.roundRect(ex - 16, ey - 4, 32, 26, 4); ctx.fill();
+    if (state && state.w) { ctx.fillStyle = "#FF3131"; ctx.beginPath(); ctx.roundRect(ex - 13, ey - 26, 26, 22, 4); ctx.fill(); }
+    // readout
+    const u = state ? state.u : 0;
+    ctx.fillStyle = "#17304f"; ctx.font = "bold 15px Roboto, sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(`angle: ${a.toFixed(1)}°`, 400, 120);
+    ctx.fillStyle = "#e39b14"; ctx.fillText(`power: ${Math.round(u)}%`, 400, 144);
+    if (Lf.bump) { ctx.fillStyle = "#9b51e0"; ctx.font = "13px Roboto, sans-serif"; ctx.fillText(`extra weight at ${Lf.bump} s`, 400, 168); }
+  },
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>
