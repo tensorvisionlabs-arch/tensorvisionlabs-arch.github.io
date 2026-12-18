@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tug of War in Python · iCode Robotics</title>
+<meta name="description" content="Code the Level 3 Tug of War robot in real Python: set the gears and wheels, drive, and let a loop find the winning setup. A free coding game from iCode Robotics.">
+<meta property="og:title" content="Can your Python code win robot Tug of War? 🐍💪">
+<meta property="og:description" content="Gear ratios, force and speed in real Python. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-tug/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-tug/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 4 · Python · Tug of War</p>
+    <h1>Tug of War in Python</h1>
+    <p class="lead">The Level 3 match, but now you write the code. Set the gears, drive, and out-pull the rival.</p>
+  </header>
+  <div id="lab"></div>
+  <p class="tip card">👪 Grown-up tip: in Match 3, ask “how did Python find the answer?” A loop that tests every choice is called a search, and engineers use it all the time.</p>
+  <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX and VEX IQ are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# Match 1: the rival pulls with force 5. Time limit: 5 seconds.
+# Pull the flag 30 cm to your side to win.
+#   force = 6 x gear / wheel radius
+#   speed = 12 x wheel radius / gear   (cm per second)
+
+set_gear_ratio(1)       # 1, 2, 3 or 5   (1 = fast, 5 = strong)
+set_wheel_radius(2)     # 2 or 3 (cm)
+
+drivetrain.drive(FORWARD)
+wait(1, SECONDS)
+drivetrain.stop()
+</script>
+<script type="text/x-python" id="answer-0">
+set_gear_ratio(2)       # force = 6 x 2 / 2 = 6, more than 5
+set_wheel_radius(2)     # speed = 12 x 2 / 2 = 12 cm/s
+
+drivetrain.drive(FORWARD)
+wait(3, SECONDS)        # 12 cm/s x 3 s = 36 cm
+drivetrain.stop()
+</script>
+<script type="text/x-python" id="starter-1">
+# Match 2: rival force 5.5. The referee stops the match after 3 seconds!
+# Let Python do the math: change gear and wheel, then read the output.
+
+gear = 1
+wheel = 2
+
+force = 6 * gear / wheel
+speed = 12 * wheel / gear
+print("force:", force)
+print("speed:", speed, "cm/s")
+print("seconds to pull 30 cm:", 30 / speed)
+
+set_gear_ratio(gear)
+set_wheel_radius(wheel)
+drivetrain.drive(FORWARD)
+wait(3, SECONDS)
+drivetrain.stop()
+</script>
+<script type="text/x-python" id="answer-1">
+gear = 3
+wheel = 3
+
+force = 6 * gear / wheel          # 6, more than 5.5
+speed = 12 * wheel / gear         # 12 cm/s
+print("force:", force)
+print("speed:", speed, "cm/s")
+print("seconds to pull 30 cm:", 30 / speed)
+
+set_gear_ratio(gear)
+set_wheel_radius(wheel)
+drivetrain.drive(FORWARD)
+wait(3, SECONDS)
+drivetrain.stop()
+</script>
+<script type="text/x-python" id="starter-2">
+# Match 3: rival force 8. Time limit 4 seconds.
+# This floor is slippery: with a force over 10 the wheels spin out.
+# Let Python test every setup for you. Fix the if-statement.
+
+best = None
+for gear in [1, 2, 3, 5]:
+    for wheel in [2, 3]:
+        force = 6 * gear / wheel
+        speed = 12 * wheel / gear
+        distance = speed * 4            # cm pulled in 4 seconds
+        if force > 8:                   # TODO: not too strong, and far enough?
+            print("works:", gear, wheel, round(force, 1), round(distance, 1))
+            best = (gear, wheel)
+
+gear, wheel = best
+set_gear_ratio(gear)
+set_wheel_radius(wheel)
+drivetrain.drive(FORWARD)
+wait(4, SECONDS)
+drivetrain.stop()
+</script>
+<script type="text/x-python" id="answer-2">
+best = None
+for gear in [1, 2, 3, 5]:
+    for wheel in [2, 3]:
+        force = 6 * gear / wheel
+        speed = 12 * wheel / gear
+        distance = speed * 4
+        if force > 8 and force <= 10 and distance >= 30:
+            print("works:", gear, wheel, round(force, 1), round(distance, 1))
+            best = (gear, wheel)
+
+gear, wheel = best
+set_gear_ratio(gear)
+set_wheel_radius(wheel)
+drivetrain.drive(FORWARD)
+wait(4, SECONDS)
+drivetrain.stop()
+</script>
+
+<script>
+const RIVALS = [{ rival: 5, time: 5 }, { rival: 5.5, time: 3 }, { rival: 8, time: 4, grip: 10 }];
+window.MISSION = {
+  py: "tug",
+  sceneLabel: "Two robots pulling a rope with a flag in the middle",
+  stageWord: "Match",
+  stages: [
+    { intro: "Match 1: The rival pulls with a force of 5. Change the gear ratio and the wait time so your robot is strong enough and drives long enough to pull 30 cm. Then press Run.",
+      hints: ["Force has to be more than 5. Try gear 2 with the small wheels: 6 x 2 / 2 = 6.", "With gear 2 and wheel 2 the speed is 12 cm/s. How many seconds to go 30 cm?", "30 / 12 = 2.5 seconds, so wait at least 3 seconds."] },
+    { intro: "Match 2: The referee stops you after 3 seconds, and the rival is a bit stronger (5.5). Change gear and wheel at the top, press Run, and read what Python prints.",
+      hints: ["You need force over 5.5 AND speed of at least 10 cm/s (30 cm in 3 s).", "Bigger wheels are faster but weaker. Try gear 3 with wheel 3."] },
+    { intro: "Match 3: Slippery floor! Force over 10 spins the wheels. Instead of guessing, a loop tries all 8 setups. Fix the if-statement so it only keeps setups that win.",
+      hints: ["A winning setup needs three things: force > 8, force <= 10, and distance >= 30.", "Join conditions with and:  if force > 8 and force <= 10 and distance >= 30:"] },
+  ],
+  api: `<pre>set_gear_ratio(3)        # 1, 2, 3 or 5
+set_wheel_radius(2)      # 2 or 3 cm
+drivetrain.drive(FORWARD)
+wait(3, SECONDS)         # or wait(500, MSEC)
+drivetrain.stop()
+print("anything", 42)    # shows in the output box</pre>
+<p>force = 6 × gear ÷ wheel radius · speed = 12 × wheel radius ÷ gear (cm per second). The robot stops when your program ends.</p>`,
+  finalTitle: "💪 Python Tug of War champ!",
+  perfect: "Perfect! You balanced torque and speed, and let Python search for the answer.",
+  good: "Good pulling! Play again to win every match on the first run.",
+  share: (s, m) => `I coded a robot in Python to win Tug of War and got ${s}/${m} stars! 🐍💪`,
+  draw(ctx, { W, H, stage, state, result, T }) {
+    const L = RIVALS[stage], GY = 270, PX = 4;
+    const rope = state ? state.rope : 0, spin = state ? state.spin : 0, slip = state && state.slip;
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#e9f4ff"); g.addColorStop(1, "#cfe5fb"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = L.grip ? "#cde8f7" : "#b9c9dd"; ctx.fillRect(0, GY, W, H - GY);
+    if (L.grip) { ctx.fillStyle = "rgba(255,255,255,.7)"; for (let x = 20; x < W; x += 70) ctx.fillRect(x, GY + 10, 40, 4); }
+    const cx = W / 2 - rope * PX;
+    ctx.fillStyle = "#17304f"; ctx.fillRect(W / 2 - 1, GY, 3, 30);
+    ctx.fillStyle = "#319B51"; ctx.fillRect(W / 2 - 30 * PX - 1, GY, 3, 30);
+    ctx.font = "bold 12px Roboto, sans-serif"; ctx.textAlign = "center"; ctx.fillText("WIN 30 cm", W / 2 - 30 * PX, GY + 46);
+    ctx.fillStyle = "#17304f"; ctx.fillText("start", W / 2, GY + 46);
+    ctx.strokeStyle = "#8a6a4a"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx - 90, GY - 40); ctx.lineTo(cx + 90, GY - 40); ctx.stroke();
+    ctx.fillStyle = "#FF3131"; ctx.fillRect(cx - 2, GY - 76, 4, 36); ctx.beginPath(); ctx.moveTo(cx + 2, GY - 76); ctx.lineTo(cx + 24, GY - 68); ctx.lineTo(cx + 2, GY - 60); ctx.fill();
+    const wheel = result && result.info ? result.info.wheel : 2;
+    const bot = (x, dir, col, wr, sp) => {
+      ctx.save(); ctx.translate(x, GY); ctx.scale(dir, 1);
+      ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-46, -54, 92, 36, 8); ctx.fill();
+      ctx.fillStyle = "#e7eef7"; ctx.fillRect(-20, -48, 30, 20); ctx.fillStyle = "#17304f"; ctx.fillRect(-14, -42, 8, 8);
+      for (const wx of [-28, 28]) { ctx.save(); ctx.translate(wx, -12 - wr * 4); ctx.rotate(sp); ctx.fillStyle = "#17304f"; ctx.beginPath(); ctx.arc(0, 0, 8 + wr * 4, 0, 7); ctx.fill(); ctx.strokeStyle = "#9aa7b8"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.stroke(); ctx.restore(); }
+      ctx.restore();
+    };
+    bot(cx - 130, 1, "#196bd0", wheel - 2, spin);
+    bot(cx + 130, -1, "#9aa7b8", 0, -spin * 0.3);
+    ctx.fillStyle = "#17304f"; ctx.font = "bold 14px Roboto, sans-serif"; ctx.textAlign = "left"; ctx.fillText("YOU", 20, 64);
+    ctx.textAlign = "right"; ctx.fillText(`RIVAL force ${L.rival}`, W - 20, 64);
+    ctx.font = "15px Roboto, sans-serif"; ctx.fillText(`time limit ${L.time} s${L.grip ? ` · grip ${L.grip}` : ""}`, W - 20, 88);
+    if (result && result.info) {
+      const i = result.info; ctx.textAlign = "left";
+      ctx.fillText(`gear 1:${i.gear} · wheel r = ${i.wheel} cm`, 20, 88);
+      ctx.fillText(`force ${i.force} · speed ${i.speed} cm/s`, 20, 110);
+    }
+    if (slip) { ctx.fillStyle = "#FF3131"; ctx.font = "bold 18px Roboto, sans-serif"; ctx.textAlign = "left"; ctx.fillText("💨 wheels slipping!", 20, GY - 120); }
+  },
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

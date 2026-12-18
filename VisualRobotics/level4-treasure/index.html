@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treasure Hunt in Python · iCode Robotics</title>
+<meta name="description" content="Code a claw robot in real Python: a while loop and a color sensor find the red cube, variables track the distance, and a fast sensor loop catches cubes anywhere. A free coding game from iCode Robotics.">
+<meta property="og:title" content="Can your Python code find the red treasure? 🐍🟥">
+<meta property="og:description" content="While loops, variables and color sensors in real Python. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-treasure/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-treasure/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 4 · Python · Treasure Hunt</p>
+    <h1>Treasure Hunt in Python</h1>
+    <p class="lead">The Level 3 hunt in real code. A while loop and the color sensor find the red cube, even when it moves.</p>
+  </header>
+  <div id="lab"></div>
+  <p class="tip card">👪 Grown-up tip: in Hunt 3 ask “why does checking the sensor every 20 ms work better than once a second?” How often a robot reads its sensors is called its sample rate.</p>
+  <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX and VEX IQ are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# Hunt 1: the red cube is somewhere along the lane.
+# The robot checks its color sensor after each step.
+# Then it carries the cube to the goal, 300 mm down.
+
+while optical.color() != RED:
+    drivetrain.drive_for(FORWARD, 200, MM)
+
+claw.close()
+drivetrain.turn_for(RIGHT, 90, DEGREES)
+drivetrain.drive_for(FORWARD, 100, MM)
+claw.open()
+</script>
+<script type="text/x-python" id="answer-0">
+while optical.color() != RED:
+    drivetrain.drive_for(FORWARD, 100, MM)    # 300 / 100 = 3 steps, lands exactly
+
+claw.close()
+drivetrain.turn_for(RIGHT, 90, DEGREES)
+drivetrain.drive_for(FORWARD, 300, MM)
+claw.open()
+</script>
+<script type="text/x-python" id="starter-1">
+# Hunt 2: the red cube MOVES every run, and a blue cube is in the way.
+# The goal is always HALF as far down as the red cube is along the lane.
+# Keep count of how far you drive.
+
+along = 0
+while optical.color() != RED:
+    drivetrain.drive_for(FORWARD, 50, MM)
+    # TODO: add 50 to along
+
+print("found red at", along, "mm")
+claw.close()
+drivetrain.turn_for(RIGHT, 90, DEGREES)
+drivetrain.drive_for(FORWARD, 150, MM)    # TODO: half of along
+claw.open()
+</script>
+<script type="text/x-python" id="answer-1">
+along = 0
+while optical.color() != RED:
+    drivetrain.drive_for(FORWARD, 50, MM)
+    along = along + 50
+
+print("found red at", along, "mm")
+claw.close()
+drivetrain.turn_for(RIGHT, 90, DEGREES)
+drivetrain.drive_for(FORWARD, along / 2, MM)
+claw.open()
+</script>
+<script type="text/x-python" id="starter-2">
+# Hunt 3: cubes can be ANYWHERE now (like 437 mm), so fixed steps miss.
+# Drive smoothly (100 mm per second) and check the sensor while you move.
+# The sensor sees a cube's FRONT EDGE, 25 mm before its middle.
+# The claw only grabs within 12 mm of the middle. The goal is 300 mm down.
+
+drivetrain.drive(FORWARD)
+while optical.color() != RED:
+    wait(1, SECONDS)              # TODO: how often should you check?
+drivetrain.stop()
+
+claw.close()
+drivetrain.turn_for(RIGHT, 90, DEGREES)
+drivetrain.drive_for(FORWARD, 300, MM)
+claw.open()
+</script>
+<script type="text/x-python" id="answer-2">
+drivetrain.drive(FORWARD)
+while optical.color() != RED:
+    wait(20, MSEC)                # check 50 times a second
+drivetrain.stop()
+
+drivetrain.drive_for(FORWARD, 25, MM)   # from the front edge to the middle
+claw.close()
+drivetrain.turn_for(RIGHT, 90, DEGREES)
+drivetrain.drive_for(FORWARD, 300, MM)
+claw.open()
+</script>
+
+<script>
+const CC = { red: "#FF3131", blue: "#196bd0", yellow: "#fbae26" };
+window.MISSION = {
+  py: "treasure",
+  height: 380,
+  sceneLabel: "A claw robot driving along a lane of colored cubes",
+  stageWord: "Hunt",
+  stages: [
+    { intro: "Hunt 1: The while loop drives a step, then checks the color sensor, until it sees red. Fix the step size so it lands on the cube, and the last drive so it reaches the goal.",
+      hints: ["The cube is at 300 mm. Steps of 200 go 200, 400... and skip right over it.", "Pick a step that divides 300 evenly, like 100 or 150. The goal is 300 mm down."] },
+    { intro: "Hunt 2: Now the red cube moves every run, so you can't just type its distance. Use the variable along to count how far the robot drove.",
+      hints: ["Inside the loop, after each drive, write along = along + 50.", "The goal is half of along: drivetrain.drive_for(FORWARD, along / 2, MM)."] },
+    { intro: "Hunt 3: Cubes can be anywhere, so the robot drives smoothly and checks the sensor while it moves. Check fast enough, and remember the sensor sees the cube's front edge first.",
+      hints: ["At 100 mm per second, waiting 1 second means the robot drives 100 mm between checks, and can drive right past the cube. Try wait(20, MSEC).", "When the sensor first sees red, the cube's middle is still 25 mm ahead. Drive 25 mm more before closing the claw."] },
+  ],
+  api: `<pre>drivetrain.drive_for(FORWARD, 100, MM)
+drivetrain.turn_for(RIGHT, 90, DEGREES)
+drivetrain.drive(FORWARD)       # start driving (100 mm/s)
+drivetrain.stop()
+wait(20, MSEC)                  # or wait(1, SECONDS)
+optical.color()                 # RED, BLUE, YELLOW or NONE
+claw.close()
+claw.open()
+while optical.color() != RED:
+    ...</pre>
+<p>The lane is 900 mm long. Drive past the end and the robot falls off the table!</p>`,
+  finalTitle: "🟥 Python treasure hunter!",
+  perfect: "Perfect hunting! While loops, variables and a fast sensor loop.",
+  good: "Nice hunting! Play again to grab every treasure on the first run.",
+  share: (s, m) => `I coded a robot's color sensor in Python to hunt for treasure and got ${s}/${m} stars! 🐍🟥`,
+  draw(ctx, { W, H, stage, state, result, t }) {
+    const S = 0.5, LX = 60, LY = 100, LANE = 900;
+    const X = (mm) => LX + mm * S, Y = (mm) => LY + mm * S;
+    ctx.fillStyle = "#f4f7fc"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#dfe7f2"; ctx.fillRect(X(0) - 30, LY - 30, LANE * S + 60, 60);
+    ctx.fillStyle = "#56697f"; ctx.font = "bold 11px Roboto, sans-serif"; ctx.textAlign = "center";
+    for (let mm = 0; mm <= LANE; mm += 50) { ctx.fillRect(X(mm), LY + 30, 1.5, mm % 100 ? 6 : 12); if (mm % 150 === 0) ctx.fillText(mm, X(mm), LY + 56); }
+    ctx.fillText("mm", X(LANE) + 24, LY + 56);
+    ctx.fillStyle = "#17304f"; ctx.fillRect(X(LANE) + 30, LY - 34, 6, 68);
+    const scene = result && result.scene ? result.scene : stage === 0 ? { cubes: [[300, "red"]], goal: [300, 300] } : null;
+    if (!scene) {
+      ctx.fillStyle = "#17304f"; ctx.font = "bold 18px Roboto, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("The cubes move every run. Press Run!", W / 2, 260);
+    } else {
+      const [gx, gd] = scene.goal;
+      ctx.strokeStyle = "#319B51"; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.strokeRect(X(gx) - 30 * S - 10, Y(gd) - 30 * S - 8, 60 * S + 20, 60 * S + 16); ctx.setLineDash([]);
+      ctx.fillStyle = "#319B51"; ctx.font = "bold 12px Roboto, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(result && result.scene ? `GOAL · ${gd} mm down` : "GOAL", X(gx), Y(gd) + 36);
+      const carry = state ? state.carry : -1;
+      scene.cubes.forEach(([x, col], i) => {
+        if (i === carry) return;
+        const d = result && result.drops ? result.drops.find((q) => q.i === i && q.t <= t) : null;
+        const taken = result && result.frames && result.frames.some((f) => f.carry === i && f.t <= t);
+        if (taken && !d) return;
+        const cx = d ? X(d.x) : X(x), cy = d ? Y(d.y) : LY;
+        ctx.fillStyle = CC[col]; ctx.beginPath(); ctx.roundRect(cx - 12, cy - 12, 24, 24, 4); ctx.fill();
+      });
+    }
+    // robot: (x, y) is the sensor at its front
+    const bx = state ? X(state.x) : X(0), by = state ? Y(state.y) : LY, h = state ? (state.h * Math.PI) / 180 : 0;
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(h);
+    ctx.fillStyle = "#196bd0"; ctx.beginPath(); ctx.roundRect(-62, -20, 50, 40, 8); ctx.fill();
+    ctx.fillStyle = "#17304f"; ctx.fillRect(-58, -26, 16, 6); ctx.fillRect(-30, -26, 16, 6); ctx.fillRect(-58, 20, 16, 6); ctx.fillRect(-30, 20, 16, 6);
+    ctx.fillStyle = "#13a39b"; ctx.fillRect(-14, -5, 6, 10);
+    ctx.strokeStyle = "#9b51e0"; ctx.lineWidth = 4; const o = state && state.claw ? 12 : 16;
+    ctx.beginPath(); ctx.moveTo(-12, -o); ctx.lineTo(8, -o); ctx.moveTo(-12, o); ctx.lineTo(8, o); ctx.stroke();
+    if (state && state.carry >= 0 && scene) { ctx.fillStyle = CC[scene.cubes[state.carry][1]]; ctx.beginPath(); ctx.roundRect(-10, -10, 20, 20, 4); ctx.fill(); }
+    ctx.restore();
+    if (result && result.info && result.scene) { ctx.fillStyle = "#56697f"; ctx.font = "13px Roboto, sans-serif"; ctx.textAlign = "left"; ctx.fillText(`red cube at ${result.info.red_at_mm} mm`, 14, H - 14); }
+  },
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>
