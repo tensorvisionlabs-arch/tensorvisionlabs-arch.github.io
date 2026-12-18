@@ -13,7 +13,8 @@ self.onmessage = async (e) => {
       py.setStdout({ batched: (text) => self.postMessage({ type: "out", text }) });
       py.setStderr({ batched: (text) => self.postMessage({ type: "out", text }) });
       for (const name of ["lab", msg.mission]) {
-        const src = await (await fetch(msg.base + "py/" + name + ".py")).text();
+        const dir = name === "lab" || !msg.missionBase ? msg.base : msg.missionBase;
+        const src = await (await fetch(dir + "py/" + name + ".py")).text();
         py.FS.writeFile(name + ".py", src);
       }
       py.runPython("import sys; sys.path.insert(0, '.')");

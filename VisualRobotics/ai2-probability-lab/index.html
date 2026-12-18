@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability Lab: simulations with random numbers · iCode AI &amp; Python</title>
+<meta name="description" content="Roll thousands of dice in a blink, discover why 7 is the luckiest sum, and find pi by throwing random darts. A practice game from iCode's AI &amp; Python path, Level 2.">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode AI &amp; Python · Level 2 · Unit 4 · simulations with random numbers</p>
+    <h1>🎲 Probability Lab</h1>
+    <p class="lead">Roll thousands of dice in a blink, discover why 7 is the luckiest sum, and find pi by throwing random darts.</p>
+  </header>
+  <div id="lab"></div>
+  <p class="tip card">👩‍🏫 Tip: ask students to predict before they press Run. How many 6s in 6,000 rolls? Which sum of two dice wins? Simulations let us test guesses fast.</p>
+  <a class="more-games" href="../ai-python-path/#l2u4">Back to the AI &amp; Python path</a>
+  <footer>
+    <p>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Your Python runs right in this browser. Later, the same code works in a full Python editor.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+import random
+
+def roll():
+    return 3        # TODO: a fair die gives 1, 2, 3, 4, 5 or 6 at random
+</script>
+<script type="text/x-python" id="answer-0">
+import random
+
+def roll():
+    return random.randint(1, 6)
+</script>
+<script type="text/x-python" id="starter-1">
+import random
+
+def roll_two():
+    return random.randint(2, 12)    # TODO: is this really like two dice?
+
+most_common = 0   # TODO: run it, look at the chart, then fill this in
+</script>
+<script type="text/x-python" id="answer-1">
+import random
+
+def roll_two():
+    return random.randint(1, 6) + random.randint(1, 6)
+
+most_common = 7
+</script>
+<script type="text/x-python" id="starter-2">
+import random
+
+def estimate_pi(n):
+    inside = 0
+    for i in range(n):
+        x = random.random()      # a dart: x and y between 0 and 1
+        y = random.random()
+        # TODO: if the dart is inside the circle (x*x + y*y <= 1), add 1 to inside
+    return 4 * inside / n
+</script>
+<script type="text/x-python" id="answer-2">
+import random
+
+def estimate_pi(n):
+    inside = 0
+    for i in range(n):
+        x = random.random()
+        y = random.random()
+        if x * x + y * y <= 1:
+            inside += 1
+    return 4 * inside / n
+</script>
+
+<script src="../ai-python-lab/ai.js"></script>
+<script>
+window.MISSION = {
+  py: "dice",
+  pyBase: "../ai-python-lab/",
+  height: 320,
+  sceneLabel: "Probability Lab picture",
+  stageWord: "Experiment",
+  api: "<pre>import random\nrandom.randint(1, 6)    # whole number from 1 to 6\nrandom.random()         # decimal from 0 to 1\nfor i in range(n):      # repeat n times\nx * x + y * y <= 1      # inside a circle of radius 1</pre>",
+  apiTitle: "📘 Libraries and commands you can use",
+  finalTitle: "🎲 Lab report done!",
+  perfect: "Perfect experiments! Scientists, game designers and AI researchers all use simulations like these.",
+  good: "Great experiments! Play again to get each one on the first run.",
+  stages: [
+  {
+    "intro": "Experiment 1: Make roll() act like a fair die, then watch 6,000 rolls.",
+    "hints": [
+      "The random library is already imported.",
+      "random.randint(1, 6) gives 1, 2, 3, 4, 5 or 6 at random."
+    ]
+  },
+  {
+    "intro": "Experiment 2: Roll two dice and add them, 12,000 times. Then set most_common to the sum that comes up most.",
+    "hints": [
+      "random.randint(2, 12) makes every sum equally likely. Real dice don't work that way!",
+      "Roll each die separately: random.randint(1, 6) + random.randint(1, 6)"
+    ]
+  },
+  {
+    "intro": "Experiment 3: Throw n random darts at a square. The share that lands inside the quarter circle, times 4, is close to pi!",
+    "hints": [
+      "A dart at (x, y) is inside the circle when x*x + y*y <= 1.",
+      "if x * x + y * y <= 1: inside += 1"
+    ]
+  }
+],
+  share: (s, m) => `I just finished Probability Lab in iCode's AI & Python path and got ${s}/${m} stars! 🎲🐍`,
+  draw: (ctx, view) => AIDRAW.dice(ctx, view),
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

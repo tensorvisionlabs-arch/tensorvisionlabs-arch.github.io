@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Machine: lists &amp; randomness · iCode AI &amp; Python</title>
+<meta name="description" content="Build a quiz app with lists: grade the answers, pick random questions so every game is different, and rank the players. A practice game from iCode's AI &amp; Python path, Level 1.">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode AI &amp; Python · Level 1 · Unit 5 · lists &amp; randomness</p>
+    <h1>📝 Quiz Machine</h1>
+    <p class="lead">Build a quiz app with lists: grade the answers, pick random questions so every game is different, and rank the players.</p>
+  </header>
+  <div id="lab"></div>
+  <p class="tip card">👩‍🏫 Tip: list positions start at 0, so key[0] is the first answer. Try printing a list and one item from it before writing the loop.</p>
+  <a class="more-games" href="../ai-python-path/#l1u5">Back to the AI &amp; Python path</a>
+  <footer>
+    <p>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Your Python runs right in this browser. Later, the same code works in a full Python editor.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+def score(answers, key):
+    points = 0
+    # TODO: loop through both lists and add 1 for every match
+    return points
+</script>
+<script type="text/x-python" id="answer-0">
+def score(answers, key):
+    points = 0
+    for i in range(len(key)):
+        if answers[i] == key[i]:
+            points += 1
+    return points
+</script>
+<script type="text/x-python" id="starter-1">
+import random
+
+def pick_questions(bank, n):
+    return bank[:n]       # TODO: same questions every game! Pick at random.
+</script>
+<script type="text/x-python" id="answer-1">
+import random
+
+def pick_questions(bank, n):
+    return random.sample(bank, n)
+</script>
+<script type="text/x-python" id="starter-2">
+def leaderboard(names, points):
+    pairs = list(zip(points, names))   # [(points, name), ...]
+    # TODO: sort the pairs from most points to fewest
+    top = pairs[:3]
+    return [name for p, name in top]
+</script>
+<script type="text/x-python" id="answer-2">
+def leaderboard(names, points):
+    pairs = list(zip(points, names))
+    pairs.sort(reverse=True)
+    top = pairs[:3]
+    return [name for p, name in top]
+</script>
+
+<script src="../ai-python-lab/ai.js"></script>
+<script>
+window.MISSION = {
+  py: "quiz",
+  pyBase: "../ai-python-lab/",
+  height: 320,
+  sceneLabel: "Quiz Machine picture",
+  stageWord: "Part",
+  api: "<pre>pets = [\"cat\", \"dog\"]      # a list\npets[0]                    # first item (positions start at 0)\nlen(pets)                  # how many items\npets.append(\"fish\")        # add to the end\nlst[:3]                    # the first 3 items\nfor i in range(len(lst)):  # every position\nzip(a, b)                  # pair up two lists\nlst.sort(reverse=True)     # biggest first\nrandom.choice(lst)         # one random item\nrandom.sample(lst, 3)      # 3 different random items</pre>",
+  apiTitle: "📘 Python you can use",
+  finalTitle: "📝 Quiz app complete!",
+  perfect: "Perfect! Lists hold your questions and scores, and random makes every game fresh.",
+  good: "Great quiz! Play again to pass every part on the first run.",
+  stages: [
+  {
+    "intro": "Part 1: Finish score(answers, key). Count how many answers match the key, position by position.",
+    "hints": [
+      "for i in range(len(key)): goes through every position.",
+      "if answers[i] == key[i]: then points += 1"
+    ]
+  },
+  {
+    "intro": "Part 2: Every game should ask different questions, never the same one twice. Make pick_questions(bank, n) pick n at random.",
+    "hints": [
+      "The random module picks things at random. random.choice(bank) picks one, but it might repeat.",
+      "random.sample(bank, n) picks n different items."
+    ]
+  },
+  {
+    "intro": "Part 3: Make the leaderboard. Return the names of the top 3 players, the highest score first.",
+    "hints": [
+      "pairs is a list like [(87, \"Ava\"), (42, \"Leo\")]. Sorting pairs sorts by the points first.",
+      "pairs.sort(reverse=True) puts the biggest first."
+    ]
+  }
+],
+  share: (s, m) => `I just finished Quiz Machine in iCode's AI & Python path and got ${s}/${m} stars! 📝🐍`,
+  draw: (ctx, view) => AIDRAW.quiz(ctx, view),
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

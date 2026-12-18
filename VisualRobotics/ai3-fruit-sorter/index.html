@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fruit Sorter: rules vs. learning: nearest neighbors · iCode AI &amp; Python</title>
+<meta name="description" content="Teach a computer to sort fruit. Start with a rule you write yourself, then let it learn from examples with nearest neighbors, the way real classifiers do. A practice game from iCode's AI &amp; Python path, Level 3.">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode AI &amp; Python · Level 3 · Unit 1 & 2 · rules vs. learning: nearest neighbors</p>
+    <h1>🍎 Fruit Sorter</h1>
+    <p class="lead">Teach a computer to sort fruit. Start with a rule you write yourself, then let it learn from examples with nearest neighbors, the way real classifiers do.</p>
+  </header>
+  <div id="lab"></div>
+  <p class="tip card">👩‍🏫 Tip: the shaded background shows what the program would answer at every spot. Ask: where are the borders? Why do single wrong labels make little islands in Sort 3?</p>
+  <a class="more-games" href="../ai-python-path/#l3u2">Back to the AI &amp; Python path</a>
+  <footer>
+    <p>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Your Python runs right in this browser. Later, the same code works in a full Python editor.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# Write a RULE that sorts each fruit as "lemon" or "apple".
+# Lemons are small and not red. Apples are big and red.
+def classify(size, redness):
+    if size > 9:          # TODO: pick a better rule
+        return "apple"
+    return "lemon"
+</script>
+<script type="text/x-python" id="answer-0">
+def classify(size, redness):
+    if redness > 4.5:
+        return "apple"
+    return "lemon"
+</script>
+<script type="text/x-python" id="starter-1">
+# TRAIN is a list of labeled fruit: (size, redness, label)
+def classify(size, redness):
+    closest_label = "apple"
+    closest_distance = 1000
+    for x, y, label in TRAIN:
+        distance = (x - size) ** 2 + (y - redness) ** 2
+        # TODO: if this fruit is closer than the closest so far,
+        #       remember its distance and its label
+    return closest_label
+</script>
+<script type="text/x-python" id="answer-1">
+def classify(size, redness):
+    closest_label = "apple"
+    closest_distance = 1000
+    for x, y, label in TRAIN:
+        distance = (x - size) ** 2 + (y - redness) ** 2
+        if distance < closest_distance:
+            closest_distance = distance
+            closest_label = label
+    return closest_label
+</script>
+<script type="text/x-python" id="starter-2">
+from collections import Counter
+
+# Watch out: some TRAIN labels are wrong (a lemon labeled "plum"...).
+def classify(size, redness):
+    by_distance = sorted(TRAIN, key=lambda f: (f[0] - size) ** 2 + (f[1] - redness) ** 2)
+    nearest = by_distance[:1]          # TODO: let the 5 nearest fruits vote
+    votes = Counter(label for x, y, label in nearest)
+    return votes.most_common(1)[0][0]
+</script>
+<script type="text/x-python" id="answer-2">
+from collections import Counter
+
+def classify(size, redness):
+    by_distance = sorted(TRAIN, key=lambda f: (f[0] - size) ** 2 + (f[1] - redness) ** 2)
+    nearest = by_distance[:5]
+    votes = Counter(label for x, y, label in nearest)
+    return votes.most_common(1)[0][0]
+</script>
+
+<script src="../ai-python-lab/ai.js"></script>
+<script>
+window.MISSION = {
+  py: "sorter",
+  pyBase: "../ai-python-lab/",
+  height: 330,
+  sceneLabel: "Fruit Sorter picture",
+  stageWord: "Sort",
+  api: "<pre>def classify(size, redness):   # both are 0 to 10\n    return \"apple\"             # \"lemon\", \"apple\" or \"plum\"\nTRAIN                          # [(size, redness, label), ...]\n(x - size) ** 2 + (y - redness) ** 2   # squared distance\nsorted(lst, key=...)           # sort by a rule\nfrom collections import Counter\nCounter(labels).most_common(1)[0][0]   # the label with most votes</pre>\n<p>Your score is how many TEST fruits (squares) you sort right. They're new fruit your program has never seen.</p>",
+  apiTitle: "📘 Python you can use",
+  finalTitle: "🍎 Machine learning unlocked!",
+  perfect: "Perfect sorting! You went from hand-written rules to learning from examples, and made it robust with votes. That's k-nearest neighbors.",
+  good: "Great sorting! Play again to sort every round on the first run.",
+  stages: [
+  {
+    "intro": "Sort 1: Write a rule that sorts each fruit as \"lemon\" or \"apple\". It's tested on fruit it has never seen.",
+    "hints": [
+      "Look at the chart: what's different about lemons and apples?",
+      "Apples are red, so try: if redness > 4.5: return \"apple\""
+    ]
+  },
+  {
+    "intro": "Sort 2: Now there are plums too. Instead of rules, learn from examples: give each new fruit the label of the closest training fruit.",
+    "hints": [
+      "The loop already measures the distance to every training fruit.",
+      "if distance < closest_distance: then save closest_distance = distance and closest_label = label"
+    ]
+  },
+  {
+    "intro": "Sort 3: Uh oh, some training fruit has the WRONG label. One neighbor can fool you, so let the 5 nearest neighbors vote.",
+    "hints": [
+      "by_distance[:1] keeps only the closest fruit. by_distance[:5] keeps the 5 closest.",
+      "Counter counts the votes, and most_common(1) gives the winner."
+    ]
+  }
+],
+  share: (s, m) => `I just finished Fruit Sorter in iCode's AI & Python path and got ${s}/${m} stars! 🍎🐍`,
+  draw: (ctx, view) => AIDRAW.sorter(ctx, view),
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

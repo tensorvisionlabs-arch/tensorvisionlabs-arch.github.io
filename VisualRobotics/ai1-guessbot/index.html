@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guess Bot: if/else decisions &amp; functions · iCode AI &amp; Python</title>
+<meta name="description" content="Write the brains of three games: a number-guessing checker, a rock-paper-scissors judge and a bot that never loses. A practice game from iCode's AI &amp; Python path, Level 1.">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode AI &amp; Python · Level 1 · Unit 3 & 4 · if/else decisions &amp; functions</p>
+    <h1>🤖 Guess Bot</h1>
+    <p class="lead">Write the brains of three games: a number-guessing checker, a rock-paper-scissors judge and a bot that never loses.</p>
+  </header>
+  <div id="lab"></div>
+  <p class="tip card">👩‍🏫 Tip: in Round 3, ask &quot;how many numbers are left after each guess?&quot; Guessing the middle halves the range: 100, 50, 25, 12, 6, 3, 1. That&#x27;s 7 guesses.</p>
+  <a class="more-games" href="../ai-python-path/#l1u3">Back to the AI &amp; Python path</a>
+  <footer>
+    <p>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Your Python runs right in this browser. Later, the same code works in a full Python editor.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+def check(guess, secret):
+    if guess == secret:
+        return "correct"
+    # TODO: add an elif: if guess < secret, return "too low"
+    return "too high"
+</script>
+<script type="text/x-python" id="answer-0">
+def check(guess, secret):
+    if guess == secret:
+        return "correct"
+    elif guess < secret:
+        return "too low"
+    else:
+        return "too high"
+</script>
+<script type="text/x-python" id="starter-1">
+def winner(you, bot):
+    if you == bot:
+        return "tie"
+    # TODO: you win when rock beats scissors, paper beats rock,
+    #       or scissors beats paper. Use and / or.
+    return "bot"
+</script>
+<script type="text/x-python" id="answer-1">
+def winner(you, bot):
+    if you == bot:
+        return "tie"
+    elif (you == "rock" and bot == "scissors") or (you == "paper" and bot == "rock") or (you == "scissors" and bot == "paper"):
+        return "you"
+    else:
+        return "bot"
+</script>
+<script type="text/x-python" id="starter-2">
+# The secret is somewhere from low to high.
+# After each guess, the game says "too low" or "too high"
+# and calls next_guess again with a smaller low/high.
+# Win in 7 guesses or fewer, for every secret!
+def next_guess(low, high):
+    return low        # TODO: guess smarter than counting up
+</script>
+<script type="text/x-python" id="answer-2">
+def next_guess(low, high):
+    return (low + high) // 2
+</script>
+
+<script src="../ai-python-lab/ai.js"></script>
+<script>
+window.MISSION = {
+  py: "guess",
+  pyBase: "../ai-python-lab/",
+  height: 340,
+  sceneLabel: "Guess Bot picture",
+  stageWord: "Round",
+  api: "<pre>def check(guess, secret):   # a function with 2 inputs\n    if guess == secret:     # == compares, = stores\n        return \"correct\"\n    elif guess < secret:    # elif: another check\n        return \"too low\"\n    else:                   # everything else\n        return \"too high\"\na and b                     # both must be true\na or b                      # at least one is true\n(low + high) // 2           # middle, as a whole number</pre>",
+  apiTitle: "📘 Python you can use",
+  finalTitle: "🤖 Unbeatable bot!",
+  perfect: "Perfect! if/elif/else make decisions, functions package them up, and halving the range is called binary search.",
+  good: "Great logic! Play again to win every round on the first run.",
+  stages: [
+  {
+    "intro": "Round 1: Finish check(guess, secret). Return \"too low\", \"too high\" or \"correct\".",
+    "hints": [
+      "Add a line between the if and the last return: elif guess < secret:",
+      "Under the elif, indented: return \"too low\""
+    ]
+  },
+  {
+    "intro": "Round 2: Judge rock-paper-scissors. Return \"you\" if you win, \"bot\" if the bot wins, or \"tie\".",
+    "hints": [
+      "You win in three cases: rock vs scissors, paper vs rock, scissors vs paper.",
+      "Combine checks: (you == \"rock\" and bot == \"scissors\") or (you == \"paper\" and bot == \"rock\") or ..."
+    ]
+  },
+  {
+    "intro": "Round 3: Write a bot that finds any secret from 1 to 100 in 7 guesses or fewer. After each guess the game shrinks low and high for you.",
+    "hints": [
+      "Counting up from low can take 100 guesses. What guess cuts the range in half?",
+      "Guess the middle: return (low + high) // 2. The // divides and drops the decimals."
+    ]
+  }
+],
+  share: (s, m) => `I just finished Guess Bot in iCode's AI & Python path and got ${s}/${m} stars! 🤖🐍`,
+  draw: (ctx, view) => AIDRAW.guess(ctx, view),
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

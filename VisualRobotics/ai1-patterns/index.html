@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern Painter: turtle drawing &amp; loops · iCode AI &amp; Python</title>
+<meta name="description" content="Steer a drawing turtle with Python. Use loops to paint a square, a star and a flower made of 48 lines. A practice game from iCode's AI &amp; Python path, Level 1.">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode AI &amp; Python · Level 1 · Unit 2 · turtle drawing &amp; loops</p>
+    <h1>🐢 Pattern Painter</h1>
+    <p class="lead">Steer a drawing turtle with Python. Use loops to paint a square, a star and a flower made of 48 lines.</p>
+  </header>
+  <div id="lab"></div>
+  <p class="tip card">👩‍🏫 Tip: ask &quot;how many times does the turtle repeat the same moves?&quot; That number goes in range(). The turns of a closed shape add up to 360° (or 720° for the star).</p>
+  <a class="more-games" href="../ai-python-path/#l1u2">Back to the AI &amp; Python path</a>
+  <footer>
+    <p>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Your Python runs right in this browser. Later, the same code works in a full Python editor.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# Draw the gray square: 4 sides of 100 steps.
+# forward(n) walks and draws. left(90) turns a quarter turn.
+forward(100)
+left(90)
+# TODO: use a for loop to repeat these 4 times
+</script>
+<script type="text/x-python" id="answer-0">
+for side in range(4):
+    forward(100)
+    left(90)
+</script>
+<script type="text/x-python" id="starter-1">
+# Draw the gray star: 5 lines of 150 steps.
+color("orange")
+for point in range(5):
+    forward(150)
+    right(90)     # TODO: fix the angle
+</script>
+<script type="text/x-python" id="answer-1">
+color("orange")
+for point in range(5):
+    forward(150)
+    right(144)
+</script>
+<script type="text/x-python" id="starter-2">
+# Draw the gray flower: 12 squares of side 70,
+# turning 30 degrees after each square.
+color("purple")
+for side in range(4):
+    forward(70)
+    left(90)
+# TODO: put the square inside another loop that repeats 12 times
+#       and turns left(30) after each square
+</script>
+<script type="text/x-python" id="answer-2">
+color("purple")
+for petal in range(12):
+    for side in range(4):
+        forward(70)
+        left(90)
+    left(30)
+</script>
+
+<script src="../ai-python-lab/ai.js"></script>
+<script>
+window.MISSION = {
+  py: "turtle_art",
+  pyBase: "../ai-python-lab/",
+  height: 360,
+  sceneLabel: "Pattern Painter picture",
+  stageWord: "Picture",
+  api: "<pre>forward(100)       # walk 100 steps and draw\nback(50)           # walk backward\nleft(90)           # turn left 90 degrees\nright(45)          # turn right\ncolor(\"red\")       # red, orange, yellow, green, blue, purple, pink, black\nfor i in range(4): # repeat the indented lines 4 times\n    ...</pre><p>The turtle starts in the middle, facing right.</p>",
+  apiTitle: "📘 Turtle commands you can use",
+  finalTitle: "🐢 Pattern master!",
+  perfect: "Perfect patterns! Loops let a few lines of code draw hundreds of lines.",
+  good: "Great painting! Play again to draw each picture on the first run.",
+  stages: [
+  {
+    "intro": "Picture 1: Draw the gray square, 4 sides of 100 steps, using a for loop instead of writing the same lines 4 times.",
+    "hints": [
+      "for side in range(4): repeats the indented lines below it 4 times.",
+      "Indent forward(100) and left(90) with 4 spaces so they're inside the loop."
+    ]
+  },
+  {
+    "intro": "Picture 2: Draw the gray star: 5 lines of 150 steps. Find the right turn at each point.",
+    "hints": [
+      "90 makes a square corner. A star's points are much sharper.",
+      "Each point of a 5-point star turns 144 degrees: right(144)."
+    ]
+  },
+  {
+    "intro": "Picture 3: Draw the gray flower: 12 squares of side 70, turning 30 degrees after each one. Put a loop inside a loop!",
+    "hints": [
+      "Wrap the square loop in another loop: for petal in range(12):",
+      "Inside the outer loop, after the square is drawn, turn left(30). 12 × 30° = 360°, a full circle."
+    ]
+  }
+],
+  share: (s, m) => `I just finished Pattern Painter in iCode's AI & Python path and got ${s}/${m} stars! 🐢🐍`,
+  draw: (ctx, view) => AIDRAW.turtle(ctx, view),
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

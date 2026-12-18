@@ -43,7 +43,7 @@
       <div class="row" id="after" hidden><button type="button" class="ui" id="stay">Keep tinkering</button><button type="button" class="ui go" id="next">Next ➜</button></div>
     </section>
     ${M.chart ? `<section class="card" aria-label="Telemetry"><h2>📈 Telemetry</h2><canvas id="chart" width="560" height="${M.power ? 320 : 240}" role="img" aria-label="Telemetry chart"></canvas><p class="legend" id="legend"></p></section>` : ""}
-    <details class="card api"><summary>📘 Robot commands you can use</summary>${M.api}</details>
+    <details class="card api"><summary>${M.apiTitle || "📘 Robot commands you can use"}</summary>${M.api}</details>
     <section class="card final" id="final" hidden aria-live="polite">
       <h2>${M.finalTitle || "🏁 Mission complete!"}</h2><p class="bigstars" id="finalStars"></p><p id="finalText"></p>
       <div class="row"><button type="button" class="ui" id="share">Send to a friend</button><button type="button" class="ui" id="again">Play again</button></div>
@@ -118,7 +118,7 @@
       else if (m.type === "out") out(m.text + "\n");
       else if (m.type === "result" && pending && m.id === pending.id) { clearTimeout(timer); const p = pending; pending = null; p.resolve(JSON.parse(m.json)); }
     };
-    worker.postMessage({ type: "init", pyodide: PYODIDE, base: BASE, mission: M.py });
+    worker.postMessage({ type: "init", pyodide: PYODIDE, base: BASE, mission: M.py, missionBase: M.pyBase ? new URL(M.pyBase, location.href).href : null });
   }
   function runPython(src) {
     return new Promise((resolve) => {
@@ -151,6 +151,7 @@
     const frames = r.frames || [];
     const simEnd = frames.length ? frames[frames.length - 1].t : 0;
     playDur = Math.min(8, Math.max(simEnd > 0 ? 1.2 : 0, simEnd)) || 0;
+    if (r.stdout) out(r.stdout);
     if (r.error) {
       out(r.error + "\n", "err");
       const m = /^Line (\d+)/.exec(r.error); if (m) { errLine = +m[1]; lines(); }
@@ -253,20 +254,21 @@
     const plot = (x0, y0, w, h, xr, yr, series, opts = {}) => {
       const X = (v) => x0 + ((v - xr[0]) / (xr[1] - xr[0])) * w, Y = (v) => y0 + h - ((Math.max(yr[0], Math.min(yr[1], v)) - yr[0]) / (yr[1] - yr[0])) * h;
       c.strokeStyle = "#d3deee"; c.lineWidth = 1; c.fillStyle = "#56697f"; c.font = "11px Roboto, sans-serif"; c.textAlign = "right";
-      for (let k = 0; k <= 4; k++) { const v = yr[0] + ((yr[1] - yr[0]) * k) / 4; c.beginPath(); c.moveTo(x0, Y(v)); c.lineTo(x0 + w, Y(v)); c.stroke(); c.fillText(Math.round(v), x0 - 6, Y(v) + 4); }
+      for (let k = 0; k <= 4; k++) { const v = yr[0] + ((yr[1] - yr[0]) * k) / 4; c.beginPath(); c.moveTo(x0, Y(v)); c.lineTo(x0 + w, Y(v)); c.stroke(); c.fillText(opts.ydec ? v.toFixed(opts.ydec) : Math.round(v), x0 - 6, Y(v) + 4); }
       c.textAlign = "center";
-      if (!opts.noX) for (let k = 0; k <= xr[1]; k++) c.fillText(k, X(k), y0 + h + 14);
+      const xs = opts.xstep || 1;
+      if (!opts.noX) for (let k = xr[0]; k <= xr[1] + 1e-9; k += xs) c.fillText(+k.toFixed(2), X(k), y0 + h + 14);
       for (const hl of opts.hlines || []) { c.strokeStyle = hl.color; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(x0, Y(hl.y)); c.lineTo(x0 + w, Y(hl.y)); c.stroke(); c.setLineDash([]); c.fillStyle = hl.color; c.textAlign = "right"; c.fillText(hl.label, x0 + w - 4, Y(hl.y) - 4); }
       for (const vl of opts.vlines || []) { c.strokeStyle = vl.color; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(X(vl.x), y0); c.lineTo(X(vl.x), y0 + h); c.stroke(); c.setLineDash([]); c.fillStyle = vl.color; c.textAlign = "left"; c.fillText(vl.label, X(vl.x) + 4, y0 + 12); }
       for (const s of series) {
-        const pts = s.data.filter((p) => p[0] <= t + 1e-9);
+        const pts = opts.all ? s.data : s.data.filter((p) => p[0] <= t + 1e-9);
         c.strokeStyle = c.fillStyle = s.color;
         if (s.dots) { for (const [x, y] of pts) { c.beginPath(); c.arc(X(x), Y(y), 2, 0, 7); c.fill(); } continue; }
         c.lineWidth = s.width || 2; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y)))); c.stroke();
       }
       if (opts.ylabel) { c.save(); c.translate(12, y0 + h / 2); c.rotate(-Math.PI / 2); c.fillStyle = "#56697f"; c.textAlign = "center"; c.fillText(opts.ylabel, 0, 0); c.restore(); }
     };
-    plot(L, Tp, Wc - L - R, mainH - Tp - B, spec.x, spec.y, spec.series || [], { hlines: spec.hlines, vlines: spec.vlines, ylabel: spec.ylabel });
+    plot(L, Tp, Wc - L - R, mainH - Tp - B, spec.x, spec.y, spec.series || [], { hlines: spec.hlines, vlines: spec.vlines, ylabel: spec.ylabel, xstep: spec.xstep, ydec: spec.ydec, all: spec.all });
     if (M.power) {
       const y0 = mainH + 4, h = Hc - y0 - 22;
       plot(L, y0, Wc - L - R, h, spec.x, [-100, 100], spec.power ? [spec.power] : [], { ylabel: "power %", hlines: [{ y: 0, label: "", color: "#9aa7b8" }] });

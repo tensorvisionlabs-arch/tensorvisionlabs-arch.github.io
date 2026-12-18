@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chart Maker: charts &amp; graphs with matplotlib · iCode AI &amp; Python</title>
+<meta name="description" content="Write matplotlib code, the charting library scientists use, to draw a bar chart, a line chart and a scatter plot, then read what they say. A practice game from iCode's AI &amp; Python path, Level 2.">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode AI &amp; Python · Level 2 · Unit 2 · charts &amp; graphs with matplotlib</p>
+    <h1>📊 Chart Maker</h1>
+    <p class="lead">Write matplotlib code, the charting library scientists use, to draw a bar chart, a line chart and a scatter plot, then read what they say.</p>
+  </header>
+  <div id="lab"></div>
+  <p class="tip card">👩‍🏫 Tip: this page runs a classroom version of matplotlib with the same commands as the real library (plt.bar, plt.plot, plt.scatter, plt.title). Code written here works in a full Python IDE too.</p>
+  <a class="more-games" href="../ai-python-path/#l2u2">Back to the AI &amp; Python path</a>
+  <footer>
+    <p>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Your Python runs right in this browser. Later, the same code works in a full Python editor.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+import matplotlib.pyplot as plt
+from collections import Counter
+
+# PETS is a list of 30 pets, like ["dog", "cat", "dog", ...]
+counts = Counter(PETS)          # counts["dog"] is how many dogs
+print(counts)
+
+names = ["dog", "cat"]          # TODO: every kind of pet
+heights = [counts["dog"], 0]    # TODO: the right count for each
+plt.bar(names, heights)
+plt.title("Our class pets")
+plt.show()
+</script>
+<script type="text/x-python" id="answer-0">
+import matplotlib.pyplot as plt
+from collections import Counter
+
+counts = Counter(PETS)
+names = list(counts.keys())
+heights = list(counts.values())
+plt.bar(names, heights)
+plt.title("Our class pets")
+plt.show()
+</script>
+<script type="text/x-python" id="starter-1">
+import matplotlib.pyplot as plt
+
+# DAYS = ["Mon", "Tue", ...]   TEMPS = this week's high temperatures (°F)
+plt.plot(DAYS, TEMPS)
+# TODO: give the chart a title and a y-axis label
+plt.show()
+</script>
+<script type="text/x-python" id="answer-1">
+import matplotlib.pyplot as plt
+
+plt.plot(DAYS, TEMPS)
+plt.title("This week's highs")
+plt.xlabel("Day")
+plt.ylabel("Temperature (°F)")
+plt.show()
+</script>
+<script type="text/x-python" id="starter-2">
+import matplotlib.pyplot as plt
+
+# HOURS[i] = hours of video games, SCORES[i] = quiz score
+# TODO: draw a scatter plot with HOURS across and SCORES up
+plt.title("Gaming vs. quiz score")
+plt.xlabel("Hours of video games")
+plt.ylabel("Quiz score")
+plt.show()
+
+trend = "?"     # TODO: after you see the dots, write "up" or "down"
+</script>
+<script type="text/x-python" id="answer-2">
+import matplotlib.pyplot as plt
+
+plt.scatter(HOURS, SCORES)
+plt.title("Gaming vs. quiz score")
+plt.xlabel("Hours of video games")
+plt.ylabel("Quiz score")
+plt.show()
+
+trend = "down"
+</script>
+
+<script src="../ai-python-lab/ai.js"></script>
+<script>
+window.MISSION = {
+  py: "charts",
+  pyBase: "../ai-python-lab/",
+  height: 340,
+  sceneLabel: "Chart Maker picture",
+  stageWord: "Chart",
+  api: "<pre>import matplotlib.pyplot as plt\nplt.bar(names, heights)     # bar chart\nplt.plot(xs, ys)            # line chart\nplt.scatter(xs, ys)         # one dot per pair\nplt.title(\"...\"), plt.xlabel(\"...\"), plt.ylabel(\"...\")\nplt.show()\nfrom collections import Counter\nCounter([\"a\", \"b\", \"a\"])    # Counter({\"a\": 2, \"b\": 1})\ncounts.keys(), counts.values()</pre>",
+  apiTitle: "📘 Libraries and commands you can use",
+  finalTitle: "📊 Chart champion!",
+  perfect: "Perfect charts! You used two libraries, collections and matplotlib, and read what the picture says.",
+  good: "Great charts! Play again to draw each one on the first run.",
+  stages: [
+  {
+    "intro": "Chart 1: PETS lists 30 class pets. Count them with Counter, then draw a bar for every kind of pet.",
+    "hints": [
+      "print(counts) shows every pet and its count.",
+      "names = list(counts.keys()) and heights = list(counts.values())"
+    ]
+  },
+  {
+    "intro": "Chart 2: Plot this week's temperatures as a line, then add a title and a y-axis label so anyone can read it.",
+    "hints": [
+      "plt.title(\"This week's highs\") adds a title.",
+      "plt.ylabel(\"Temperature (°F)\") labels the up-and-down axis."
+    ]
+  },
+  {
+    "intro": "Chart 3: Each student told us their hours of video games last week and their quiz score. Draw a scatter plot, then say which way the dots go.",
+    "hints": [
+      "plt.scatter(HOURS, SCORES) puts one dot per student.",
+      "From left to right, do the dots climb or fall? Set trend = \"up\" or \"down\"."
+    ]
+  }
+],
+  share: (s, m) => `I just finished Chart Maker in iCode's AI & Python path and got ${s}/${m} stars! 📊🐍`,
+  draw: (ctx, view) => AIDRAW.charts(ctx, view),
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

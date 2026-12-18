@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Price Predictor: lines of best fit, training &amp; testing · iCode AI &amp; Python</title>
+<meta name="description" content="Predict pizza prices with a line. Fit it by hand, let the computer learn it step by step, then catch a model that memorizes instead of learning. A practice game from iCode's AI &amp; Python path, Level 3.">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode AI &amp; Python · Level 3 · Unit 3 & 4 · lines of best fit, training &amp; testing</p>
+    <h1>🍕 Price Predictor</h1>
+    <p class="lead">Predict pizza prices with a line. Fit it by hand, let the computer learn it step by step, then catch a model that memorizes instead of learning.</p>
+  </header>
+  <div id="lab"></div>
+  <p class="tip card">👩‍🏫 Tip: in Round 2, watch the red line move as it trains. Each step goes a little downhill on the error. That loop is the same idea that trains giant AI models.</p>
+  <a class="more-games" href="../ai-python-path/#l3u3">Back to the AI &amp; Python path</a>
+  <footer>
+    <p>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Your Python runs right in this browser. Later, the same code works in a full Python editor.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# Every dot is a pizza: toppings across, price up.
+# Your line: price = m * toppings + b
+m = 0      # slope: how much each topping adds
+b = 10     # price with no toppings
+</script>
+<script type="text/x-python" id="answer-0">
+m = 1.25
+b = 8
+</script>
+<script type="text/x-python" id="starter-1">
+m = 0.0
+b = 0.0
+lr = 0.01                    # learning rate: how big each step is
+
+for step in range(1000):
+    grad_m = 0
+    grad_b = 0
+    for x, y in DATA:
+        error = (m * x + b) - y              # how far off the line is
+        grad_m += 2 * error * x / len(DATA)  # which way is uphill for m
+        grad_b += 2 * error / len(DATA)      # ... and for b
+    # TODO: step downhill: m = m - lr * grad_m   (and the same for b)
+    show(m, b)
+</script>
+<script type="text/x-python" id="answer-1">
+m = 0.0
+b = 0.0
+lr = 0.01
+
+for step in range(1000):
+    grad_m = 0
+    grad_b = 0
+    for x, y in DATA:
+        error = (m * x + b) - y
+        grad_m += 2 * error * x / len(DATA)
+        grad_b += 2 * error / len(DATA)
+    m = m - lr * grad_m
+    b = b - lr * grad_b
+    show(m, b)
+</script>
+<script type="text/x-python" id="starter-2">
+# predict(x) is a model's guess for x. points is a list of (x, y).
+def mse(predict, points):
+    total = 0
+    for x, y in points:
+        total += 0      # TODO: add (predict(x) - y) squared
+    return total / len(points)
+
+best_degree = 8        # TODO: read the table, pick the lowest TEST error
+</script>
+<script type="text/x-python" id="answer-2">
+def mse(predict, points):
+    total = 0
+    for x, y in points:
+        total += (predict(x) - y) ** 2
+    return total / len(points)
+
+best_degree = 2
+</script>
+
+<script src="../ai-python-lab/ai.js"></script>
+<script>
+window.MISSION = {
+  py: "fit",
+  pyBase: "../ai-python-lab/",
+  height: 330,
+  sceneLabel: "Price Predictor picture",
+  stageWord: "Round",
+  api: "<pre>price = m * toppings + b     # a line: m is the slope, b where it starts\nerror = guess - real         # how far off one guess is\nmse = average of error ** 2  # mean squared error: smaller is better\nDATA                         # [(toppings, price), ...]\nshow(m, b)                   # record a step so you can watch it train\nm = m - lr * grad_m          # one step of gradient descent</pre>\n<p>Round 3: TRAIN error is measured on the dots the model learned from. TEST error is measured on new dots. Only test error shows if it really learned.</p>",
+  apiTitle: "📘 Python and math you can use",
+  finalTitle: "🍕 Model trained!",
+  perfect: "Perfect! You fit a line, trained it with gradient descent and spotted overfitting. That's the core of machine learning.",
+  good: "Great modeling! Play again to get every round on the first run.",
+  stages: [
+  {
+    "intro": "Round 1: Each dot is a pizza. Choose m (the slope) and b (the starting price) so your red line runs through the dots. Error must be 1.2 or less.",
+    "hints": [
+      "b is the price with no toppings: where the line starts on the left.",
+      "m is how much each topping adds. Try values between 1 and 2."
+    ]
+  },
+  {
+    "intro": "Round 2: Let the computer learn m and b. Each step, work out which way is downhill on the error and take a small step that way.",
+    "hints": [
+      "grad_m tells you which way is UPhill for m. Go the other way: subtract.",
+      "m = m - lr * grad_m and b = b - lr * grad_b (inside the step loop, before show)."
+    ]
+  },
+  {
+    "intro": "Round 3: The game fits curves of degree 1 to 8 to the training dots. Write mse(), run it to see the table, then pick the degree that does best on TEST data.",
+    "hints": [
+      "For each point: (predict(x) - y) ** 2. Add them all, then divide by len(points).",
+      "Degree 8 has the lowest TRAIN error but huge TEST error. Pick the smallest number in the test column."
+    ]
+  }
+],
+  share: (s, m) => `I just finished Price Predictor in iCode's AI & Python path and got ${s}/${m} stars! 🍕🐍`,
+  draw: (ctx, view) => AIDRAW.fit(ctx, view),
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>
