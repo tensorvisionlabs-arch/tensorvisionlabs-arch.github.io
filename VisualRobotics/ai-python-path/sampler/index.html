@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find your level · AI &amp; Python path · iCode</title>
+<meta name="description" content="A five-minute placement sampler for new iCode AI &amp; Python students: read real Python, read a chart, think like a model, and see which level and unit to start in.">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../../brand/brand.css">
+<style>
+  :root { --ink: #17304f; --muted: #56697f; --line: #d3deee; --bg: #f4f7fc; --blue: #196bd0; --green: #319B51; --red: #d92020; --gold: #fbae26; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: var(--bg); min-height: 100vh; }
+  header { background: linear-gradient(120deg, #FF3131, #0070f7); text-align: center; padding: 22px 16px 46px; }
+  header a { color: #fff; }
+  .eyebrow { margin: 0; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
+  h1 { margin: 6px 0; font-size: 2.2rem; }
+  .lead { margin: 0 auto; max-width: 540px; }
+  main { max-width: 640px; margin: -30px auto 0; padding: 0 14px 30px; }
+  .card { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 18px; box-shadow: 0 6px 18px rgba(23,48,79,.08); }
+  h2 { margin: 0 0 6px; font-size: 1.6rem; }
+  p { line-height: 1.45; }
+  .muted { color: var(--muted); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+  .step { border-radius: 14px; background: var(--bg); padding: 10px; text-align: center; font-size: .85rem; color: var(--muted); }
+  .step b { display: block; font: 600 1.05rem Oswald, sans-serif; color: var(--ink); }
+  .step.on { background: #e3eefc; outline: 2px solid var(--blue); }
+  .step.done { background: #e4f4e9; }
+  .step.miss { background: #fdeaea; }
+  .choices { display: grid; gap: 8px; margin-top: 12px; }
+  .choices button { text-align: left; font: 500 1rem Roboto, sans-serif; color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; cursor: pointer; min-height: 48px; }
+  .choices button:hover:not(:disabled), .choices button:focus-visible { border-color: var(--blue); }
+  .choices button pre { margin: 0; font: 500 .98rem/1.3 ui-monospace, Menlo, Consolas, monospace; white-space: pre; }
+  .choices button.right { border-color: var(--green); background: #e4f4e9; }
+  .choices button.wrong { border-color: var(--red); background: #fdeaea; }
+  .choices button:disabled { cursor: default; }
+  .choices button.unsure { background: #fff; border-style: dashed; color: var(--muted); }
+  .code { background: #10233c; color: #e8eef7; border-radius: 14px; padding: 12px 14px; margin: 10px 0 0; font: .98rem/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-x: auto; white-space: pre; }
+  .code .k { color: #ff9e64; } .code .s { color: #9ece6a; } .code .n { color: #7dcfff; } .code .c { color: #8a9bb3; font-style: italic; } .code .f { color: #e0af68; }
+  .qhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .tag { font-size: .8rem; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .08em; }
+  .bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 8px 0 12px; }
+  .bar i { display: block; height: 100%; background: var(--blue); transition: width .3s; }
+  .prompt { font-size: 1.12rem; font-weight: 700; margin: 8px 0 0; }
+  svg.viz { width: 100%; height: auto; display: block; margin-top: 10px; background: #fbfdff; border: 2px solid var(--line); border-radius: 14px; }
+  .why { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #fff8e6; border: 2px solid #f6d27a; }
+  .why.good { background: #e4f4e9; border-color: #a6d9b5; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 10px 20px; border-radius: 14px; border: 0; background: var(--blue); color: #fff; font-size: 1rem; cursor: pointer; text-decoration: none; }
+  .btn.alt { background: #fff; color: var(--blue); border: 2px solid var(--blue); }
+  .btn.go { background: var(--green); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .exp { display: grid; gap: 8px; margin-top: 12px; }
+  .exp button { font: 500 1rem Roboto, sans-serif !important; text-transform: none !important; text-align: left; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+  .exp button:hover, .exp button:focus-visible { border-color: var(--blue); }
+  .exp small { display: block; color: var(--muted); font-weight: 400; }
+  .place { border-radius: 18px; padding: 16px; background: linear-gradient(120deg, #196bd0, #0b4fa3); color: #fff; margin: 12px 0; }
+  .place .lv { font: 700 2rem Oswald, sans-serif; margin: 0; }
+  .place .un { font-size: 1.15rem; font-weight: 700; margin: 2px 0 6px; }
+  .place p { margin: 0; opacity: .95; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .95rem; }
+  td { padding: 7px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+  td.m { width: 30px; text-align: center; font-size: 1.1rem; }
+  td.u { color: var(--muted); white-space: nowrap; text-align: right; font-size: .85rem; }
+  tr.lvl td { font: 600 1rem Oswald, sans-serif; border-top: 2px solid var(--line); padding-top: 12px; }
+  .note { font-size: .9rem; color: var(--muted); margin-top: 12px; }
+  footer { text-align: center; font-size: .85rem; padding: 0 16px 30px; color: var(--muted) !important; }
+  footer a { color: var(--blue) !important; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow"><a href="../">← AI &amp; Python path</a> · Sampler</p>
+  <h1>Find your level</h1>
+  <p class="lead">Read some real Python, a chart and a tiny AI model. In about five minutes you'll know which level and unit to start in.</p>
+</header>
+<main>
+  <section class="card" id="app" aria-live="polite"></section>
+  <p class="note">Each round checks one level. Get at least 3 of 4 right to move up to the next round. “Not sure yet” is a fine answer: it helps us place you, and guessing doesn't.</p>
+</main>
+<footer>For iCode students at the center. No login, no tracking. Nothing you do here is saved.</footer>
+
+<!-- Every question in one place. tests/test_ai_sampler.py runs each "check": "stdout"
+     snippet in real Python and confirms the marked answer is exactly what it prints. -->
+<script type="application/json" id="questions">
+{
+  "levels": {
+    "1": {"name": "Python foundations", "ages": "ages 10+", "units": {
+      "1": "Print, Variables & Input", "2": "Turtle Drawing & Loops", "3": "Decisions with if/else", "4": "Functions", "5": "Lists & Randomness"}},
+    "2": {"name": "Data & simulations", "ages": "ages 11+", "units": {
+      "1": "Reading Data", "2": "Charts & Graphs", "3": "Averages & Patterns", "4": "Simulations", "5": "Robots in Python"}},
+    "3": {"name": "AI & machine learning", "ages": "ages 12+", "units": {
+      "1": "What Is AI?", "2": "Classification", "3": "Lines of Best Fit", "4": "Training & Testing", "5": "Neural Networks", "6": "AI Ethics & Projects"}}
+  },
+  "questions": [
+    {"level": 1, "unit": 1, "skill": "Variables and print",
+     "prompt": "What does this program print?",
+     "code": "name = \"Ava\"\nage = 11\nprint(name, \"is\", age + 1)",
+     "check": "stdout", "choices": ["Ava is 12", "name is age + 1", "Ava is 111", "Ava is age + 1"], "answer": 0,
+     "why": "Variables hold values, so name becomes Ava and age + 1 becomes 12. print puts a space between each item."},
+    {"level": 1, "unit": 2, "skill": "for loops and range",
+     "prompt": "Which picture does this loop print?",
+     "code": "for i in range(1, 4):\n    print(\"*\" * i)",
+     "check": "stdout", "mono": true, "choices": ["*\n**\n***", "***\n***\n***", "*\n**\n***\n****", "* * *"], "answer": 0,
+     "why": "range(1, 4) counts 1, 2, 3 and stops before 4. Each time, \"*\" * i repeats the star i times."},
+    {"level": 1, "unit": 3, "skill": "if / elif / else",
+     "prompt": "What does this program print?",
+     "code": "score = 7\nif score >= 8:\n    print(\"Gold\")\nelif score >= 5:\n    print(\"Silver\")\nelse:\n    print(\"Try again\")",
+     "check": "stdout", "mono": true, "choices": ["Silver", "Gold", "Try again", "Silver\nTry again"], "answer": 0,
+     "why": "7 is not 8 or more, so Gold is skipped. 7 is 5 or more, so Silver prints, and Python skips the rest of the chain."},
+    {"level": 1, "unit": 5, "skill": "Lists and indexes",
+     "prompt": "What does this program print?",
+     "code": "pets = [\"cat\", \"dog\", \"fish\"]\npets.append(\"frog\")\nprint(pets[1], len(pets))",
+     "check": "stdout", "choices": ["dog 4", "cat 3", "cat 4", "dog 3"], "answer": 0,
+     "why": "Python counts list spots from 0, so pets[1] is the second item, dog. append adds frog, so the list now holds 4 items."},
+
+    {"level": 2, "unit": 1, "skill": "Looping through rows of data",
+     "prompt": "Each row is a player and their points. What does this print?",
+     "code": "rows = [[\"Mia\", 12], [\"Leo\", 9], [\"Zoe\", 15]]\ntotal = 0\nfor name, pts in rows:\n    if pts > 10:\n        total += pts\nprint(total)",
+     "check": "stdout", "choices": ["27", "36", "2", "15"], "answer": 0,
+     "why": "Only Mia (12) and Zoe (15) score more than 10, so total is 12 + 15 = 27. Leo's 9 is skipped."},
+    {"level": 2, "unit": 2, "skill": "Reading a scatter plot",
+     "prompt": "Each dot is a student: hours practiced across, quiz score up. What does the chart show?",
+     "viz": {"type": "scatter", "x": "Hours practiced", "y": "Quiz score", "xmax": 10, "ymax": 100,
+             "points": [[1,38],[1.5,52],[2,45],[3,55],[3.5,62],[4,58],[5,70],[5.5,66],[6,75],[7,78],[7.5,85],[8,82],[9,93]]},
+     "choices": ["More practice goes with higher scores", "More practice goes with lower scores", "There is no pattern", "Everyone got the same score"], "answer": 0,
+     "why": "The dots climb from bottom left to top right. That upward trend means the two go up together."},
+    {"level": 2, "unit": 3, "skill": "Mean, median and outliers",
+     "prompt": "One race time is a stopwatch glitch. What does this print?",
+     "code": "import statistics\ntimes = [12, 14, 13, 15, 61]\nprint(statistics.mean(times), statistics.median(times))",
+     "check": "stdout", "choices": ["23 14", "14 23", "13 61", "14 14"], "answer": 0,
+     "why": "The mean adds everything (115) and divides by 5, so the 61 drags it up to 23. The median is the middle value once sorted, 14, so it ignores the glitch. That's why medians are good for messy data."},
+    {"level": 2, "unit": 4, "skill": "Simulating with random numbers",
+     "prompt": "This rolls a die 600 times. About what will it print?",
+     "code": "import random\nsixes = 0\nfor roll in range(600):\n    if random.randint(1, 6) == 6:\n        sixes += 1\nprint(sixes)",
+     "choices": ["Around 100, like 94 or 107", "Exactly 100 every time", "Around 300", "600"], "answer": 0,
+     "why": "A six comes up about 1 roll in 6, and 600 ÷ 6 = 100. Random results wobble, so each run lands near 100 but rarely exactly on it."},
+
+    {"level": 3, "unit": 2, "skill": "Nearest-neighbor classification",
+     "prompt": "A nearest-neighbor model gives the ? fruit the label of the closest labeled fruit. What will it say?",
+     "viz": {"type": "knn", "x": "Weight (g)", "y": "Roundness", "xmax": 10, "ymax": 10,
+             "points": [[2,3,"lemon"],[2.8,2.2,"lemon"],[1.6,1.8,"lemon"],[3.2,3.6,"lemon"],[7,7.5,"apple"],[8,6.6,"apple"],[7.6,8.4,"apple"],[6.2,6.4,"apple"]],
+             "query": [5.4,5.6]},
+     "choices": ["Apple", "Lemon", "It can't decide", "It needs more lemons first"], "answer": 0,
+     "why": "The closest labeled dot to ? is the apple at the bottom left of the apple group. The model copies its closest neighbor, so it says apple."},
+    {"level": 3, "unit": 3, "skill": "Using a line to predict",
+     "prompt": "The red line is a model fit to past prices. What does it predict for size 10?",
+     "code": "def predict(size):\n    return 2 * size + 1\n\nprint(predict(10))",
+     "viz": {"type": "line", "x": "Size", "y": "Price ($)", "xmax": 10, "ymax": 22, "m": 2, "b": 1,
+             "points": [[1,3.6],[2,4.4],[3,7.5],[4,8.6],[5,11.6],[6,12.4],[7,15.8],[8,16.5]]},
+     "check": "stdout", "choices": ["21", "20", "12", "30"], "answer": 0,
+     "why": "The model's rule is price = 2 × size + 1. For size 10 that's 2 × 10 + 1 = 21, the point where the line reaches the right edge."},
+    {"level": 3, "unit": 4, "skill": "Training vs. testing (overfitting)",
+     "prompt": "A model scores 100% on the photos it trained on, but only 55% on new photos it has never seen. What most likely happened?",
+     "choices": ["It memorized its training photos instead of learning the pattern", "It is a perfect model", "The new photos must be labeled wrong", "It was trained on too many photos"], "answer": 0,
+     "why": "This is overfitting. Only scores on unseen test data show if a model really learned, which is why we always split data into training and testing sets."},
+    {"level": 3, "unit": 5, "skill": "How one neuron decides",
+     "prompt": "This is one artificial neuron. What does it print?",
+     "code": "inputs  = [1, 0, 1]\nweights = [0.5, -1.0, 0.25]\ntotal = -0.5   # the bias\nfor x, w in zip(inputs, weights):\n    total += x * w\nprint(\"fires\" if total > 0 else \"quiet\", total)",
+     "check": "stdout", "choices": ["fires 0.25", "quiet -0.25", "fires 1.25", "quiet 0.25"], "answer": 0,
+     "why": "Multiply each input by its weight and add: 0.5 + 0 + 0.25 = 0.75. Add the bias of -0.5 to get 0.25. That's above 0, so the neuron fires."}
+  ]
+}
+</script>
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById("questions").textContent);
+  const LEVELS = DATA.levels;
+  const PASS = 3;            // right answers out of 4 to move up a round
+  const app = document.getElementById("app");
+  const byLevel = lv => DATA.questions.filter(q => q.level === lv);
+
+  let state;
+  const reset = () => { state = { level: 1, idx: 0, results: {} }; };
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // Small Python highlighter: comments, strings, keywords, built-ins, numbers.
+  function highlight(code) {
+    const re = /(#[^\n]*)|("[^"\n]*")|\b(for|in|if|elif|else|def|return|import|while|and|or|not)\b|\b(print|range|len|zip|max|min)\b|\b(\d+(?:\.\d+)?)\b/g;
+    let out = "", last = 0, m;
+    while ((m = re.exec(code))) {
+      out += esc(code.slice(last, m.index));
+      const cls = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : m[4] ? "f" : "n";
+      out += `<span class="${cls}">${esc(m[0])}</span>`;
+      last = re.lastIndex;
+    }
+    return out + esc(code.slice(last));
+  }
+
+  // Charts drawn as SVG from the question data.
+  function chart(v) {
+    const W = 360, H = 230, L = 44, R = 14, T = 12, B = 40;
+    const sx = x => L + (x / v.xmax) * (W - L - R);
+    const sy = y => H - B - (y / v.ymax) * (H - T - B);
+    let g = `<line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="#8a9bb3" stroke-width="2"/>` +
+            `<line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}" stroke="#8a9bb3" stroke-width="2"/>` +
+            `<text x="${(L + W - R) / 2}" y="${H - 10}" text-anchor="middle" font-size="13" fill="#56697f">${esc(v.x)} →</text>` +
+            `<text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" font-size="13" fill="#56697f">${esc(v.y)} →</text>`;
+    if (v.type === "line") {
+      g += `<line x1="${sx(0)}" y1="${sy(v.b)}" x2="${sx(v.xmax)}" y2="${sy(v.m * v.xmax + v.b)}" stroke="#FF3131" stroke-width="3"/>`;
+      for (const x of [0, 5, 10]) g += `<text x="${sx(x)}" y="${H - B + 16}" text-anchor="middle" font-size="12" fill="#56697f">${x}</text>`;
+      g += `<line x1="${sx(10)}" y1="${H - B}" x2="${sx(10)}" y2="${sy(21)}" stroke="#FF3131" stroke-dasharray="4 4"/>`;
+      g += `<text x="${sx(10) - 4}" y="${H - B - 6}" text-anchor="end" font-size="12" fill="#FF3131">size 10</text>`;
+    }
+    for (const p of v.points) {
+      if (v.type === "knn") {
+        const apple = p[2] === "apple";
+        g += `<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="11" fill="${apple ? "#e03b3b" : "#f2c230"}" stroke="#fff" stroke-width="2"/>`;
+      } else {
+        g += `<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="6" fill="#196bd0" opacity=".85"/>`;
+      }
+    }
+    if (v.type === "knn") {
+      const [qx, qy] = v.query;
+      g += `<circle cx="${sx(qx)}" cy="${sy(qy)}" r="13" fill="#fff" stroke="#17304f" stroke-width="2.5" stroke-dasharray="4 3"/>` +
+           `<text x="${sx(qx)}" y="${sy(qy) + 6}" text-anchor="middle" font-size="17" font-weight="700" fill="#17304f">?</text>` +
+           `<g font-size="12" fill="#17304f"><circle cx="${W - 120}" cy="22" r="7" fill="#e03b3b"/><text x="${W - 109}" y="26">apple</text>` +
+           `<circle cx="${W - 60}" cy="22" r="7" fill="#f2c230"/><text x="${W - 49}" y="26">lemon</text></g>`;
+    }
+    return `<svg class="viz" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(v.x)} against ${esc(v.y)} chart">${g}</svg>`;
+  }
+
+  function stepper() {
+    return `<div class="steps">${[1, 2, 3].map(lv => {
+      const r = state.results[lv];
+      let cls = lv === state.level ? "on" : "";
+      if (r && r.done) cls = r.score >= PASS ? "done" : "miss";
+      const label = r && r.done ? `${r.score}/4 ${r.score >= PASS ? "✓" : ""}` : `Level ${lv}`;
+      return `<div class="step ${cls}"><b>Round ${lv}</b>${r && r.done ? label : LEVELS[lv].name}</div>`;
+    }).join("")}</div>`;
+  }
+
+  function intro() {
+    app.innerHTML = `
+      <h2>Have you coded before?</h2>
+      <p class="muted">There are three short rounds: Python basics, data, then AI. Pick the one that sounds most like you.</p>
+      <div class="exp">
+        <button data-e="none">🌱 Never, or only with blocks<small>Scratch, VEX blocks or code.org count as blocks.</small></button>
+        <button data-e="some">🐍 A little typed code<small>Python, Lua, JavaScript or similar, a few times.</small></button>
+        <button data-e="lots">🚀 Quite a lot<small>Loops, lists and functions feel familiar.</small></button>
+      </div>`;
+    app.querySelectorAll("[data-e]").forEach(b => b.onclick = () => {
+      if (b.dataset.e === "none") return beginner();
+      question();
+    });
+  }
+
+  function beginner() {
+    app.innerHTML = `
+      <h2>Great place to start!</h2>
+      <div class="place"><p class="lv">Level 1 · Unit 1</p><p class="un">${esc(LEVELS[1].units[1])}</p>
+        <p>You'll type your first Python program on day one and build a chatbot that knows your name.</p></div>
+      <div class="row"><a class="btn go" href="../#l1u1">Open Level 1 Unit 1</a>
+        <button class="btn alt" id="anyway">Try the questions anyway</button></div>
+      <p class="note">Curious? The questions show real Python. Tap “Not sure yet” any time you don't know.</p>`;
+    document.getElementById("anyway").onclick = question;
+  }
+
+  function question() {
+    const qs = byLevel(state.level);
+    const q = qs[state.idx];
+    const r = state.results[state.level] ||= { answers: [], score: 0 };
+    const order = q.choices.map((_, i) => i).sort(() => Math.random() - .5);
+    const pct = ((state.level - 1) * 4 + state.idx) / 12 * 100;
+    app.innerHTML = `
+      ${stepper()}
+      <div class="qhead"><span class="tag">Round ${state.level} · ${esc(LEVELS[state.level].name)}</span><span class="muted">${state.idx + 1} of 4</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <p class="prompt">${esc(q.prompt)}</p>
+      ${q.viz ? chart(q.viz) : ""}
+      ${q.code ? `<pre class="code">${highlight(q.code)}</pre>` : ""}
+      <div class="choices">
+        ${order.map(i => `<button data-i="${i}">${q.mono ? `<pre>${esc(q.choices[i])}</pre>` : esc(q.choices[i])}</button>`).join("")}
+        <button class="unsure" data-i="-1">🤔 Not sure yet</button>
+      </div>
+      <div id="after"></div>`;
+    const buttons = app.querySelectorAll(".choices button");
+    buttons.forEach(b => b.onclick = () => {
+      const pick = +b.dataset.i, ok = pick === q.answer;
+      buttons.forEach(x => {
+        x.disabled = true;
+        if (+x.dataset.i === q.answer) x.classList.add("right");
+      });
+      if (!ok && pick >= 0) b.classList.add("wrong");
+      r.answers[state.idx] = ok ? "right" : pick < 0 ? "unsure" : "wrong";
+      if (ok) r.score++;
+      const last = state.idx === 3;
+      document.getElementById("after").innerHTML = `
+        <div class="why ${ok ? "good" : ""}"><b>${ok ? "✅ Right!" : pick < 0 ? "👍 No problem, here's how it works." : "❌ Not quite."}</b> ${esc(q.why)}</div>
+        <div class="row"><button class="btn" id="next">${last ? "See my round" : "Next question"}</button></div>`;
+      const next = document.getElementById("next");
+      next.focus();
+      next.onclick = () => {
+        if (!last) { state.idx++; return question(); }
+        r.done = true;
+        roundEnd();
+      };
+    });
+  }
+
+  function roundEnd() {
+    const lv = state.level, r = state.results[lv];
+    if (r.score < PASS || lv === 3) return result();
+    app.innerHTML = `
+      ${stepper()}
+      <h2>Round ${lv} cleared: ${r.score} of 4 🎉</h2>
+      <p>You're ready for Level ${lv} ideas. Next up is <b>Round ${lv + 1}: ${esc(LEVELS[lv + 1].name)}</b>.</p>
+      <div class="row"><button class="btn" id="go">Start Round ${lv + 1}</button>
+        <button class="btn alt" id="stop">Stop and see my level</button></div>`;
+    document.getElementById("go").onclick = () => { state.level++; state.idx = 0; question(); };
+    document.getElementById("stop").onclick = () => result(true);
+  }
+
+  // Where to start. A failed round places you in that level: Unit 1 if you got
+  // 0 or 1 right, otherwise the first unit you missed. Clearing all three rounds
+  // places you at the first Level 3 unit you missed, or the final project unit.
+  function placement(stopped) {
+    const lv = state.level, r = state.results[lv], qs = byLevel(lv);
+    const firstMiss = qs.find((q, i) => r.answers[i] !== "right");
+    if (stopped) return { level: lv + 1, unit: 1 };
+    if (r.score < PASS) return { level: lv, unit: r.score <= 1 || !firstMiss ? 1 : firstMiss.unit };
+    if (firstMiss) return { level: 3, unit: firstMiss.unit };
+    return { level: 3, unit: 6, ahead: true };
+  }
+
+  // Skills missed in units before the starting point: worth a quick look back.
+  function review(p) {
+    const before = DATA.questions.filter(q => {
+      const i = byLevel(q.level).indexOf(q), r = state.results[q.level];
+      const earlier = q.level < p.level || (q.level === p.level && q.unit < p.unit);
+      return earlier && r && r.answers[i] && r.answers[i] !== "right";
+    });
+    if (!before.length) return "";
+    return `<p class="why"><b>Quick review:</b> ${before.map(q => `<a href="../#l${q.level}u${q.unit}">${esc(q.skill)}</a> (Level ${q.level} Unit ${q.unit})`).join(", ")}. You passed that round, so this is a refresher, not a starting point.</p>`;
+  }
+
+  function result(stopped = false) {
+    const p = placement(stopped);
+    const unitName = LEVELS[p.level].units[p.unit];
+    const blurb = p.ahead
+      ? "You aced every round. Start with the AI Ethics & Projects unit and ask your instructor about a stretch project."
+      : p.level === 1 && p.unit === 1
+        ? "You'll start with the basics and type real Python from day one."
+        : `The units before this one look solid. This is where the new ideas start for you.`;
+    let rows = "";
+    for (const lv of [1, 2, 3]) {
+      const r = state.results[lv];
+      rows += `<tr class="lvl"><td colspan="3">Round ${lv} · ${esc(LEVELS[lv].name)}${r && r.done ? ` · ${r.score}/4` : ""}</td></tr>`;
+      byLevel(lv).forEach((q, i) => {
+        const a = r && r.answers[i];
+        const mark = a === "right" ? "✅" : a === "wrong" ? "❌" : a === "unsure" ? "🤔" : "·";
+        rows += `<tr><td class="m">${mark}</td><td>${esc(q.skill)}${a ? "" : ' <span class="muted">(not tried)</span>'}</td><td class="u">L${lv} U${q.unit}</td></tr>`;
+      });
+    }
+    app.innerHTML = `
+      <h2>Your starting point</h2>
+      <div class="place"><p class="lv">Level ${p.level} · Unit ${p.unit}</p><p class="un">${esc(unitName)}</p><p>${blurb}</p></div>
+      <div class="row"><a class="btn go" href="../#l${p.level}u${p.unit}">Open this unit on the path</a>
+        <button class="btn alt" id="again">Try again</button></div>
+      ${review(p)}
+      <p class="note">📋 Show this screen to your instructor. It isn't saved anywhere, so take a photo if you want to keep it.</p>
+      <table aria-label="Skills checked">${rows}</table>
+      <p class="note">✅ got it · ❌ missed · 🤔 not sure yet · Level ${p.level} is for ${esc(LEVELS[p.level].ages)}, but your skills matter more than your age.</p>`;
+    document.getElementById("again").onclick = () => { reset(); intro(); };
+    app.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  reset();
+  intro();
+})();
+</script>
+</body>
+</html>
