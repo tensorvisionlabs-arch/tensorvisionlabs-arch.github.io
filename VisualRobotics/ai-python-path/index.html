@@ -44,6 +44,11 @@
   .topics a { text-decoration: none; color: var(--blue); background: var(--bg); border: 2px solid var(--line); border-radius: 999px; padding: 5px 11px; font-size: .88rem; font-weight: 700; }
   .topics a:hover, .topics a:focus-visible { border-color: var(--blue); }
   .tl { margin: 0; font-size: .85rem; color: var(--muted); font-weight: 700; }
+  .start { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; background: #fff; border: 2px solid var(--blue); border-radius: 18px; padding: 14px 16px; text-decoration: none; color: var(--ink); box-shadow: 0 4px 10px rgba(0,0,0,.08); }
+  .start:hover, .start:focus-visible { background: #eef5ff; }
+  .start b { font: 600 1.3rem Oswald, sans-serif; display: block; }
+  .start span { color: var(--muted); }
+  .start i { font-style: normal; background: #319B51; color: #fff; border-radius: 12px; padding: 10px 14px; font: 500 .9rem Roboto, sans-serif; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -55,6 +60,7 @@
 </header>
 <nav aria-label="Levels"><a href="#level1">Level 1<small>Python foundations · ages 10+</small></a><a href="#level2">Level 2<small>Data &amp; simulations · ages 11+</small></a><a href="#level3">Level 3<small>AI &amp; machine learning · ages 12+</small></a></nav>
 <main>
+  <a class="start" href="sampler/"><div><b>🧭 New here? Find your level</b><span>Five minutes of real Python, a chart and a tiny AI model tell you which level and unit to start in.</span></div><i>Start</i></a>
   <section class="level" id="level1">
     <h2>Level 1 <small>Python foundations · ages 10+</small></h2><p class="lintro">Type real Python from day one: short programs with instant, visual results.</p>
     <section class="unit" id="l1u1">
