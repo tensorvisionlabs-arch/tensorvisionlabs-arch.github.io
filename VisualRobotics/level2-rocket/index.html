@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rocket Raise · iCode Robotics</title>
+<meta name="description" content="Stand the rocket upright with one lift motor and rubber-band helpers. Too few and the motor stalls, too many and it can never lie back down. A VEX GO competition sim from iCode Robotics.">
+<meta property="og:title" content="Can rubber bands help stand the rocket up? 🚀">
+<meta property="og:description" content="Add rubber bands as helper motors. For VEX GO builders, ages 5 to 8. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level2-rocket/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level2-rocket/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../hwlab/hwlab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+<style>
+  .pick { display: grid; grid-template-columns: 96px repeat(3, 1fr); gap: 6px; align-items: center; }
+  .pick.two { grid-template-columns: 96px repeat(2, 1fr); }
+  .pick .label { text-transform: none; color: var(--ink); font-size: .95rem; }
+  .pick button.ui { min-height: 52px; font-size: .9rem; padding: 4px; text-transform: none !important; letter-spacing: normal; flex-direction: column; gap: 0; }
+  .pick button.ui .ic { font-size: 1.3rem; line-height: 1.1; }
+  .pick button.ui.on { background: var(--gold); border-color: var(--gold); }
+  .pick button.ui.done::after { content: " ✅"; }
+  .predict { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .predict button.ui.on { background: var(--gold); border-color: var(--gold); }
+  table.trials { border-collapse: collapse; width: 100%; }
+  table.trials th, table.trials td { border: 1px solid #d3deee; padding: 6px; text-align: left; font-size: .92rem; }
+  table.trials input { width: 100%; font: inherit; border: 0; padding: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 2 · Unit 9: Competitions</p>
+    <h1>Rocket Raise</h1>
+    <p class="lead">The storm knocked the rescue rocket flat. One lift motor can't stand it up alone, but rubber bands can help!</p>
+  </header>
+  <script src="../brand/story.js" data-page="level2-rocket"></script>
+
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: rubber bands as helpers",
+ "goal": "Use rubber bands to do some of the lifting, so one small motor can raise a heavy rocket.",
+ "ideas": [
+  {
+   "title": "Gravity pulls hardest when the rocket is flat.",
+   "text": "A flat rocket is the hardest to lift. The closer to upright, the easier it gets."
+  },
+  {
+   "title": "A stretched rubber band pulls back.",
+   "text": "The more it is stretched, the harder it pulls. It stores energy, like in the Super Car."
+  },
+  {
+   "title": "Bands help most at the start.",
+   "text": "When the rocket is flat, the bands are stretched the most and pull the most, exactly when the motor needs help. Near upright they go slack."
+  },
+  {
+   "title": "More bands means more help.",
+   "text": "Too few bands and the motor stalls (it stops moving and just buzzes). Enough bands and the motor lifts easily."
+  },
+  {
+   "title": "But too many is a problem.",
+   "text": "With too many bands, the rocket jumps up on its own and the motor can't pull it back down to lie flat again."
+  },
+  {
+   "title": "Rubber bands don't use a motor port.",
+   "text": "The VEX GO Brain has 4 ports. Bands are free helpers: your drive motors and one lift motor are all you need."
+  }
+ ],
+ "vocab": [
+  { "term": "Stall", "means": "the motor can't turn because the load is too heavy" },
+  { "term": "Stored energy", "means": "the push a stretched rubber band holds, ready to let go" },
+  { "term": "Slack", "means": "a band that isn't stretched, so it doesn't pull" },
+  { "term": "Hinge", "means": "the pin a rocket turns on while it stands up" }
+ ],
+ "mistakes": [
+  "Using no bands and expecting one motor to do everything.",
+  "Adding so many bands the motor can't lower the rocket again.",
+  "Attaching the bands near the hinge, so they hardly pull.",
+  "Stretching a band past its limit so it snaps."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+
+  <section class="card" id="quiz" aria-labelledby="quizTitle">
+    <span class="part">Part A</span>
+    <h2 id="quizTitle">Quick check</h2>
+    <div id="questions"></div>
+  </section>
+
+  <section class="stage" aria-label="Rocket Raise">
+    <canvas id="scene" width="560" height="420" role="img" aria-label="A rocket on a hinge, lifted by a motor with rubber bands helping, and meters for gravity, bands and motor effort"></canvas>
+    <div class="hud"><span class="pill" id="taskName">Mission 1 of 3</span><span class="pill" id="stars"></span></div>
+  </section>
+
+  <section class="card" id="lab" aria-label="Sim controls">
+    <span class="part">Part B · Try it on screen</span>
+    <div class="sayrow">
+      <p class="say" id="say" aria-live="polite"></p>
+      <button type="button" class="ui small" id="speak" aria-label="Read it out loud">🔊</button>
+    </div>
+    <div class="predict" id="predict" hidden>
+      <button type="button" class="ui" data-p="lift">💪 The motor lifts it</button>
+      <button type="button" class="ui" data-p="stall">😫 The motor stalls</button>
+    </div>
+    <div class="pick" id="pickBands" style="grid-template-columns:70px repeat(6,1fr)"></div>
+    <button type="button" class="ui go" id="go">🚀 Raise the rocket</button>
+  </section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>🚀 Rocket ready for launch!</h2>
+    <p class="bigstars" id="finalStars"></p>
+    <p id="finalText"></p>
+    <div class="row">
+      <button type="button" class="ui" id="share">Send to a friend</button>
+      <button type="button" class="ui" id="again">Play again</button>
+    </div>
+  </section>
+
+  <section class="card" id="build" aria-labelledby="buildTitle">
+    <span class="part">Part C · Hands-on build</span>
+    <h2 id="buildTitle">Class round: Rocket Raise and Rover Tow</h2>
+    <p>Hinge a rocket (a long beam or a built rocket) to the robot so it lies flat. Then hook a stranded rover and pull it out of a crater. You may use <b>2 drive motors and 1 lift motor</b> only. The rubber bands do the heavy lifting.</p>
+    <h3>Materials</h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox"> A VEX GO kit: Code Base or Competition Base robot plus 1 lift motor</label></li>
+      <li><label><input type="checkbox"> A hinged rocket (beams and a pin), and as many Rubber Bands as your kit has</label></li>
+      <li><label><input type="checkbox"> A small "rover" (a toy car or a built rover) with a loop to hook</label></li>
+      <li><label><input type="checkbox"> A book ramp for the crater, and a timer</label></li>
+    </ul>
+    <h3>1. Find the number of bands</h3>
+    <p>Start with no bands and see if the motor lifts the rocket. Add one band at a time. How many bands let the motor lift it? How many make it impossible to lower?</p>
+    <table class="trials">
+      <tr><th>Bands</th><th>Did the motor raise it?</th><th>Could it lower it again?</th></tr>
+      <tr><td>0</td><td><input aria-label="0 bands, raised"></td><td><input aria-label="0 bands, lowered"></td></tr>
+      <tr><td>1</td><td><input aria-label="1 band, raised"></td><td><input aria-label="1 band, lowered"></td></tr>
+      <tr><td>2</td><td><input aria-label="2 bands, raised"></td><td><input aria-label="2 bands, lowered"></td></tr>
+      <tr><td>3</td><td><input aria-label="3 bands, raised"></td><td><input aria-label="3 bands, lowered"></td></tr>
+    </table>
+    <h3>2. Think about it</h3>
+    <div class="record">
+      <label for="r1">How many bands worked best?</label><input id="r1" autocomplete="off">
+      <label for="r2">Why do the bands help the most when the rocket is flat?</label><input id="r2" autocomplete="off">
+    </div>
+    <details>
+      <summary>Notes for teachers</summary>
+      <ul>
+        <li><b>Where it fits:</b> 28-week VEX GO plan, Week 16 (Rubber Band Power) and Week 8 (levers and lifts). Sky Games challenge card: <a href="../level2-sky-games/#rocket-raise">Rocket Raise</a>.</li>
+        <li><b>Ages 5–6:</b> use the rocket only: raise it with the Drive tab buttons. <b>Ages 7–8:</b> add the rover tow, with the hook on the back of the robot.</li>
+        <li>Real rubber bands differ, so the right number changes with your kit. The on-screen "3 bands" is a classroom model, not a measurement. Keep bands from touching people's faces, and don't stretch them past their limit.</li>
+        <li><b>Part A:</b> 1. When it is lying flat · 2. Pulls back to its short size · 3. The motor can't pull it back down.</li>
+        <li><b>Part B:</b> Mission 1: the motor stalls. Mission 2 needs 3 or more bands. Mission 3 needs exactly 3 or 4 bands (5 is too many).</li>
+      </ul>
+    </details>
+    <button type="button" class="ui noprint" id="print">🖨️ Print this worksheet</button>
+  </section>
+
+  <a class="more-games" href="../robotics-path/#l2u9">See the whole robotics path</a>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX and VEX GO are trademarks of Innovation First, Inc. This sim is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script src="../hwlab/hwlab.js"></script>
+<script src="../brand/skysim.js"></script>
+<script>
+const { $, say, tone, celebrate, rect, label } = HW;
+const canvas = $("scene"), ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+
+// ================== Part A ==================
+const quiz = HW.quiz("questions", null, [
+  { title: "Hardest part", stem: "When is the rocket hardest to lift?",
+    opts: ["When it is lying flat", "When it is almost upright", "It is always the same"], right: 0,
+    why: "Gravity pulls straight down on a flat rocket. As it tips up, gravity pulls less." },
+  { title: "Rubber band", stem: "What does a stretched rubber band do?",
+    opts: ["Pushes the rocket down", "Pulls back to its short size", "Makes the motor spin"], right: 1,
+    why: "It stores energy and pulls back to its short size, helping to lift the rocket." },
+  { title: "Too many", stem: "What goes wrong with way too many rubber bands?",
+    opts: ["The rocket gets heavier", "The motor can't pull the rocket back down", "Nothing at all"], right: 1,
+    why: "The bands would push the rocket up on their own, stronger than the motor can hold it down." },
+], () => updateHud());
+
+// ================== Part B ==================
+const S = SkySim, R = S.ROCKET;
+const MISSIONS = [
+  { name: "Motor alone", start: 0, fixed: true,
+    intro: "Mission 1: The rocket is flat. The lift motor has <b>no rubber bands</b> to help. Will it stand the rocket up? Predict, then press Raise." },
+  { name: "Add helpers", start: 0, fixed: false, goal: "up",
+    intro: "Mission 2: Add rubber bands until the motor can <b>raise the rocket</b> all the way up." },
+  { name: "Not too many", start: 5, fixed: false, goal: "both",
+    intro: "Mission 3: Now the crew needs the rocket to <b>stand up and then lie back down</b> to load the rover. Find the number of bands that does both." },
+];
+let mission, bands, prediction, running = false, tries = 0, mStars = [0, 0, 0], deg = 0, note = "", shake = 0;
+
+function render() {
+  const box = $("pickBands"); box.innerHTML = "";
+  box.hidden = MISSIONS[mission].fixed; 
+  if (!box.hidden) {
+    const l = document.createElement("span"); l.className = "label"; l.textContent = "Bands"; box.append(l);
+    for (let n = 0; n <= R.maxBands; n++) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "ui" + (bands === n ? " on" : ""); b.disabled = running;
+      b.setAttribute("aria-pressed", bands === n ? "true" : "false"); b.textContent = n; b.setAttribute("aria-label", `${n} rubber bands`);
+      b.addEventListener("click", () => { bands = n; tone(520, 0.05); deg = 0; note = ""; render(); });
+      box.append(b);
+    }
+  }
+  $("predict").hidden = mission !== 0;
+  $("predict").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.p === prediction));
+  $("go").disabled = running || (mission === 0 && !prediction);
+}
+
+// ---------- drawing ----------
+function drawScene() {
+  ctx.fillStyle = "#e9f1fb"; ctx.fillRect(0, 0, W, H);
+  const hx = 150, hy = 330, L = 200;
+  ctx.fillStyle = "#b9c7da"; ctx.fillRect(0, hy + 14, W, 6);
+  // rover waiting to be loaded
+  rect(ctx, 330, hy - 20, 90, 30, "#c2410c", 8); ctx.fillStyle = "#17304f"; for (const x of [345, 405]) { ctx.beginPath(); ctx.arc(x, hy + 10, 9, 0, 7); ctx.fill(); }
+  label(ctx, "rover", 375, hy + 36, "#56697f", 12);
+  // base
+  rect(ctx, hx - 50, hy - 4, 80, 18, "#2c3e66", 6);
+  const a = deg * Math.PI / 180, tx = hx + Math.cos(a) * L, ty = hy - Math.sin(a) * L - 4;
+  // rubber bands from a fixed post near the hinge to a point partway along the rocket
+  const anchor = { x: hx + 60, y: hy - 4 }, att = { x: hx + Math.cos(a) * L * 0.4, y: hy - Math.sin(a) * L * 0.4 - 4 };
+  const len = Math.hypot(att.x - anchor.x, att.y - anchor.y);
+  for (let k = 0; k < bands; k++) {
+    const stretch = Math.max(0, 1 - deg / R.slackDeg);
+    ctx.strokeStyle = stretch > 0.05 ? `hsl(${130 - stretch * 130}, 70%, 45%)` : "#9aa8bd"; ctx.lineWidth = 3;
+    ctx.setLineDash(stretch > 0.05 ? [] : [5, 5]);
+    ctx.beginPath(); ctx.moveTo(anchor.x, anchor.y - 6 - k * 4); ctx.lineTo(att.x, att.y - k * 2); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // rocket
+  ctx.save(); ctx.translate(hx + (shake ? (Math.random() - 0.5) * 4 : 0), hy - 4); ctx.rotate(-a);
+  rect(ctx, 0, -16, L, 32, "#e11d48", 10);
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(L, -16); ctx.lineTo(L + 36, 0); ctx.lineTo(L, 16); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#196bd0"; ctx.beginPath(); ctx.arc(L * 0.6, 0, 8, 0, 7); ctx.fill();
+  ctx.fillStyle = "#fbae26"; ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(-18, -30); ctx.lineTo(24, -16); ctx.fill(); ctx.beginPath(); ctx.moveTo(0, 16); ctx.lineTo(-18, 30); ctx.lineTo(24, 16); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = "#17304f"; ctx.beginPath(); ctx.arc(hx, hy - 4, 7, 0, 7); ctx.fill();
+  // effort meters
+  const g = S.gravityPull(deg), bp = S.bandPull(bands, deg), need = g - bp;
+  const bar = (y, name, val, col, max = 10) => { label(ctx, name, 330, y, "#17304f", 12, "left"); rect(ctx, 330, y + 5, 200, 12, "#e8eef7", 6); const w = Math.max(0, Math.min(1, Math.abs(val) / max)) * 200; if (w > 1) rect(ctx, 330, y + 5, w, 12, col, 6); };
+  rect(ctx, 316, 40, 230, 150, "#fff", 12);
+  bar(62, "Gravity pulls down", g, "#9b51e0"); bar(98, "Bands pull up", bp, "#319B51");
+  bar(134, need >= 0 ? "Motor must push up" : "Motor must hold down", need, Math.abs(need) > R.motor ? "#d64545" : "#fbae26");
+  label(ctx, `motor can do ${R.motor}`, 330, 176, "#56697f", 12, "left");
+  label(ctx, `${deg.toFixed(0)}°`, 20, 40, "#17304f", 24, "left");
+  if (note) label(ctx, note, W / 2, H - 14, "#d64545", 15);
+}
+function loop() { drawScene(); HW.drawParty(ctx, H); requestAnimationFrame(loop); }
+function tween(ms, fn) { return new Promise((done) => { const t0 = performance.now(); const k = (now) => { const p = Math.min(1, (now - t0) / ms); fn(p); p < 1 ? requestAnimationFrame(k) : done(); }; requestAnimationFrame(k); }); }
+
+async function raise(n) {
+  const r = S.rocket(n); deg = 0; note = "";
+  const up = r.raiseOk ? 90 : r.stallAt;
+  await tween(300 + up * 18, (p) => { deg = up * p; });
+  if (!r.raiseOk) { shake = 1; tone(160, 0.5, "sawtooth"); note = "😫 The motor stalled! It can't lift that much."; setTimeout(() => (shake = 0), 700); return r; }
+  if (r.springsUp) note = "🚀 It jumped up all by itself!";
+  return r;
+}
+async function lower(r) {
+  if (!r.lowerOk) { note = "😬 The bands are too strong: the motor can't pull the rocket back down!"; tone(170, 0.4, "square"); await tween(400, () => {}); return; }
+  await tween(900, (p) => { deg = 90 * (1 - p); });
+}
+async function go() {
+  if (running) return;
+  running = true; tries++; render();
+  const m = MISSIONS[mission];
+  const r = await raise(bands);
+  if (m.goal === "both" && r.raiseOk) { await new Promise((x) => setTimeout(x, 500)); await lower(r); }
+  running = false;
+  if (mission === 0) {
+    const right = prediction === "stall"; mStars[0] = right ? 1 : 0;
+    say(`${right ? "⭐ You predicted it! " : "Surprise! "}The motor stalled ${r.stallAt <= 1 ? "<b>right at the start</b>" : `at <b>${r.stallAt}°</b>`}. A flat rocket is the hardest to lift, and one motor alone isn't enough.`);
+    return pass();
+  }
+  const ok = m.goal === "up" ? r.raiseOk : r.raiseOk && r.lowerOk;
+  if (!ok) {
+    tone(200, 0.25, "square");
+    say(!r.raiseOk ? `${bands} band${bands === 1 ? "" : "s"} isn't enough help: the motor stalled at <b>${r.stallAt}°</b>. Add more!`
+      : `With <b>${bands}</b> bands the rocket stands up, but the bands pull harder than the motor can hold it back. Try fewer!`);
+    render(); return;
+  }
+  mStars[mission] = tries <= 2 ? 1 : 0;
+  say(`${mStars[mission] ? "⭐ " : ""}${mission === 1 ? `It works with <b>${bands}</b> bands! The bands pull most when the rocket is flat, right when the motor needs help.` : `<b>${bands}</b> bands is just right: enough to help it up, not so many that it can't come back down.`}`);
+  pass();
+}
+function pass() { updateHud(); celebrate(300, 200); render(); setTimeout(() => (mission < 2 ? start(mission + 1) : finish()), 3800); }
+function start(i) {
+  mission = i; tries = 0; prediction = null; bands = MISSIONS[i].start; deg = 0; note = "";
+  $("taskName").textContent = `Mission ${i + 1} of 3: ${MISSIONS[i].name}`;
+  say(MISSIONS[i].intro); render(); updateHud();
+}
+function updateHud() { $("stars").textContent = `⭐ ${quiz.total() + HW.sum(mStars)}/6`; }
+function finish() {
+  const tot = quiz.total() + HW.sum(mStars);
+  $("lab").hidden = true; $("final").hidden = false;
+  $("finalStars").textContent = `⭐ ${tot}/6`;
+  $("finalText").textContent = tot === 6 ? "Perfect! You used rubber bands as helper motors. Now try it on a real robot below." : "Great lifting! Try it on a real robot below, and play again for all 6 stars.";
+  $("final").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+$("predict").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { if (running) return; prediction = b.dataset.p; tone(600, 0.05); render(); }));
+$("go").addEventListener("click", go);
+$("print").addEventListener("click", () => window.print());
+$("again").addEventListener("click", () => { quiz.reset(); mStars = [0, 0, 0]; $("lab").hidden = false; $("final").hidden = true; start(0); window.scrollTo({ top: 0, behavior: "smooth" }); });
+HW.wireShare("share", () => `I used rubber bands to help stand up a rocket: ${quiz.total() + HW.sum(mStars)}/6 stars! 🚀`);
+start(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
