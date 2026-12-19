@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timer or Bumper? · iCode Robotics</title>
+<meta name="description" content="Code a VEX GO mail robot with blocks to stop at the door. A timer works once, then the floor or the battery changes. The LED Bumper works every time. Grades 2 to 5, from iCode Robotics.">
+<meta property="og:title" content="Can a timer beat a sensor? 📬🤖">
+<meta property="og:description" content="Code the mail robot to stop at the door with a timer, then with the LED Bumper. Which one works every time? Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level2-wall-stop/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level2-wall-stop/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<style>
+  :root { --ink: #17304f; --muted: #5b6f88; --accent: #FF3131; --gold: #fbae26; --blue: #196bd0; --green: #319B51;
+          --b-drive: #2f80d1; --b-wait: #e8a317; --b-sense: #16a3a3; --b-turn: #7b61d6; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
+  main { max-width: 580px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
+  header { color: #fff; text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 8vw, 2.5rem); line-height: 1.05; }
+  .lead { margin: 0; }
+  .stage { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); background: #f4faff; }
+  canvas { display: block; width: 100%; height: auto; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.94); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .95rem; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .card { background: #fff; border-radius: 18px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.25rem; }
+  .card p { margin: 0; }
+  .sayrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
+  .say { font-size: 1.08rem; min-height: 2.6em; }
+  .label { font-weight: 700; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  button.ui {
+    min-height: 48px; border-radius: 14px; border: 3px solid #d3deee; background: #f3f7fd; color: var(--ink);
+    font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 8px 10px; text-align: center;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  button.ui:disabled { opacity: .45; cursor: default; }
+  button.small { min-height: 44px; padding: 6px 10px; }
+  .go { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tip { background: #eef6ff; border-radius: 12px; padding: 8px 10px; font-size: .92rem; color: #33506f; }
+  .phase { display: grid; gap: 10px; }
+  /* VEXcode GO style blocks */
+  .script { background: #f6f8fb; border: 2px solid #e1e9f5; border-radius: 14px; padding: 10px; display: grid; gap: 4px; justify-items: start; }
+  .hat { background: #e8a317; color: #fff; font-weight: 700; border-radius: 16px 16px 8px 8px; padding: 8px 14px; font-size: .95rem; }
+  .blk { color: #fff; font-weight: 700; border-radius: 8px; padding: 9px 12px; font-size: .95rem; display: inline-flex; align-items: center; gap: 8px;
+         border: none; box-shadow: 0 3px 0 rgba(0,0,0,.2); text-transform: none !important; letter-spacing: normal !important; min-height: 42px; }
+  .blk.drive { background: var(--b-drive); } .blk.wait { background: var(--b-wait); } .blk.sense { background: var(--b-sense); } .blk.turn { background: var(--b-turn); }
+  .blk .val { background: #fff; color: var(--ink); border-radius: 999px; padding: 2px 10px; min-width: 2.4em; text-align: center; }
+  .blk .bool { background: #0d7c7c; border-radius: 999px; padding: 3px 10px; }
+  .blk.running { outline: 4px solid var(--gold); outline-offset: 1px; }
+  .slot { min-width: 220px; min-height: 42px; border: 3px dashed #b9c8de; border-radius: 8px; display: flex; align-items: center; padding: 0 10px; color: var(--muted); font-weight: 700; font-size: .9rem; background: #fff; cursor: pointer; }
+  .slot.filled { border: none; padding: 0; background: none; min-width: 0; }
+  .palette { display: flex; flex-wrap: wrap; gap: 8px; }
+  .palette .blk { cursor: pointer; }
+  .palette .blk:disabled { opacity: .35; cursor: default; }
+  .stepper { display: grid; grid-template-columns: 56px 1fr 56px; gap: 8px; align-items: center; }
+  .stepper output { text-align: center; font-size: 1.6rem; font-weight: 700; }
+  .q { border: 2px solid #e1e9f5; border-radius: 14px; padding: 10px; display: grid; gap: 8px; }
+  .q .stem { font-weight: 700; }
+  .opts { display: grid; gap: 6px; }
+  .opts button.ui { justify-content: flex-start; text-align: left; text-transform: none !important; letter-spacing: normal; min-height: 44px; }
+  .opts button.ui.right { background: var(--green); border-color: var(--green); color: #fff; }
+  .opts button.ui.wrong { background: #ffe3e3; border-color: #ffb3b3; }
+  .why { font-size: .95rem; background: #f0faf3; border-radius: 10px; padding: 8px 10px; }
+  .why.no { background: #fff4f4; }
+  .final { text-align: center; border: 4px solid var(--gold); }
+  .bigstars { font-size: 2.2rem; color: var(--gold); letter-spacing: .1em; margin: 0; }
+  details { background: #fff8e6; border: 2px dashed #f0b429; border-radius: 12px; padding: 8px 10px; }
+  details summary { font-weight: 700; cursor: pointer; }
+  details ul, details ol { margin: 6px 0 0; padding-left: 1.2em; }
+  footer { font-size: .85rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+</style>
+<link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/datalog.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 2 · Unit 5: Code Base</p>
+    <h1>Timer or Bumper?</h1>
+    <p class="lead">Code the mail robot to stop at the door. Does a timer or the LED Bumper work every time?</p>
+  </header>
+  <script src="../brand/story.js" data-page="level2-wall-stop"></script>
+
+  <section class="stage" aria-label="Game board">
+    <canvas id="scene" width="560" height="300" role="img" aria-label="A mail robot on a street driving toward a front door"></canvas>
+    <div class="hud"><span class="pill" id="levelName"></span><span class="pill" id="stars"></span></div>
+  </section>
+
+  <section class="card" id="play" aria-label="Game controls">
+    <div class="sayrow">
+      <p class="say" id="say" aria-live="polite"></p>
+      <button type="button" class="ui small" id="speak" aria-label="Read it out loud">🔊</button>
+    </div>
+    <div class="script" id="script" aria-label="Your program"></div>
+    <div class="phase" id="timerCtl">
+      <span class="label">Seconds in the wait block</span>
+      <div class="stepper"><button type="button" class="ui" id="tMinus" aria-label="Fewer seconds">−</button><output id="tOut" aria-live="polite"></output><button type="button" class="ui" id="tPlus" aria-label="More seconds">+</button></div>
+    </div>
+    <div class="phase" id="paletteCtl" hidden>
+      <span class="label">Tap a block to add it · tap a block in your program to take it out</span>
+      <div class="palette" id="palette"></div>
+    </div>
+    <button type="button" class="ui go" id="run">▶ Run</button>
+    <div class="q" id="whyQ" hidden></div>
+    <div class="row" id="after" hidden>
+      <button type="button" class="ui" id="retry">Try again</button>
+      <button type="button" class="ui go" id="next">Next ➜</button>
+    </div>
+    <p class="tip">👪 Grown-up tip: ask “what would happen if the floor were slippery, or the batteries were tired?” Good code still works when the world changes.</p>
+  </section>
+
+  <section class="card" id="notebook" aria-live="polite"></section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>📬 Mail delivered!</h2>
+    <p class="bigstars" id="finalStars"></p>
+    <p id="finalText"></p>
+    <div class="row">
+      <button type="button" class="ui" id="share">Send to a friend</button>
+      <button type="button" class="ui" id="again">Play again</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="realTitle">
+    <h2 id="realTitle">Try it with your VEX GO robot</h2>
+    <ol>
+      <li>Build a Code Base robot with the LED Bumper on the front. Put a wall (a box or a book) about 50 cm away.</li>
+      <li><b>Timer:</b> in VEXcode GO, use <i>drive forward</i>, <i>wait 2 seconds</i>, <i>stop driving</i>. Change the seconds until it stops right at the wall. Write down the seconds.</li>
+      <li>Move the wall 20 cm closer, or drive on carpet. Run the same code. What happens?</li>
+      <li><b>Bumper:</b> swap the wait block for <i>wait until LED Bumper pressed?</i>. Run it on every setup. Set a slower drive velocity so the bumper taps the wall softly.</li>
+      <li>Record each run in your notebook: setup, code, did it stop at the wall?</li>
+    </ol>
+    <details>
+      <summary>Answer key for teachers</summary>
+      <ul>
+        <li><b>Run 1:</b> 4 seconds (the robot drives 100 mm each second and the door is 400 mm away).</li>
+        <li><b>Run 2:</b> the same 4 seconds stops short on carpet (slower), and crashes with fresh batteries (faster) and at the closer door. A timer can't sense the door; it only counts seconds.</li>
+        <li><b>Run 3:</b> drive forward → wait until LED Bumper pressed? → stop driving. It stops at every door because it waits for the door, not the clock.</li>
+        <li><b>Big idea:</b> open-loop (dead reckoning) vs. closed-loop (sensor feedback). The same idea grows into the Level 4 Wall Stop PID lab.</li>
+      </ul>
+    </details>
+  </section>
+
+  <a class="more-games" href="../vexgo-story/">Back to the Sky Islands map</a>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX, VEX GO and VEXcode are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const canvas = $("scene"), ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function animate(ms, fn) {
+  return new Promise((done) => {
+    const start = performance.now();
+    const tick = (now) => { const p = Math.min(1, (now - start) / ms); fn(p); if (p < 1) requestAnimationFrame(tick); else done(); };
+    requestAnimationFrame(tick);
+  });
+}
+function say(html) { $("say").innerHTML = html; } // only ever our own strings
+$("speak").addEventListener("click", () => {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance($("say").textContent.replace(/[^\p{L}\p{N}\s.,!?'’+=-]/gu, ""));
+  u.rate = 0.9; speechSynthesis.speak(u);
+});
+let ac = null;
+function tone(freq, dur = 0.1, type = "triangle") {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = freq; o.type = type; g.gain.value = 0.08;
+    o.connect(g); g.connect(ac.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur); o.stop(ac.currentTime + dur + 0.02);
+  } catch (_) {}
+}
+const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.15), i * 110));
+let party = [];
+function celebrate(x, y) {
+  const cols = ["#FF3131", "#fbae26", "#196bd0", "#319B51", "#9b51e0"];
+  for (let i = 0; i < 60; i++) party.push({ x, y, vx: (Math.random() - 0.5) * 10, vy: -Math.random() * 9 - 3, c: cols[i % cols.length] });
+  fanfare();
+}
+
+// ================== The world ==================
+// Distances in mm. The robot's nose starts at 0; the door is DOOR mm away. Speed in mm per second.
+// A delivery is good when the robot stops 0 to 30 mm from the door without pushing into it.
+const SETUPS = {
+  base: { name: "Sunny street", floor: "Pavement", speed: 100, door: 400, sky: "#cfe9ff", ground: "#b9b2a6" },
+  carpet: { name: "Carpet hallway", floor: "Carpet", speed: 70, door: 400, sky: "#f6e3cf", ground: "#c4574f" },
+  fresh: { name: "Fresh batteries", floor: "Smooth tile", speed: 120, door: 400, sky: "#dff5e6", ground: "#d6dde6" },
+  close: { name: "Closer door", floor: "Pavement", speed: 100, door: 300, sky: "#e8defc", ground: "#b9b2a6" },
+};
+const GOOD = 30;
+const X0 = 40, PX = 1.05;                       // canvas x of the start line, pixels per mm
+const xOf = (mm) => X0 + mm * PX;
+let setup = SETUPS.base, nose = 0, bonk = 0, bumperLit = false, clock = null, flag = null;
+
+function drawRobot(x, y) {
+  // side view of a little VEX GO Code Base with an LED Bumper on the front
+  const by = y - 10 + (bonk ? Math.sin(bonk * 40) * 2 : 0);
+  ctx.fillStyle = "#e6ecf4"; ctx.strokeStyle = "#17304f"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.roundRect(x - 74, by - 46, 70, 34, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#ffcc33"; ctx.beginPath(); ctx.roundRect(x - 64, by - 66, 44, 22, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#17304f"; ctx.beginPath(); ctx.arc(x - 34, by - 55, 3.5, 0, 7); ctx.arc(x - 50, by - 55, 3.5, 0, 7); ctx.fill();
+  // mail bag
+  ctx.fillStyle = "#8a5a2b"; ctx.beginPath(); ctx.roundRect(x - 84, by - 44, 14, 22, 4); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.fillRect(x - 81, by - 40, 8, 5);
+  // LED Bumper
+  ctx.fillStyle = bumperLit ? "#2fd36b" : "#ff4a4a"; ctx.beginPath(); ctx.roundRect(x - 6, by - 40, 8, 24, 3); ctx.fill(); ctx.stroke();
+  if (bumperLit) { ctx.fillStyle = "rgba(47,211,107,.35)"; ctx.beginPath(); ctx.arc(x - 2, by - 28, 18, 0, 7); ctx.fill(); }
+  for (const wx of [-60, -20]) { ctx.fillStyle = "#17304f"; ctx.beginPath(); ctx.arc(x + wx, by - 6, 11, 0, 7); ctx.fill(); ctx.fillStyle = "#c9d3e3"; ctx.beginPath(); ctx.arc(x + wx, by - 6, 4, 0, 7); ctx.fill(); }
+}
+function draw() {
+  const S = setup, G = 220;
+  ctx.fillStyle = S.sky; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "rgba(255,255,255,.85)";
+  for (const [cx, cy] of [[90, 60], [330, 40]]) { ctx.beginPath(); ctx.arc(cx, cy, 16, 0, 7); ctx.arc(cx + 18, cy - 7, 20, 0, 7); ctx.arc(cx + 40, cy, 14, 0, 7); ctx.fill(); }
+  ctx.fillStyle = S.ground; ctx.fillRect(0, G, W, H - G);
+  if (S.floor === "Carpet") { ctx.fillStyle = "rgba(0,0,0,.1)"; for (let x = 4; x < W; x += 12) for (let y = G + 4; y < G + 30; y += 10) ctx.fillRect(x, y, 3, 3); }
+  // house and door
+  const dx = xOf(S.door);
+  ctx.fillStyle = "#f3d9a4"; ctx.fillRect(dx, G - 150, W - dx + 20, 150);
+  ctx.fillStyle = "#c0392b"; ctx.beginPath(); ctx.moveTo(dx - 14, G - 150); ctx.lineTo(dx + 70, G - 200); ctx.lineTo(W + 30, G - 150); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#6b3e1f"; ctx.fillRect(dx, G - 100, 14, 100);
+  ctx.fillStyle = "#fbae26"; ctx.beginPath(); ctx.arc(dx + 4, G - 50, 3, 0, 7); ctx.fill();
+  ctx.fillStyle = "#17304f"; ctx.font = "bold 13px Roboto"; ctx.textAlign = "center"; ctx.fillText("📬", dx + 44, G - 70);
+  // good zone
+  ctx.fillStyle = "rgba(49,155,81,.35)"; ctx.fillRect(xOf(S.door - GOOD), G - 3, GOOD * PX, 6);
+  // ruler
+  ctx.fillStyle = "#17304f"; ctx.font = "bold 11px Roboto";
+  for (let mm = 0; mm <= 480; mm += 100) { if (xOf(mm) > W - 10) break; ctx.fillRect(xOf(mm) - 1, G + 34, 2, 8); ctx.fillText(mm, xOf(mm), G + 56); }
+  ctx.fillText("mm", W - 18, G + 56);
+  drawRobot(xOf(nose), G);
+  // info
+  ctx.textAlign = "left"; ctx.font = "bold 14px Roboto"; ctx.fillStyle = "#17304f";
+  ctx.fillText(`${S.name} · ${S.floor} · robot drives ${S.speed} mm each second`, 12, H - 12);
+  if (clock !== null) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(W - 120, 40, 108, 34, 10); ctx.fill(); ctx.fillStyle = "#17304f"; ctx.font = "bold 16px Roboto"; ctx.fillText(`⏱ ${clock.toFixed(1)} s`, W - 108, 63); }
+  if (flag) { ctx.font = "bold 22px Roboto"; ctx.textAlign = "center"; ctx.fillStyle = flag.col; ctx.fillText(flag.text, W / 2, 110); }
+  for (const p of party) { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 8, 8); }
+}
+function loop() {
+  for (const p of party) { p.x += p.vx; p.y += p.vy; p.vy += 0.25; }
+  party = party.filter((p) => p.y < H + 20);
+  draw(); requestAnimationFrame(loop);
+}
+
+// ================== Programs ==================
+const BLOCKS = {
+  drive: { kind: "drive", html: "drive <span class='val'>forward</span>" },
+  wait: { kind: "wait", html: () => `wait <span class='val'>${secs}</span> seconds` },
+  waitBump: { kind: "sense", html: "wait until <span class='bool'>LED Bumper pressed?</span>" },
+  stop: { kind: "drive", html: "stop driving" },
+  turn: { kind: "turn", html: "turn <span class='val'>right</span> for <span class='val'>90</span> degrees" },
+};
+const PALETTE = ["drive", "wait", "waitBump", "stop", "turn"];
+let level = 0, secs = 3, busy = false, tries = 0, stars = [0, 0, 0], prog = [];
+
+// Simulate a program on a setup. Returns where the robot stopped and how.
+function simulate(p, S) {
+  const t = { stopAt: 0, pushed: 0, time: 0, why: "" };
+  if (p[0] !== "drive") return { ...t, why: "The robot never started driving." };
+  if (p[1] === "wait") {
+    const d = S.speed * secs;
+    if (p[2] !== "stop") return { ...t, stopAt: Math.min(d, S.door), pushed: 99, time: secs, why: "There's no stop block, so it keeps driving!" };
+    return { stopAt: Math.min(d, S.door), planned: d, pushed: Math.max(0, d - S.door), time: secs, why: "" };
+  }
+  if (p[1] === "waitBump") {
+    if (p[2] !== "stop") return { ...t, stopAt: S.door, pushed: 99, time: S.door / S.speed, why: "It waited for the bumper, but there's no stop block after it!" };
+    return { stopAt: S.door, pushed: 0, time: S.door / S.speed, why: "" };
+  }
+  return { ...t, why: "The second block should make the robot wait while it drives." };
+}
+const verdict = (r, S) => (r.why ? "bug" : r.pushed > 0 ? "crash" : S.door - r.stopAt <= GOOD ? "good" : "short");
+const VERDICT_TEXT = { good: "✅ delivered", crash: "💥 crashed", short: "😕 too short", bug: "🐞 bug" };
+const VERDICT_COL = { good: "#319B51", crash: "#FF3131", short: "#f08c1a", bug: "#8a97b3" };
+
+async function playRun(S, label) {
+  setup = S; nose = 0; bonk = 0; bumperLit = false; clock = 0; flag = null;
+  const r = simulate(prog, S), v = verdict(r, S);
+  const blocks = [...$("script").querySelectorAll(".blk")];
+  const mark = (i) => blocks.forEach((b, j) => b.classList.toggle("running", j === i));
+  mark(0); await sleep(250); mark(1);
+  const travel = r.why && r.pushed !== 99 ? 0 : r.stopAt;
+  const ms = Math.max(400, (travel / S.speed) * 520);
+  tone(260, 0.12, "square");
+  await animate(ms, (p) => { nose = travel * p; clock = (travel / S.speed) * p; });
+  if (r.pushed > 0) {
+    // reached the door with the timer still running: it keeps pushing
+    tone(140, 0.3, "sawtooth");
+    const extra = r.pushed === 99 ? 1 : r.pushed / S.speed;
+    await animate(Math.min(1400, 300 + extra * 520), (p) => { bonk = p; clock = travel / S.speed + extra * p; });
+    bonk = 0;
+  }
+  if (prog[1] === "waitBump" && !r.why) { bumperLit = true; tone(880, 0.1); }
+  mark(2); await sleep(220); mark(-1);
+  flag = { text: VERDICT_TEXT[v], col: VERDICT_COL[v] };
+  if (v === "good") celebrate(xOf(S.door), 150); else if (v !== "crash") tone(220, 0.2, "sawtooth");
+  book.add({ run: label, setup: S.name, code: prog[1] === "waitBump" ? "Bumper" : prog[1] === "wait" ? `Timer ${secs} s` : "?", drove: r.planned ?? r.stopAt, door: S.door, result: VERDICT_TEXT[v], v });
+  await sleep(700);
+  return { r, v };
+}
+
+// ================== Levels ==================
+const LEVELS = [
+  { name: "Run 1: Timer", hud: "Run 1 of 3",
+    intro: "Bridge Town's mail robot drives <b>100 mm every second</b>, and the door is <b>400 mm</b> away. Pick the seconds so it stops right at the door, in the green zone." },
+  { name: "Run 2: Same code, new day", hud: "Run 2 of 3",
+    intro: "Your timer worked! Now the robot does 3 more deliveries with the <b>same code</b>: a carpet hallway, fresh batteries, and a closer door. Press Run and watch your notebook." },
+  { name: "Run 3: Use the LED Bumper", hud: "Run 3 of 3",
+    intro: "Let the robot <b>feel</b> the door! Build a program from the blocks: start driving, <b>wait until the LED Bumper is pressed</b>, then stop. It has to work for all 4 deliveries." },
+];
+function renderScript() {
+  const box = $("script"); box.innerHTML = "";
+  const hat = document.createElement("div"); hat.className = "hat"; hat.textContent = "when started"; box.append(hat);
+  const blockEl = (key, onClick) => {
+    const B = BLOCKS[key], b = document.createElement("button"); b.type = "button"; b.className = `blk ${B.kind}`;
+    b.innerHTML = typeof B.html === "function" ? B.html() : B.html; // only our own strings
+    if (onClick) b.addEventListener("click", onClick); else b.tabIndex = -1;
+    return b;
+  };
+  if (level < 2) { box.append(blockEl("drive"), blockEl("wait"), blockEl("stop")); return; }
+  for (let i = 0; i < 3; i++) {
+    if (prog[i]) box.append(blockEl(prog[i], () => { if (busy) return; prog.splice(i, 1); tone(300, 0.05); renderScript(); renderPalette(); renderControls(); }));
+    else { const s = document.createElement("div"); s.className = "slot"; s.textContent = i === prog.length ? "tap a block below…" : ""; box.append(s); }
+  }
+}
+function renderPalette() {
+  const box = $("palette"); box.innerHTML = "";
+  for (const key of PALETTE) {
+    const B = BLOCKS[key], b = document.createElement("button"); b.type = "button"; b.className = `blk ${B.kind}`;
+    b.innerHTML = typeof B.html === "function" ? B.html() : B.html;
+    b.disabled = busy || prog.length >= 3;
+    b.addEventListener("click", () => { if (busy || prog.length >= 3) return; prog.push(key); tone(520, 0.05); renderScript(); renderPalette(); renderControls(); });
+    box.append(b);
+  }
+}
+function renderControls() {
+  $("tOut").textContent = `${secs} s`;
+  $("tMinus").disabled = busy || level !== 0 || secs <= 1; $("tPlus").disabled = busy || level !== 0 || secs >= 8;
+  $("timerCtl").hidden = level !== 0; $("paletteCtl").hidden = level !== 2;
+  $("run").disabled = busy || (level === 2 && prog.length < 3);
+  $("run").textContent = level === 0 ? "▶ Run" : "▶ Run all deliveries";
+}
+for (const [id, d] of [["tMinus", -0.5], ["tPlus", 0.5]]) $(id).addEventListener("click", () => { secs = Math.max(1, Math.min(8, secs + d)); tone(400 + secs * 40, 0.04); renderScript(); renderControls(); });
+
+async function run() {
+  if (busy) return; busy = true; tries++; renderControls(); renderPalette(); $("whyQ").hidden = true;
+  if (level === 0) {
+    prog = ["drive", "wait", "stop"];
+    const { r, v } = await playRun(SETUPS.base, "1");
+    busy = false; renderControls();
+    if (v === "good") {
+      const got = tries === 1 ? 3 : tries <= 3 ? 2 : 1; stars[0] = Math.max(stars[0], got);
+      say(`${"⭐".repeat(got)} Delivered! ${secs} seconds × 100 mm = ${secs * 100} mm. The timer worked… this time.`);
+      done();
+    } else if (v === "crash") say(`Bonk! 💥 In ${secs} seconds the robot drives ${secs * 100} mm, but the door is only 400 mm away. Fewer seconds!`);
+    else say(`Too short. In ${secs} seconds the robot only drives ${secs * 100} mm, and the door is 400 mm away. More seconds!`);
+  } else if (level === 1) {
+    prog = ["drive", "wait", "stop"];
+    const res = [];
+    for (const [k, lab] of [["carpet", "2a"], ["fresh", "2b"], ["close", "2c"]]) res.push((await playRun(SETUPS[k], lab)).v);
+    busy = false; renderControls();
+    const good = res.filter((v) => v === "good").length;
+    say(`Your ${secs}-second timer delivered <b>${good} of 3</b>. Look at the red and orange bars in your notebook. Why did it fail?`);
+    askWhy();
+  } else {
+    const order = [["base", "3a"], ["carpet", "3b"], ["fresh", "3c"], ["close", "3d"]], res = [];
+    let bug = null;
+    for (const [k, lab] of order) { const o = await playRun(SETUPS[k], lab); res.push(o.v); if (o.v === "bug") { bug = o.r.why; break; } }
+    busy = false; renderControls(); renderPalette();
+    if (bug) return say(`🐞 ${bug} Tap a block in your program to take it out, then try again.`);
+    const good = res.filter((v) => v === "good").length;
+    if (good === 4) {
+      const got = tries === 1 ? 3 : tries <= 3 ? 2 : 1; stars[2] = Math.max(stars[2], got);
+      say(`${"⭐".repeat(got)} 4 out of 4! The robot doesn't count seconds anymore. It <b>waits until it feels the door</b>, so carpet, batteries or a closer door don't matter. That's why sensors beat guesswork.`);
+      done();
+    } else say(`${good} of 4 delivered. Is the wait block the one that uses the LED Bumper?`);
+  }
+  updateHud();
+}
+function askWhy() {
+  const box = $("whyQ"); box.hidden = false; box.innerHTML = "";
+  const stem = document.createElement("p"); stem.className = "stem"; stem.textContent = "Why did the same timer code crash or stop short?";
+  const opts = document.createElement("div"); opts.className = "opts";
+  const why = document.createElement("p"); why.className = "why"; why.hidden = true;
+  const list = ["The timer block was broken", "The robot only counts seconds. It can't tell when the floor, the battery or the door changes", "The door was painted a new color"];
+  let t = 0;
+  list.forEach((txt, j) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "ui"; b.textContent = txt;
+    b.addEventListener("click", () => {
+      t++; why.hidden = false;
+      if (j === 1) {
+        b.classList.add("right"); opts.querySelectorAll("button").forEach((x) => (x.disabled = true)); tone(784, 0.12);
+        stars[1] = t === 1 ? 3 : t === 2 ? 2 : 1;
+        why.className = "why"; why.innerHTML = "✅ Right! Slower on carpet = too short. Faster with fresh batteries = crash. Closer door = crash. A timer is a <b>guess</b>. The robot needs to <b>sense</b> the door.";
+        updateHud(); done();
+      } else { b.classList.add("wrong"); b.disabled = true; tone(200, 0.15, "sawtooth"); why.className = "why no"; why.textContent = "Not quite. The code was exactly the same each time. What changed?"; }
+    });
+    opts.append(b);
+  });
+  box.append(stem, opts, why);
+}
+function done() {
+  $("run").hidden = true; $("timerCtl").hidden = true; $("paletteCtl").hidden = true;
+  $("after").hidden = false; $("retry").hidden = true;
+  $("next").textContent = level < LEVELS.length - 1 ? "Next run ➜" : "Finish 🏁";
+}
+function updateHud() { $("levelName").textContent = LEVELS[level].hud; $("stars").textContent = `⭐ ${sum(stars)}/9`; }
+function startLevel(i) {
+  level = i; tries = 0; flag = null; clock = null; nose = 0; bumperLit = false; setup = SETUPS.base;
+  prog = i < 2 ? ["drive", "wait", "stop"] : [];
+  $("run").hidden = false; $("after").hidden = true; $("whyQ").hidden = true;
+  say(LEVELS[i].intro); renderScript(); renderPalette(); renderControls(); updateHud();
+}
+function showFinal() {
+  const tot = sum(stars);
+  $("play").hidden = true; $("final").hidden = false;
+  $("finalStars").textContent = `⭐ ${tot}/9`;
+  $("finalText").textContent = tot === 9 ? "Perfect! You proved that sensor feedback beats a timer. Bridge Town's mail is on time!" : "Bridge Town's mail is on time! Play again to get all 9 stars.";
+  $("final").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("run").addEventListener("click", run);
+$("next").addEventListener("click", () => (level < LEVELS.length - 1 ? startLevel(level + 1) : showFinal()));
+$("again").addEventListener("click", () => { $("final").hidden = true; $("play").hidden = false; stars = [0, 0, 0]; secs = 3; book.clear(); startLevel(0); window.scrollTo({ top: 0, behavior: "smooth" }); });
+$("share").addEventListener("click", async () => {
+  const text = `I coded a mail robot with a timer and with a bumper sensor and got ${sum(stars)}/9 stars. Can a timer beat a sensor? 📬🤖`, url = location.href.split("#")[0];
+  if (navigator.share) { try { await navigator.share({ title: document.title, text, url }); } catch (_) {} }
+  else { try { await navigator.clipboard.writeText(`${text} ${url}`); $("share").textContent = "Link copied!"; } catch (_) {} }
+});
+
+// ---------- Science notebook ----------
+const book = DataNotebook($("notebook"), {
+  title: "Delivery log",
+  intro: "Every delivery goes in your notebook. Each bar shows how far the code tried to drive. Green bars stopped at the door. Red bars crashed into it, orange bars stopped short. Compare the timer runs with the bumper runs.",
+  empty: "Run your first delivery and it will appear here.",
+  columns: [{ key: "run", label: "Run" }, { key: "setup", label: "Setup" }, { key: "code", label: "Code" }, { key: "drove", label: "Tried to drive", unit: "mm" }, { key: "door", label: "Door at", unit: "mm" }, { key: "result", label: "Result" }],
+  bar: { label: (r) => `${r.run}\n${r.code.startsWith("Timer") ? "⏱" : r.code === "Bumper" ? "🟢" : "?"}`, value: (r) => r.drove, color: (r) => VERDICT_COL[r.v] },
+  max: 500, unit: "mm", maxBars: 12, maxRows: 12,
+});
+startLevel(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

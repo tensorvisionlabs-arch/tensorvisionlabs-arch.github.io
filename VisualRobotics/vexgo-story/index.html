@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprocket and the Sky Islands · VEX GO robotics story adventure · iCode</title>
+<meta name="description" content="A storm broke the Sky Islands' machines. Kids in grades 2 to 5 build real robots with VEX GO, code them with blocks, and fix one island per chapter. Play chapter 1 free.">
+<meta property="og:title" content="Love building? Now make it move, sense and think. 🤖☁️">
+<meta property="og:description" content="Sprocket and the Sky Islands: a VEX GO robotics story adventure for grades 2 to 5. Build it, code it, save the islands. Play chapter 1 free.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/vexgo-story/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/vexgo-story/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ff7eb3">
+<link rel="stylesheet" href="../brand/brand.css">
+<style>
+  :root { --ink: #17304f; --muted: #5b6f88; --pink: #ff7eb3; --sun: #ffd166; --sky1: #ffb1c8; --sky2: #8ec5ff; --sky3: #3d7bf5; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; color: var(--ink); background: #f4f8ff; overflow-x: hidden; }
+  a { color: inherit; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 18px; }
+  /* ---------- hero ---------- */
+  .hero { position: relative; min-height: 640px; color: var(--ink); overflow: hidden;
+          background: radial-gradient(circle at 78% 18%, #fff6c9 0 60px, rgba(255,214,102,.55) 61px 120px, transparent 121px),
+                      linear-gradient(180deg, var(--sky1) 0%, #c8b7ff 38%, var(--sky2) 70%, var(--sky3) 100%); }
+  .hero .wrap { position: relative; z-index: 3; display: grid; grid-template-columns: 1.1fr .9fr; gap: 20px; align-items: center; padding-top: 56px; padding-bottom: 150px; }
+  .kicker { display: inline-block; background: rgba(255,255,255,.95); color: #d6336c; font-weight: 700; border-radius: 999px; padding: 6px 14px; font-size: .9rem; letter-spacing: .04em; box-shadow: 0 4px 0 rgba(0,0,0,.1); }
+  .hero h1 { font-size: clamp(2.6rem, 7vw, 4.6rem); line-height: .98; margin: 14px 0 12px; text-shadow: 0 4px 0 rgba(255,255,255,.7); color: var(--ink) !important; }
+  .hero h1 span { color: #e8175d; display: block; }
+  .hero p.sub { font-size: 1.2rem; line-height: 1.45; margin: 0 0 22px; max-width: 34em; color: var(--ink) !important; font-weight: 500; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 22px; border-radius: 18px; font-size: 1.1rem; text-decoration: none; border: 3px solid #fff;
+         box-shadow: 0 6px 0 rgba(23,48,79,.28); transition: transform .12s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(23,48,79,.28); }
+  .btn.primary { background: #FF3131; color: #fff; }
+  .btn.ghost { background: #fff; color: var(--ink); border-color: var(--ink); }
+  .btn.gold { background: var(--sun); color: var(--ink); border-color: var(--ink); }
+  .trust { margin-top: 16px; font-size: 1rem; color: var(--ink) !important; }
+  .hero-art { position: relative; height: 420px; }
+  .float { position: absolute; animation: bob 5s ease-in-out infinite; }
+  .float.f2 { animation-duration: 6.5s; animation-delay: -2s; }
+  .float.f3 { animation-duration: 7.5s; animation-delay: -4s; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+  .prop { transform-origin: 50% 50%; animation: spin .5s linear infinite; transform-box: fill-box; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .cloud { position: absolute; background: #fff; border-radius: 999px; opacity: .9; z-index: 1; animation: drift 40s linear infinite; }
+  .cloud::before, .cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
+  .cloud::before { width: 55%; height: 160%; left: 12%; top: -70%; }
+  .cloud::after { width: 40%; height: 130%; right: 12%; top: -45%; }
+  @keyframes drift { from { transform: translateX(-20vw); } to { transform: translateX(120vw); } }
+  .hills { position: absolute; left: 0; right: 0; bottom: -2px; z-index: 2; }
+  /* ---------- sections ---------- */
+  section.block { padding: 64px 0; }
+  .eyebrow2 { color: #d6336c; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: .85rem; margin: 0; }
+  h2.big { font-size: clamp(2rem, 5vw, 3rem); margin: 6px 0 12px; line-height: 1.05; }
+  .lede { font-size: 1.15rem; color: #33506f; max-width: 42em; margin: 0; line-height: 1.5; }
+  .steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 28px; }
+  .step { background: #fff; border-radius: 24px; padding: 22px; box-shadow: 0 8px 0 #e1e9f5, 0 12px 30px rgba(23,48,79,.08); position: relative; border: 3px solid #e1e9f5; }
+  .step .em { font-size: 2.6rem; }
+  .step h3 { margin: 6px 0 6px; font-size: 1.45rem; }
+  .step p { margin: 0; color: #33506f; line-height: 1.45; }
+  .step .tag { position: absolute; top: -14px; right: 16px; background: var(--ink); color: #fff; border-radius: 999px; padding: 4px 12px; font-size: .8rem; font-weight: 700; }
+  .story { background: linear-gradient(180deg, #fff 0%, #fff4fa 100%); }
+  .panels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; }
+  .panel { border: 4px solid var(--ink); border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 6px 6px 0 var(--ink); }
+  .panel svg { display: block; width: 100%; height: auto; }
+  .panel p { margin: 0; padding: 12px 14px; font-size: 1.02rem; line-height: 1.4; border-top: 4px solid var(--ink); }
+  .panel p b { color: #d6336c; }
+  /* ---------- map ---------- */
+  .map { background: linear-gradient(180deg, #8ec5ff 0%, #bfe0ff 40%, #e6f2ff 100%); position: relative; overflow: hidden; }
+  .map h2.big, .map .eyebrow2 { color: #fff; text-shadow: 0 2px 0 rgba(23,48,79,.25); }
+  .map .lede { color: #17304f; }
+  .islands { position: relative; display: grid; gap: 34px; margin-top: 34px; }
+  .islands::before { content: ""; position: absolute; left: 50%; top: 40px; bottom: 40px; width: 0; border-left: 6px dashed rgba(255,255,255,.9); transform: translateX(-3px); }
+  .isle { position: relative; display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: center; width: calc(50% + 110px); scroll-margin-top: 20px; }
+  .isle:nth-child(even) { margin-left: auto; grid-template-columns: 1fr 220px; }
+  .isle:nth-child(even) .art { order: 2; }
+  .isle .art { position: relative; text-align: center; }
+  .isle .art svg { width: 220px; height: auto; filter: drop-shadow(0 10px 10px rgba(23,48,79,.18)); }
+  .isle .art .em { position: absolute; left: 50%; top: 26px; transform: translateX(-50%); font-size: 3rem; }
+  .isle .card { background: #fff; border-radius: 24px; padding: 18px; box-shadow: 0 8px 0 rgba(23,48,79,.12); border: 3px solid #fff; }
+  .isle:target .card { border-color: var(--sun); box-shadow: 0 0 0 6px rgba(255,209,102,.6), 0 8px 0 rgba(23,48,79,.12); }
+  .isle .chap { font-weight: 700; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; }
+  .isle h3 { margin: 2px 0 6px; font-size: 1.6rem; }
+  .isle p { margin: 0 0 8px; line-height: 1.45; color: #33506f; }
+  .isle .skills { font-size: .9rem; font-weight: 700; color: var(--ink); background: #f1f6fd; border-radius: 10px; padding: 6px 10px; display: inline-block; margin-bottom: 10px; }
+  .games { display: flex; flex-wrap: wrap; gap: 8px; }
+  .games a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 14px; text-decoration: none; color: #fff; font-size: .9rem; box-shadow: 0 4px 0 rgba(0,0,0,.18); }
+  .games a::after { content: "▶"; font-size: .7rem; }
+  .games .inclass { color: var(--muted); font-style: italic; }
+  /* ---------- parents ---------- */
+  .parents { background: #17304f; color: #fff; }
+  .parents h2.big { color: #fff; }
+  .parents .lede { color: #d5e3f5; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 26px; }
+  .fact { background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.18); border-radius: 20px; padding: 18px; }
+  .fact .em { font-size: 2rem; }
+  .fact h3 { margin: 6px 0 4px; color: var(--sun); }
+  .fact p { margin: 0; color: #d5e3f5; line-height: 1.4; }
+  .final-cta { text-align: center; background: linear-gradient(135deg, #ff7eb3, #ffb36b); color: #fff; }
+  .final-cta h2 { color: #fff; font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 10px; text-shadow: 0 3px 0 rgba(23,48,79,.2); }
+  .final-cta p { font-size: 1.15rem; margin: 0 0 22px; }
+  .final-cta .ctas { justify-content: center; }
+  footer { background: #0f2138; padding: 22px 0; font-size: .85rem; text-align: center; }
+  footer p { margin: 4px 0; }
+  @media (max-width: 860px) {
+    .hero .wrap { grid-template-columns: 1fr; padding-top: 34px; padding-bottom: 120px; }
+    .hero-art { height: 300px; order: -1; }
+    .steps3, .panels { grid-template-columns: 1fr; }
+    .grid4 { grid-template-columns: 1fr 1fr; }
+    .islands::before { left: 40px; }
+    .isle, .isle:nth-child(even) { width: 100%; grid-template-columns: 110px 1fr; margin-left: 0; gap: 12px; }
+    .isle:nth-child(even) .art { order: 0; }
+    .isle .art svg { width: 110px; }
+    .isle .art .em { font-size: 1.8rem; top: 10px; }
+  }
+  @media (max-width: 520px) { .grid4 { grid-template-columns: 1fr; } .hero h1 { font-size: 2.6rem; } }
+  @media (prefers-reduced-motion: reduce) { .float, .prop, .cloud { animation: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="hero" aria-label="Sprocket and the Sky Islands">
+  <div class="cloud" style="width:140px;height:40px;top:90px;animation-delay:-8s"></div>
+  <div class="cloud" style="width:100px;height:30px;top:220px;animation-delay:-26s;animation-duration:55s"></div>
+  <div class="cloud" style="width:180px;height:48px;top:380px;animation-delay:-15s;animation-duration:48s"></div>
+  <div class="wrap">
+    <div>
+      <span class="kicker">🤖 VEX GO robotics · Grades 2 – 5</span>
+      <h1>Sprocket and the Sky Islands <span>Build it. Code it. Save the islands!</span></h1>
+      <p class="sub">A storm broke every machine on the Sky Islands. Your child builds a real robot, gives it gears, motors and sensors, codes it with blocks, and fixes one island at a time.</p>
+      <div class="ctas">
+        <a class="btn primary" href="../level2-motor-mount/">▶ Play Chapter 1 free</a>
+        <a class="btn ghost" href="#map">See the island map</a>
+      </div>
+      <p class="trust">Love building with bricks? This is the next step: builds that <b>move</b>, <b>sense</b> and <b>think</b>.</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <!-- big island with Sprocket -->
+      <svg class="float" style="left:4%;top:40px;width:86%" viewBox="0 0 400 360">
+        <ellipse cx="200" cy="232" rx="170" ry="34" fill="#4cc38a"/>
+        <path d="M40 236 Q120 360 200 352 Q290 360 360 236 Z" fill="#a0673a"/>
+        <path d="M80 250 Q150 330 200 326 Q260 330 320 250 Z" fill="#8a5530"/>
+        <ellipse cx="200" cy="226" rx="170" ry="30" fill="#62d69b"/>
+        <circle cx="96" cy="196" r="26" fill="#2fa86e"/><rect x="92" y="210" width="8" height="20" fill="#7a4b2a"/>
+        <circle cx="318" cy="200" r="20" fill="#2fa86e"/><rect x="314" y="210" width="7" height="18" fill="#7a4b2a"/>
+        <!-- Sprocket -->
+        <g transform="translate(150 70)">
+          <rect x="44" y="-4" width="12" height="22" rx="3" fill="#17304f"/>
+          <ellipse class="prop" cx="50" cy="-8" rx="46" ry="7" fill="#ff7eb3"/>
+          <rect x="0" y="16" width="100" height="78" rx="20" fill="#fff" stroke="#17304f" stroke-width="6"/>
+          <rect x="14" y="30" width="72" height="44" rx="12" fill="#3d7bf5"/>
+          <circle cx="36" cy="52" r="9" fill="#fff"/><circle cx="64" cy="52" r="9" fill="#fff"/>
+          <circle cx="38" cy="54" r="4.5" fill="#17304f"/><circle cx="66" cy="54" r="4.5" fill="#17304f"/>
+          <path d="M38 66 Q50 74 62 66" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <rect x="8" y="94" width="84" height="40" rx="10" fill="#ffd166" stroke="#17304f" stroke-width="6"/>
+          <circle cx="30" cy="114" r="6" fill="#17304f"/><circle cx="50" cy="114" r="6" fill="#17304f"/><circle cx="70" cy="114" r="6" fill="#17304f"/>
+          <rect x="-22" y="98" width="30" height="12" rx="6" fill="#FF3131" stroke="#17304f" stroke-width="4"/>
+          <g transform="translate(108 96)"><circle r="18" fill="#319B51" stroke="#17304f" stroke-width="4"/><circle r="5" fill="#17304f"/>
+            <g fill="#319B51" stroke="#17304f" stroke-width="3"><rect x="-4" y="-26" width="8" height="10" rx="2"/><rect x="-4" y="16" width="8" height="10" rx="2"/><rect x="16" y="-4" width="10" height="8" rx="2"/><rect x="-26" y="-4" width="10" height="8" rx="2"/></g></g>
+          <circle cx="24" cy="150" r="13" fill="#17304f"/><circle cx="76" cy="150" r="13" fill="#17304f"/>
+        </g>
+      </svg>
+      <!-- small islands -->
+      <svg class="float f2" style="left:-2%;top:0;width:28%" viewBox="0 0 120 110"><ellipse cx="60" cy="50" rx="52" ry="12" fill="#62d69b"/><path d="M10 52 Q40 110 60 106 Q86 110 110 52 Z" fill="#a0673a"/><text x="60" y="40" font-size="34" text-anchor="middle">🕰️</text></svg>
+      <svg class="float f3" style="right:-4%;top:250px;width:28%" viewBox="0 0 120 110"><ellipse cx="60" cy="50" rx="52" ry="12" fill="#62d69b"/><path d="M10 52 Q40 110 60 106 Q86 110 110 52 Z" fill="#a0673a"/><text x="60" y="40" font-size="34" text-anchor="middle">🌉</text></svg>
+    </div>
+  </div>
+  <svg class="hills" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true" style="height:110px;width:100%"><path d="M0 70 Q180 10 360 60 T720 50 T1080 60 T1440 40 V120 H0 Z" fill="#fff"/></svg>
+</header>
+
+<main>
+  <section class="block" aria-labelledby="h-next">
+    <div class="wrap">
+      <p class="eyebrow2">From bricks to robots</p>
+      <h2 class="big" id="h-next">Your builder is ready for the next level</h2>
+      <p class="lede">Kids who love snapping models together already think like engineers. VEX GO keeps the fun of building and adds the parts real robots use, so every model can do something.</p>
+      <div class="steps3">
+        <div class="step"><span class="tag">You already do this</span><div class="em">🧱</div><h3>Build it</h3><p>Snap together pins, beams and plates into cars, bridges, clocks and arms. Big colorful parts made for small hands.</p></div>
+        <div class="step"><span class="tag">New!</span><div class="em">⚙️</div><h3>Make it move</h3><p>Real gears, pulleys, rubber band launchers and motors. Find out why a little gear makes a big one stronger.</p></div>
+        <div class="step"><span class="tag">New!</span><div class="em">🧠</div><h3>Make it think</h3><p>Code it with picture blocks. The Eye Sensor sees colors and brightness, and the LED Bumper feels when it touches something.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block story" aria-labelledby="h-story">
+    <div class="wrap">
+      <p class="eyebrow2">The story</p>
+      <h2 class="big" id="h-story">Every chapter is a mission</h2>
+      <p class="lede">Each class unit is a chapter. Kids build the machine for real in class, then play that chapter's game at home to practice.</p>
+      <div class="panels">
+        <figure class="panel" style="margin:0">
+          <svg viewBox="0 0 300 170" aria-hidden="true"><rect width="300" height="170" fill="#5b6c9a"/><path d="M0 40 Q60 10 120 40 T240 30 T300 40 V0 H0Z" fill="#3c4a72"/><path d="M150 30 L135 75 L152 75 L138 120" stroke="#ffd166" stroke-width="7" fill="none" stroke-linejoin="round"/><ellipse cx="80" cy="140" rx="50" ry="10" fill="#62d69b"/><path d="M30 142 Q60 170 80 168 Q104 170 130 142Z" fill="#a0673a"/><text x="70" y="132" font-size="28">🏚️</text><ellipse cx="225" cy="120" rx="45" ry="9" fill="#62d69b"/><path d="M180 122 Q205 150 225 148 Q246 150 270 122Z" fill="#a0673a"/><text x="210" y="112" font-size="26">⚙️</text><text x="236" y="80" font-size="18">💨</text></svg>
+          <p><b>Uh oh!</b> A giant storm scrambles every machine on the Sky Islands.</p>
+        </figure>
+        <figure class="panel" style="margin:0">
+          <svg viewBox="0 0 300 170" aria-hidden="true"><rect width="300" height="170" fill="#ffe1ec"/><circle cx="240" cy="40" r="24" fill="#ffd166"/><g transform="translate(110 30)"><ellipse cx="40" cy="-2" rx="34" ry="5" fill="#ff7eb3"/><rect x="36" y="0" width="8" height="12" fill="#17304f"/><rect x="0" y="12" width="80" height="62" rx="16" fill="#fff" stroke="#17304f" stroke-width="5"/><rect x="11" y="22" width="58" height="36" rx="10" fill="#3d7bf5"/><circle cx="29" cy="40" r="7" fill="#fff"/><circle cx="51" cy="40" r="7" fill="#fff"/><path d="M30 50 Q40 57 50 50" stroke="#fff" stroke-width="3" fill="none"/><rect x="6" y="74" width="68" height="30" rx="8" fill="#ffd166" stroke="#17304f" stroke-width="5"/><circle cx="20" cy="114" r="10" fill="#17304f"/><circle cx="60" cy="114" r="10" fill="#17304f"/></g><text x="22" y="70" font-size="26">🔧</text><text x="226" y="130" font-size="26">💡</text></svg>
+          <p>Meet <b>Sprocket</b>, a little robot with big plans. You're the <b>Chief Builder</b> who makes it work.</p>
+        </figure>
+        <figure class="panel" style="margin:0">
+          <svg viewBox="0 0 300 170" aria-hidden="true"><rect width="300" height="170" fill="#bfe0ff"/><path d="M40 130 C90 60 150 150 200 80 S270 50 280 30" stroke="#fff" stroke-width="5" stroke-dasharray="10 8" fill="none"/><text x="22" y="148" font-size="26">🔧</text><text x="80" y="92" font-size="26">🕰️</text><text x="138" y="140" font-size="26">🏎️</text><text x="188" y="84" font-size="26">🌉</text><text x="250" y="42" font-size="26">🏆</text></svg>
+          <p>Fly island to island. <b>Nine chapters</b>, nine machines, one big festival at the end.</p>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="block map" id="map" aria-labelledby="h-map">
+    <div class="wrap">
+      <p class="eyebrow2">The island map</p>
+      <h2 class="big" id="h-map">Nine islands to fix</h2>
+      <p class="lede">Tap a game to play it. Each one is free, works on a phone or tablet, and needs no login.</p>
+      <div class="islands" id="islands"></div>
+    </div>
+  </section>
+
+  <section class="block parents" aria-labelledby="h-parents">
+    <div class="wrap">
+      <p class="eyebrow2" style="color:#ffd166">For grown-ups</p>
+      <h2 class="big" id="h-parents">Story on the outside, real STEM on the inside</h2>
+      <p class="lede">The story keeps kids excited. Underneath, every chapter teaches the engineering, science and math your child will use in middle school robotics.</p>
+      <div class="grid4">
+        <div class="fact"><div class="em">⚙️</div><h3>Real engineering</h3><p>Gear ratios, idler gears, linkages and sturdy, low-friction builds.</p></div>
+        <div class="fact"><div class="em">📊</div><h3>Math with data</h3><p>Kids record trials in a notebook and read bar graphs to find the pattern.</p></div>
+        <div class="fact"><div class="em">🧩</div><h3>Coding that matters</h3><p>Block code with sensors: why a bumper beats a timer, and how an eye sensor makes decisions.</p></div>
+        <div class="fact"><div class="em">🚀</div><h3>A path forward</h3><p>The same ideas grow into VEX IQ, Python and competition robotics in later levels.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block final-cta" aria-labelledby="h-go">
+    <div class="wrap">
+      <h2 id="h-go">Ready, Chief Builder?</h2>
+      <p>Start with Chapter 1 at home, then build it for real in class.</p>
+      <div class="ctas">
+        <a class="btn gold" href="../level2-motor-mount/">▶ Play Chapter 1 free</a>
+        <a class="btn primary" href="https://icodeschool.com/mckinney104/camps/" target="_blank" rel="noopener">Book a class</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Free to play. No login, no tracking. Nothing your child does in the games is saved.</p>
+    <p>VEX and VEX GO are trademarks of Innovation First, Inc. This story and these games are made by iCode and aren't made or endorsed by VEX Robotics.</p>
+  </div>
+</footer>
+
+<script src="../brand/story.js"></script>
+<script>
+(() => {
+  const box = document.getElementById("islands");
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const NS = "http://www.w3.org/2000/svg";
+  function islandSvg(color) {
+    const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 220 170"); s.setAttribute("aria-hidden", "true");
+    s.innerHTML = `<ellipse cx="110" cy="92" rx="100" ry="22" fill="#62d69b"/>
+      <path d="M12 96 Q60 170 110 166 Q164 170 208 96 Z" fill="#a0673a"/><path d="M50 108 Q90 156 110 154 Q140 156 172 108 Z" fill="#8a5530"/>
+      <ellipse cx="110" cy="88" rx="100" ry="19" fill="#7ee0ad"/>
+      <rect x="60" y="72" width="100" height="12" rx="6" fill="${color}" opacity=".9"/>`;
+    return s;
+  }
+  for (const c of window.SKY_ISLANDS) {
+    const isle = el("article", "isle"); isle.id = `ch${c.n}`;
+    const art = el("div", "art"); art.append(islandSvg(c.color), el("span", "em", c.emoji));
+    const card = el("div", "card");
+    const chap = el("span", "chap", `Chapter ${c.n} · ${c.unit}`); chap.style.color = c.color;
+    card.append(chap, el("h3", null, c.island), el("p", null, c.hook), el("span", "skills", `🎯 ${c.skills}`));
+    const games = el("div", "games");
+    if (c.games.length) for (const g of c.games) { const a = el("a", null, g.title); a.href = `../${g.page}/`; a.style.background = c.color; a.title = g.line; games.append(a); }
+    else games.append(el("span", "inclass", "Played in class with your team"));
+    card.append(games);
+    isle.append(art, card); box.append(isle);
+  }
+  if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
+})();
+</script>
+</body>
+</html>

@@ -111,6 +111,7 @@
   .coder.long .pcard { cursor: default; }
 </style>
 <link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/datalog.js"></script>
 </head>
 <body>
 <main>
@@ -119,6 +120,7 @@
     <h1>Super Car Parking</h1>
     <p class="lead">Stretch the rubber band, add weights and launch. Can you stop in the parking spot?</p>
   </header>
+  <script src="../brand/story.js" data-page="level2-supercar"></script>
 
   <section class="stage" aria-label="Game board">
     <canvas id="scene" width="560" height="400" role="img" aria-label="A small car on a track with a parking spot and a ruler"></canvas>
@@ -152,6 +154,15 @@
       <button type="button" class="ui" id="share">Send to a friend</button>
       <button type="button" class="ui" id="again">Play again</button>
     </div>
+    <button type="button" class="ui go" id="toLab">🔬 Do the fair test</button>
+  </section>
+
+  <section class="card" id="notebook" aria-live="polite"></section>
+
+  <section class="card notebook" id="fairCard" hidden>
+    <span class="label">Science experiment</span>
+    <div id="fairBook"></div>
+    <div class="nb-q" id="fairQ" hidden></div>
   </section>
 
   <a class="more-games" href="../robotics-path/">See the whole robotics path</a>
@@ -331,10 +342,15 @@ const LEVELS = [
   { name: "Slippery Ice", surf: "ice", mass: 1, fixMass: false, fixStretch: true, stretch: 3, target: 6,
     intro: "Run 3: The stretch is stuck at 3, and ice is slippery! Add <b>weights</b> to make the car stop at <b>6</b>." },
 ];
+// The fair test: same floor, same weight, change only the stretch, and graph what happens.
+const LAB = { name: "Fair Test", surf: "wood", mass: 1, fixMass: true, fixStretch: false, stretch: 1, target: null, lab: true,
+  intro: "🔬 Fair test! A scientist changes <b>one thing</b> at a time. Floor and weight stay the same. Launch with stretch <b>1, 2, 3 and 4</b> and watch your graph." };
 const MAXD = 20, ZONE = 0.8;
+let labMode = false;
+const cur = () => (labMode ? LAB : LEVELS[level]);
 let level = 0, stretch = 2, mass = 1, busy = false, tries = 0, stars = [0, 0, 0], carX = 0, pull = 0, wob = 0, lastStop = null;
 const X = (d) => 50 + d * 23, GROUND = 250;
-const dist = () => stretch * stretch / (mass * SURF[LEVELS[level].surf].grip);
+const dist = () => stretch * stretch / (mass * SURF[cur().surf].grip);
 
 function drawCar(x, y) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(wob);
@@ -348,7 +364,7 @@ function drawCar(x, y) {
   ctx.restore();
 }
 function draw(t) {
-  const L = LEVELS[level], S = SURF[L.surf];
+  const L = cur(), S = SURF[L.surf];
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#e9f4ff"); g.addColorStop(1, "#cfe5fb"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   // floor
   ctx.fillStyle = S.col; ctx.fillRect(0, GROUND, W, 60);
@@ -363,9 +379,11 @@ function draw(t) {
   for (let d = 0; d <= MAXD; d += 2) { ctx.fillRect(X(d) - 1, GROUND + 60, 2, 10); ctx.fillText(d, X(d), GROUND + 86); }
   ctx.fillText("blocks", W / 2, GROUND + 104);
   // parking spot
+  if (L.target !== null) {
   ctx.fillStyle = "rgba(251,174,38,.55)"; ctx.fillRect(X(L.target - ZONE), GROUND - 4, X(L.target + ZONE) - X(L.target - ZONE), 8);
   ctx.strokeStyle = "#fbae26"; ctx.setLineDash([6, 6]); ctx.lineWidth = 3; ctx.strokeRect(X(L.target - ZONE), GROUND - 70, X(L.target + ZONE) - X(L.target - ZONE), 66); ctx.setLineDash([]);
   ctx.fillStyle = "#17304f"; ctx.font = "bold 16px Roboto"; ctx.fillText("P", X(L.target), GROUND - 76);
+  }
   if (lastStop !== null && !busy) { ctx.fillStyle = "#FF3131"; ctx.beginPath(); ctx.moveTo(X(lastStop), GROUND + 2); ctx.lineTo(X(lastStop) - 7, GROUND + 14); ctx.lineTo(X(lastStop) + 7, GROUND + 14); ctx.fill(); }
   // launcher post
   ctx.fillStyle = "#56697f"; ctx.fillRect(X(0) - 40, GROUND - 46, 8, 46);
@@ -376,7 +394,7 @@ function draw(t) {
   drawSnowAndParty(t);
 }
 function renderControls() {
-  const L = LEVELS[level];
+  const L = cur();
   $("stretchOut").textContent = stretch; $("massOut").textContent = mass === 1 ? "none" : `+${mass - 1}`;
   $("sMinus").disabled = busy || L.fixStretch || stretch <= 1; $("sPlus").disabled = busy || L.fixStretch || stretch >= 5;
   $("mMinus").disabled = busy || L.fixMass || mass <= 1; $("mPlus").disabled = busy || L.fixMass || mass >= 3;
@@ -388,13 +406,16 @@ for (const [id, f] of [["sMinus", () => stretch--], ["sPlus", () => stretch++], 
 async function launch() {
   if (busy) return;
   busy = true; tries++; renderControls(); carX = 0;
-  const L = LEVELS[level], d = dist(), stop = Math.min(d, MAXD), crash = d > MAXD;
+  const L = cur(), d = dist(), stop = Math.min(d, MAXD), crash = d > MAXD;
   await animate(400, (p) => { pull = stretch / 5 * (0.5 + p * 0.5); });
   tone(300, 0.2, "sawtooth"); pull = 0;
   const dur = 600 + Math.sqrt(stop) * 420;
   await animate(dur, (p) => { carX = stop * (1 - (1 - p) * (1 - p)); });
   if (crash) { tone(150, 0.3, "square"); await animate(500, (p) => { wob = Math.sin(p * 30) * 0.1 * (1 - p); }); wob = 0; }
   lastStop = stop; busy = false; renderControls();
+  const row = { run: L.lab ? "Fair test" : level + 1, floor: SURF[L.surf].name, stretch, weights: mass - 1, dist: crash ? "20+ (wall)" : stop, d: stop };
+  if (L.lab) return labLaunch(row);
+  book.add(row);
   const hit = Math.abs(stop - L.target) <= ZONE;
   const sumUp = `${stretch}×${stretch} ÷ (weight ${mass} × grip ${SURF[L.surf].grip}) = <b>${+d.toFixed(1)}</b>`;
   if (hit) {
@@ -409,8 +430,9 @@ async function launch() {
   else say(`Not far enough. It stopped at ${+stop.toFixed(1)}. More stretch, or less weight, sends it farther.`);
   updateHud();
 }
-function updateHud() { $("levelName").textContent = `Run ${level + 1} of ${LEVELS.length}`; $("stars").textContent = `⭐ ${sum(stars)}/9`; }
+function updateHud() { $("levelName").textContent = labMode ? "🔬 Fair test" : `Run ${level + 1} of ${LEVELS.length}`; $("stars").textContent = `⭐ ${sum(stars)}/9`; }
 function startLevel(i) {
+  labMode = false; book.setLine({ value: LEVELS[i].target, label: "parking spot" });
   level = i; tries = 0; const L = LEVELS[i]; stretch = L.stretch; mass = L.mass; carX = 0; lastStop = null; pull = stretch / 5;
   say(L.intro); $("controls").hidden = false; $("after").hidden = true; renderControls(); updateHud();
 }
@@ -422,6 +444,67 @@ $("next").addEventListener("click", () => {
   const tot = sum(stars);
   showFinal(`⭐ ${tot}/9`, tot === 9 ? "Perfect parking every time! You predicted force and motion like a physicist." : "Great driving! Play again to park every run on the first try.");
 });
+// ---------- Science notebook: every launch is recorded and graphed ----------
+const FLOOR_COL = { Ice: "#6cb8ea", Wood: "#c98a3d", Carpet: "#d9605a" };
+const book = DataNotebook($("notebook"), {
+  title: "My launch log",
+  intro: "Every launch goes in your notebook. Compare the bars: what made the car go farther, and what made it stop sooner?",
+  empty: "Launch the car and your first result will appear here.",
+  columns: [{ key: "run", label: "Run" }, { key: "floor", label: "Floor" }, { key: "stretch", label: "Stretch" }, { key: "weights", label: "Extra weights" }, { key: "dist", label: "Distance", unit: "blocks" }],
+  bar: { label: (r) => `S${r.stretch} W+${r.weights}\n${r.floor}`, value: (r) => r.d, color: (r) => FLOOR_COL[r.floor] },
+  max: 20, unit: "blocks", maxBars: 10,
+});
+const fair = DataNotebook($("fairBook"), {
+  title: "Fair test: stretch vs. distance",
+  intro: "Wood floor, no extra weights. Only the stretch changes. Launch stretch 1, 2, 3 and 4.",
+  empty: "No launches yet. Start with stretch 1.",
+  columns: [{ key: "stretch", label: "Stretch" }, { key: "dist", label: "Distance", unit: "blocks" }],
+  bar: { label: (r) => `Stretch ${r.stretch}`, value: (r) => r.d, color: () => "#196bd0" },
+  max: 20, unit: "blocks", maxBars: 8,
+  onClear: () => { $("fairQ").hidden = true; },
+});
+const FAIR_QS = [
+  { stem: "Look at your graph. Did more stretch always make the car go farther?", opts: ["Yes, every time", "No, it went shorter", "It stayed the same"], right: 0,
+    why: "Yes! More stretch stores more <b>energy</b> in the rubber band, so the car rolls farther before friction stops it." },
+  { stem: "Compare stretch 2 and stretch 4. Stretch 4 is twice as much. How much farther did the car go?", opts: ["2 more blocks", "About twice as far", "About 4 times as far"], right: 2,
+    why: "Stretch 2 went 4 blocks and stretch 4 went 16 blocks: <b>4 times</b> as far! Rubber band energy grows fast: double the stretch gives about 4× the energy. Real rubber bands are close to this, so test yours!" },
+];
+function askFair(i) {
+  const box = $("fairQ"), q = FAIR_QS[i]; box.hidden = false; box.innerHTML = "";
+  const stem = document.createElement("p"); stem.className = "stem"; stem.textContent = `Data question ${i + 1}: ${q.stem}`;
+  const opts = document.createElement("div"); opts.className = "opts";
+  const why = document.createElement("p"); why.className = "why"; why.hidden = true;
+  q.opts.forEach((t, j) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "ui"; b.textContent = t;
+    b.addEventListener("click", () => {
+      why.hidden = false;
+      if (j === q.right) {
+        b.classList.add("right"); opts.querySelectorAll("button").forEach((x) => (x.disabled = true)); tone(784, 0.12);
+        why.className = "why"; why.innerHTML = `✅ ${q.why}`;
+        if (i + 1 < FAIR_QS.length) { const n = document.createElement("button"); n.type = "button"; n.className = "ui go"; n.textContent = "Next question ➜"; n.addEventListener("click", () => askFair(i + 1)); box.append(n); }
+        else { celebrate(W / 2, GROUND - 60); say("🔬 Experiment complete! You ran a fair test, graphed it, and found the pattern. That's real science."); }
+      } else { b.classList.add("wrong"); b.disabled = true; tone(200, 0.15, "sawtooth"); why.className = "why no"; why.textContent = "Look at the bar heights in your graph and try again."; }
+    });
+    opts.append(b);
+  });
+  box.append(stem, opts, why);
+}
+function labLaunch(row) {
+  const have = new Set(fair.rows.map((r) => r.stretch));
+  if (!have.has(row.stretch)) fair.set([...fair.rows, row].sort((a, b) => a.stretch - b.stretch));
+  have.add(row.stretch);
+  const left = [1, 2, 3, 4].filter((n) => !have.has(n));
+  if (left.length) say(`Stretch ${row.stretch} rolled <b>${+row.d.toFixed(1)}</b> blocks. It's in your graph! Now try stretch ${left[0]}.`);
+  else if ($("fairQ").hidden) { say("All four launches are in your graph! Look at the bars, then answer the data questions."); askFair(0); $("fairCard").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else say(`Stretch ${row.stretch} rolled ${+row.d.toFixed(1)} blocks, the same as before. Fair tests repeat!`);
+}
+function startLab() {
+  labMode = true; stretch = LAB.stretch; mass = LAB.mass; carX = 0; lastStop = null; pull = stretch / 5;
+  $("final").hidden = true; $("play").hidden = false; $("fairCard").hidden = false;
+  $("controls").hidden = false; $("after").hidden = true;
+  say(LAB.intro); renderControls(); updateHud(); window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("toLab").addEventListener("click", startLab);
 restart();
 requestAnimationFrame(loop);
 
