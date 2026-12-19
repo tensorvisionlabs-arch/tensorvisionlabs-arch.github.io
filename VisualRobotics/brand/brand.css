@@ -99,3 +99,38 @@ footer, footer p, footer a { color: #fff !important; }
 .story-ribbon .sr-text { margin: 2px 0 0; font-size: .98rem; line-height: 1.35; }
 .story-ribbon a { color: #196bd0; font-weight: 700; white-space: nowrap; }
 @media print { .story-ribbon { display: none !important; } }
+
+/* Level 3 Design Log (brand/designlog.js): a 5-minute checkpoint that feeds the capstone engineering notebook */
+.designlog { text-align: left; }
+.designlog h2 { margin: 0; }
+.designlog .part { font-size: .8rem; font-weight: 700; color: #196bd0; text-transform: uppercase; letter-spacing: .08em; }
+.designlog .dl-form { display: grid; gap: 8px; }
+.designlog .dl-field { display: grid; gap: 3px; }
+.designlog .dl-lab { font-weight: 700; font-size: .85rem; color: #5b6f88; }
+.designlog input, .designlog textarea, .designlog select { font: inherit; font-size: 1rem; border: 2px solid #d3deee; border-radius: 10px; padding: 8px 10px; color: #17304f; background: #fbfdff; width: 100%; min-height: 44px; }
+.designlog textarea { resize: vertical; }
+.designlog input:focus, .designlog textarea:focus, .designlog select:focus { outline: 3px solid #fbae26; outline-offset: 1px; }
+.designlog .dl-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.designlog button.ui { min-height: 44px; border-radius: 14px; border: 3px solid #d3deee; background: #f3f7fd; color: #17304f; font: inherit; font-weight: 700; cursor: pointer; padding: 6px 10px; }
+.designlog button.ui.go { background: #FF3131; border-color: #FF3131; color: #fff; }
+.designlog .dl-sk { background: #f4f7fc; border: 0; border-radius: 12px; padding: 8px 10px; }
+.designlog .dl-sk summary { font-weight: 700; cursor: pointer; }
+.designlog .dl-sketch { display: grid; gap: 6px; margin-top: 6px; }
+.designlog .dl-sketch canvas { width: 100%; height: auto; border: 2px solid #d3deee; border-radius: 10px; touch-action: none; background: #fff; cursor: crosshair; }
+.designlog .dl-sketch-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.designlog .dl-pen { width: 48px; }
+.designlog .dl-pen.on { outline: 3px solid #fbae26; outline-offset: 2px; }
+.designlog .dl-msg { margin: 0; font-weight: 700; color: #1f7a3f; min-height: 1.2em; }
+.designlog .dl-msg.no { color: #c62828; }
+.designlog .dl-list { display: grid; gap: 6px; }
+.designlog .dl-empty, .designlog .dl-privacy { color: #5b6f88; font-size: .88rem; margin: 0; }
+.designlog .dl-count { margin: 0; font-weight: 700; }
+.designlog .dl-entry { border: 2px solid #e1e9f5; border-radius: 12px; padding: 8px; display: grid; gap: 4px; justify-items: start; }
+.designlog .dl-entry p { margin: 0; }
+.designlog .dl-res { font-size: .9rem; color: #33506f; }
+.designlog .dl-open { color: #196bd0; font-weight: 700; text-decoration: none; }
+.designlog .dl-open:hover { text-decoration: underline; }
+@media print { .designlog .dl-form, .designlog .dl-entry button { display: none !important; } }
+.kitnote details { background: #fff8e6; border: 2px dashed #f0b429; border-radius: 12px; padding: 8px 10px; text-align: left; }
+.kitnote details summary { font-weight: 700; cursor: pointer; }
+.kitnote ul { margin: 6px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }

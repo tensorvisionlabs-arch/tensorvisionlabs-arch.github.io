@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capstone: Engineering Notebook · iCode Robotics</title>
+<meta name="description" content="The Level 3 capstone: turn your unit Design Logs into a competition-style VEX IQ engineering notebook with the design process, iterations, test data and a judging-style rubric self-check.">
+<meta property="og:title" content="Build a competition engineering notebook 📓">
+<meta property="og:description" content="Design process, iterations, test data and a judging-style rubric for VEX IQ teams. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level3-notebook/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level3-notebook/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../hwlab/hwlab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+<style>
+  main { max-width: 680px; }
+  .step { counter-increment: none; }
+  .stepnum { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; margin-right: 6px; font-size: .95rem; }
+  .why-judges { background: #eef6ff; border-radius: 12px; padding: 8px 10px; font-size: .92rem; color: #33506f; margin: 0; }
+  .f { display: grid; gap: 3px; }
+  .f > span { font-weight: 700; font-size: .85rem; color: var(--muted); }
+  .f input, .f textarea, .f select, .mx select, .mx input, .ideas input, .ideas textarea, .ideas select, .trials input, .crit input, .crit select, .refl textarea {
+    font: inherit; font-size: 1rem; border: 2px solid #d3deee; border-radius: 10px; padding: 8px 10px; color: var(--ink); background: #fbfdff; width: 100%; min-height: 44px; }
+  textarea { resize: vertical; }
+  input:focus, textarea:focus, select:focus { outline: 3px solid var(--gold); outline-offset: 1px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+  .listrow { display: grid; grid-template-columns: 110px 1fr 44px; gap: 6px; align-items: center; }
+  .x { min-height: 44px; border-radius: 10px; border: 2px solid #f3c1c1; background: #fff4f4; cursor: pointer; font-weight: 700; color: #c62828; }
+  .ideas { display: grid; gap: 8px; }
+  .idea { border: 2px solid #e1e9f5; border-radius: 14px; padding: 8px; display: grid; gap: 6px; }
+  .idea .ih { display: grid; grid-template-columns: 1fr 130px 44px; gap: 6px; }
+  .mxwrap { overflow-x: auto; }
+  table.mx { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  table.mx th, table.mx td { border: 1px solid #dfe7f2; padding: 4px; text-align: center; }
+  table.mx th { background: #eef5ff; font-size: .82rem; }
+  table.mx td.cn { text-align: left; font-weight: 700; }
+  table.mx select { min-height: 38px; padding: 4px; width: auto; }
+  table.mx tr.tot td { font-weight: 700; background: #f7fafe; }
+  table.mx td.win { background: #e6f6ea; color: #1f7a3f; }
+  .crit { display: grid; gap: 6px; }
+  .critrow { display: grid; grid-template-columns: 1fr 120px 44px; gap: 6px; }
+  .timeline { display: grid; gap: 8px; }
+  .tl { display: grid; grid-template-columns: 54px 1fr; gap: 10px; border: 2px solid #e1e9f5; border-radius: 14px; padding: 8px; }
+  .tl .v { width: 54px; height: 54px; border-radius: 12px; background: #17304f; color: #fff; display: grid; place-items: center; font-weight: 700; text-align: center; font-size: .8rem; line-height: 1.1; }
+  .tl p { margin: 0; }
+  .tl .ba { font-weight: 700; color: #1f7a3f; }
+  .tl img { max-width: 220px; border: 1px solid #dfe7f2; border-radius: 8px; margin-top: 4px; }
+  .trials { display: grid; gap: 6px; }
+  .trow { display: grid; grid-template-columns: 1fr 100px 1.4fr 44px; gap: 6px; }
+  .refl { display: grid; gap: 8px; }
+  .rentry { border-left: 4px solid var(--gold); padding: 2px 8px; }
+  .rentry p { margin: 0; }
+  .rub { display: grid; gap: 10px; }
+  .rsec h3 { margin: 6px 0 4px; }
+  .rcrit { border: 2px solid #e1e9f5; border-radius: 12px; padding: 8px; display: grid; gap: 6px; }
+  .rcrit .rt { font-weight: 700; }
+  .rcrit .ev { font-size: .9rem; margin: 0; }
+  .rcrit .ev.ok { color: #1f7a3f; } .rcrit .ev.no { color: #9a5b00; }
+  .lv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .lv button { min-height: 40px; font-size: .78rem; padding: 2px; text-transform: none !important; letter-spacing: normal !important; }
+  .lv button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .total { font-size: 1.3rem; font-weight: 700; text-align: center; }
+  .unitlinks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .unitlinks a { text-decoration: none; color: var(--blue); background: #f4f7fc; border: 2px solid #d3deee; border-radius: 999px; padding: 5px 10px; font-size: .88rem; font-weight: 700; }
+  .unitlinks a.has { border-color: #319B51; background: #e6f6ea; color: #1f7a3f; }
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .saved { font-size: .85rem; color: var(--muted); text-align: right; margin: 0; }
+  /* The printed notebook */
+  #book { display: none; }
+  @page { size: letter; margin: 16mm 14mm; @bottom-right { content: "Page " counter(page); font: 10px Roboto, sans-serif; color: #56697f; } }
+  @media print {
+    body { background: #fff !important; }
+    main > *:not(#book) { display: none !important; }
+    #book { display: block; color: #17304f; font-size: 11pt; }
+    #book h1 { font-size: 26pt; margin: 0 0 6px; }
+    #book h2 { font-size: 15pt; margin: 0 0 6px; border-bottom: 2px solid #17304f; padding-bottom: 3px; }
+    #book .pg { break-before: page; }
+    #book .cover { text-align: center; padding-top: 60mm; }
+    #book .meta { color: #56697f; font-size: 9pt; margin: 0 0 8px; }
+    #book table { border-collapse: collapse; width: 100%; margin: 6px 0; }
+    #book th, #book td { border: 1px solid #b9c6d8; padding: 3px 5px; font-size: 9.5pt; text-align: left; vertical-align: top; }
+    #book img { max-width: 60%; border: 1px solid #b9c6d8; }
+    #book .entry { break-inside: avoid; margin-bottom: 10px; }
+    #book ol.toc li { margin: 2px 0; }
+  }
+</style>
+<script src="../brand/datalog.js"></script>
+<script src="../brand/designlog.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 3 · Capstone</p>
+    <h1>Engineering Notebook</h1>
+    <p class="lead">Turn your Design Logs into a competition-style engineering notebook, then score it the way robotics judges do.</p>
+  </header>
+
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: what judges look for in a notebook",
+ "goal": "Build an engineering notebook that shows how your team defined the problem, tried several solutions, tested them with data, and used the results to improve the robot.",
+ "ideas": [
+  {
+   "title": "It's a record, not a scrapbook.",
+   "text": "At VEX IQ events, judges read the notebook to see how the team thinks. A notebook that shows the design process can win awards even when the robot doesn't win matches."
+  },
+  {
+   "title": "Define, develop, optimize, reflect.",
+   "text": "Explain the problem and its rules, brainstorm several ideas, pick one with reasons, build and test it, improve it, and look back at what you learned. Then go around the loop again."
+  },
+  {
+   "title": "Date and sign every entry.",
+   "text": "Judges want to see who wrote each page and that the team wrote all season, not the night before the event."
+  },
+  {
+   "title": "Numbers beat opinions.",
+   "text": "'It works better' is weak. '2 of 5 pulls won before, 4 of 5 after' is strong. Describe each test so another team could repeat it."
+  },
+  {
+   "title": "Every change comes from a test.",
+   "text": "Your Design Logs already do this: what went wrong, why, what you changed, and the before and after result. Three or more connected attempts show real iteration."
+  },
+  {
+   "title": "Credit your sources.",
+   "text": "If an idea, a mechanism or some code came from a video, a book or another team, say so where you used it."
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Criteria",
+   "means": "what the solution must do to succeed"
+  },
+  {
+   "term": "Constraints",
+   "means": "the limits you must work inside, like the number of motors or the robot's size"
+  },
+  {
+   "term": "Decision matrix",
+   "means": "a table that scores each idea against the criteria so the choice is based on evidence"
+  },
+  {
+   "term": "Iteration",
+   "means": "one more time around the design loop, each version better than the last"
+  },
+  {
+   "term": "Rubric",
+   "means": "the list of criteria and levels judges use to score the notebook"
+  }
+ ],
+ "mistakes": [
+  "Only writing about the final robot, with no earlier versions or failures.",
+  "Tests with no numbers, or no description of how the test was done.",
+  "Entries with no dates or names.",
+  "Picking a design with no reasons or comparison.",
+  "Copying a design or code without saying where it came from."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+
+  <section class="card" aria-labelledby="logsTitle">
+    <span class="part">Your Design Logs</span>
+    <h2 id="logsTitle">📓 What you've logged so far</h2>
+    <p id="logSummary"></p>
+    <div class="unitlinks" id="unitLinks"></div>
+    <p class="why-judges">Each unit ends its Practice phase with a 5-minute Design Log. They are the raw pages of your notebook. Units with no practice game yet can log right here in step 5.</p>
+  </section>
+
+  <section class="card step" id="s1" aria-labelledby="h1t">
+    <h2 id="h1t"><span class="stepnum">1</span>Cover page</h2>
+    <p class="why-judges">Judges check that they can tell whose notebook it is and who wrote each page.</p>
+    <div class="grid2">
+      <label class="f"><span>Team number</span><input data-k="cover.number" placeholder="e.g. 12345A"></label>
+      <label class="f"><span>Team name</span><input data-k="cover.name" placeholder="e.g. Gear Grinders"></label>
+    </div>
+    <label class="f"><span>Team members (first names or initials)</span><input data-k="cover.members" placeholder="e.g. M.K., J.R., Sam"></label>
+    <div class="grid2">
+      <label class="f"><span>Challenge or season</span><input data-k="cover.season" placeholder="e.g. Level 3 class competition"></label>
+      <label class="f"><span>Robot name</span><input data-k="cover.robot" placeholder="e.g. Clawdia"></label>
+    </div>
+  </section>
+
+  <section class="card step" id="s2" aria-labelledby="h2t">
+    <h2 id="h2t"><span class="stepnum">2</span>Define the problem</h2>
+    <p class="why-judges">Judges look for the problem, the rules that limit your solutions, and your scoring plan with what you gave up.</p>
+    <label class="f"><span>What does the robot have to do?</span><textarea data-k="problem" rows="3" placeholder="e.g. Score as many cubes as possible in a 60-second match, with a 15-second autonomous start."></textarea></label>
+    <span class="label">Criteria and constraints</span>
+    <div class="crit" id="crit"></div>
+    <button type="button" class="ui small" id="addCrit">+ Add a criterion or constraint</button>
+    <label class="f"><span>Game strategy: what will you score first, and why?</span><textarea data-k="strategy" rows="2" placeholder="e.g. Cubes in the low goal first, because they are close and every robot can reach them."></textarea></label>
+    <label class="f"><span>What are you giving up (the trade-off)?</span><textarea data-k="tradeoff" rows="2" placeholder="e.g. We skip the high goal, so our best score is lower, but our runs are more reliable."></textarea></label>
+  </section>
+
+  <section class="card step" id="s3" aria-labelledby="h3t">
+    <h2 id="h3t"><span class="stepnum">3</span>Brainstorm</h2>
+    <p class="why-judges">Judges want several different ideas (building, coding or strategy) with enough detail to see how they differ. Aim for 3 or more.</p>
+    <div class="ideas" id="ideas"></div>
+    <button type="button" class="ui small" id="addIdea">+ Add an idea</button>
+  </section>
+
+  <section class="card step" id="s4" aria-labelledby="h4t">
+    <h2 id="h4t"><span class="stepnum">4</span>Select the best solution</h2>
+    <p class="why-judges">A decision matrix scores every idea against what matters, so the choice comes from evidence. Weight the criteria (1 = nice, 3 = must), then score each idea from 1 to 5.</p>
+    <div class="mxwrap"><table class="mx" id="mx"></table></div>
+    <label class="f"><span>Our decision: what did we pick, who decided, and what evidence made the choice?</span><textarea data-k="decision" rows="3" placeholder="e.g. We picked the four-bar claw (score 38). The team voted 3–1 after our lift test: it carried 3 cubes over the barrier and the chain lift dropped 2."></textarea></label>
+  </section>
+
+  <section class="card step" id="s5" aria-labelledby="h5t">
+    <h2 id="h5t"><span class="stepnum">5</span>Build, test and iterate</h2>
+    <p class="why-judges">Judges look for 3 or more connected attempts, where each version came from what the last test showed. Your Design Logs make this timeline.</p>
+    <div class="timeline" id="timeline"></div>
+    <div class="f"><span>Log a unit here (for units with no practice game yet, or a new idea)</span>
+      <select id="logUnit"></select></div>
+    <div class="card" id="hereLog" style="box-shadow:none;border:2px solid #e1e9f5"></div>
+  </section>
+
+  <section class="card step" id="s6" aria-labelledby="h6t">
+    <h2 id="h6t"><span class="stepnum">6</span>Test data</h2>
+    <p class="why-judges">Describe the test so another team could repeat it, then record every trial. Judges want numbers and what you saw.</p>
+    <label class="f"><span>What did you measure?</span><input data-k="plan.what" placeholder="e.g. points scored in the 15-second autonomous run"></label>
+    <label class="f"><span>How did you test it?</span><textarea data-k="plan.how" rows="2" placeholder="e.g. Start in the same corner, full battery, run the code 5 times, count cubes in the goal."></textarea></label>
+    <label class="f"><span>Under what conditions?</span><input data-k="plan.cond" placeholder="e.g. competition field tiles, battery above 80%"></label>
+    <label class="f"><span>Unit of your result</span><input data-k="plan.unit" placeholder="e.g. points"></label>
+    <span class="label">Trials</span>
+    <div class="trials" id="trials"></div>
+    <button type="button" class="ui small" id="addTrial">+ Add a trial</button>
+    <div id="trialChart"></div>
+  </section>
+
+  <section class="card step" id="s7" aria-labelledby="h7t">
+    <h2 id="h7t"><span class="stepnum">7</span>Optimize: show the mechanism and the code</h2>
+    <p class="why-judges">Label your sketch so a judge sees how each part works and why it's there. Explain the code's plan with pseudocode or comments.</p>
+    <span class="label">Mechanism sketch (label the parts)</span>
+    <div id="mechPad"></div>
+    <label class="f"><span>What each labeled part does, and why</span><textarea data-k="mechText" rows="3" placeholder="e.g. A: 12-tooth gear on the motor. B: 60-tooth gear on the arm, 5:1 for torque. C: rubber band holds the arm up."></textarea></label>
+    <label class="f"><span>Code plan (pseudocode or a flowchart in words)</span><textarea data-k="code" rows="4" placeholder="e.g. drive forward until the Optical Sensor sees red → close the claw → raise the arm to 90° → drive to the goal..."></textarea></label>
+    <label class="f"><span>What changed in the code and why</span><textarea data-k="codeWhy" rows="2" placeholder="e.g. Turns used a timer, then the inertial sensor heading, because timed turns changed as the battery ran down."></textarea></label>
+    <label class="f"><span>Sources and credits (videos, books, other teams)</span><textarea data-k="sources" rows="2" placeholder="e.g. Ratchet design from the VEX IQ motor sharing video. Four-bar idea from team 1234A's robot reveal."></textarea></label>
+  </section>
+
+  <section class="card step" id="s8" aria-labelledby="h8t">
+    <h2 id="h8t"><span class="stepnum">8</span>Reflect</h2>
+    <p class="why-judges">Reflect more than once. Judges look for reflection that changed what the team did next.</p>
+    <div class="refl" id="refl"></div>
+    <label class="f"><span>New reflection: what worked, what didn't, and what will we do next?</span><textarea id="reflText" rows="3"></textarea></label>
+    <button type="button" class="ui small" id="addRefl">+ Add a dated reflection</button>
+  </section>
+
+  <section class="card step" id="s9" aria-labelledby="h9t">
+    <h2 id="h9t"><span class="stepnum">9</span>Judge your own notebook</h2>
+    <p class="why-judges">This self-check follows the 16 criteria and 4 levels of the <a href="https://content.vexrobotics.com/kb/global-robotics/engineering-notebook-rubric-letter-v2.0.pdf" target="_blank" rel="noopener">VEX Engineering Notebook Rubric</a> (64 points). The page checks what evidence it can find. You pick the level, the way a judge would.</p>
+    <div class="rub" id="rub"></div>
+    <p class="total" id="total"></p>
+  </section>
+
+  <section class="card" aria-labelledby="finTitle">
+    <span class="part">Finish</span>
+    <h2 id="finTitle">Print, save or move your notebook</h2>
+    <div class="tools">
+      <button type="button" class="ui go" id="printBook">🖨️ Print my notebook</button>
+      <button type="button" class="ui" id="download">💾 Download a backup</button>
+      <label class="ui" style="cursor:pointer">📂 Load a backup<input type="file" id="upload" accept="application/json,.json" hidden></label>
+      <button type="button" class="ui" id="erase">🧽 Erase everything</button>
+    </div>
+    <button type="button" class="ui go" id="replace" hidden>Replace my notebook with this backup</button>
+    <p class="saved" id="saved" aria-live="polite"></p>
+    <p class="tip">Your notebook is saved only in this browser, on this device. Nothing is sent anywhere. To keep working on another computer, download a backup and load it there. Printing to PDF makes a copy you can hand in or bring to an event.</p>
+  </section>
+
+  <section id="book" aria-hidden="true"></section>
+
+  <a class="more-games" href="../robotics-path/#l3cap">See the whole robotics path</a>
+
+  <footer>
+    <p>Free to use. No login, no tracking. Your notebook is saved only in this browser.</p>
+    <p>VEX and VEX IQ are trademarks of Innovation First, Inc. This page is made by iCode and isn't made or endorsed by VEX Robotics or the REC Foundation.</p>
+  </footer>
+</main>
+
+<script src="../hwlab/hwlab.js"></script>
+<script>
+const { $ } = HW;
+const NB = L3Notebook;
+let data = NB.load();
+const book0 = { cover: {}, criteria: [], ideas: [], matrix: { crit: [], scores: {} }, plan: {}, trials: [], reflections: [], rubric: {} };
+data.book = { ...book0, ...(data.book || {}) };
+if (!data.book.criteria.length) data.book.criteria = [{ type: "Criterion", text: "" }, { type: "Constraint", text: "" }];
+if (!data.book.ideas.length) data.book.ideas = [{ name: "", kind: "Build", how: "", pros: "", cons: "" }];
+if (!data.book.matrix.crit.length) data.book.matrix.crit = [{ name: "Points it can score", w: 3 }, { name: "Reliability", w: 3 }, { name: "Build time", w: 2 }, { name: "Easy to drive", w: 1 }];
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const get = (path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), data.book);
+const set = (path, v) => { const ks = path.split("."); let o = data.book; for (const k of ks.slice(0, -1)) o = o[k] = o[k] || {}; o[ks.at(-1)] = v; };
+let saveT = null;
+function persist() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    const fresh = NB.load(); // Design Logs may have been added in another tab or the step 5 card
+    fresh.book = data.book; fresh.team = { ...fresh.team, ...(data.book.cover.number ? { number: data.book.cover.number } : {}) };
+    data = fresh;
+    $("saved").textContent = NB.save(data) ? `Saved in this browser at ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "This browser won't let the page save (private mode?). Print or download instead.";
+    renderRubric();
+  }, 300);
+}
+function field(input, path) {
+  input.value = get(path) ?? "";
+  input.addEventListener("input", () => { set(path, input.value); persist(); });
+}
+document.querySelectorAll("[data-k]").forEach((i) => field(i, i.dataset.k));
+
+// ---------- Design Log summary ----------
+function renderLogs() {
+  const logs = NB.load().logs; data.logs = logs;
+  const units = new Set(logs.map((g) => g.unit));
+  $("logSummary").textContent = logs.length ? `${logs.length} Design Log ${logs.length === 1 ? "entry" : "entries"} from ${units.size} of 8 units.` : "No Design Logs yet. Play a Level 3 practice game and fill in its Design Log, or log a unit here in step 5.";
+  const box = $("unitLinks"); box.innerHTML = "";
+  for (const U of NB.UNITS) {
+    const a = el("a", units.has(U.n) ? "has" : "", `${units.has(U.n) ? "✓ " : ""}Unit ${U.n}: ${U.name}`);
+    a.href = U.page ? `../${U.page}/#designlog` : "#s5";
+    if (!U.page) a.addEventListener("click", () => { $("logUnit").value = U.n; mountHere(); });
+    box.append(a);
+  }
+  renderTimeline(); renderRubric();
+}
+function renderTimeline() {
+  const box = $("timeline"); box.innerHTML = "";
+  const logs = [...data.logs].sort((a, b) => (a.date + a.unit).localeCompare(b.date + b.unit));
+  if (!logs.length) { box.append(el("p", "nb-empty", "Your Design Logs will line up here as Version 1, 2, 3...")); return; }
+  logs.forEach((g, i) => {
+    const row = el("div", "tl");
+    const v = el("div", "v"); v.append(`V${i + 1}`, el("br"), `U${g.unit}`);
+    const body = el("div");
+    body.append(el("p", null, `${g.date} · ${g.who || "?"} · Unit ${g.unit}: ${g.unitName} · ${g.kind}`));
+    const p = el("p"); p.append(el("b", null, "Problem: "), g.problem); body.append(p);
+    const c = el("p"); c.append(el("b", null, "Why: "), g.cause); body.append(c);
+    const ch = el("p"); ch.append(el("b", null, "Change: "), g.change); body.append(ch);
+    if (g.before !== "" || g.after !== "") body.append(el("p", "ba", `${g.measure}: ${g.before} → ${g.after}`));
+    if (g.sketch) { const im = el("img"); im.src = g.sketch; im.alt = "Sketch of the failure"; body.append(im); }
+    row.append(v, body); box.append(row);
+  });
+}
+const unitSel = $("logUnit");
+for (const U of NB.UNITS) { const o = el("option", null, `Unit ${U.n}: ${U.name}${U.page ? "" : " (no practice game yet)"}`); o.value = U.n; unitSel.append(o); }
+unitSel.value = 3;
+function mountHere() { DesignLog($("hereLog"), { unit: +unitSel.value, part: "Design Log", intro: "Log one problem from this unit: what went wrong, why, what you changed, and a before and after test.", notebook: "#s5", onSave: renderLogs }); }
+unitSel.addEventListener("change", mountHere);
+mountHere();
+
+// ---------- Criteria and constraints ----------
+function renderCrit() {
+  const box = $("crit"); box.innerHTML = "";
+  data.book.criteria.forEach((c, i) => {
+    const row = el("div", "listrow");
+    const s = el("select"); for (const t of ["Criterion", "Constraint"]) { const o = el("option", null, t); s.append(o); } s.value = c.type;
+    s.addEventListener("change", () => { c.type = s.value; persist(); });
+    const t = el("input"); t.value = c.text; t.placeholder = c.type === "Constraint" ? "e.g. Only 6 motors; must fit in 11 × 19 × 15 in." : "e.g. Carry 2 cubes over the 4-inch barrier";
+    t.addEventListener("input", () => { c.text = t.value; persist(); });
+    const x = el("button", "x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Remove");
+    x.addEventListener("click", () => { data.book.criteria.splice(i, 1); renderCrit(); persist(); });
+    row.append(s, t, x); box.append(row);
+  });
+}
+$("addCrit").addEventListener("click", () => { data.book.criteria.push({ type: "Criterion", text: "" }); renderCrit(); persist(); });
+
+// ---------- Brainstorm ----------
+function renderIdeas() {
+  const box = $("ideas"); box.innerHTML = "";
+  data.book.ideas.forEach((idea, i) => {
+    const card = el("div", "idea");
+    const head = el("div", "ih");
+    const name = el("input"); name.value = idea.name; name.placeholder = `Idea ${i + 1} name, e.g. ${["Four-bar claw", "Chain lift", "Plow and push"][i % 3]}`;
+    const kind = el("select"); for (const k of ["Build", "Code", "Strategy"]) kind.append(el("option", null, k)); kind.value = idea.kind || "Build";
+    const x = el("button", "x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Remove idea");
+    head.append(name, kind, x);
+    const how = el("textarea"); how.rows = 2; how.value = idea.how; how.placeholder = "How does it work?";
+    const pc = el("div", "grid2");
+    const pros = el("input"); pros.value = idea.pros; pros.placeholder = "Pros";
+    const cons = el("input"); cons.value = idea.cons; cons.placeholder = "Cons";
+    pc.append(pros, cons);
+    for (const [inp, k] of [[name, "name"], [how, "how"], [pros, "pros"], [cons, "cons"]]) inp.addEventListener("input", () => { idea[k] = inp.value; persist(); if (k === "name") renderMatrix(); });
+    kind.addEventListener("change", () => { idea.kind = kind.value; persist(); });
+    x.addEventListener("click", () => { data.book.ideas.splice(i, 1); renderIdeas(); renderMatrix(); persist(); });
+    card.append(head, how, pc); box.append(card);
+  });
+}
+$("addIdea").addEventListener("click", () => { data.book.ideas.push({ name: "", kind: "Build", how: "", pros: "", cons: "" }); renderIdeas(); renderMatrix(); persist(); });
+
+// ---------- Decision matrix ----------
+function totals() {
+  const M = data.book.matrix;
+  return data.book.ideas.map((_, i) => M.crit.reduce((s, c, j) => s + (+(M.scores[`${i}-${j}`] || 0)) * c.w, 0));
+}
+function renderMatrix() {
+  const M = data.book.matrix, t = $("mx"); t.innerHTML = "";
+  const hr = el("tr"); hr.append(el("th", null, "Criterion"), el("th", null, "Weight"));
+  data.book.ideas.forEach((idea, i) => hr.append(el("th", null, idea.name || `Idea ${i + 1}`)));
+  hr.append(el("th", null, "")); t.append(hr);
+  M.crit.forEach((c, j) => {
+    const tr = el("tr");
+    const tdn = el("td", "cn"); const n = el("input"); n.value = c.name; n.setAttribute("aria-label", "Criterion name"); n.addEventListener("input", () => { c.name = n.value; persist(); }); tdn.append(n); tr.append(tdn);
+    const tdw = el("td"); const w = el("select"); for (const k of [1, 2, 3]) w.append(el("option", null, k)); w.value = c.w; w.setAttribute("aria-label", "Weight");
+    w.addEventListener("change", () => { c.w = +w.value; persist(); renderTotals(); }); tdw.append(w); tr.append(tdw);
+    data.book.ideas.forEach((_, i) => {
+      const td = el("td"); const s = el("select"); s.append(el("option", null, "–")); for (const k of [1, 2, 3, 4, 5]) s.append(el("option", null, k));
+      s.value = M.scores[`${i}-${j}`] || "–"; s.setAttribute("aria-label", `Score for idea ${i + 1}`);
+      s.addEventListener("change", () => { M.scores[`${i}-${j}`] = s.value === "–" ? "" : +s.value; persist(); renderTotals(); });
+      td.append(s); tr.append(td);
+    });
+    const tdx = el("td"); const x = el("button", "x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Remove criterion");
+    x.addEventListener("click", () => { M.crit.splice(j, 1); const s2 = {}; for (const [k, v] of Object.entries(M.scores)) { const [a, b] = k.split("-").map(Number); if (b < j) s2[k] = v; else if (b > j) s2[`${a}-${b - 1}`] = v; } M.scores = s2; renderMatrix(); persist(); });
+    tdx.append(x); tr.append(tdx); t.append(tr);
+  });
+  const tot = el("tr", "tot"); tot.id = "mxTot"; t.append(tot);
+  const add = el("tr"); const td = el("td"); td.colSpan = data.book.ideas.length + 3;
+  const b = el("button", "ui small", "+ Add a criterion"); b.type = "button"; b.addEventListener("click", () => { M.crit.push({ name: "", w: 2 }); renderMatrix(); persist(); });
+  td.append(b); add.append(td); t.append(add);
+  renderTotals();
+}
+function renderTotals() {
+  const tr = $("mxTot"); if (!tr) return; tr.innerHTML = "";
+  const T = totals(), best = Math.max(...T, 0);
+  tr.append(el("td", "cn", "Total (score × weight)"), el("td"));
+  T.forEach((v) => tr.append(el("td", v && v === best ? "win" : "", v ? `${v}${v === best ? " ★" : ""}` : "–")));
+  tr.append(el("td"));
+}
+
+// ---------- Trials ----------
+let chart = null;
+function renderTrials() {
+  const box = $("trials"); box.innerHTML = "";
+  const hdr = el("div", "trow"); hdr.append(el("span", "label", "Version"), el("span", "label", "Result"), el("span", "label", "What we saw"), el("span")); box.append(hdr);
+  data.book.trials.forEach((tr, i) => {
+    const row = el("div", "trow");
+    const v = el("input"); v.value = tr.version; v.placeholder = "e.g. V2";
+    const r = el("input"); r.type = "number"; r.step = "any"; r.value = tr.result; r.placeholder = "0";
+    const n = el("input"); n.value = tr.notes; n.placeholder = "e.g. claw dropped 1 cube";
+    const x = el("button", "x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Remove trial");
+    for (const [inp, k] of [[v, "version"], [r, "result"], [n, "notes"]]) inp.addEventListener("input", () => { tr[k] = inp.value; persist(); drawChart(); });
+    x.addEventListener("click", () => { data.book.trials.splice(i, 1); renderTrials(); persist(); });
+    row.append(v, r, n, x); box.append(row);
+  });
+  drawChart();
+}
+function drawChart() {
+  const rows = data.book.trials.filter((t) => t.result !== "" && !isNaN(+t.result)).map((t, i) => ({ n: i + 1, v: t.version || "?", r: +t.result, notes: t.notes || "" }));
+  if (!chart) chart = DataNotebook($("trialChart"), {
+    title: "Trial results", intro: "Each bar is one trial, labeled with its version. Do the later versions score higher?", empty: "Add a trial with a number and the chart appears here.",
+    columns: [{ key: "v", label: "Version" }, { key: "r", label: "Result" }, { key: "notes", label: "What we saw" }],
+    bar: { label: (r) => `${r.n}\n${r.v}`, value: (r) => r.r, color: () => "#196bd0" }, maxBars: 16, maxRows: 30,
+  });
+  chart.set(rows);
+}
+$("addTrial").addEventListener("click", () => { const last = data.book.trials.at(-1); data.book.trials.push({ version: last ? last.version : "V1", result: "", notes: "" }); renderTrials(); persist(); });
+
+// ---------- Mechanism sketch ----------
+const pad = NB.SketchPad(560, 300);
+$("mechPad").append(pad.el);
+pad.set(data.book.mech || "");
+pad.el.querySelector("canvas").addEventListener("pointerup", () => { data.book.mech = pad.data(); persist(); });
+pad.el.querySelector(".dl-sketch-tools").lastChild.addEventListener("click", () => { data.book.mech = ""; persist(); });
+$("mechPad").classList.add("designlog");
+
+// ---------- Reflections ----------
+function renderRefl() {
+  const box = $("refl"); box.innerHTML = "";
+  data.book.reflections.forEach((r, i) => {
+    const d = el("div", "rentry"); d.append(el("p", null, `${r.date} · ${r.who || "?"}`));
+    const p = el("p"); p.textContent = r.text; d.append(p);
+    const x = el("button", "x", "Remove"); x.type = "button"; x.addEventListener("click", () => { data.book.reflections.splice(i, 1); renderRefl(); persist(); });
+    d.append(x); box.append(d);
+  });
+}
+$("addRefl").addEventListener("click", () => {
+  const t = $("reflText").value.trim(); if (!t) return $("reflText").focus();
+  data.book.reflections.push({ date: NB.today(), who: (NB.load().team || {}).initials || "", text: t }); $("reflText").value = ""; renderRefl(); persist();
+});
+
+// ---------- Rubric self-check ----------
+// The 16 criteria of the VEX Engineering Notebook Rubric v2.0, in our own words, with the evidence this page can find.
+const filled = (v) => typeof v === "string" && v.trim().length >= 8;
+const BUILD_KINDS = ["Gear skipping", "Tipping / center of mass", "Axle or part popping out", "Too much friction"], CODE_KINDS = ["Sensor misread", "Code bug"];
+const RUBRIC = [
+  { sec: "Notebook organization", items: [
+    { id: "o1", t: "Easy to find things", d: "Numbered pages, entries in order, and a table of contents.", ev: () => [true, "The printed notebook gets numbered entries, page numbers and a table of contents."] },
+    { id: "o2", t: "Contributors are clear", d: "Team number on the cover, every entry initialed.", ev: (b, L) => { const ok = !!(b.cover.number || "").trim() && L.length > 0 && L.every((g) => g.who); return [ok, ok ? "Team number and initials on every Design Log." : "Add the team number and initials on every entry."]; } },
+    { id: "o3", t: "Record spans the season", d: "Dated entries all season long, a steady habit.", ev: (b, L) => { const days = new Set(L.map((g) => g.date)).size, units = new Set(L.map((g) => g.unit)).size; return [days >= 3 && units >= 4, `${L.length} entries on ${days} different days from ${units} units (aim for 3+ days and 4+ units).`]; } },
+    { id: "o4", t: "Outside sources credited", d: "Designs, code and ideas from others are named where used.", ev: (b) => [filled(b.sources), filled(b.sources) ? "Sources are listed in step 7." : "List your sources in step 7, even if it's just a video."] },
+  ] },
+  { sec: "Define the problem", items: [
+    { id: "d1", t: "Criteria and constraints", d: "The problem and the rules that limit solutions.", ev: (b) => { const n = b.criteria.filter((c) => filled(c.text)).length; return [filled(b.problem) && n >= 2, `Problem ${filled(b.problem) ? "✓" : "missing"} · ${n} criteria and constraints (aim for 2+).`]; } },
+    { id: "d2", t: "Game strategy", d: "Scoring priorities with reasons and trade-offs.", ev: (b) => [filled(b.strategy) && filled(b.tradeoff), filled(b.strategy) && filled(b.tradeoff) ? "Strategy and trade-off written." : "Write the strategy and what you gave up in step 2."] },
+    { id: "d3", t: "Brainstorming", d: "Several distinct approaches in enough detail to compare.", ev: (b) => { const n = b.ideas.filter((i) => i.name && filled(i.how)).length; return [n >= 3, `${n} ideas with a 'how it works' (aim for 3+).`]; } },
+  ] },
+  { sec: "Develop solutions", items: [
+    { id: "v1", t: "Prototypes", d: "Three or more connected attempts.", ev: (b, L) => [L.length >= 3, `${L.length} Design Logs in the timeline (aim for 3+).`] },
+    { id: "v2", t: "Test procedures", d: "What was measured, how and under what conditions, so it can be repeated.", ev: (b) => { const ok = filled(b.plan.what) && filled(b.plan.how) && filled(b.plan.cond); return [ok, ok ? "Test plan has what, how and conditions." : "Fill in what, how and conditions in step 6."]; } },
+    { id: "v3", t: "Data collected", d: "Numbers and observations that support decisions.", ev: (b) => { const n = b.trials.filter((t) => t.result !== "").length, o = b.trials.filter((t) => filled(t.notes || "")).length; return [n >= 5 && o >= 2, `${n} trials with numbers, ${o} with observations (aim for 5+ and 2+).`]; } },
+    { id: "v4", t: "Decisions explained with evidence", d: "What was decided, how, by whom, and why.", ev: (b) => { const T = totals().filter(Boolean).length; return [T >= 2 && filled(b.decision), `${T} ideas scored in the matrix · decision ${filled(b.decision) ? "written" : "missing"}.`]; } },
+  ] },
+  { sec: "Optimize", items: [
+    { id: "p1", t: "Mechanisms documented", d: "Labeled sketches, photos or CAD that explain how and why.", ev: (b, L) => { const sk = !!b.mech || L.some((g) => g.sketch); return [sk && filled(b.mechText), `${sk ? "Sketch ✓" : "No sketch yet"} · labels explained ${filled(b.mechText) ? "✓" : "missing"}.`]; } },
+    { id: "p2", t: "Code documented", d: "Pseudocode, flowcharts or comments that show the plan and how it changed.", ev: (b) => [filled(b.code) && filled(b.codeWhy), filled(b.code) && filled(b.codeWhy) ? "Code plan and changes written." : "Write the code plan and what changed in step 7."] },
+    { id: "p3", t: "Changes come from test results", d: "Each change follows from a recorded result.", ev: (b, L) => { const n = L.filter((g) => g.change && g.before !== "" && g.after !== "").length; return [n >= 3, `${n} Design Logs with a change and before and after numbers (aim for 3+).`]; } },
+  ] },
+  { sec: "Reflect and iterate", items: [
+    { id: "r1", t: "Reflection throughout", d: "Reflection all season that shaped what came next.", ev: (b) => { const days = new Set(b.reflections.map((r) => r.date)).size; return [days >= 2, `${b.reflections.length} reflections on ${days} different days (aim for 2+ days).`]; } },
+    { id: "r2", t: "Iteration in building, strategy and code", d: "The design loop repeated for more than one part of the robot.", ev: (b, L) => { const k = new Set(L.map((g) => (BUILD_KINDS.includes(g.kind) ? "build" : CODE_KINDS.includes(g.kind) ? "code" : g.kind === "Driving or strategy" ? "strategy" : "other"))); k.delete("other"); return [k.size >= 2, `Design Logs cover: ${[...k].join(", ") || "nothing yet"} (aim for 2 of build, code and strategy).`]; } },
+  ] },
+];
+const LEVELS = ["Beginning", "Developing", "Proficient", "Exemplary"];
+function renderRubric() {
+  const box = $("rub"); if (!box) return; box.innerHTML = "";
+  const L = data.logs || [], b = data.book;
+  let total = 0, found = 0;
+  for (const S of RUBRIC) {
+    const sec = el("div", "rsec"); sec.append(el("h3", null, S.sec));
+    for (const c of S.items) {
+      const [ok, msg] = c.ev(b, L); if (ok) found++;
+      const card = el("div", "rcrit");
+      const t = el("p", "rt"); t.append(`${c.t} `, el("small", null, `· ${c.d}`)); card.append(t);
+      card.append(el("p", `ev ${ok ? "ok" : "no"}`, `${ok ? "✓" : "○"} ${msg}`));
+      const lv = el("div", "lv");
+      LEVELS.forEach((name, k) => {
+        const bt = el("button", "ui small", `${k + 1} ${name}`); bt.type = "button";
+        if (b.rubric[c.id] === k + 1) bt.classList.add("on");
+        bt.addEventListener("click", () => { b.rubric[c.id] = k + 1; persist(); renderRubric(); });
+        lv.append(bt);
+      });
+      card.append(lv); sec.append(card);
+      total += b.rubric[c.id] || 0;
+    }
+    box.append(sec);
+  }
+  const rated = Object.keys(b.rubric).length;
+  $("total").textContent = `Your score: ${total} / 64 · ${rated} of 16 criteria rated · evidence found for ${found} of 16`;
+}
+
+// ---------- Printed notebook ----------
+function renderBook() {
+  const b = data.book, L = [...(data.logs || [])].sort((x, y) => (x.date + x.unit).localeCompare(y.date + y.unit));
+  const B = $("book"); B.innerHTML = "";
+  const page = (title, meta) => { const s = el("section", "pg"); s.append(el("h2", null, title)); if (meta) s.append(el("p", "meta", meta)); B.append(s); return s; };
+  const para = (s, label, text) => { if (!text) return; const p = el("p"); p.append(el("b", null, `${label}: `), text); s.append(p); };
+  const dates = L.map((g) => g.date).concat(b.reflections.map((r) => r.date)).sort();
+  const cover = el("section", "cover");
+  cover.append(el("h1", null, "Engineering Notebook"), el("p", null, `Team ${b.cover.number || "____"} · ${b.cover.name || ""}`), el("p", null, `Robot: ${b.cover.robot || ""}`), el("p", null, `Members: ${b.cover.members || ""}`), el("p", null, b.cover.season || ""), el("p", "meta", dates.length ? `${dates[0]} to ${dates.at(-1)}` : ""));
+  B.append(cover);
+  const toc = ["Define the problem", "Brainstorm", "Select the best solution", ...L.map((g, i) => `Entry ${i + 1}: Unit ${g.unit} ${g.unitName}, ${g.kind} (${g.date})`), "Test data", "Mechanism and code", "Reflections", "Sources and credits", "Rubric self-check"];
+  const t = page("Table of contents"); const ol = el("ol", "toc"); for (const x of toc) ol.append(el("li", null, x)); t.append(ol);
+  const d = page("Define the problem"); para(d, "Problem", b.problem);
+  const crit = b.criteria.filter((c) => c.text); if (crit.length) { const ul = el("ul"); for (const c of crit) ul.append(el("li", null, `${c.type}: ${c.text}`)); d.append(ul); }
+  para(d, "Strategy", b.strategy); para(d, "Trade-off", b.tradeoff);
+  const br = page("Brainstorm"); const tb = el("table"); const h = el("tr"); for (const x of ["Idea", "Type", "How it works", "Pros", "Cons"]) h.append(el("th", null, x)); tb.append(h);
+  for (const i of b.ideas) { const r = el("tr"); for (const x of [i.name, i.kind, i.how, i.pros, i.cons]) r.append(el("td", null, x || "")); tb.append(r); } br.append(tb);
+  const se = page("Select the best solution"); const mt = el("table"); const mh = el("tr"); mh.append(el("th", null, "Criterion (weight)")); b.ideas.forEach((i, k) => mh.append(el("th", null, i.name || `Idea ${k + 1}`))); mt.append(mh);
+  b.matrix.crit.forEach((c, j) => { const r = el("tr"); r.append(el("td", null, `${c.name} (×${c.w})`)); b.ideas.forEach((_, i) => r.append(el("td", null, b.matrix.scores[`${i}-${j}`] || "–"))); mt.append(r); });
+  const T = totals(); const tr = el("tr"); tr.append(el("th", null, "Total")); T.forEach((v) => tr.append(el("th", null, v || "–"))); mt.append(tr); se.append(mt); para(se, "Decision", b.decision);
+  L.forEach((g, i) => {
+    const s = page(`Entry ${i + 1}: Unit ${g.unit}, ${g.unitName}`, `${g.date} · written by ${g.who || "?"} · ${g.kind}`);
+    para(s, "What went wrong", g.problem); para(s, "Why", g.cause); para(s, "What we changed", g.change);
+    if (g.before !== "" || g.after !== "") para(s, `Test (${g.measure})`, `before ${g.before}, after ${g.after}`);
+    if (g.sketch) { const im = el("img"); im.src = g.sketch; im.alt = ""; s.append(im); }
+  });
+  const td = page("Test data"); para(td, "Measured", b.plan.what); para(td, "How", b.plan.how); para(td, "Conditions", b.plan.cond);
+  const tt = el("table"); const th = el("tr"); for (const x of ["Trial", "Version", `Result (${b.plan.unit || ""})`, "What we saw"]) th.append(el("th", null, x)); tt.append(th);
+  b.trials.forEach((x, i) => { const r = el("tr"); for (const v of [i + 1, x.version, x.result, x.notes]) r.append(el("td", null, v ?? "")); tt.append(r); }); td.append(tt);
+  const svg = $("trialChart").querySelector("svg"); if (svg) td.append(svg.cloneNode(true));
+  const mc = page("Mechanism and code"); if (b.mech) { const im = el("img"); im.src = b.mech; im.alt = ""; mc.append(im); }
+  para(mc, "Parts", b.mechText); if (b.code) { mc.append(el("p", null, "Code plan:")); const pre = el("pre"); pre.textContent = b.code; mc.append(pre); } para(mc, "Code changes", b.codeWhy);
+  const rf = page("Reflections"); for (const r of b.reflections) { const p = el("p"); p.append(el("b", null, `${r.date} (${r.who || "?"}): `), r.text); rf.append(p); }
+  const so = page("Sources and credits"); so.append(el("p", null, b.sources || "None listed."));
+  const ru = page("Rubric self-check", "Our own scores, using the 16 criteria of the VEX Engineering Notebook Rubric");
+  const rt = el("table"); const rh = el("tr"); for (const x of ["Criterion", "Evidence", "Our level"]) rh.append(el("th", null, x)); rt.append(rh);
+  let tot = 0;
+  for (const S of RUBRIC) for (const c of S.items) { const [, msg] = c.ev(b, L); const lv = b.rubric[c.id]; tot += lv || 0; const r = el("tr"); for (const v of [`${S.sec}: ${c.t}`, msg, lv ? `${lv} ${LEVELS[lv - 1]}` : "–"]) r.append(el("td", null, v)); rt.append(r); }
+  ru.append(rt, el("p", null, `Total: ${tot} / 64`));
+}
+$("printBook").addEventListener("click", () => { renderBook(); print(); });
+addEventListener("beforeprint", renderBook);
+
+// ---------- Backup ----------
+$("download").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(NB.load(), null, 1)], { type: "application/json" });
+  const a = el("a"); a.href = URL.createObjectURL(blob); a.download = `engineering-notebook-${(data.book.cover.number || "team").replace(/[^\w-]/g, "")}-${NB.today()}.json`;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$("upload").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d || !Array.isArray(d.logs) || typeof d.book !== "object") throw new Error("not a notebook");
+    d.logs = d.logs.filter((g) => g && typeof g === "object" && Number.isInteger(g.unit)).map((g) => ({ ...g, sketch: typeof g.sketch === "string" && g.sketch.startsWith("data:image/") ? g.sketch : "" }));
+    if (d.book.mech && !(typeof d.book.mech === "string" && d.book.mech.startsWith("data:image/"))) d.book.mech = "";
+    pending = d;
+    $("replace").hidden = false;
+    $("saved").textContent = `Backup has ${d.logs.length} Design Logs. Loading it replaces the notebook in this browser.`;
+  } catch (_) { $("saved").textContent = "That file isn't a notebook backup from this page."; }
+  e.target.value = "";
+});
+let pending = null, eraseArmed = 0;
+$("replace").addEventListener("click", () => { if (!pending) return; NB.save(pending); location.reload(); });
+$("erase").addEventListener("click", () => {
+  if (Date.now() - eraseArmed > 4000) { eraseArmed = Date.now(); $("erase").textContent = "Tap again to erase everything"; $("saved").textContent = "This erases every Design Log and the whole notebook in this browser. Download a backup first if you want to keep it."; return; }
+  localStorage.removeItem(NB.KEY); location.reload();
+});
+
+renderCrit(); renderIdeas(); renderMatrix(); renderTrials(); renderRefl(); renderLogs();
+addEventListener("storage", (e) => { if (e.key === NB.KEY) renderLogs(); });
+</script>
+</body>
+</html>

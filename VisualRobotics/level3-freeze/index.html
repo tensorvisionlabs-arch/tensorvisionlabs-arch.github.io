@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elimination Arena: Freeze Tag · iCode Robotics</title>
+<meta name="description" content="Code a VEX IQ robot's Bumper Switch and Touch LED with blocks: count each tag, change the light from green to yellow to red, and drop the drive speed 25% per hit. Then drive it in the arena and dodge the taggers. A free Level 3 practice game from iCode Robotics.">
+<meta property="og:title" content="Can you dodge the taggers? 🟢🟡🔴">
+<meta property="og:description" content="Freeze Tag for VEX IQ: code the bumper, then survive the arena. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level3-freeze/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level3-freeze/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../hwlab/hwlab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+<style>
+  /* VEXcode IQ style blocks */
+  .script { background: #f6f8fb; border: 2px solid #e1e9f5; border-radius: 14px; padding: 10px; display: grid; gap: 4px; justify-items: start; }
+  .hat { background: #e8a317; color: #fff; font-weight: 700; border-radius: 16px 16px 8px 8px; padding: 8px 14px; font-size: .95rem; }
+  .cblock { border-left: 14px solid #e8a317; border-radius: 8px; padding: 0 0 6px; display: grid; gap: 4px; justify-items: start; }
+  .cblock > .ctop { background: #e8a317; color: #fff; font-weight: 700; padding: 8px 12px; border-radius: 0 8px 8px 0; margin-left: -14px; font-size: .95rem; }
+  .cblock.iff { border-left-color: #e8a317; margin-left: 10px; }
+  .cbody { display: grid; gap: 4px; justify-items: start; padding-left: 6px; min-width: 240px; }
+  .blk { color: #fff; font-weight: 700; border-radius: 8px; padding: 9px 12px; font-size: .92rem; display: inline-flex; align-items: center; gap: 6px;
+         border: none; box-shadow: 0 3px 0 rgba(0,0,0,.2); text-transform: none !important; letter-spacing: normal !important; min-height: 42px; text-align: left; }
+  .blk.var { background: #ff8c1a; } .blk.looks { background: #9966ff; } .blk.drive { background: #3b7de0; } .blk.ctl { background: #e8a317; } .blk.my { background: #e5527a; }
+  .blk .val { background: #fff; color: #17304f; border-radius: 999px; padding: 2px 9px; }
+  .blk .bool { background: #2a95b4; border-radius: 999px; padding: 3px 10px; }
+  .blk.running { outline: 4px solid var(--gold); outline-offset: 1px; }
+  .slot { min-width: 240px; min-height: 42px; border: 3px dashed #b9c8de; border-radius: 8px; display: flex; align-items: center; padding: 0 10px; color: var(--muted); font-weight: 700; font-size: .9rem; background: #fff; }
+  .palette { display: flex; flex-wrap: wrap; gap: 8px; }
+  .palette .blk { cursor: pointer; }
+  .palette .blk:disabled { opacity: .35; cursor: default; }
+  .script .blk.inprog { cursor: pointer; }
+  .readout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .readout div { background: #f4f7fc; border-radius: 12px; padding: 6px; }
+  .readout b { display: block; font-size: 1.4rem; }
+  .readout span { font-size: .78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .dpad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 56px); gap: 6px; justify-content: center; }
+  .dpad button { font-size: 1.5rem; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .dpad .up { grid-column: 2; } .dpad .lt { grid-column: 1; grid-row: 2; } .dpad .dn { grid-column: 2; grid-row: 2; } .dpad .rt { grid-column: 3; grid-row: 2; }
+  .dpad button.held { background: var(--gold); border-color: var(--gold); }
+  .final { text-align: center; border: 4px solid var(--gold); }
+  .bigstars { font-size: 2.2rem; color: var(--gold); letter-spacing: .1em; margin: 0; }
+</style>
+<script src="../brand/datalog.js"></script>
+<script src="../brand/designlog.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 3 · Unit 2: Freeze Tag</p>
+    <h1>Elimination Arena</h1>
+    <p class="lead">Code the Bumper Switch and Touch LED, then dodge the taggers. Every tag turns your light from green to yellow to red and costs 25% of your speed.</p>
+  </header>
+
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: a robot that knows it was tagged",
+ "goal": "Use the Bumper Switch, a variable and the Touch LED so the robot counts every tag, shows it with a color, and slows down 25% each time.",
+ "ideas": [
+  {
+   "title": "The Bumper Switch is a yes/no sensor.",
+   "text": "The block Bumper pressed? is true while something pushes the switch in, and false the rest of the time. An if/then block checks it."
+  },
+  {
+   "title": "A variable remembers.",
+   "text": "Make a variable called hits. change hits by 1 adds one every time the robot is tagged, so the robot can remember how many tags it has had."
+  },
+  {
+   "title": "The Touch LED shows the state.",
+   "text": "Green means 0 hits, yellow 1, red 2, and blinking red 3. Drivers and referees can see the robot's state from across the field."
+  },
+  {
+   "title": "Math in a block.",
+   "text": "set drive velocity to 100 − 25 × hits gives 100% with 0 hits, 75% with 1, 50% with 2 and 25% with 3. At 4 hits the robot is frozen."
+  },
+  {
+   "title": "Loops are fast. Tags are slow.",
+   "text": "A forever loop checks the bumper many times a second. A tag that lasts a third of a second is seen again and again, so one tag can count as 5. After counting, wait until the bumper is let go. Engineers call this debouncing."
+  }
+ ],
+ "code": [
+  {
+   "code": "if <Bumper8 pressed?> then",
+   "means": "only run the blocks inside while the bumper is pushed in"
+  },
+  {
+   "code": "change hits by 1",
+   "means": "add 1 to the hits variable"
+  },
+  {
+   "code": "set drive velocity to (100 − 25 × hits) %",
+   "means": "slow down 25% for every hit"
+  },
+  {
+   "code": "wait until <not <Bumper8 pressed?>>",
+   "means": "pause until the bumper is let go, so one tag counts once"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Bumper Switch",
+   "means": "a sensor that reports pressed or not pressed"
+  },
+  {
+   "term": "Touch LED",
+   "means": "a light you can set to any color, which can also be pressed like a button"
+  },
+  {
+   "term": "Variable",
+   "means": "a named box that stores a number the program can change"
+  },
+  {
+   "term": "Debounce",
+   "means": "making sure one press is only counted once"
+  },
+  {
+   "term": "My Block",
+   "means": "your own block that runs a group of blocks, like showHits"
+  }
+ ],
+ "mistakes": [
+  "No wait until released, so one tag counts many times and the robot freezes on the first bump.",
+  "Setting the velocity before changing hits, so the speed is always one tag behind.",
+  "Forgetting to set hits to 0 at the start, so the last game's hits carry over.",
+  "Mounting the Bumper Switch where it can't be reached by a tagger."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+
+  <section class="card" id="quiz" aria-labelledby="quizTitle">
+    <span class="part">Part A</span>
+    <h2 id="quizTitle">Quick check</h2>
+    <div id="questions"></div>
+  </section>
+
+  <section class="stage" aria-label="Freeze Tag arena">
+    <canvas id="scene" width="560" height="380" role="img" aria-label="A 4 by 6 foot arena from above: your robot with a Touch LED, and tagger robots"></canvas>
+    <div class="hud"><span class="pill" id="roundName">Round 1</span><span class="pill" id="stars"></span></div>
+  </section>
+
+  <section class="card" id="play" aria-label="Game controls">
+    <span class="part" id="partLabel">Part B · Round 1: Code the bumper</span>
+    <div class="sayrow">
+      <p class="say" id="say" aria-live="polite"></p>
+      <button type="button" class="ui small" id="speak" aria-label="Read it out loud">🔊</button>
+    </div>
+    <div class="readout" aria-live="polite">
+      <div><span>Hits</span><b id="rHits">0</b></div>
+      <div><span>Touch LED</span><b id="rLed">🟢</b></div>
+      <div><span>Drive velocity</span><b id="rVel">100%</b></div>
+    </div>
+    <div class="phase" id="codeCtl">
+      <div class="script" id="script" aria-label="Your program"></div>
+      <span class="label">Tap a block to add it · tap a block in your program to take it out</span>
+      <div class="palette" id="palette"></div>
+      <div class="row">
+        <button type="button" class="ui" id="tag">👆 Tag it once</button>
+        <button type="button" class="ui go" id="test3">▶ Test: 3 tags</button>
+      </div>
+    </div>
+    <div class="phase" id="driveCtl" hidden>
+      <p class="tip">Drive with the arrow keys or W A S D, or hold the buttons. Up and down drive, left and right turn.</p>
+      <div class="dpad" id="dpad">
+        <button type="button" class="ui up" data-k="up" aria-label="Drive forward">▲</button>
+        <button type="button" class="ui lt" data-k="left" aria-label="Turn left">⟲</button>
+        <button type="button" class="ui dn" data-k="down" aria-label="Drive backward">▼</button>
+        <button type="button" class="ui rt" data-k="right" aria-label="Turn right">⟳</button>
+      </div>
+      <button type="button" class="ui go" id="start">▶ Start the match (45 seconds)</button>
+    </div>
+    <div class="row" id="after" hidden>
+      <button type="button" class="ui" id="retry">Try again</button>
+      <button type="button" class="ui go" id="next">Next ➜</button>
+    </div>
+  </section>
+
+  <section class="card" id="notebook" aria-live="polite"></section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>🧊 Arena survivor!</h2>
+    <p class="bigstars" id="finalStars"></p>
+    <p id="finalText"></p>
+    <div class="row">
+      <button type="button" class="ui" id="share">Send to a friend</button>
+      <button type="button" class="ui" id="again">Play again</button>
+    </div>
+  </section>
+
+  <section class="card" id="designlog"></section>
+
+  <section class="card" id="build" aria-labelledby="buildTitle">
+    <span class="part">Part C · Try it with your VEX IQ robot</span>
+    <h2 id="buildTitle">Elimination Arena on a real field</h2>
+    <ol class="steps">
+      <li>On your Freeze Tag drive base, mount a Bumper Switch where a tagger can hit it, and a Touch LED on top where everyone can see it.</li>
+      <li>In VEXcode IQ Blocks, make a variable <b>hits</b>. At the start, set hits to 0, set the Touch LED to green and set drive velocity to 100%.</li>
+      <li>In a forever loop: if Bumper pressed, then change hits by 1, update the Touch LED color, set drive velocity to 100 − 25 × hits, and wait until the bumper is not pressed.</li>
+      <li>Play in a 4 × 6 foot area with one or two taggers for 45 seconds. Log hits and seconds survived for each round.</li>
+      <li>Try the same code without the wait block. How many hits does one tag count? Write it in your Design Log.</li>
+    </ol>
+    <details>
+      <summary>Notes for teachers</summary>
+      <ul>
+        <li><b>Part A:</b> 1. 50% · 2. The loop sees one tag many times, so it waits until the bumper is let go · 3. Change hits first, then the LED and the speed.</li>
+        <li><b>Round 1:</b> change hits by 1 → showHits → set drive velocity to (100 − 25 × hits) % → wait until not Bumper pressed. Without the wait, one 0.3 s tag counts about 6 times and the robot freezes on the first tag. With the speed block before change hits, the velocity lags one tag behind.</li>
+        <li><b>Round 2:</b> taggers drive at 240 mm/s. The student's robot drives 400 mm/s at 100%, so after 2 hits (200 mm/s) the taggers are faster and the driver has to use walls and turns, not straight-line speed.</li>
+        <li><b>Gen 1 vs Gen 2 kits:</b> the Bumper Switch and Touch LED work the same on both Brains. When you make the project in VEXcode IQ, pick the Brain generation that matches your kit in the Robot Brain menu, then add the Bumper and Touch LED in Devices on the ports you used. A 1st-generation Brain runs Blocks only; Python (Level 4) needs a 2nd-generation Brain.</li>
+        <li>The on-screen loop runs every 50 ms. The real Brain loop is faster, so the bounce problem is even bigger on a real robot.</li>
+        <li><b>Live camp version:</b> 4 to 6 robots in one arena, each running this code, makes a great end-of-day game.</li>
+      </ul>
+    </details>
+    <button type="button" class="ui noprint" id="print">🖨️ Print this worksheet</button>
+  </section>
+
+  <a class="more-games" href="../robotics-path/#l3u2">See the whole robotics path</a>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Your Design Log is saved only in this browser.</p>
+    <p>VEX and VEX IQ are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script src="../hwlab/hwlab.js"></script>
+<script>
+const { $, say, tone, celebrate, drawParty, sum } = HW;
+const canvas = $("scene"), ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ================== Part A ==================
+const quiz = HW.quiz("questions", null, [
+  { title: "Speed after 2 hits",
+    stem: "The code sets drive velocity to 100 − 25 × hits. The robot has been tagged 2 times. How fast does it drive?",
+    opts: ["75%", "50%", "25%"], right: 1,
+    why: "100 − 25 × 2 = 100 − 50 = 50%." },
+  { title: "Why wait until released?",
+    stem: "Why add wait until not Bumper pressed after counting a hit?",
+    opts: ["To make the robot drive faster", "The forever loop checks many times during one tag, so without it one tag counts as many hits", "The Touch LED needs time to warm up"], right: 1,
+    why: "A loop runs many times a second, but a tag lasts a fraction of a second. Waiting for the release makes one tag count once." },
+  { title: "Order matters",
+    stem: "Which order is right inside the if block?",
+    opts: ["set velocity, then change hits", "change hits, then set the LED and velocity", "It doesn't matter"], right: 1,
+    why: "Count the hit first, so the LED and the speed use the new number of hits." },
+], updateHud);
+
+// ================== Blocks ==================
+const BLOCKS = {
+  count: { kind: "var", html: "change <span class='val'>hits</span> by <span class='val'>1</span>" },
+  led: { kind: "my", html: "showHits <small>(My Block: 🟢 → 🟡 → 🔴)</small>" },
+  speed: { kind: "drive", html: "set drive velocity to <span class='val'>100 − 25 × hits</span> %" },
+  wait: { kind: "ctl", html: "wait until <span class='bool'>not Bumper8 pressed?</span>" },
+  zero: { kind: "var", html: "set <span class='val'>hits</span> to <span class='val'>0</span>" },
+  stop: { kind: "drive", html: "stop driving" },
+};
+const PALETTE = ["count", "led", "speed", "wait", "zero", "stop"];
+const MAXB = 4;
+let prog = [], busy = false, round = 0, tries = 0, stars = [0, 0], sawBounce = false;
+
+// Robot state that the program changes
+const LED = ["#2fd36b", "#ffd23f", "#ff3b3b", "#ff3b3b"], LEDNAME = ["🟢", "🟡", "🔴", "🔴✨"];
+let hits = 0, shown = 0, vel = 100, frozen = false;
+function resetRobot() { hits = 0; shown = 0; vel = 100; frozen = false; readout(); }
+function readout() {
+  $("rHits").textContent = hits;
+  $("rLed").textContent = frozen ? "🧊" : LEDNAME[Math.min(shown, 3)];
+  $("rVel").textContent = `${vel}%`;
+}
+function blockEl(key, onClick) {
+  const B = BLOCKS[key], b = document.createElement("button"); b.type = "button"; b.className = `blk ${B.kind}`;
+  b.innerHTML = B.html; // only our own strings
+  if (onClick) b.addEventListener("click", onClick); else b.tabIndex = -1;
+  return b;
+}
+function renderScript() {
+  const box = $("script"); box.innerHTML = "";
+  const hat = document.createElement("div"); hat.className = "hat"; hat.textContent = "when started"; box.append(hat);
+  const fz = document.createElement("div"); fz.className = "cblock";
+  const top = document.createElement("div"); top.className = "ctop"; top.textContent = "forever"; fz.append(top);
+  const iff = document.createElement("div"); iff.className = "cblock iff";
+  const itop = document.createElement("div"); itop.className = "ctop"; itop.innerHTML = "if <span class='blk' style='background:#2a95b4;min-height:0;padding:3px 10px;box-shadow:none'>Bumper8 pressed?</span> then"; iff.append(itop);
+  const body = document.createElement("div"); body.className = "cbody";
+  for (let i = 0; i < MAXB; i++) {
+    if (prog[i]) { const b = blockEl(prog[i], () => { if (busy || round !== 0) return; prog.splice(i, 1); tone(300, 0.05); renderAll(); }); b.classList.add("inprog"); body.append(b); }
+    else { const s = document.createElement("div"); s.className = "slot"; s.textContent = i === prog.length ? "tap a block below…" : ""; body.append(s); }
+  }
+  iff.append(body); fz.append(iff); box.append(fz);
+}
+function renderPalette() {
+  const box = $("palette"); box.innerHTML = "";
+  for (const key of PALETTE) {
+    const b = blockEl(key, () => { if (busy || prog.length >= MAXB || prog.includes(key)) return; prog.push(key); tone(520, 0.05); renderAll(); });
+    b.disabled = busy || prog.length >= MAXB || prog.includes(key);
+    box.append(b);
+  }
+}
+function renderAll() { renderScript(); renderPalette(); $("tag").disabled = $("test3").disabled = busy || !prog.length; }
+
+// Run the program for one tag. The forever loop checks the bumper every 50 ms; a tag holds it for 300 ms.
+// Returns how many times the if block ran during the tag.
+const LOOP_MS = 50, TAG_MS = 300;
+async function oneTag(animate = true) {
+  let ran = 0, t = 0;
+  const marks = () => [...$("script").querySelectorAll(".cbody .blk")];
+  pressed = true;
+  while (t < TAG_MS) {
+    ran++;
+    let waited = false;
+    for (let i = 0; i < prog.length; i++) {
+      const k = prog[i];
+      if (animate) { marks().forEach((b, j) => b.classList.toggle("running", j === i)); }
+      if (k === "count") hits++;
+      else if (k === "led") shown = hits;
+      else if (k === "speed") vel = Math.max(0, 100 - 25 * hits);
+      else if (k === "zero") hits = 0;
+      else if (k === "stop") vel = 0;
+      else if (k === "wait") { waited = true; break; }
+      if (animate) { readout(); await sleep(40); }
+    }
+    frozen = hits >= 4 && prog.includes("speed");
+    readout();
+    if (waited) { t = TAG_MS; break; }
+    t += LOOP_MS;
+  }
+  if (animate) { await sleep(Math.max(0, TAG_MS - 40 * prog.length)); marks().forEach((b) => b.classList.remove("running")); }
+  pressed = false; bump = 1;
+  tone(frozen ? 160 : 660 - hits * 80, 0.1);
+  return ran;
+}
+let pressed = false, bump = 0;
+
+$("tag").addEventListener("click", async () => {
+  if (busy) return; busy = true; renderAll();
+  const before = hits, ran = await oneTag();
+  busy = false; renderAll();
+  const counted = hits - before;
+  if (counted > 1) { sawBounce = true; say(`One tag counted as <b>${counted} hits</b>! The forever loop checked the bumper ${ran} times while it was pressed. How can the program wait for the bumper to be let go?`); }
+  else if (counted === 1) say(`One tag, one hit. Hits = ${hits}, LED ${LEDNAME[Math.min(shown, 3)]}, velocity ${vel}%. Run the 3-tag test when you're ready.`);
+  else say("The tag didn't change hits. Which block adds 1 to hits?");
+});
+$("test3").addEventListener("click", async () => {
+  if (busy) return; busy = true; tries++; renderAll(); resetRobot();
+  const counts = [];
+  for (let i = 0; i < 3; i++) { const b = hits; await oneTag(); counts.push(hits - b); await sleep(350); }
+  busy = false; renderAll();
+  const ok = hits === 3 && shown === 3 && vel === 25 && !prog.includes("stop") && !prog.includes("zero");
+  const log = { run: `Test ${tries}`, code: prog.map((k) => ({ count: "+1", led: "LED", speed: "speed", wait: "wait", zero: "=0", stop: "stop" })[k]).join(" "), hits, vel, led: frozen ? "🧊" : LEDNAME[Math.min(shown, 3)] };
+  book.add({ ...log, round: "Code", secs: "", result: ok ? "✅ right" : "🐞 bug", v: ok ? 1 : 0 });
+  if (ok) {
+    const got = tries === 1 ? 3 : tries <= 3 ? 2 : 1; stars[0] = Math.max(stars[0], got);
+    say(`${"⭐".repeat(got)} 3 tags, 3 hits: 🟢 → 🟡 → 🔴 → 🔴✨ and 100% → 75% → 50% → 25%. Your robot knows when it's been tagged. Now survive the arena!`);
+    celebrate(W / 2, 150);
+    if (sawBounce) designLog.suggest({ kind: "Code bug", problem: "One tag counted as several hits, so the robot froze on the first tag.", cause: "The forever loop checked the Bumper Switch many times while it was still pressed.", change: "Added wait until not Bumper8 pressed after change hits by 1.", measure: "hits counted for 1 tag", before: 6, after: 1 });
+    done(); updateHud(); return;
+  }
+  if (counts.some((c) => c > 1)) { sawBounce = true; return say(`Each tag counted as ${counts.join(", ")} hits, so hits = ${hits}. The loop keeps seeing the same tag. Add a block that <b>waits until the bumper is let go</b>.`); }
+  if (prog.includes("stop")) return say("stop driving freezes the robot on the very first tag. Take it out and let the velocity block slow it down.");
+  if (prog.includes("zero")) return say("set hits to 0 inside the if block wipes the count every tag. That block belongs at the start of the program, before the loop.");
+  if (!prog.includes("count")) return say("Hits never changes. Which block adds 1?");
+  if (!prog.includes("led")) return say(`Hits went up, but the Touch LED never changed color. Add the block that shows the hits.`);
+  if (!prog.includes("speed")) return say("The light changes, but the robot still drives 100%. Add the velocity block.");
+  if (shown !== hits || vel !== Math.max(0, 100 - 25 * hits)) return say(`Hits = ${hits}, but the LED or the speed is one tag behind. Count the hit <b>first</b>, then show it and set the speed.`);
+  say(`Hits = ${hits}, LED ${LEDNAME[Math.min(shown, 3)]}, velocity ${vel}%. We want 3 hits, red blinking and 25%.`);
+});
+
+// ================== The arena (mm) ==================
+const AW = 1829, AH = 1219, S = 540 / AW, OX = 10, OY = (H - AH * S) / 2 + 6;
+const px = (x) => OX + x * S, py = (y) => OY + y * S;
+const ROBOT = 200, FULL = 400, TURN = 200, TAGGER_V = 240, TAG_R = 110, MATCH = 45;
+let me, taggers, matchT = 0, playing = false, keys = { up: false, down: false, left: false, right: false }, runN = 0, runStars = 0, survivedBest = 0;
+function setupArena() {
+  me = { x: AW / 2, y: AH / 2, a: -Math.PI / 2 };
+  taggers = [{ x: 150, y: 150 }, { x: AW - 150, y: 150 }, { x: AW / 2, y: AH - 140 }].map((t, i) => ({ ...t, a: 0, cool: 1.2 + i * 0.4, wob: Math.random() * 6 }));
+  matchT = 0;
+}
+setupArena();
+
+function drawBot(x, y, a, body, led, label, blink) {
+  ctx.save(); ctx.translate(px(x), py(y)); ctx.rotate(a);
+  const s = ROBOT * S;
+  ctx.fillStyle = "#2b2f36"; ctx.fillRect(-s / 2 - 3, -s / 2 + 2, 6, s * 0.4); ctx.fillRect(-s / 2 - 3, s / 2 - 2 - s * 0.4, 6, s * 0.4);
+  ctx.fillRect(s / 2 - 3, -s / 2 + 2, 6, s * 0.4); ctx.fillRect(s / 2 - 3, s / 2 - 2 - s * 0.4, 6, s * 0.4);
+  ctx.fillStyle = body; ctx.strokeStyle = "#17304f"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(-s / 2, -s / 2, s, s, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#fbae26"; ctx.fillRect(-s / 3, -s / 2 - 5, (2 * s) / 3, 5); // front bumper bar
+  if (led) {
+    const on = !blink || Math.floor(performance.now() / 200) % 2 === 0;
+    ctx.fillStyle = on ? led : "#5a2020"; ctx.beginPath(); ctx.arc(0, 2, s * 0.2, 0, 7); ctx.fill(); ctx.stroke();
+    if (on) { ctx.fillStyle = led + "55"; ctx.beginPath(); ctx.arc(0, 2, s * 0.36, 0, 7); ctx.fill(); }
+  }
+  ctx.restore();
+  if (label) { ctx.fillStyle = "#fff"; ctx.font = "bold 12px Roboto, sans-serif"; ctx.textAlign = "center"; ctx.fillText(label, px(x), py(y) + 4); }
+}
+function draw() {
+  ctx.fillStyle = "#dfe6ee"; ctx.fillRect(0, 0, W, H);
+  // field tiles
+  ctx.fillStyle = "#9aa6b2"; ctx.fillRect(px(0), py(0), AW * S, AH * S);
+  ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1;
+  for (let x = 0; x <= AW; x += 304.8) { ctx.beginPath(); ctx.moveTo(px(x), py(0)); ctx.lineTo(px(x), py(AH)); ctx.stroke(); }
+  for (let y = 0; y <= AH; y += 304.8) { ctx.beginPath(); ctx.moveTo(px(0), py(y)); ctx.lineTo(px(AW), py(y)); ctx.stroke(); }
+  ctx.strokeStyle = "#17304f"; ctx.lineWidth = 5; ctx.strokeRect(px(0), py(0), AW * S, AH * S);
+  ctx.fillStyle = "#17304f"; ctx.font = "bold 11px Roboto, sans-serif"; ctx.textAlign = "left"; ctx.fillText("6 ft × 4 ft arena", px(0) + 4, py(AH) + 14);
+  for (const t of taggers) drawBot(t.x, t.y, t.a, t.cool > 0 ? "#f3a0a0" : "#FF3131", null, "IT");
+  const blink = shown >= 3 && !frozen;
+  drawBot(me.x, me.y, me.a, frozen ? "#b9e3ff" : "#e6ecf4", frozen ? "#9ad7ff" : LED[Math.min(shown, 3)], null, blink);
+  if (bump > 0) { ctx.strokeStyle = `rgba(255,49,49,${bump})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(px(me.x), py(me.y), ROBOT * S * (1.2 - bump * 0.3), 0, 7); ctx.stroke(); bump = Math.max(0, bump - 0.04); }
+  if (round === 1) {
+    ctx.fillStyle = "rgba(255,255,255,.94)"; ctx.beginPath(); ctx.roundRect(W / 2 - 62, H - 34, 124, 28, 10); ctx.fill();
+    ctx.fillStyle = "#17304f"; ctx.font = "bold 15px Roboto, sans-serif"; ctx.textAlign = "center"; ctx.fillText(`⏱ ${Math.max(0, MATCH - matchT).toFixed(1)} s`, W / 2, H - 14);
+  }
+  if (frozen && round === 1) { ctx.fillStyle = "rgba(23,48,79,.6)"; ctx.fillRect(0, H / 2 - 30, W, 52); ctx.fillStyle = "#fff"; ctx.font = "bold 26px Oswald, sans-serif"; ctx.textAlign = "center"; ctx.fillText("🧊 FROZEN", W / 2, H / 2 + 6); }
+  drawParty(ctx, H);
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function step(dt) {
+  if (!playing) return;
+  matchT += dt;
+  const v = frozen ? 0 : (FULL * vel) / 100, turnRate = frozen ? 0 : (TURN * Math.PI / 180) * Math.max(0.35, vel / 100);
+  if (keys.left) me.a -= turnRate * dt;
+  if (keys.right) me.a += turnRate * dt;
+  const dir = (keys.up ? 1 : 0) - (keys.down ? 1 : 0);
+  me.x = clamp(me.x + Math.cos(me.a) * v * dir * dt, ROBOT / 2, AW - ROBOT / 2);
+  me.y = clamp(me.y + Math.sin(me.a) * v * dir * dt, ROBOT / 2, AH - ROBOT / 2);
+  for (const t of taggers) {
+    t.wob += dt;
+    if (t.cool > 0) { // back off after a tag
+      t.cool -= dt;
+      const ang = Math.atan2(t.y - me.y, t.x - me.x);
+      t.x = clamp(t.x + Math.cos(ang) * TAGGER_V * 0.6 * dt, TAG_R, AW - TAG_R); t.y = clamp(t.y + Math.sin(ang) * TAGGER_V * 0.6 * dt, TAG_R, AH - TAG_R);
+      t.a = ang + Math.PI;
+      continue;
+    }
+    const want = Math.atan2(me.y - t.y, me.x - t.x) + Math.sin(t.wob * 1.7) * 0.35;
+    let d = ((want - t.a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    t.a += clamp(d, -3 * dt, 3 * dt);
+    t.x = clamp(t.x + Math.cos(t.a) * TAGGER_V * dt, TAG_R, AW - TAG_R); t.y = clamp(t.y + Math.sin(t.a) * TAGGER_V * dt, TAG_R, AH - TAG_R);
+    if (Math.hypot(t.x - me.x, t.y - me.y) < ROBOT / 2 + TAG_R && !frozen) {
+      t.cool = 1.6; // one tag = one press of the bumper, run through the student's code
+      oneTag(false); bump = 1;
+      if (frozen) { tone(120, 0.5, "sawtooth"); }
+    }
+  }
+  // taggers push apart
+  for (let i = 0; i < taggers.length; i++) for (let j = i + 1; j < taggers.length; j++) {
+    const a = taggers[i], b = taggers[j], dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy) || 1;
+    if (dd < TAG_R * 2) { const push = (TAG_R * 2 - dd) / 2; a.x -= (dx / dd) * push; a.y -= (dy / dd) * push; b.x += (dx / dd) * push; b.y += (dy / dd) * push; }
+  }
+  if (frozen || matchT >= MATCH) endMatch();
+}
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  step(dt); draw(); requestAnimationFrame(loop);
+}
+
+// Driver controls
+const KEYMAP = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+addEventListener("keydown", (e) => { const k = KEYMAP[e.code]; if (k && playing) { keys[k] = true; e.preventDefault(); } });
+addEventListener("keyup", (e) => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
+for (const b of $("dpad").querySelectorAll("button")) {
+  const k = b.dataset.k;
+  const on = (e) => { keys[k] = true; b.classList.add("held"); e.preventDefault(); };
+  const off = () => { keys[k] = false; b.classList.remove("held"); };
+  b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointerleave", off); b.addEventListener("pointercancel", off);
+}
+
+$("start").addEventListener("click", () => {
+  if (playing) return;
+  setupArena(); resetRobot(); playing = true; runN++; $("start").disabled = true;
+  say("Go! Dodge the red taggers. Each tag: LED changes, speed drops 25%. Four tags and you're frozen.");
+  tone(880, 0.15);
+});
+function endMatch() {
+  playing = false; keys = { up: false, down: false, left: false, right: false };
+  $("start").disabled = false;
+  const secs = Math.min(MATCH, matchT);
+  survivedBest = Math.max(survivedBest, secs);
+  book.add({ run: `Match ${runN}`, round: "Arena", code: "", hits, vel, led: frozen ? "🧊" : LEDNAME[Math.min(shown, 3)], secs: +secs.toFixed(1), result: frozen ? "🧊 frozen" : "✅ survived", v: frozen ? 0 : 1 });
+  let got = 0;
+  if (!frozen && hits <= 2) got = 3; else if (!frozen) got = 2; else if (secs >= 20) got = 1;
+  stars[1] = Math.max(stars[1], got); updateHud();
+  if (!frozen) { celebrate(px(me.x), py(me.y)); say(`${"⭐".repeat(got)} You survived 45 seconds with ${hits} ${hits === 1 ? "hit" : "hits"} and ${vel}% speed left. ${hits > 2 ? "Can you finish with 2 hits or fewer?" : "Great driving!"}`); }
+  else say(`🧊 Frozen after ${secs.toFixed(1)} seconds. ${got ? "⭐ " : ""}Tip: after 2 hits you're slower than the taggers, so use turns and the walls, not straight lines.`);
+  if (got) { $("after").hidden = false; $("retry").hidden = false; $("next").textContent = "Finish 🏁"; }
+}
+
+// ================== Rounds ==================
+function updateHud() {
+  $("roundName").textContent = round === 0 ? "Round 1 of 2" : "Round 2 of 2";
+  $("stars").textContent = `⭐ ${sum(stars) + quiz.total()}/9`;
+}
+function done() { $("after").hidden = false; $("retry").hidden = true; $("next").textContent = "Next round ➜"; }
+function startRound(i) {
+  round = i; tries = 0; $("after").hidden = true;
+  $("codeCtl").hidden = i !== 0; $("driveCtl").hidden = i !== 1;
+  $("partLabel").textContent = i === 0 ? "Part B · Round 1: Code the bumper" : "Part B · Round 2: Survive the arena";
+  resetRobot(); setupArena(); renderAll(); updateHud();
+  say(i === 0
+    ? "Build the code inside the <b>if Bumper pressed</b> block. Each tag should add 1 to <b>hits</b>, change the Touch LED (🟢 → 🟡 → 🔴) and drop the speed 25%. Tap <b>Tag it once</b> to try a tag, then run the 3-tag test."
+    : "Your code is on the robot. Drive for 45 seconds and dodge the 3 taggers. 4 tags freezes you. Survive with 2 hits or fewer for 3 stars.");
+}
+$("next").addEventListener("click", () => (round === 0 ? startRound(1) : showFinal()));
+$("retry").addEventListener("click", () => { $("after").hidden = true; say("Press Start for another match."); });
+function showFinal() {
+  const tot = sum(stars) + quiz.total();
+  $("play").hidden = true; $("final").hidden = false;
+  $("finalStars").textContent = `⭐ ${tot}/9`;
+  $("finalText").textContent = tot >= 8 ? "You coded a robot that counts its tags, shows them on the Touch LED and slows down, and you drove it like a pro." : "Your robot knows when it's tagged! Play again to get all 9 stars.";
+  $("final").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("again").addEventListener("click", () => { $("final").hidden = true; $("play").hidden = false; stars = [0, 0]; prog = []; sawBounce = false; quiz.reset(); startRound(0); window.scrollTo({ top: 0, behavior: "smooth" }); });
+HW.wireShare("share", () => `I coded a VEX IQ bumper and Touch LED and survived the Freeze Tag arena: ${sum(stars) + quiz.total()}/9 stars. Can you dodge the taggers? 🟢🟡🔴`);
+$("print").addEventListener("click", () => print());
+
+// ---------- Notebook and Design Log ----------
+const book = DataNotebook($("notebook"), {
+  title: "Arena log",
+  intro: "Every test and every match goes here. In the arena, each bar is how many seconds you survived. Compare matches: did fewer hits mean more time?",
+  empty: "Run the 3-tag test and it will appear here.",
+  columns: [{ key: "run", label: "Run" }, { key: "code", label: "Code" }, { key: "hits", label: "Hits" }, { key: "led", label: "LED" }, { key: "vel", label: "Speed", unit: "%" }, { key: "secs", label: "Survived", unit: "s" }, { key: "result", label: "Result" }],
+  bar: { label: (r) => r.run.replace("Match ", "M").replace("Test ", "T"), value: (r) => (typeof r.secs === "number" ? r.secs : 0), color: (r) => (r.v ? "#319B51" : "#FF3131") },
+  max: 45, unit: "s", line: { value: 45, label: "full match" }, maxBars: 12, maxRows: 12,
+});
+const designLog = DesignLog($("designlog"), { unit: 2 });
+startRound(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

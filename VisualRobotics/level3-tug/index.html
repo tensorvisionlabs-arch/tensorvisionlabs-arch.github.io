@@ -111,6 +111,7 @@
   .coder.long .pcard { cursor: default; }
 </style>
 <link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/designlog.js"></script>
 </head>
 <body>
 <main>
@@ -152,10 +153,13 @@
     </div>
   </section>
 
-  <a class="more-games" href="../robotics-path/">See the whole robotics path</a>
+  <section class="card" id="designlog"></section>
+  <section class="card kitnote" aria-label="Notes for teachers"><details><summary>Notes for teachers: 1st or 2nd generation VEX IQ kit?</summary><ul><li>Drive base, gears and wheels work the same with 1st and 2nd generation kits. In VEXcode IQ, pick the Brain generation that matches your kit in the Robot Brain menu before adding the drivetrain.</li><li>A 1st-generation Brain runs Blocks only. The Python version of this game (Level 4) needs a 2nd-generation Brain.</li></ul></details></section>
+
+  <a class="more-games" href="../robotics-path/#level3">See the whole robotics path</a>
 
   <footer>
-    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Free to play. No login, no tracking. Your Design Log is saved only in this browser.</p>
     <p>VEX and VEX IQ are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
   </footer>
 </main>
@@ -433,5 +437,6 @@ restart();
 requestAnimationFrame(loop);
 
 </script>
+<script>DesignLog(document.getElementById("designlog"), { unit: 1 });</script>
 </body>
 </html>
