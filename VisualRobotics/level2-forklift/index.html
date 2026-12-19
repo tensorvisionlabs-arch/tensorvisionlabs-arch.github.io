@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar Roof Drop · iCode Robotics</title>
+<meta name="description" content="Lift solar panels onto the rooftops without letting them slide off. Compare a one-beam arm with a 4-bar linkage that keeps the fork level. A VEX GO competition sim from iCode Robotics.">
+<meta property="og:title" content="Can your forklift keep the solar panel flat? ☀️">
+<meta property="og:description" content="One beam or a 4-bar? Lift the panels to every roof. For VEX GO builders, ages 5 to 8. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level2-forklift/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level2-forklift/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../hwlab/hwlab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+<style>
+  .pick { display: grid; grid-template-columns: 96px repeat(3, 1fr); gap: 6px; align-items: center; }
+  .pick.two { grid-template-columns: 96px repeat(2, 1fr); }
+  .pick .label { text-transform: none; color: var(--ink); font-size: .95rem; }
+  .pick button.ui { min-height: 52px; font-size: .9rem; padding: 4px; text-transform: none !important; letter-spacing: normal; flex-direction: column; gap: 0; }
+  .pick button.ui .ic { font-size: 1.3rem; line-height: 1.1; }
+  .pick button.ui.on { background: var(--gold); border-color: var(--gold); }
+  .pick button.ui.done::after { content: " ✅"; }
+  .predict { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .predict button.ui.on { background: var(--gold); border-color: var(--gold); }
+  table.trials { border-collapse: collapse; width: 100%; }
+  table.trials th, table.trials td { border: 1px solid #d3deee; padding: 6px; text-align: left; font-size: .92rem; }
+  table.trials input { width: 100%; font: inherit; border: 0; padding: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 2 · Unit 9: Competitions</p>
+    <h1>Solar Roof Drop</h1>
+    <p class="lead">The storm knocked the solar panels off the rooftops. Lift them back up without letting them slide off the fork!</p>
+  </header>
+  <script src="../brand/story.js" data-page="level2-forklift"></script>
+
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: keep the fork level",
+ "goal": "Build a lift whose fork stays flat at every height, so a loose load doesn't slide off.",
+ "ideas": [
+  {
+   "title": "A one-beam arm swings in a circle.",
+   "text": "The fork is stuck to the end of the beam, so when the beam tips up, the fork tips too."
+  },
+  {
+   "title": "A tipped fork drops its load.",
+   "text": "A flat solar panel that isn't clipped on slides off once the fork tips too far."
+  },
+  {
+   "title": "A 4-bar uses two beams.",
+   "text": "Put a second beam above the first. Both join the tower at one end and the fork plate at the other."
+  },
+  {
+   "title": "Same and same makes a parallelogram.",
+   "text": "If the two beams are the same length, and the pins on the fork plate are the same distance apart as the pins on the tower, the shape is a parallelogram."
+  },
+  {
+   "title": "A parallelogram keeps the fork level.",
+   "text": "Its opposite sides always stay parallel, so the fork plate stays straight up and down, and the fork stays flat, all the way up."
+  },
+  {
+   "title": "Close isn't good enough.",
+   "text": "If the pins are a hole off, the fork tips a little at the bottom and a lot at the top."
+  }
+ ],
+ "vocab": [
+  { "term": "Linkage", "means": "beams joined with pins so they move together" },
+  { "term": "4-bar", "means": "a linkage with four sides: tower, two beams and the fork plate" },
+  { "term": "Parallel", "means": "two lines that always point the same way and never meet" },
+  { "term": "Pivot", "means": "the pin a beam turns around" }
+ ],
+ "mistakes": [
+  "Using two beams of different lengths.",
+  "Putting the fork plate's pins closer together or farther apart than the tower's pins.",
+  "Pinning a joint so tight it can't turn (use the right pins so the beams can swing).",
+  "Lifting too fast, so the load bounces off."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+
+  <section class="card" id="quiz" aria-labelledby="quizTitle">
+    <span class="part">Part A</span>
+    <h2 id="quizTitle">Quick check</h2>
+    <div id="questions"></div>
+  </section>
+
+  <section class="stage" aria-label="Solar Roof Drop">
+    <canvas id="scene" width="560" height="420" role="img" aria-label="A robot with a lifting arm and a fork carrying a solar panel, next to three rooftops of different heights"></canvas>
+    <div class="hud"><span class="pill" id="taskName">Mission 1 of 3</span><span class="pill" id="stars"></span></div>
+  </section>
+
+  <section class="card" id="lab" aria-label="Sim controls">
+    <span class="part">Part B · Try it on screen</span>
+    <div class="sayrow">
+      <p class="say" id="say" aria-live="polite"></p>
+      <button type="button" class="ui small" id="speak" aria-label="Read it out loud">🔊</button>
+    </div>
+    <div class="predict" id="predict" hidden>
+      <button type="button" class="ui" data-p="stay">👍 It stays on</button>
+      <button type="button" class="ui" data-p="slide">💥 It slides off</button>
+    </div>
+    <div class="pick two" id="pickArm"></div>
+    <div class="pick" id="pickPlate"></div>
+    <div class="pick" id="pickRoof"></div>
+    <button type="button" class="ui go" id="go">⬆ Lift</button>
+  </section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>☀️ The lights are back on!</h2>
+    <p class="bigstars" id="finalStars"></p>
+    <p id="finalText"></p>
+    <div class="row">
+      <button type="button" class="ui" id="share">Send to a friend</button>
+      <button type="button" class="ui" id="again">Play again</button>
+    </div>
+  </section>
+
+  <section class="card" id="build" aria-labelledby="buildTitle">
+    <span class="part">Part C · Hands-on build</span>
+    <h2 id="buildTitle">Class round: Solar Roof Drop</h2>
+    <p>Build a forklift, then deliver flat "solar panels" (a VEX GO plate, not clipped on) to three roofs: a low one, a middle one and a high one.</p>
+    <h3>Materials</h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox"> A VEX GO kit: Code Base or Competition Base robot plus 1 lift motor (3 motors in all)</label></li>
+      <li><label><input type="checkbox"> Two beams of the same length for the 4-bar, and a short beam or plate for the fork</label></li>
+      <li><label><input type="checkbox"> A few flat plates for solar panels</label></li>
+      <li><label><input type="checkbox"> Three "roofs": a book, a box and a stack of books (or VEX GO field pieces)</label></li>
+    </ul>
+    <h3>1. One beam first</h3>
+    <p>Bolt the fork to the end of one beam. Which roofs can you reach before the panel slides off?</p>
+    <h3>2. Upgrade to a 4-bar</h3>
+    <p>Add the second beam, the same length, above the first. Line the fork plate's pins up with the tower's pins (same gap!). Try all three roofs again.</p>
+    <table class="trials">
+      <tr><th>Arm</th><th>Low roof</th><th>Middle roof</th><th>High roof</th></tr>
+      <tr><td>One beam</td><td><input aria-label="One beam, low roof"></td><td><input aria-label="One beam, middle roof"></td><td><input aria-label="One beam, high roof"></td></tr>
+      <tr><td>4-bar</td><td><input aria-label="4-bar, low roof"></td><td><input aria-label="4-bar, middle roof"></td><td><input aria-label="4-bar, high roof"></td></tr>
+    </table>
+    <div class="record">
+      <label for="r1">Why did the 4-bar keep the panel flat?</label><input id="r1" autocomplete="off">
+    </div>
+    <details>
+      <summary>Notes for teachers</summary>
+      <ul>
+        <li><b>Where it fits:</b> 28-week VEX GO plan, Week 8 (Heavy Lifting: the forklift build) and the Week 19 upgrade (4-bar linkages). Sky Games challenge card: <a href="../level2-sky-games/#solar-roof-drop">Solar Roof Drop</a>.</li>
+        <li><b>Ages 5–6:</b> two roofs (low and high), the teacher pre-builds the tower. <b>Ages 7–8:</b> all three roofs and students build the 4-bar themselves. Count a "drop" if the panel slides off at any point.</li>
+        <li>The VEX GO Competition Advanced Hero Robot has an arm and scoop; this round asks students to build their own forklift on a base robot.</li>
+        <li><b>Part A:</b> 1. The fork tips too · 2. Two beams the same length, pins the same gap · 3. It tips more and more as it goes up.</li>
+        <li><b>Part B:</b> Mission 1: it slides off. Mission 2 needs the 4-bar for the middle and high roofs. Mission 3: the plate with a 3-hole gap (same as the tower).</li>
+        <li>The model: a plain plate on a plain fork slides at about 15° of tilt. It's a classroom model, not a measurement.</li>
+      </ul>
+    </details>
+    <button type="button" class="ui noprint" id="print">🖨️ Print this worksheet</button>
+  </section>
+
+  <a class="more-games" href="../robotics-path/#l2u9">See the whole robotics path</a>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX and VEX GO are trademarks of Innovation First, Inc. This sim is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script src="../hwlab/hwlab.js"></script>
+<script src="../brand/skysim.js"></script>
+<script>
+const { $, say, tone, celebrate, rect, label } = HW;
+const canvas = $("scene"), ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+
+// ================== Part A ==================
+const quiz = HW.quiz("questions", null, [
+  { title: "One beam", stem: "The fork is bolted to the end of one beam. When the beam swings up, the fork…",
+    opts: ["stays flat", "tips too", "falls off"], right: 1,
+    why: "The fork turns with the beam, so the higher it goes, the more it tips." },
+  { title: "4-bar", stem: "What keeps a 4-bar fork level?",
+    opts: ["Two beams of the same length, and the pins the same gap apart at both ends", "One very long beam", "A faster motor"], right: 0,
+    why: "Same lengths and same gaps make a parallelogram, and its sides stay parallel all the way up." },
+  { title: "A hole off", stem: "The fork plate's pins are one hole farther apart than the tower's. As it lifts higher, the fork…",
+    opts: ["stays perfectly flat", "tips more and more", "gets shorter"], right: 1,
+    why: "It's not a parallelogram any more, so it tips a little at the bottom and a lot at the top." },
+], () => updateHud());
+
+// ================== Part B ==================
+const S = SkySim, F = S.FORK;
+const ARMS = { one: ["📏", "One beam"], four: ["🟰", "4-bar"] };
+const PLATES = { two: ["2", "2 holes"], three: ["3", "3 holes"], four: ["4", "4 holes"] };
+const ROOFS = { low: ["🏠", "Low"], mid: ["🏢", "Middle"], high: ["🗼", "High"] };
+const MISSIONS = [
+  { name: "Will it slide?", start: { arm: "one", plate: "three", roof: "mid" }, show: [],
+    intro: "Mission 1: This forklift has <b>one beam</b>. It will lift a solar panel to the <b>middle roof</b>. Will the panel stay on? Predict, then lift." },
+  { name: "Every roof", start: { arm: "one", plate: "three", roof: "low" }, show: ["arm", "roof"],
+    intro: "Mission 2: Put a panel on <b>all three roofs</b>. Pick a roof and lift. If it slides off, try the other arm!" },
+  { name: "Fix the fork", start: { arm: "four", plate: "two", roof: "high" }, show: ["plate"],
+    intro: "Mission 3: Sprocket built a 4-bar, but the panel slides off the <b>high roof</b>. The tower's pins are <b>3 holes</b> apart. How far apart should the fork plate's pins be?" },
+];
+let mission, design, prediction, running = false, tries = 0, mStars = [0, 0, 0], angle = F.pickupAngle, panel = null, delivered = {}, note = "";
+const SC = 18, PX = 150, PY = 250;          // pixels per hole; pivot position on screen
+const toScreen = (p) => ({ x: PX + p.x * SC, y: PY - p.y * SC });
+const ROOF_X = 300;
+
+function pickRow(id, title, opts, key) {
+  const box = $(id); box.innerHTML = "";
+  const show = MISSIONS[mission].show.includes(key);
+  box.hidden = !show; if (!show) return;
+  const l = document.createElement("span"); l.className = "label"; l.textContent = title; box.append(l);
+  for (const [val, [ic, name]] of Object.entries(opts)) {
+    const on = design[key] === val;
+    const b = document.createElement("button"); b.type = "button"; b.className = "ui" + (on ? " on" : "") + (key === "roof" && delivered[val] ? " done" : "");
+    b.setAttribute("aria-pressed", on ? "true" : "false"); b.disabled = running;
+    const i = document.createElement("span"); i.className = "ic"; i.textContent = ic; b.append(i, name);
+    b.addEventListener("click", () => { design[key] = val; tone(520, 0.05); reset(); render(); });
+    box.append(b);
+  }
+}
+function render() {
+  pickRow("pickArm", "Arm", ARMS, "arm");
+  pickRow("pickPlate", "Fork pins", PLATES, "plate");
+  pickRow("pickRoof", "Roof", ROOFS, "roof");
+  $("predict").hidden = mission !== 0;
+  $("predict").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.p === prediction));
+  $("go").disabled = running || (mission === 0 && !prediction);
+}
+function reset() { angle = F.pickupAngle; panel = { on: true }; note = ""; }
+
+// ---------- drawing ----------
+function roofTop(r) { return toScreen({ x: 0, y: F.roofs[r] }).y; }
+function drawScene() {
+  ctx.fillStyle = "#e9f1fb"; ctx.fillRect(0, 0, W, H);
+  const floor = toScreen({ x: 0, y: -F.pivotHeight }).y;
+  // roofs (only the chosen one sits under the fork; the others wait to the right)
+  const order = ["low", "mid", "high"];
+  order.forEach((r, i) => {
+    const top = roofTop(r), x = r === design.roof ? ROOF_X : 420 + i * 46, w = r === design.roof ? 120 : 40;
+    rect(ctx, x, top, w, floor - top, r === design.roof ? "#c9d6e8" : "#dfe7f2", 4);
+    ctx.fillStyle = "#FF3131"; ctx.beginPath(); ctx.moveTo(x - 4, top); ctx.lineTo(x + w / 2, top - 14); ctx.lineTo(x + w + 4, top); ctx.closePath(); ctx.fill();
+    if (delivered[r]) label(ctx, "☀️", x + w / 2, top - 18, "#17304f", 16);
+    label(ctx, ROOFS[r][1], x + w / 2, floor + 16, "#56697f", 12);
+  });
+  ctx.fillStyle = "#b9c7da"; ctx.fillRect(0, floor, W, 4);
+  // robot base and tower
+  rect(ctx, PX - 120, floor - 40, 130, 34, "#2c3e66", 8);
+  for (const wx of [PX - 95, PX - 15]) { ctx.fillStyle = "#17304f"; ctx.beginPath(); ctx.arc(wx, floor - 8, 12, 0, 7); ctx.fill(); }
+  rect(ctx, PX - 8, PY - F.tower * SC - 10, 16, floor - 40 - (PY - F.tower * SC - 10), "#196bd0", 4);
+  // arm
+  const pose = S.forkPose(design.arm, angle, design.plate);
+  const B = toScreen(pose), P0 = toScreen({ x: 0, y: 0 });
+  ctx.strokeStyle = "#319B51"; ctx.lineWidth = 9; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(P0.x, P0.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+  let lean = design.arm === "one" ? angle - F.pickupAngle : pose.tilt;
+  if (design.arm === "four" && pose.T) {
+    const T = toScreen(pose.T), P1 = toScreen({ x: 0, y: F.tower });
+    ctx.strokeStyle = "#fbae26"; ctx.beginPath(); ctx.moveTo(P1.x, P1.y); ctx.lineTo(T.x, T.y); ctx.stroke();
+    ctx.strokeStyle = "#9b51e0"; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(B.x, B.y); ctx.lineTo(T.x, T.y); ctx.stroke();
+    for (const p of [P0, P1, B, T]) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 7); ctx.fill(); }
+  }
+  // fork: a flat tine from B, tilted by lean (screen y is down, so + lean tips the tip up/back)
+  const a = (-lean) * Math.PI / 180;
+  ctx.save(); ctx.translate(B.x, B.y); ctx.rotate(a);
+  ctx.strokeStyle = "#17304f"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(70, 0); ctx.stroke();
+  if (panel && panel.on) { rect(ctx, 6 + (panel.slide || 0), -10, 60, 8, "#1e3a8a", 2); ctx.fillStyle = "#93c5fd"; for (let k = 0; k < 4; k++) ctx.fillRect(10 + k * 14 + (panel.slide || 0), -9, 10, 5); }
+  ctx.restore();
+  if (panel && panel.fall) { const f = panel.fall; rect(ctx, f.x, f.y, 60, 8, "#1e3a8a", 2); }
+  // tilt meter
+  const t = Math.abs(lean), bad = t > F.slipDeg;
+  rect(ctx, 14, 46, 150, 54, "#fff", 10);
+  label(ctx, "FORK TILT", 24, 64, "#56697f", 11, "left");
+  label(ctx, `${t.toFixed(0)}°`, 24, 90, bad ? "#d64545" : "#319B51", 22, "left");
+  label(ctx, bad ? "too tippy!" : `safe up to ${F.slipDeg}°`, 80, 88, bad ? "#d64545" : "#56697f", 12, "left");
+  if (note) label(ctx, note, W / 2, H - 10, "#d64545", 15);
+}
+function loop() { drawScene(); HW.drawParty(ctx, H); requestAnimationFrame(loop); }
+
+// ---------- lift ----------
+function tween(ms, fn) { return new Promise((done) => { const t0 = performance.now(); const k = (now) => { const p = Math.min(1, (now - t0) / ms); fn(p); p < 1 ? requestAnimationFrame(k) : done(); }; requestAnimationFrame(k); }); }
+async function lift() {
+  reset();
+  const r = S.lift(design.arm, design.roof, design.plate);
+  const stop = r.spilled ? r.spillAt : r.targetAngle;
+  await tween(1800 * (stop - F.pickupAngle) / 70 + 400, (p) => { angle = F.pickupAngle + (stop - F.pickupAngle) * p; });
+  if (r.spilled) {
+    tone(180, 0.3, "sawtooth");
+    const pose = S.forkPose(design.arm, angle, design.plate), B = toScreen(pose);
+    const lean = design.arm === "one" ? angle - F.pickupAngle : pose.tilt;
+    panel.on = false; panel.fall = { x: B.x + (lean > 0 ? -50 : 40), y: B.y - 10 };
+    const floor = toScreen({ x: 0, y: -F.pivotHeight }).y - 8, y0 = panel.fall.y;
+    await tween(500, (p) => { panel.fall.y = y0 + (floor - y0) * p * p; });
+    note = lean > 0 ? "💥 It slid off the back!" : "💥 It slid off the front!";
+  }
+  return r;
+}
+
+async function go() {
+  if (running) return;
+  running = true; tries++; render();
+  const r = await lift();
+  running = false;
+  if (mission === 0) {
+    const right = prediction === "slide";
+    mStars[0] = right ? 1 : 0;
+    say(`${right ? "⭐ You predicted it! " : "Surprise! "}The fork tipped <b>${r.worstTilt.toFixed(0)}°</b> on the way up, and a flat panel slides off past about ${F.slipDeg}°. A one-beam arm tips its fork as it swings.`);
+    return pass();
+  }
+  if (r.spilled) {
+    tone(200, 0.25, "square");
+    say(mission === 1
+      ? `The fork tipped too far, so the panel slid off. ${design.arm === "one" ? "A one-beam arm tips more the higher it goes. Try the 4-bar!" : ""}`
+      : `It tipped ${r.worstTilt.toFixed(0)}° and slid off. The fork plate's pins should be the <b>same</b> gap apart as the tower's pins.`);
+    render(); return;
+  }
+  delivered[design.roof] = true;
+  tone(784, 0.1);
+  if (mission === 1) {
+    const left = ["low", "mid", "high"].filter((x) => !delivered[x]);
+    if (left.length) { say(`☀️ Panel on the ${ROOFS[design.roof][1].toLowerCase()} roof! ${left.length} to go. Pick another roof.`); render(); return; }
+    mStars[1] = tries <= 4 ? 1 : 0;
+    say(`${mStars[1] ? "⭐ " : ""}All three roofs! The 4-bar's beams stay parallel, so the fork stays flat at every height.`);
+    return pass();
+  }
+  mStars[2] = tries <= 2 ? 1 : 0;
+  say(`${mStars[2] ? "⭐ " : ""}Flat all the way to the top! With the pins 3 holes apart at both ends, the 4-bar is a parallelogram.`);
+  pass();
+}
+function pass() { updateHud(); celebrate(330, 160); render(); setTimeout(() => (mission < 2 ? start(mission + 1) : finish()), 3800); }
+function start(i) {
+  mission = i; tries = 0; prediction = null; design = { ...MISSIONS[i].start }; delivered = {};
+  reset();
+  $("taskName").textContent = `Mission ${i + 1} of 3: ${MISSIONS[i].name}`;
+  say(MISSIONS[i].intro); render(); updateHud();
+}
+function updateHud() { $("stars").textContent = `⭐ ${quiz.total() + HW.sum(mStars)}/6`; }
+function finish() {
+  const tot = quiz.total() + HW.sum(mStars);
+  $("lab").hidden = true; $("final").hidden = false;
+  $("finalStars").textContent = `⭐ ${tot}/6`;
+  $("finalText").textContent = tot === 6 ? "Perfect! You know why a 4-bar keeps a load level. Now build one below." : "Great lifting! Build a real 4-bar below, and play again for all 6 stars.";
+  $("final").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+$("predict").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { if (running) return; prediction = b.dataset.p; tone(600, 0.05); render(); }));
+$("go").addEventListener("click", go);
+$("print").addEventListener("click", () => window.print());
+$("again").addEventListener("click", () => { quiz.reset(); mStars = [0, 0, 0]; $("lab").hidden = false; $("final").hidden = true; start(0); window.scrollTo({ top: 0, behavior: "smooth" }); });
+HW.wireShare("share", () => `I built a 4-bar forklift and put the solar panels back on the roofs: ${quiz.total() + HW.sum(mStars)}/6 stars! ☀️`);
+start(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

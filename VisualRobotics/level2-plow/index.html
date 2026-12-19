@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crystal Sweep · iCode Robotics</title>
+<meta name="description" content="Claw or plow? Design a V-shaped funnel with a rubber-band gate and sweep 8 power crystals into the zones in 60 seconds. A VEX GO competition sim from iCode Robotics.">
+<meta property="og:title" content="Claw or plow? Sweep all 8 power crystals! 💎">
+<meta property="og:description" content="Pick the plow shape, the mouth width and a rubber-band gate. For VEX GO builders, ages 5 to 8. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level2-plow/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level2-plow/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../hwlab/hwlab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+<style>
+  .pick { display: grid; grid-template-columns: 96px repeat(3, 1fr); gap: 6px; align-items: center; }
+  .pick .label { text-transform: none; color: var(--ink); font-size: .95rem; }
+  .pick button.ui { min-height: 52px; font-size: .9rem; padding: 4px; text-transform: none !important; letter-spacing: normal; flex-direction: column; gap: 0; }
+  .pick button.ui .ic { font-size: 1.4rem; line-height: 1.1; }
+  .pick button.ui.on { background: var(--gold); border-color: var(--gold); }
+  .predict { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .predict button.ui.on { background: var(--gold); border-color: var(--gold); }
+  table.trials { border-collapse: collapse; width: 100%; }
+  table.trials th, table.trials td { border: 1px solid #d3deee; padding: 6px; text-align: left; font-size: .92rem; }
+  table.trials input { width: 100%; font: inherit; border: 0; padding: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 2 · Unit 9: Competitions</p>
+    <h1>Crystal Sweep</h1>
+    <p class="lead">The storm scattered 8 power crystals. Grab them one at a time with a claw, or sweep them up with a plow?</p>
+  </header>
+  <script src="../brand/story.js" data-page="level2-plow"></script>
+
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: plows and funnels",
+ "goal": "Build a plow that herds lots of game pieces at once, so you don't waste time grabbing them one by one.",
+ "ideas": [
+  {
+   "title": "A claw grabs one thing at a time.",
+   "text": "Every grab means stopping, lining up, closing, driving to the zone and coming back. That eats the clock."
+  },
+  {
+   "title": "A plow pushes many things at once.",
+   "text": "A plow has no motor. You just drive, and the crystals collect in front of the robot."
+  },
+  {
+   "title": "A V shape keeps them in the middle.",
+   "text": "A flat blade lets crystals slide off the ends. Two walls in a V (like a funnel) steer them to the middle so they stay."
+  },
+  {
+   "title": "A wider mouth catches more.",
+   "text": "The mouth is the open front of the funnel. Wider catches crystals that are a little off to the side."
+  },
+  {
+   "title": "A rubber-band gate is a one-way door.",
+   "text": "Stretch a rubber band across the mouth. Crystals push past it going in, but it holds them when the robot backs up or turns."
+  },
+  {
+   "title": "No motor needed!",
+   "text": "The VEX GO Brain has only 4 ports. A plow saves a motor port for something else."
+  }
+ ],
+ "vocab": [
+  { "term": "Plow", "means": "a front scoop that pushes things as the robot drives" },
+  { "term": "Funnel", "means": "a V shape that is wide at the front and narrow at the back" },
+  { "term": "Passive", "means": "works with no motor, just by its shape" },
+  { "term": "Gate", "means": "a flap or rubber band that lets things in but not out" }
+ ],
+ "mistakes": [
+  "Building a flat blade: crystals slide off the ends when you turn.",
+  "Making the mouth too narrow, so you drive right past crystals.",
+  "Backing up with no gate, so the crystals stay behind.",
+  "Making the plow so wide the robot can't fit between field pieces."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+
+  <section class="card" id="quiz" aria-labelledby="quizTitle">
+    <span class="part">Part A</span>
+    <h2 id="quizTitle">Quick check</h2>
+    <div id="questions"></div>
+  </section>
+
+  <section class="stage" aria-label="Crystal Sweep field">
+    <canvas id="scene" width="560" height="420" role="img" aria-label="A field seen from above with 8 power crystals in two lanes, scoring zones, and a robot with a claw or a plow"></canvas>
+    <div class="hud"><span class="pill" id="taskName">Mission 1 of 3</span><span class="pill" id="stars"></span></div>
+  </section>
+
+  <section class="card" id="lab" aria-label="Sim controls">
+    <span class="part">Part B · Try it on screen</span>
+    <div class="sayrow">
+      <p class="say" id="say" aria-live="polite"></p>
+      <button type="button" class="ui small" id="speak" aria-label="Read it out loud">🔊</button>
+    </div>
+    <div class="predict" id="predict" hidden>
+      <button type="button" class="ui" data-p="claw">🦀 The claw</button>
+      <button type="button" class="ui" data-p="plow">✌️ The V plow</button>
+    </div>
+    <div class="pick" id="pickTool"></div>
+    <div class="pick" id="pickMouth"></div>
+    <div class="pick" id="pickGate"></div>
+    <button type="button" class="ui go" id="go">▶ Start the 60 seconds</button>
+  </section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>💎 Sweep champion!</h2>
+    <p class="bigstars" id="finalStars"></p>
+    <p id="finalText"></p>
+    <div class="row">
+      <button type="button" class="ui" id="share">Send to a friend</button>
+      <button type="button" class="ui" id="again">Play again</button>
+    </div>
+  </section>
+
+  <section class="card" id="build" aria-labelledby="buildTitle">
+    <span class="part">Part C · Hands-on build</span>
+    <h2 id="buildTitle">Class round: Crystal Sweep</h2>
+    <p>Teams have <b>60 seconds</b> to clear <b>8 Disks</b> (the power crystals) into two corner zones. Unplug the third motor: no claw allowed! The robot drives with its 2 drive motors and a plow that has no motor.</p>
+    <h3>Materials</h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox"> A VEX GO kit built into a Code Base or Competition Base robot (2 drive motors)</label></li>
+      <li><label><input type="checkbox"> Beams, Angle Beams and pins for the plow, and a Rubber Band for the gate</label></li>
+      <li><label><input type="checkbox"> 8 Disks spread over a 3 ft by 3 ft area (or the VEX GO field tiles)</label></li>
+      <li><label><input type="checkbox"> Tape for two corner zones, and a 60-second timer</label></li>
+    </ul>
+    <h3>1. Build and test</h3>
+    <p>Build a flat blade first and do one round. Then change it into a V funnel. Then add the rubber-band gate. Change one thing at a time!</p>
+    <table class="trials">
+      <tr><th>My plow</th><th>Crystals in the zones</th><th>What went wrong?</th></tr>
+      <tr><td>Flat blade</td><td><input aria-label="Flat blade, crystals scored"></td><td><input aria-label="Flat blade, what went wrong"></td></tr>
+      <tr><td>V funnel</td><td><input aria-label="V funnel, crystals scored"></td><td><input aria-label="V funnel, what went wrong"></td></tr>
+      <tr><td>V funnel + gate</td><td><input aria-label="V funnel with gate, crystals scored"></td><td><input aria-label="V funnel with gate, what went wrong"></td></tr>
+    </table>
+    <h3>2. Think about it</h3>
+    <div class="record">
+      <label for="r1">Which plow scored the most?</label><input id="r1" autocomplete="off">
+      <label for="r2">What did the rubber band do?</label><input id="r2" autocomplete="off">
+    </div>
+    <details>
+      <summary>Notes for teachers</summary>
+      <ul>
+        <li><b>Where it fits:</b> 28-week VEX GO plan, Week 20 (Sweeper Arm / Trash Sweeper) and Week 18 (claws, as the "before" picture). Sky Games challenge card: <a href="../level2-sky-games/#crystal-sweep">Crystal Sweep</a>.</li>
+        <li><b>Ages 5–6:</b> drive with the VEXcode GO Drive tab, 4 Disks, no time limit for the first round. <b>Ages 7–8:</b> all 8 Disks, 60 seconds, and zones that need the robot to back up (the gate matters).</li>
+        <li><b>Part A:</b> 1. It grabs one at a time · 2. A V funnel · 3. It lets crystals in but not out.</li>
+        <li><b>Part B:</b> Mission 1: the plow scores 8, the claw 4. Mission 2 needs the V funnel with the wide mouth. Mission 3 also needs the rubber-band gate.</li>
+        <li>The VEX GO Disks have metal centers, so the same field works for the Electromagnet round. The on-screen times are a simple model, not measurements.</li>
+      </ul>
+    </details>
+    <button type="button" class="ui noprint" id="print">🖨️ Print this worksheet</button>
+  </section>
+
+  <a class="more-games" href="../robotics-path/#l2u9">See the whole robotics path</a>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX and VEX GO are trademarks of Innovation First, Inc. This sim is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script src="../hwlab/hwlab.js"></script>
+<script src="../brand/skysim.js"></script>
+<script>
+const { $, say, tone, celebrate, rect, label } = HW;
+const canvas = $("scene"), ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+
+// ================== Part A ==================
+const quiz = HW.quiz("questions", null, [
+  { title: "Claw", stem: "Why can a claw be slow in a 60-second round?",
+    opts: ["It grabs only one crystal at a time", "Claws can't hold crystals", "Claws make the robot faster"], right: 0,
+    why: "Every crystal means stop, line up, grab, drive to the zone and come back." },
+  { title: "Shape", stem: "Which plow shape keeps crystals from sliding off the ends?",
+    opts: ["A flat blade", "A V funnel", "No plow at all"], right: 1,
+    why: "The two walls of a V steer the crystals into the middle, where they stay." },
+  { title: "Gate", stem: "A rubber band stretched across the plow's mouth…",
+    opts: ["makes the robot go faster", "lets crystals in, but not out", "keeps every crystal out"], right: 1,
+    why: "It's a one-way door: crystals push past it going in, and it holds them when you back up." },
+], () => updateHud());
+
+// ================== Part B ==================
+const S = SkySim;
+const TOOLS = { claw: ["🦀", "Claw"], flat: ["➖", "Flat blade"], v: ["✌️", "V funnel"] };
+const MOUTHS = { narrow: ["▫️", "Narrow"], medium: ["◻️", "Medium"], wide: ["⬜", "Wide"] };
+const MISSIONS = [
+  { name: "Claw or plow?", zones: "far", start: { tool: "v", mouth: "wide", gate: false }, show: [],
+    intro: "Mission 1: Two robots, 60 seconds each. One has a <b>claw</b>, one has a <b>V plow</b>. Which one scores more power crystals? Predict, then press Start." },
+  { name: "Design the funnel", zones: "far", start: { tool: "flat", mouth: "narrow", gate: false }, show: ["tool", "mouth"],
+    intro: "Mission 2: Now you're the builder! Pick a plow shape and a mouth size that sweeps <b>all 8 crystals</b> into the zones." },
+  { name: "Back it up", zones: "start", start: { tool: "v", mouth: "wide", gate: false }, show: ["tool", "mouth", "gate"],
+    intro: "Mission 3: Uh oh, the zones are <b>behind</b> you. Drive out, then <b>back up</b> home with your crystals. Can you still score all 8?" },
+];
+
+// Field: 3 ft square, two lanes. Crystal offsets (cm from the lane's middle) come from the model.
+const FX = 70, FY = 52, FW = 420, FH = 336, CM = FH / 90;
+const laneY = [FY + 30 * CM, FY + 60 * CM];
+const ALONG = [0.3, 0.45, 0.6, 0.75];
+const ROBOT_W = 18 * CM;
+let mission, design, prediction, running = false, tries = 0, mStars = [0, 0, 0], crystals = [], robot = null, clock = 0, scored = 0, note = "";
+
+function resetField() {
+  crystals = [];
+  S.SWEEP.lanes.forEach((lane, li) => lane.forEach((o, i) => crystals.push({ lane: li, x: FX + FW * ALONG[i], y: laneY[li] + o * CM, off: o, state: "field" })));
+  robot = null; clock = 0; scored = 0; note = "";
+}
+
+function pickRow(id, title, opts, key) {
+  const box = $(id); box.innerHTML = "";
+  const show = MISSIONS[mission].show.includes(key);
+  box.hidden = !show; if (!show) return;
+  const l = document.createElement("span"); l.className = "label"; l.textContent = title; box.append(l);
+  for (const [val, [ic, name]] of Object.entries(opts)) {
+    if (key === "tool" && val === "claw") continue;
+    const on = design[key] === (key === "gate" ? val === "on" : val);
+    const b = document.createElement("button"); b.type = "button"; b.className = "ui" + (on ? " on" : "");
+    b.setAttribute("aria-pressed", on ? "true" : "false"); b.disabled = running;
+    const i = document.createElement("span"); i.className = "ic"; i.textContent = ic; b.append(i, name);
+    b.addEventListener("click", () => { design[key] = key === "gate" ? val === "on" : val; tone(520, 0.05); resetField(); render(); });
+    box.append(b);
+  }
+}
+function render() {
+  pickRow("pickTool", "Shape", TOOLS, "tool");
+  pickRow("pickMouth", "Mouth", MOUTHS, "mouth");
+  pickRow("pickGate", "Gate", { off: ["🚪", "No gate"], on: ["🎗️", "Rubber band"] }, "gate");
+  $("predict").hidden = mission !== 0;
+  $("predict").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.p === prediction));
+  $("go").disabled = running || (mission === 0 && !prediction);
+}
+
+// ---------- drawing ----------
+function crystal(x, y, col = "#7c3aed") {
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.lineTo(x + 7, y); ctx.lineTo(x, y + 9); ctx.lineTo(x - 7, y); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.lineTo(x + 3, y - 1); ctx.lineTo(x - 2, y - 2); ctx.closePath(); ctx.fill();
+}
+function drawRobot() {
+  if (!robot) return;
+  const { x, y, tool, mouth } = robot, w = ROBOT_W, half = (S.SWEEP.mouths[mouth] / 2) * CM;
+  ctx.save(); ctx.translate(x, y);
+  rect(ctx, -w * 0.9, -w / 2, w * 0.9, w, "#2c3e66", 8);                // chassis (facing right)
+  ctx.fillStyle = "#17304f"; for (const s of [-1, 1]) ctx.fillRect(-w * 0.75, s * (w / 2) - (s > 0 ? 0 : 5), w * 0.5, 5);
+  ctx.fillStyle = "#fbae26"; ctx.beginPath(); ctx.arc(-w * 0.45, 0, 7, 0, 7); ctx.fill();   // Brain light
+  ctx.strokeStyle = "#FF3131"; ctx.lineWidth = 5; ctx.lineCap = "round";
+  if (tool === "claw") {
+    ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(16, -8); ctx.moveTo(0, 10); ctx.lineTo(16, 8); ctx.stroke();
+  } else if (tool === "flat") {
+    ctx.beginPath(); ctx.moveTo(10, -half); ctx.lineTo(10, half); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10, 0); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(26, -half); ctx.lineTo(2, -6); ctx.lineTo(2, 6); ctx.lineTo(26, half); ctx.stroke();
+    if (robot.gate) { ctx.strokeStyle = "#319B51"; ctx.lineWidth = 3; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(18, -half * 0.68); ctx.lineTo(18, half * 0.68); ctx.stroke(); ctx.setLineDash([]); }
+  }
+  ctx.restore();
+}
+function loop() {
+  ctx.fillStyle = "#e9f1fb"; ctx.fillRect(0, 0, W, H);
+  rect(ctx, FX, FY, FW, FH, "#fdfdfd", 10);
+  ctx.strokeStyle = "#c9d6e8"; ctx.lineWidth = 2; ctx.strokeRect(FX, FY, FW, FH);
+  const zones = MISSIONS[mission].zones;
+  const zx = zones === "far" ? FX + FW - 60 : FX;
+  for (const [i, ly] of laneY.entries()) {
+    ctx.fillStyle = i ? "rgba(49,155,81,.18)" : "rgba(25,107,208,.18)"; ctx.fillRect(zx, ly - 14 * CM, 60, 28 * CM);
+    ctx.setLineDash([6, 6]); ctx.strokeStyle = "#c9d6e8"; ctx.beginPath(); ctx.moveTo(FX + 4, ly); ctx.lineTo(FX + FW - 4, ly); ctx.stroke(); ctx.setLineDash([]);
+  }
+  label(ctx, "ZONE", zx + 30, laneY[0] - 9 * CM, "#196bd0", 12); label(ctx, "ZONE", zx + 30, laneY[1] - 9 * CM, "#319B51", 12);
+  for (const c of crystals) crystal(c.x, c.y, c.state === "scored" ? "#319B51" : c.state === "lost" ? "#b9c3d3" : "#7c3aed");
+  drawRobot();
+  label(ctx, `⏱ ${Math.min(60, clock).toFixed(0)} s`, 12, H - 10, "#17304f", 18, "left");
+  label(ctx, `💎 ${scored} / 8`, W - 12, H - 10, "#7c3aed", 18, "right");
+  if (note) label(ctx, note, W / 2, H - 12, "#d64545", 14);
+  HW.drawParty(ctx, H);
+  requestAnimationFrame(loop);
+}
+
+// ---------- runs ----------
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function tween(ms, fn) { return new Promise((done) => { const t0 = performance.now(); const k = (now) => { const p = Math.min(1, (now - t0) / ms); fn(p); p < 1 ? requestAnimationFrame(k) : done(); }; requestAnimationFrame(k); }); }
+
+async function runClaw() {
+  resetField(); robot = { x: FX + 30, y: laneY[0], tool: "claw" };
+  const n = S.sweep({ tool: "claw" }).scored, each = S.SWEEP.clawSecondsEach;
+  const order = [...crystals].sort((a, b) => Math.abs(a.off) - Math.abs(b.off));
+  for (let i = 0; i < n; i++) {
+    const c = order[i], home = { x: FX + FW - 30, y: c.y };
+    const sx = robot.x, sy = robot.y, t0 = clock;
+    await tween(500, (p) => { robot.x = sx + (c.x - 20 - sx) * p; robot.y = sy + (c.y - sy) * p; clock = t0 + each * 0.55 * p; });
+    c.state = "held"; tone(600, 0.05);
+    await tween(400, (p) => { robot.x = c.x - 20 + (home.x - c.x) * p; c.x = robot.x + 20; clock = t0 + each * (0.55 + 0.45 * p); });
+    c.state = "scored"; scored++; tone(784, 0.08);
+  }
+  clock = 60; note = "⏰ Time! The claw only had time for 4."; await sleep(600);
+  return n;
+}
+async function runPlow(d, zones) {
+  resetField();
+  const res = S.sweep({ ...d, zones });
+  const half = S.SWEEP.mouths[d.mouth] / 2;
+  for (let li = 0; li < 2; li++) {
+    const lane = crystals.filter((c) => c.lane === li);
+    const rl = res.lanes[li];
+    let held = [];
+    robot = { x: FX + 10, y: laneY[li], ...d };
+    const x0 = robot.x, x1 = FX + FW - (zones === "far" ? 50 : 40), t0 = clock;
+    await tween(1600, (p) => {
+      robot.x = x0 + (x1 - x0) * p; clock = t0 + S.SWEEP.passSeconds * (zones === "far" ? 1 : 0.5) * p;
+      for (const c of lane) {
+        if (c.state === "field" && Math.abs(c.off) <= half && robot.x + 20 >= c.x) {
+          if (held.length < S.SWEEP.hold[d.tool]) { c.state = "held"; held.push(c); }
+          else { c.state = "lost"; c.y = laneY[li] + Math.sign(c.off || 1) * (half + 8) * CM; tone(220, 0.05, "square"); }
+        }
+      }
+      held.forEach((c, k) => { c.x = robot.x + 20 + (d.tool === "v" ? -6 : 0); c.y = laneY[li] + (k - (held.length - 1) / 2) * 12; });
+    });
+    if (zones === "start") {
+      const keep = held.length - rl.dropped;
+      const left = held.slice(keep); held = held.slice(0, keep);
+      left.forEach((c) => (c.state = "lost"));
+      if (left.length) tone(200, 0.15, "square");
+      const t1 = clock, back = FX + 44;
+      await tween(1400, (p) => { robot.x = x1 + (back - x1) * p; clock = t1 + S.SWEEP.passSeconds * 0.5 * p; held.forEach((c, k) => { c.x = robot.x + 20; c.y = laneY[li] + (k - (held.length - 1) / 2) * 12; }); });
+    }
+    for (const c of held) { c.state = "scored"; scored++; }
+    if (held.length) tone(784, 0.08);
+    await sleep(250);
+  }
+  return res;
+}
+
+async function go() {
+  if (running) return;
+  running = true; tries++; render(); note = "";
+  const m = MISSIONS[mission];
+  if (mission === 0) {
+    say("Claw robot first… 🦀");
+    const claw = await runClaw();
+    say("Now the V plow… ✌️"); await sleep(400);
+    const plow = await runPlow(m.start, "far");
+    running = false;
+    const right = prediction === "plow";
+    mStars[0] = right ? 1 : 0;
+    note = "";
+    say(`${right ? "⭐ You predicted it! " : "Surprise! "}The claw scored <b>${claw}</b>, the V plow scored <b>${plow.scored}</b>. The claw wastes time lining up for one crystal at a time. The plow herds lots at once.`);
+    return pass();
+  }
+  const r = await runPlow(design, m.zones);
+  running = false;
+  const ok = r.scored === 8;
+  const msg = {
+    clean: "",
+    narrow: `${r.missed} crystals were too far to the side, and you drove right past them. Try a wider mouth.`,
+    spill: `${r.spilled} crystals slid off the ends of the plow. A V shape keeps them in the middle.`,
+    backing: `${r.dropped} crystals stayed behind when you backed up. You need something to hold them in…`,
+  }[r.why];
+  note = ok ? "" : r.why === "backing" ? "They fell out going backwards!" : r.why === "spill" ? "They slid off the ends!" : "Missed some!";
+  if (ok) {
+    mStars[mission] = tries <= 2 ? 1 : 0;
+    say(`${mStars[mission] ? "⭐ " : ""}All 8 crystals! ${mission === 1 ? "A wide V funnel catches crystals off to the side and keeps them in the middle." : "The rubber-band gate is a one-way door: crystals get in, but can't fall out."}`);
+    return pass();
+  }
+  tone(200, 0.25, "square");
+  say(`You scored <b>${r.scored}</b> of 8. ${msg}`);
+  render();
+}
+function pass() { updateHud(); celebrate(280, 200); render(); setTimeout(() => (mission < 2 ? start(mission + 1) : finish()), 3600); }
+function start(i) {
+  mission = i; tries = 0; prediction = null; design = { ...MISSIONS[i].start };
+  resetField();
+  $("taskName").textContent = `Mission ${i + 1} of 3: ${MISSIONS[i].name}`;
+  say(MISSIONS[i].intro); render(); updateHud();
+}
+function updateHud() { $("stars").textContent = `⭐ ${quiz.total() + HW.sum(mStars)}/6`; }
+function finish() {
+  const tot = quiz.total() + HW.sum(mStars);
+  $("lab").hidden = true; $("final").hidden = false;
+  $("finalStars").textContent = `⭐ ${tot}/6`;
+  $("finalText").textContent = tot === 6 ? "Perfect! You built a funnel with a one-way gate, just like top competition teams. Now try it with a real robot below." : "Great sweeping! Build a real plow below, and play again for all 6 stars.";
+  $("final").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+$("predict").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { if (running) return; prediction = b.dataset.p; tone(600, 0.05); render(); }));
+$("go").addEventListener("click", go);
+$("print").addEventListener("click", () => window.print());
+$("again").addEventListener("click", () => { quiz.reset(); mStars = [0, 0, 0]; $("lab").hidden = false; $("final").hidden = true; start(0); window.scrollTo({ top: 0, behavior: "smooth" }); });
+HW.wireShare("share", () => `I built a robot plow and swept up the power crystals: ${quiz.total() + HW.sum(mStars)}/6 stars! 💎`);
+start(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

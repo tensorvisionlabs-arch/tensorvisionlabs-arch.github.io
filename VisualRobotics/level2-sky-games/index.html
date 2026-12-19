@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Games Challenge Cards · iCode Robotics</title>
+<meta name="description" content="Eleven VEX GO competition rounds for the Sky Games, mapped to the 28-week plan: plows, forklifts, rubber-band helpers, electromagnets, Eye Sensor sorting and more.">
+<link rel="stylesheet" href="../hwlab/hwlab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+<style>
+  main { max-width: 760px; }
+  .rc { background: #fff; border-radius: 18px; padding: 14px; display: grid; gap: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.15); scroll-margin-top: 12px; }
+  .rc:target { outline: 4px solid var(--gold); }
+  .rh { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; }
+  .rh .ic { width: 52px; height: 52px; border-radius: 14px; background: #fff3dc; display: grid; place-items: center; font-size: 1.8rem; }
+  .rh h3 { margin: 0; font-size: 1.25rem; }
+  .meta { margin: 2px 0 0; display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font-size: .78rem; font-weight: 700; border-radius: 999px; padding: 1px 9px; background: #e8f0fb; color: #196bd0; }
+  .chip.age { background: #e3f5e9; color: #1f7a3f; }
+  .story { font-style: italic; color: var(--muted); }
+  dl { margin: 0; display: grid; grid-template-columns: 74px 1fr; gap: 6px 10px; font-size: .95rem; }
+  dt { font-weight: 700; color: var(--blue); } dd { margin: 0; }
+  .simlink { background: var(--blue) !important; border-color: var(--blue) !important; color: #fff !important; }
+  .nosim { font-size: .85rem; color: var(--muted); }
+  .cards { display: grid; gap: 12px; }
+  table.map { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  table.map th, table.map td { border: 1px solid #d3deee; padding: 5px 7px; text-align: left; vertical-align: top; }
+  @media print { .rc { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; } .simlink { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 2 · Unit 9: Competitions</p>
+    <h1>Sky Games Challenge Cards</h1>
+    <p class="lead">Eleven team rounds for the Sky Islands festival. Each card matches a week of the VEX GO plan.</p>
+  </header>
+  <script src="../brand/story.js" data-page="level2-sky-games"></script>
+
+  <section class="card" aria-labelledby="howTitle">
+    <h2 id="howTitle">How to run a round</h2>
+    <ol class="steps">
+      <li>Pick the card that matches this week (see the table at the bottom).</li>
+      <li>Read the story out loud, then let teams build for 15 to 20 minutes.</li>
+      <li>Run the round two or three times. Between rounds, teams change <b>one</b> thing.</li>
+      <li>Fill in a Design Log line: what went wrong, why, and what changed.</li>
+    </ol>
+    <details>
+      <summary>Kit facts for every card</summary>
+      <ul>
+        <li><b>Gears:</b> red 8 teeth, green 16, blue 24, and the pink 24 spins free (an idler only). No compound gear trains.</li>
+        <li><b>Brain:</b> 4 Smart Ports shared by motors, the LED Bumper and the Electromagnet, and a separate Eye Sensor port. Plug the Eye Sensor in before turning the Brain on.</li>
+        <li><b>Eye Sensor:</b> reports if it found an object, its color and its brightness. It does not tell how far away the object is, so use motor degrees (or a gyro in higher levels) for exact stops.</li>
+        <li><b>Hero Robot:</b> the Competition Advanced build has an arm and a scoop. The claw and the Electromagnet are separate attachments.</li>
+        <li><b>Disks</b> have metal cores, so the Electromagnet can lift them.</li>
+        <li>Slow speed cap on every contact round (Cave Rescue, Spark Tag): a tap, never a crash.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="cards" aria-label="Challenge cards">
+    <article class="rc" id="tug-and-climb">
+      <div class="rh"><span class="ic">🏋️</span><div><h3>Tug &amp; Climb</h3><p class="meta"><span class="chip">Wk 1 · 6 · 10–12</span><span class="chip age">Ages 5–8</span></p></div></div>
+      <p class="story">The ferry is stuck at the bottom of Lighthouse Hill! Fast gears race, strong gears climb.</p>
+      <dl>
+        <dt>Concept</dt><dd>Gears, speed vs. strength, friction</dd>
+        <dt>Build</dt><dd>Base robot with the red 8, green 16 and blue 24 gears (one gear train, no compound gears). Pink 24 spins free: use it only as an idler.</dd>
+        <dt>Play</dt><dd>Round 1: race a flat 6 ft strip. Round 2: with the SAME robot, push a loaded sled up a book ramp, or win a 10-second head-to-head tug. Teams may change gears between rounds, not wheels.</dd>
+        <dt>Score</dt><dd>1 point per foot on the flat · 5 points for reaching the top · 3 points for winning a tug</dd>
+        <dt>Look for</dt><dd>Students who find that the fastest gears stall on the ramp, then pick a middle gear ratio.</dd>
+      </dl>
+      <a class="btn simlink" href="../level2-supercar-gears/">▶ Practice on screen: Super Car Gears</a>
+    </article>
+    <article class="rc" id="crystal-sweep">
+      <div class="rh"><span class="ic">💎</span><div><h3>Crystal Sweep</h3><p class="meta"><span class="chip">Wk 18 · 20</span><span class="chip age">Ages 5–8</span></p></div></div>
+      <p class="story">The storm scattered power crystals across the Sky Games field. Sweep them all home before the time runs out!</p>
+      <dl>
+        <dt>Concept</dt><dd>Passive capture: plow, funnel and rubber-band gate</dd>
+        <dt>Build</dt><dd>Base robot, no lift motor (unplug the third motor). A plow made of beams and angle beams: flat blade first, then a V funnel, then a Rubber Band gate.</dd>
+        <dt>Play</dt><dd>60 seconds. 8 Disks in two lanes on a 3 ft field, two corner zones. Round 2 puts the zones behind the robot, so it has to back up with its load.</dd>
+        <dt>Score</dt><dd>1 point per Disk in a zone · 2 bonus points if all 8 get home</dd>
+        <dt>Look for</dt><dd>Crystals sliding off a flat blade, a mouth too narrow to catch the side Disks, and the gate solving the &#x27;back up&#x27; problem.</dd>
+      </dl>
+      <a class="btn simlink" href="../level2-plow/">▶ Practice on screen: Crystal Sweep</a>
+    </article>
+    <article class="rc" id="sample-recovery">
+      <div class="rh"><span class="ic">🧲</span><div><h3>Sample Recovery</h3><p class="meta"><span class="chip">Wk 18</span><span class="chip age">Ages 5–8</span></p></div></div>
+      <p class="story">Odd-shaped samples are stuck near the Lava Zone. Which ones can your claw hold on to?</p>
+      <dl>
+        <dt>Concept</dt><dd>Claws, grip and friction</dd>
+        <dt>Build</dt><dd>The VEX GO claw. Students have 15 minutes to change the jaws (rubber bands, tires) before a 60-second round.</dd>
+        <dt>Play</dt><dd>Scatter Disks, small blocks and a toy astronaut on a 3 ft by 3 ft grid. Carry each sample to the safe zone without dropping it in the Lava Zone.</dd>
+        <dt>Score</dt><dd>Disk 1 point · block 2 points · astronaut 3 points (harder to grip means more points)</dd>
+        <dt>Look for</dt><dd>Students who add rubber to the jaws and explain why it grips better. Compare with Crystal Sweep: when is a claw worth it?</dd>
+      </dl>
+      <a class="btn simlink" href="../level2-arm/">▶ Practice on screen: Robot Arm</a>
+    </article>
+    <article class="rc" id="solar-roof-drop">
+      <div class="rh"><span class="ic">☀️</span><div><h3>Solar Roof Drop</h3><p class="meta"><span class="chip">Wk 4–5 · 7–8 · 19 · 26</span><span class="chip age">Ages 5–8</span></p></div></div>
+      <p class="story">The storm knocked the solar panels off the rooftops. Lift them back up, flat, without a single drop.</p>
+      <dl>
+        <dt>Concept</dt><dd>Lifts, tipping and the 4-bar linkage</dd>
+        <dt>Build</dt><dd>A forklift on the base robot: first one beam (Wk 8), then a 4-bar with two same-length beams (Wk 19). Add counterweight to the back if the robot starts to tip.</dd>
+        <dt>Play</dt><dd>Deliver unclipped flat plates (solar panels) to a low, a middle and a high roof. A panel that slides off counts as a drop. If the back wheels leave the floor, that&#x27;s a tipping penalty.</dd>
+        <dt>Score</dt><dd>Low roof 1 · middle 2 · high 3 · minus 1 for each drop or tip</dd>
+        <dt>Look for</dt><dd>Students who notice a one-beam arm tips the fork more the higher it goes, and fix it by matching the pin gaps.</dd>
+      </dl>
+      <a class="btn simlink" href="../level2-forklift/">▶ Practice on screen: Solar Roof Drop</a>
+    </article>
+    <article class="rc" id="deep-core">
+      <div class="rh"><span class="ic">🌊</span><div><h3>Deep Core Extraction</h3><p class="meta"><span class="chip">Wk 23</span><span class="chip age">Ages 5–8</span></p></div></div>
+      <p class="story">Glowing cores are stuck in narrow trenches under the Sky Sea, too tight for a claw!</p>
+      <dl>
+        <dt>Concept</dt><dd>Electromagnets, alignment and a timed drop</dd>
+        <dt>Build</dt><dd>Electromagnet on a front boom. The Disks have metal cores, so the magnet can hold them. Controller arrows turn the magnet on (pick up) and off (drop).</dd>
+        <dt>Play</dt><dd>Relay race: Disks sit in tight bays that are too small for a claw. Pick up, carry to the target, drop. Pass the controller to the next teammate.</dd>
+        <dt>Score</dt><dd>2 points per core in the target · 1 point if it lands on the edge</dd>
+        <dt>Look for</dt><dd>Students who line the magnet up before switching it on, and who find the magnet drops the core if the robot jerks.</dd>
+      </dl>
+      <a class="btn simlink" href="../level2-magnet/">▶ Practice on screen: Mars Rock Collector</a>
+    </article>
+    <article class="rc" id="rocket-raise">
+      <div class="rh"><span class="ic">🚀</span><div><h3>Rocket Raise &amp; Rover Tow</h3><p class="meta"><span class="chip">Wk 16 · 8</span><span class="chip age">Ages 5–8</span></p></div></div>
+      <p class="story">The rescue rocket is lying flat and a rover is stuck in a crater. You only have a few motor ports. Use rubber bands!</p>
+      <dl>
+        <dt>Concept</dt><dd>Stored energy: rubber bands as helper motors</dd>
+        <dt>Build</dt><dd>2 drive motors and 1 lift motor only. A hinged rocket lifted by the lift motor, helped by Rubber Bands. A hook at the back for the rover.</dd>
+        <dt>Play</dt><dd>Stand the rocket upright, then hook the rover and pull it out of a book-ramp crater, within 90 seconds.</dd>
+        <dt>Score</dt><dd>Rocket upright 3 · rover out of the crater 3 · fewer bands than the other team is the tie-breaker</dd>
+        <dt>Look for</dt><dd>Students who test one band at a time, and discover that too many bands makes the rocket impossible to lower.</dd>
+      </dl>
+      <a class="btn simlink" href="../level2-rocket/">▶ Practice on screen: Rocket Raise</a>
+    </article>
+    <article class="rc" id="wing-blitz">
+      <div class="rh"><span class="ic">🪽</span><div><h3>Wing Blitz</h3><p class="meta"><span class="chip">Wk 9 · 20 · 28</span><span class="chip age">Ages 5–8</span></p></div></div>
+      <p class="story">Four storm switches line the Sky Games alley. Flip them all in one run, without stopping to turn at each one!</p>
+      <dl>
+        <dt>Concept</dt><dd>Side wings, steering and one continuous pass</dd>
+        <dt>Build</dt><dd>A side wing (a beam on a pin, flipped by hand or by a motor) or a rear tail. The Week 9 maze skills help with the turns.</dd>
+        <dt>Play</dt><dd>Set up four tiltable levers along the walls of a narrow alley. Drive down it once and flip all four.</dd>
+        <dt>Score</dt><dd>1 point per switch · 2 bonus points for doing it in one pass without stopping</dd>
+        <dt>Look for</dt><dd>Students who measure where the wing needs to be, and who steer along the wall instead of turning at each switch.</dd>
+      </dl>
+      <p class="nosim">Played in class (no on-screen practice yet).</p>
+    </article>
+    <article class="rc" id="crystal-sorter">
+      <div class="rh"><span class="ic">🎨</span><div><h3>Crystal Sorter</h3><p class="meta"><span class="chip">Wk 22</span><span class="chip age">Ages 7–8</span></p></div></div>
+      <p class="story">Red crystals are dangerous and green crystals are safe. The robot has to tell them apart by itself!</p>
+      <dl>
+        <dt>Concept</dt><dd>Eye Sensor, color and if/else</dd>
+        <dt>Build</dt><dd>Eye Sensor on the front (its own port, plug it in before turning the Brain on). It tells the code if it found an object and what color it is. It does not tell how far away the object is.</dd>
+        <dt>Play</dt><dd>Disks line up on a track. Drive with the controller down the track, then let the code decide where each one goes. Stretch goal: the robot sorts red into one bin and green into another by itself.</dd>
+        <dt>Score</dt><dd>1 point per Disk in the right bin · 3 bonus points for a robot that sorts without the controller</dd>
+        <dt>Look for</dt><dd>Students who stop the robot with motor degrees, not by guessing distance. &#x27;Eye found an object, then color is red.&#x27;</dd>
+      </dl>
+      <a class="btn simlink" href="../level2-bridge/">▶ Practice on screen: Bridge Inspector</a>
+    </article>
+    <article class="rc" id="cave-rescue">
+      <div class="rh"><span class="ic">🦇</span><div><h3>Blind Cave Rescue</h3><p class="meta"><span class="chip">Wk 13 · 25</span><span class="chip age">Ages 5–8</span></p></div></div>
+      <p class="story">The robot is in a dark cave. It can&#x27;t see, but it can feel the wall!</p>
+      <dl>
+        <dt>Concept</dt><dd>LED Bumper, events and a safe speed</dd>
+        <dt>Build</dt><dd>LED Bumper at the front. Turn it red when it bumps, back up, turn. Add a slow speed cap, so a bump is a tap, not a crash.</dd>
+        <dt>Play</dt><dd>Build a small walled maze. The driver can&#x27;t look. The robot has to get out. Or: the bumper closes the arm on the rescue target.</dd>
+        <dt>Score</dt><dd>3 points for getting out · 1 point per wall bump you didn&#x27;t need</dd>
+        <dt>Look for</dt><dd>Students who choose a slow speed and a wide wheelbase, and write: when bumper pressed → red → back up → turn.</dd>
+      </dl>
+      <a class="btn simlink" href="../level2-wall-stop/">▶ Practice on screen: Timer or Bumper?</a>
+    </article>
+    <article class="rc" id="spark-tag">
+      <div class="rh"><span class="ic">⚡</span><div><h3>Spark Tag</h3><p class="meta"><span class="chip">Wk 13 · 25</span><span class="chip age">Ages 7–8</span></p></div></div>
+      <p class="story">Spark Tag is a friendly freeze tag. Each tag makes your robot&#x27;s bumper go yellow, then red. Red means freeze!</p>
+      <dl>
+        <dt>Concept</dt><dd>Defense, wide bases and a three-light health bar</dd>
+        <dt>Build</dt><dd>LED Bumper on the back, guarded by beams. A low and wide robot. Slow speed cap in the code. Green is 3 lives, yellow is 2, red is a 5-second freeze.</dd>
+        <dt>Play</dt><dd>2v2 in a small arena: push Disks into your goal while you protect your bumper. Tag the other team&#x27;s bumper gently, at slow speed.</dd>
+        <dt>Score</dt><dd>1 point per Disk · a freeze takes a team&#x27;s goal away for 5 seconds</dd>
+        <dt>Look for</dt><dd>Wide wheelbases, low centers of gravity and gussets that keep the robot from flipping. Reinforce: no ramming, slow speed only.</dd>
+      </dl>
+      <a class="btn simlink" href="../level3-freeze/">▶ Practice on screen: Elimination Arena (Level 3)</a>
+    </article>
+    <article class="rc" id="zero-touch-dock">
+      <div class="rh"><span class="ic">🎯</span><div><h3>Zero-Touch Dock</h3><p class="meta"><span class="chip">Wk 22 · 28</span><span class="chip age">Ages 9+</span></p></div></div>
+      <p class="story">Docking at the tower takes steady hands. Let the code do the last bit.</p>
+      <dl>
+        <dt>Concept</dt><dd>One-button macro: motor degrees + the Eye Sensor</dd>
+        <dt>Build</dt><dd>Motor degrees for exact stops, the Eye Sensor to see the tower, one button that runs the whole 3-step routine (drive, lift, back away).</dd>
+        <dt>Play</dt><dd>Drive toward the tower with the controller. In the dock zone, take your hands off the sticks and press one button. The routine lifts to a preset height, drops the core and backs away.</dd>
+        <dt>Score</dt><dd>3 points for a clean dock · 1 point for a manual dock</dd>
+        <dt>Look for</dt><dd>Ages 9 and up, or older students on the 8+ track. A good bridge to Level 3: IQ, where drivers write their own button code.</dd>
+      </dl>
+      <a class="btn simlink" href="../level3-drive/">▶ Practice on screen: Precise Driving (Level 3)</a>
+    </article>
+  </section>
+
+  <section class="card" aria-labelledby="mapTitle">
+    <h2 id="mapTitle">Where each card fits in the 28-week plan</h2>
+    <table class="map">
+      <tr><th>Week</th><th>Topic</th><th>Card</th></tr>
+      <tr><td>1</td><td>Push &amp; Pull Power</td><td>Tug &amp; Climb</td></tr>
+      <tr><td>4–5</td><td>Don&#x27;t Tip Over / Tall Towers</td><td>Solar Roof Drop (tipping penalty)</td></tr>
+      <tr><td>6</td><td>Ramps &amp; Slopes</td><td>Tug &amp; Climb (hill)</td></tr>
+      <tr><td>7–8</td><td>Levers / Heavy Lifting</td><td>Solar Roof Drop (one beam), Rocket Raise</td></tr>
+      <tr><td>9</td><td>Turning &amp; Steering</td><td>Wing Blitz</td></tr>
+      <tr><td>10–12</td><td>Gears (Rabbit, Turtle, Idler)</td><td>Tug &amp; Climb</td></tr>
+      <tr><td>13</td><td>Bumpers &amp; Collisions</td><td>Blind Cave Rescue, Spark Tag</td></tr>
+      <tr><td>16</td><td>Rubber Band Power</td><td>Rocket Raise &amp; Rover Tow</td></tr>
+      <tr><td>18</td><td>Claws &amp; Grippers</td><td>Sample Recovery, Crystal Sweep (the &#x27;before&#x27;)</td></tr>
+      <tr><td>19</td><td>Walking Legs vs. Wheels</td><td>Solar Roof Drop (4-bar upgrade)</td></tr>
+      <tr><td>20</td><td>Windshield Wipers &amp; Oscillators</td><td>Crystal Sweep, Wing Blitz</td></tr>
+      <tr><td>22</td><td>Eye Sensor</td><td>Crystal Sorter, Zero-Touch Dock</td></tr>
+      <tr><td>23</td><td>Electromagnets</td><td>Deep Core Extraction</td></tr>
+      <tr><td>25</td><td>Wide Base vs. Narrow Base</td><td>Blind Cave Rescue, Spark Tag</td></tr>
+      <tr><td>26</td><td>Compound Machines</td><td>Solar Roof Drop</td></tr>
+      <tr><td>28</td><td>Capstone</td><td>Wing Blitz, Zero-Touch Dock</td></tr>
+    </table>
+  </section>
+
+  <a class="more-games" href="../robotics-path/#l2u9">See the whole robotics path</a>
+
+  <footer>
+    <p>Free to use. No login, no tracking.</p>
+    <p>VEX and VEX GO are trademarks of Innovation First, Inc. These rounds are made by iCode and aren't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+</body>
+</html>

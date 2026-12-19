@@ -50,8 +50,13 @@
       games: [{ page: "level2-pantograph", title: "Pantograph", line: "Pick the hole that copies the treasure map at the right size." }] },
     { n: 9, island: "The Sky Games", emoji: "🏆", color: "#e11d48", unit: "Competitions",
       hook: "Every island is fixed, and they throw a festival! Team up, build claws and plows, and play the Sky Games in class.",
-      skills: "Teamwork, strategy, driving",
-      games: [] },
+      skills: "Teamwork, strategy, driving, plows, lifts and rubber-band helpers",
+      games: [
+        { page: "level2-sky-games", title: "Sky Games Challenge Cards", line: "Eleven team rounds for the festival, from Tug & Climb to Spark Tag. Pick a card and play it in class." },
+        { page: "level2-plow", title: "Crystal Sweep", line: "The storm scattered 8 power crystals. Build a plow with a rubber-band gate and sweep them all home." },
+        { page: "level2-forklift", title: "Solar Roof Drop", line: "Lift the solar panels onto the rooftops without letting them slide off. Can a 4-bar keep the fork level?" },
+        { page: "level2-rocket", title: "Rocket Raise", line: "One lift motor can't stand the rocket up alone. Add rubber bands as helpers, but not too many!" },
+      ] },
   ];
   window.SKY_ISLANDS = CHAPTERS;
 
