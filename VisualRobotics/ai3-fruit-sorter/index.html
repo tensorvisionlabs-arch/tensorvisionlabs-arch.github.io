@@ -13,11 +13,106 @@
 <body>
 <main>
   <header>
-    <p class="eyebrow">iCode AI &amp; Python · Level 3 · Unit 1 & 2 · rules vs. learning: nearest neighbors</p>
+    <p class="eyebrow">iCode AI &amp; Python · Level 3 · Unit 2 · classification with nearest neighbors</p>
     <h1>🍎 Fruit Sorter</h1>
     <p class="lead">Teach a computer to sort fruit. Start with a rule you write yourself, then let it learn from examples with nearest neighbors, the way real classifiers do.</p>
   </header>
+  <div id="unit-ribbon"></div>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: classification with nearest neighbors",
+ "goal": "Teach a computer to sort fruit by learning from labeled examples, and make it tough against wrong labels.",
+ "ideas": [
+  {
+   "title": "Every fruit is a point.",
+   "text": "Size goes along the bottom, redness up the side. Similar fruit land near each other on the chart."
+  },
+  {
+   "title": "Classification means picking a label.",
+   "text": "Given a new fruit's size and redness, return \"apple\", \"lemon\" or \"plum\"."
+  },
+  {
+   "title": "Nearest neighbor copies the closest example.",
+   "text": "Measure the distance to every training fruit and copy the label of the closest one. No rules needed."
+  },
+  {
+   "title": "Let k neighbors vote.",
+   "text": "One mislabeled example can fool a single neighbor. Letting the 5 closest vote outvotes the mistake."
+  }
+ ],
+ "code": [
+  {
+   "code": "(x - size) ** 2 + (y - redness) ** 2",
+   "means": "squared distance between two points"
+  },
+  {
+   "code": "sorted(TRAIN, key=...)",
+   "means": "training fruit, closest first"
+  },
+  {
+   "code": "nearest = by_distance[:5]",
+   "means": "the 5 closest"
+  },
+  {
+   "code": "Counter(labels).most_common(1)",
+   "means": "the label with the most votes"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Classifier",
+   "means": "a program that picks a label"
+  },
+  {
+   "term": "Feature",
+   "means": "a number that describes an example, like size"
+  },
+  {
+   "term": "k-nearest neighbors",
+   "means": "the k closest examples vote"
+  }
+ ],
+ "mistakes": [
+  "Starting the closest distance at 0, so nothing is ever closer.",
+  "Comparing to only one training fruit instead of all of them.",
+  "Using k = 1 when some labels are wrong."
+ ],
+ "check": [
+  {
+   "q": "A new fruit is closest to 3 apples and 2 plums. With k = 5, it's…",
+   "options": [
+    "an apple",
+    "a plum",
+    "a tie"
+   ],
+   "answer": 0,
+   "why": "Apples win the vote 3 to 2."
+  },
+  {
+   "q": "Why do the shaded areas have little islands with k = 1?",
+   "options": [
+    "Wrong labels in the training fruit",
+    "The chart is too small",
+    "Python rounds numbers"
+   ],
+   "answer": 0,
+   "why": "Each mislabeled fruit grabs the space around it. Voting with 5 neighbors smooths those away."
+  }
+ ],
+ "offline": [
+  "Measure 10 real objects (length and weight) and label them.",
+  "Write classify() with nearest neighbors in a Python editor and test it on a new object.",
+  "Try scikit-learn's KNeighborsClassifier in Google Colab on the same data."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+  <section class="card notebook" id="quickcheck" aria-label="Quick check"></section>
   <div id="lab"></div>
+  <section class="card" id="designlog"></section>
+  <section class="card" id="offline" aria-label="Try it in a real Python editor"></section>
   <p class="tip card">👩‍🏫 Tip: the shaded background shows what the program would answer at every spot. Ask: where are the borders? Why do single wrong labels make little islands in Sort 3?</p>
   <a class="more-games" href="../ai-python-path/#l3u2">Back to the AI &amp; Python path</a>
   <footer>
@@ -82,6 +177,9 @@ def classify(size, redness):
     return votes.most_common(1)[0][0]
 </script>
 
+<script src="../brand/aipath.js" data-unit="l3u2"></script>
+<script src="../brand/designlog.js"></script>
+<script>DesignLog(document.getElementById("designlog"), { book: "ai", unit: "l3u2" });</script>
 <script src="../ai-python-lab/ai.js"></script>
 <script>
 window.MISSION = {

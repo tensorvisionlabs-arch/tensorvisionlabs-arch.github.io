@@ -151,7 +151,32 @@
       const title = stage === 0 ? "🔢 Checker tests" : "✊✋✌️ Rock-paper-scissors tests";
       text(c, title, 14, 32, { size: 16, bold: true });
       if (!result || !result.rows) return idle(c, W, H, ["Your function will be tested here", stage === 0 ? "check(guess, secret)" : "winner(you, bot)"]);
-      return board(c, W, H, result.rows, count(state, result.rows.length), (r) => [r[0], `returned “${r[1]}”${r[3] ? "" : `, want “${r[2]}”`}`, r[3]]);
+      const n = count(state, result.rows.length), rows = result.rows.slice(0, n);
+      if (stage === 1) {
+        // A 3 × 3 matchup grid: your move down the side, the bot's across the top.
+        const M = ["rock", "paper", "scissors"], E = { rock: "✊", paper: "✋", scissors: "✌️" }, cs = 66, x0 = W / 2 - 1.5 * cs + 30, y0 = 92;
+        M.forEach((m, i) => { text(c, E[m], x0 + i * cs + cs / 2, y0 - 10, { size: 24, align: "center" }); text(c, E[m], x0 - 34, y0 + i * cs + cs / 2 + 9, { size: 24, align: "center" }); });
+        text(c, "bot plays →", x0 + 3 * cs + 12, y0 - 14, { size: 12, color: MUTED }); text(c, "you play ↓", x0 - 34, y0 - 30, { size: 12, color: MUTED, align: "center" });
+        rows.forEach((r) => {
+          const m = /you (\w+), bot (\w+)/.exec(r[0]); if (!m) return;
+          const i = M.indexOf(m[1]), j = M.indexOf(m[2]);
+          rr(c, x0 + j * cs + 3, y0 + i * cs + 3, cs - 6, cs - 6, 10, r[3] ? "#e4f4e9" : "#fdeaea", r[3] ? "#a6d9b5" : "#f3b2b2");
+          text(c, String(r[1]).slice(0, 6), x0 + j * cs + cs / 2, y0 + i * cs + cs / 2 + 2, { size: 15, bold: true, align: "center", color: r[3] ? GREEN : RED });
+          if (!r[3]) text(c, `want ${r[2]}`, x0 + j * cs + cs / 2, y0 + i * cs + cs / 2 + 20, { size: 11, align: "center", color: MUTED });
+        });
+        return;
+      }
+      // Each test on a number line: the secret is the green flag, the guess a dot, and the answer an arrow.
+      rows.forEach((r, k) => {
+        const m = /guess (\d+), secret (\d+)/.exec(r[0]); if (!m) return;
+        const g = +m[1], sc = +m[2], y = 58 + k * 34, x0 = 150, x1 = W - 24, X = (v) => x0 + ((v - 1) / 99) * (x1 - x0);
+        c.strokeStyle = LINE; c.lineWidth = 3; c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke();
+        c.fillStyle = GREEN; c.fillRect(X(sc) - 1.5, y - 12, 3, 24);
+        c.fillStyle = r[3] ? BLUE : RED; c.beginPath(); c.arc(X(g), y, 6, 0, 7); c.fill();
+        text(c, `${r[3] ? "✅" : "❌"} ${g} vs ${sc}: “${r[1]}”`, 12, y + 4, { size: 12, bold: !r[3], color: r[3] ? INK : RED });
+      });
+      text(c, "green line = secret · dot = guess", W - 14, 32, { size: 12, color: MUTED, align: "right" });
+      return;
     }
     const x0 = 30, x1 = W - 30, X = (v) => x0 + ((v - 1) / 99) * (x1 - x0), y = 180;
     text(c, "🤖 Guess Bot: find the secret number from 1 to 100", 14, 32, { size: 16, bold: true });
@@ -386,6 +411,196 @@
       pixels(c, x, y, 28, p, 5);
       text(c, g, x + 10, y + 56, { size: 14, bold: true, align: "center", color: g === d ? GREEN : RED });
     });
+  };
+
+  // ---------- Shape Toolkit (Level 1 Unit 4) ----------
+  AIDRAW.shapes = (c, { W, H, stage, state, result }) => {
+    bg(c, W, H, "#fffdf6");
+    const tgt = (result && result.target) || AIDRAW._shapeIdle[stage];
+    const segs = (result && result.segs) || [];
+    const all = [...tgt, ...segs];
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const s of all) { x0 = Math.min(x0, s[0], s[2]); x1 = Math.max(x1, s[0], s[2]); y0 = Math.min(y0, s[1], s[3]); y1 = Math.max(y1, s[1], s[3]); }
+    if (!isFinite(x0)) { x0 = -100; x1 = 100; y0 = -100; y1 = 100; }
+    const pad = 24, bottom = 40, S = Math.min((W - 2 * pad) / Math.max(1, x1 - x0), (H - pad - bottom) / Math.max(1, y1 - y0), 2.2);
+    const ox = W / 2 - ((x0 + x1) / 2) * S, oy = (H - bottom + pad) / 2 + ((y0 + y1) / 2) * S;
+    const P = (x, y) => [ox + x * S, oy - y * S];
+    c.lineCap = "round"; c.strokeStyle = "#d9dee8"; c.lineWidth = 7;
+    for (const s of tgt) { c.beginPath(); c.moveTo(...P(s[0], s[1])); c.lineTo(...P(s[2], s[3])); c.stroke(); }
+    const n = count(state, segs.length);
+    c.lineWidth = 3;
+    segs.slice(0, n).forEach((s) => { c.strokeStyle = PEN[s[4]] || BLUE; c.beginPath(); c.moveTo(...P(s[0], s[1])); c.lineTo(...P(s[2], s[3])); c.stroke(); });
+    const last = segs[n - 1];
+    if (last) { const [px, py] = P(last[2], last[3]); c.fillStyle = GREEN; c.beginPath(); c.arc(px, py, 6, 0, 7); c.fill(); }
+    if (result && result.labels) {
+      const inks = ["blue", "red", "green", "purple", "orange", "pink"];
+      let x = 12;
+      result.labels.forEach((l, i) => { c.font = "700 13px Roboto, sans-serif"; text(c, l, x, H - 12, { size: 13, bold: true, color: PEN[inks[i]] }); x += c.measureText(l).width + 16; });
+    } else text(c, ["gray = what square(size) should draw at 3 sizes", "gray = triangle, pentagon, hexagon, octagon", "gray = ring(8, 6, 32) and ring(12, 4, 40)"][stage], 12, H - 12, { size: 12, color: MUTED });
+  };
+  AIDRAW._shapeIdle = (() => {
+    const poly = (out, x, y, sides, size, h0 = 0) => { let h = h0; for (let i = 0; i < sides; i++) { const nx = x + size * Math.cos(h * Math.PI / 180), ny = y + size * Math.sin(h * Math.PI / 180); out.push([x, y, nx, ny]); x = nx; y = ny; h += 360 / sides; } };
+    const s0 = []; poly(s0, -200, -40, 4, 40); poly(s0, -110, -40, 4, 70); poly(s0, 20, -55, 4, 110);
+    const s1 = []; poly(s1, -230, -50, 3, 90); poly(s1, -90, -50, 5, 60); poly(s1, 30, -50, 6, 45); poly(s1, 150, -50, 8, 35);
+    const s2 = []; for (let i = 0; i < 8; i++) poly(s2, -120, 0, 6, 32, i * 45); for (let i = 0; i < 12; i++) poly(s2, 130, 0, 4, 40, i * 30);
+    return [s0, s1, s2];
+  })();
+
+  // ---------- Survey Scanner (Level 2 Unit 1) ----------
+  AIDRAW.scanner = (c, { W, H, stage, state, result }) => {
+    bg(c, W, H);
+    text(c, stage === 2 ? "📄 messy_survey: lunch answers as people typed them" : "📄 SURVEY: one dictionary per student", 14, 24, { size: 15, bold: true });
+    if (!result || !result.table) return idle(c, W, H, ["A new class survey every run", ["in_grade(rows, grade)", "tally(rows, column)", "clean(value)"][stage]]);
+    const heads = ["name", "grade", "lunch", "sport"], cw = [52, 46, 92, 84], rows = result.table.slice(0, 15), n = count(state, result.table.length);
+    let x = 12;
+    heads.forEach((h, i) => { if (i === result.col) rr(c, x - 4, 32, cw[i], 20 + rows.length * 17, 6, "#fff4d6"); text(c, h, x, 46, { size: 12, bold: true, color: i === result.col ? "#9a6b00" : MUTED }); x += cw[i]; });
+    rows.forEach((r, k) => {
+      if (k >= n) return;
+      const y = 63 + k * 17, picked = stage === 0 && result.pick && result.pick.includes(k);
+      if (picked) rr(c, 8, y - 12, cw.reduce((a, b) => a + b, 0), 16, 4, "#e4f4e9");
+      if (k === n - 1 && n < result.table.length) { c.fillStyle = "rgba(25,107,208,.12)"; c.fillRect(8, y - 12, cw.reduce((a, b) => a + b, 0), 16); }
+      let xx = 12;
+      r.forEach((v, i) => { const shown = stage === 2 && i === 2 ? `"${v}"` : v; text(c, shown, xx, y, { size: 12, color: stage === 2 && i === 2 && v.trim() === "" ? RED : INK }); xx += cw[i]; });
+    });
+    text(c, `${Math.min(n, result.table.length)} of ${result.table.length} rows scanned`, 12, H - 8, { size: 11, color: MUTED });
+    const bx = 300, bw = W - bx - 14;
+    if (stage === 0) {
+      text(c, "Names found per grade", bx, 46, { size: 13, bold: true });
+      bars(c, [bx + 24, 60, bw - 24, H - 110], result.bars, { color: GREEN, ymax: 14 });
+      return;
+    }
+    if (stage === 1) {
+      text(c, "Your tally of lunch", bx, 46, { size: 13, bold: true });
+      const items = result.bars.length ? result.bars : [["(empty)", 0]];
+      bars(c, [bx + 24, 60, bw - 24, H - 110], items, { ymax: Math.max(4, ...result.expect.map((b) => b[1])) * 1.15 });
+      text(c, result.ok ? "✅ matches a hand count" : "red dashes would be a hand count", bx + bw / 2, H - 12, { size: 11, color: result.ok ? GREEN : MUTED, align: "center" });
+      return;
+    }
+    text(c, `Before: ${result.raw.length} different answers`, bx, 46, { size: 13, bold: true, color: RED });
+    result.raw.slice(0, 9).forEach(([k, v], i) => text(c, `${k} × ${v}`, bx, 64 + i * 15, { size: 11, color: MUTED }));
+    if (result.raw.length > 9) text(c, `…and ${result.raw.length - 9} more`, bx, 64 + 9 * 15, { size: 11, color: MUTED });
+    text(c, `After clean(): ${result.bars.length}`, bx, 226, { size: 13, bold: true, color: GREEN });
+    bars(c, [bx + 24, 236, bw - 24, H - 270], result.bars.length ? result.bars : [["(none)", 0]], { color: GREEN });
+  };
+
+  // ---------- Rule Engine (Level 3 Unit 1) ----------
+  AIDRAW.rules = (c, { W, H, stage, state, result }) => {
+    bg(c, W, H);
+    const msgs = (result && result.test) || [];
+    let left = 12;
+    if (stage === 2) {
+      left = 214;
+      text(c, "Clues your program learned", 12, 22, { size: 13, bold: true });
+      const sw = (result && result.scam_words) || [], rw = (result && result.real_words) || [];
+      if (!sw.length && !rw.length) text(c, result ? "(all scores are 0)" : "learn(TRAIN) fills this in", 12, 44, { size: 12, color: MUTED });
+      const mx = Math.max(1, ...sw.map((w) => w[1]), ...rw.map((w) => -w[1]));
+      [...sw, ...rw].forEach(([w, s], i) => {
+        const y = 34 + i * 23, len = (Math.abs(s) / mx) * 80;
+        text(c, w, 12, y + 13, { size: 12, color: INK });
+        rr(c, 106, y + 2, Math.max(2, len), 14, 3, s > 0 ? RED : BLUE);
+        text(c, (s > 0 ? "+" : "") + Math.round(s), 110 + len, y + 13, { size: 11, color: MUTED });
+      });
+    }
+    const colW = (W - left - 24) / 2;
+    const bins = [["📥 Inbox", false, "#eef5ff"], ["🚫 Scam folder", true, "#fdeaea"]];
+    bins.forEach(([name, flag, fill], b) => {
+      const x = left + b * (colW + 12);
+      rr(c, x, 8, colW, H - 16, 12, fill, LINE);
+      text(c, name, x + 10, 28, { size: 14, bold: true });
+    });
+    if (!msgs.length) return text(c, "Press Run: 20 new messages get sorted", left + (W - left) / 2, H / 2 + 20, { size: 13, color: MUTED, align: "center" });
+    const shown = msgs.slice(0, count(state, msgs.length)), placed = [0, 0];
+    c.font = "12px Roboto, sans-serif";
+    for (const [t, isScam, said] of shown) {
+      const b = said ? 1 : 0, k = placed[b]++;
+      if (k > 11) continue;
+      const x = left + b * (colW + 12) + 8, y = 38 + k * 25;
+      if (k === 11) { text(c, `+ more`, x + 4, y + 16, { size: 12, color: MUTED }); continue; }
+      const right = isScam === said;
+      rr(c, x, y, colW - 16, 21, 7, "#fff", right ? LINE : RED);
+      let s = t; while (c.measureText(s).width > colW - 44 && s.length > 4) s = s.slice(0, -2);
+      text(c, (right ? "" : "⚠ ") + (s === t ? s : s + "…"), x + 6, y + 15, { size: 12, color: right ? INK : RED, bold: !right });
+    }
+  };
+
+  // ---------- Overfit Lab (Level 3 Unit 4) ----------
+  const LEAF = { healthy: GREEN, sick: "#b5651d" };
+  AIDRAW.overfit = (c, { W, H, stage, state, result }) => {
+    bg(c, W, H, "#fff");
+    const box = [44, 12, W * 0.5 - 56, H - 56];
+    const { X, Y } = axes(c, box, [0, 10], [0, 10], { xlabel: "greenness →", ylabel: "spots →", xstep: 2, ystep: 2, grid: false });
+    const g = result && (result.grid1 && (state ? state.n : 8) < 4 ? result.grid1 : result.grid);
+    if (g) g.forEach((row, j) => [...row].forEach((ch, i) => { c.fillStyle = (ch === "0" ? GREEN : "#b5651d") + "2a"; c.fillRect(X(i / 2), Y((j + 1) * 10 / 14), box[2] / 20 + 0.5, box[3] / 14 + 0.5); }));
+    const tr = (result && result.train) || (result && result.data) || [], te = (result && result.test) || [];
+    for (const [x, y, l] of tr) { c.fillStyle = LEAF[l]; c.beginPath(); c.arc(X(x), Y(y), 3.5, 0, 7); c.fill(); }
+    c.lineWidth = 2.5; for (const [x, y, l] of te) { c.strokeStyle = LEAF[l]; c.beginPath(); c.arc(X(x), Y(y), 5, 0, 7); c.stroke(); }
+    text(c, result && result.test ? "● train  ○ test" : "● healthy  ● sick", box[0] + 6, box[1] + 12, { size: 11, color: MUTED });
+    if (result && result.grid1 && result.grid) text(c, (state ? state.n : 8) < 4 ? "shading: k = 1 (wiggly, memorized)" : `shading: your k = ${result.pick}`, box[0] + 6, box[1] + 26, { size: 11, color: MUTED, bold: true });
+    const rx = W * 0.5 + 20, rw = W - rx - 14;
+    if (stage === 0) {
+      text(c, "What's in your test set?", rx, 30, { size: 14, bold: true });
+      if (!te.length) return text(c, "split() fills this in", rx, 56, { size: 12, color: MUTED });
+      const h = te.filter((r) => r[2] === "healthy").length, s = te.length - h;
+      bars(c, [rx + 24, 46, rw - 24, H - 100], [["healthy", h], ["sick", s]], { highlight: (i) => i === 1 && s > te.length * 0.8, ymax: te.length });
+      text(c, `${te.length} test leaves`, rx + rw / 2, H - 12, { size: 12, color: MUTED, align: "center" });
+      return;
+    }
+    const cv = result && result.curves;
+    const ax = axes(c, [rx + 26, 16, rw - 30, H - 60], [1, 15], [40, 100], { xlabel: "k (neighbors that vote) →", xstep: 2, ystep: 10 });
+    if (!cv) return text(c, stage === 1 ? "accuracy() draws these curves" : "best_k() picks from here", rx + rw / 2, H / 2, { size: 12, color: MUTED, align: "center" });
+    const upto = Math.max(1, count(state, cv.length));
+    const line = (k, color) => { c.strokeStyle = c.fillStyle = color; c.lineWidth = 2.5; c.beginPath(); cv.slice(0, upto).forEach((r, i) => (i ? c.lineTo(ax.X(r[0]), ax.Y(Math.max(40, r[k]))) : c.moveTo(ax.X(r[0]), ax.Y(Math.max(40, r[k]))))); c.stroke(); cv.slice(0, upto).forEach((r) => { c.beginPath(); c.arc(ax.X(r[0]), ax.Y(Math.max(40, r[k])), 3.5, 0, 7); c.fill(); }); };
+    line(1, BLUE); line(2, GOLD);
+    if (result.pick) { c.strokeStyle = result.ok ? GREEN : RED; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(ax.X(result.pick), 16); c.lineTo(ax.X(result.pick), H - 44); c.stroke(); c.setLineDash([]); text(c, `your k = ${result.pick}`, ax.X(result.pick) + 4, H - 50, { size: 11, bold: true, color: result.ok ? GREEN : RED }); }
+    text(c, "train accuracy", rx + 34, 30, { size: 12, color: BLUE, bold: true });
+    text(c, "test accuracy", rx + 34, 46, { size: 12, color: "#b07800", bold: true });
+  };
+
+  // ---------- Fair AI Check (Level 3 Unit 6) ----------
+  AIDRAW.fair = (c, { W, H, stage, state, result }) => {
+    bg(c, W, H, "#fff");
+    if (stage === 2) {
+      text(c, "🔒 Records before and after share_safe()", 14, 22, { size: 15, bold: true });
+      const recs = (result && result.records) || [];
+      if (!recs.length) return idle(c, W, H, ["Each record has a name, email, town and exact age", "Make it safe to share"]);
+      recs.slice(0, count(state, recs.length)).forEach((r, i) => {
+        const x = 12 + (i % 2) * ((W - 36) / 2 + 12), y = 34 + Math.floor(i / 2) * 98, w = (W - 36) / 2;
+        rr(c, x, y, w, 90, 10, r.ok ? "#e4f4e9" : "#fdeaea", r.ok ? "#a6d9b5" : "#f3b2b2");
+        const keys = ["name", "email", "age", "city", "clip_id", "pitch", "match", "label"];
+        keys.forEach((k, j) => {
+          const before = r.before[k], gone = !(k in r.after), tx = x + 10 + (j % 2) * (w / 2), ty = y + 18 + Math.floor(j / 2) * 18;
+          const v = String(before), label = `${k}: ${v.length > 11 ? v.slice(0, 10) + "…" : v}`;
+          text(c, label, tx, ty, { size: 11, color: gone ? RED : INK });
+          if (gone) { c.font = "11px Roboto, sans-serif"; const lw = c.measureText(label).width; c.strokeStyle = RED; c.lineWidth = 1.5; c.beginPath(); c.moveTo(tx, ty - 4); c.lineTo(tx + lw, ty - 4); c.stroke(); }
+        });
+        if ("group" in r.after) text(c, `→ group: ${r.after.group}`, x + w - 10, y + 84, { size: 11, bold: true, color: "#9a6b00", align: "right" });
+      });
+      return;
+    }
+    const box = [44, 14, W * 0.52 - 56, H - 58];
+    const { X, Y } = axes(c, box, [0, 10], [0, 10], { xlabel: "voice pitch →", ylabel: "word match →", xstep: 2, ystep: 2, grid: false });
+    const pts = (result && result.points) || [];
+    for (const [x, y, kid, wake] of pts) {
+      c.fillStyle = wake ? BLUE : "#9aa7b8";
+      if (kid) { c.beginPath(); c.moveTo(X(x), Y(y) - 5); c.lineTo(X(x) - 5, Y(y) + 4); c.lineTo(X(x) + 5, Y(y) + 4); c.fill(); }
+      else { c.beginPath(); c.arc(X(x), Y(y), 3.5, 0, 7); c.fill(); }
+    }
+    text(c, "● adult  ▲ kid   blue = said “Hey Robo”", box[0] + 4, box[1] + 10, { size: 11, color: MUTED });
+    if (pts.length) text(c, `training clips: ${pts.filter((p) => !p[2]).length} adult, ${pts.filter((p) => p[2]).length} kid`, box[0] + 4, box[1] + 26, { size: 11, color: MUTED, bold: true });
+    const rx = W * 0.52 + 10, rw = W - rx - 12;
+    text(c, stage === 0 ? "Who does Robo understand?" : "Accuracy before → after", rx, 30, { size: 14, bold: true });
+    if (!result || !result.bars) return text(c, "Press Run to measure", rx, 56, { size: 12, color: MUTED });
+    const n = count(state, 6) / 6;
+    const bbox = [rx + 26, 44, rw - 30, H - 96];
+    bars(c, bbox, result.bars.map(([k, v]) => [k.split(" ")[0], v * Math.min(1, n * 1.5)]), { ymax: 100, highlight: (i, name) => /kid/.test(name) });
+    if (result.bars.length === 4) {
+      c.strokeStyle = LINE; c.lineWidth = 2; c.beginPath(); c.moveTo(bbox[0] + bbox[2] / 2, bbox[1]); c.lineTo(bbox[0] + bbox[2] / 2, bbox[1] + bbox[3]); c.stroke();
+      text(c, "before", bbox[0] + bbox[2] / 4, bbox[1] + bbox[3] + 28, { size: 12, bold: true, color: MUTED, align: "center" });
+      text(c, "after", bbox[0] + bbox[2] * 3 / 4, bbox[1] + bbox[3] + 28, { size: 12, bold: true, color: GREEN, align: "center" });
+    }
+    c.strokeStyle = RED; c.setLineDash([5, 4]); const yy = 44 + (H - 96) * (1 - 0.85); c.beginPath(); c.moveTo(rx + 26, yy); c.lineTo(rx + rw - 4, yy); c.stroke(); c.setLineDash([]);
+    text(c, "85% goal", rx + rw - 4, yy - 4, { size: 11, color: RED, align: "right" });
+    if (stage === 0) text(c, "gold = kids", rx + rw / 2, H - 10, { size: 11, color: MUTED, align: "center" });
   };
 
   // Every picture is drawn below the pills: shift down and hand over the height that's left.

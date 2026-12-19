@@ -13,13 +13,111 @@
 <body>
 <main>
   <header>
-    <p class="eyebrow">iCode AI &amp; Python · Level 2 · Unit 1 & 3 · reading data, averages &amp; outliers</p>
+    <p class="eyebrow">iCode AI &amp; Python · Level 2 · Unit 3 · averages, medians &amp; outliers</p>
     <h1>🔎 Data Detective</h1>
     <p class="lead">A new class survey arrives as a CSV file every run. Use Python&#x27;s csv and statistics libraries to count, average and catch a sneaky typo.</p>
   </header>
+  <div id="unit-ribbon"></div>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: averages, medians and outliers",
+ "goal": "Read a CSV file, find averages, and choose a typical value that one wild number can't drag away.",
+ "ideas": [
+  {
+   "title": "CSV files store numbers as text.",
+   "text": "row[\"books\"] is \"7\", not 7. Use int() or float() before you add."
+  },
+  {
+   "title": "The mean adds and divides.",
+   "text": "Mean = total ÷ how many. It uses every value, so one huge typo pulls it way off."
+  },
+  {
+   "title": "The median is the middle.",
+   "text": "Sort the values and take the middle one. One wild value at the end barely moves it."
+  },
+  {
+   "title": "Outliers are worth a look.",
+   "text": "A value far from the rest (like 99 screen hours) is an outlier. It could be a typo or something real. Find it before you trust your average."
+  }
+ ],
+ "code": [
+  {
+   "code": "csv.DictReader(f)",
+   "means": "read a CSV file as rows of labels and values"
+  },
+  {
+   "code": "int(row[\"books\"])",
+   "means": "turn the text into a number"
+  },
+  {
+   "code": "total / len(rows)",
+   "means": "the mean"
+  },
+  {
+   "code": "statistics.median(hours)",
+   "means": "the middle value"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Mean",
+   "means": "the average: total ÷ count"
+  },
+  {
+   "term": "Median",
+   "means": "the middle value when sorted"
+  },
+  {
+   "term": "Range",
+   "means": "biggest minus smallest"
+  },
+  {
+   "term": "Outlier",
+   "means": "a value far away from the rest"
+  }
+ ],
+ "mistakes": [
+  "Adding text from the CSV without int(), which gives a TypeError.",
+  "Trusting the mean when there's an outlier.",
+  "Dividing by the wrong count."
+ ],
+ "check": [
+  {
+   "q": "Screen hours: 2, 3, 3, 4, 99. Which is the better typical value?",
+   "options": [
+    "the mean, 22.2",
+    "the median, 3"
+   ],
+   "answer": 1,
+   "why": "The 99 drags the mean up. The median is still the middle value, 3."
+  },
+  {
+   "q": "row[\"books\"] is \"7\". What do you need before adding it?",
+   "options": [
+    "int(row[\"books\"])",
+    "nothing",
+    "str(row[\"books\"])"
+   ],
+   "answer": 0,
+   "why": "CSV values are text. int() turns \"7\" into the number 7."
+  }
+ ],
+ "offline": [
+  "Make a CSV of your class's heights or shoe sizes (made-up names are fine).",
+  "Print the mean, the median and the range.",
+  "Add one silly typo and see which number changes most."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+  <section class="card notebook" id="quickcheck" aria-label="Quick check"></section>
   <div id="lab"></div>
+  <section class="card" id="designlog"></section>
+  <section class="card" id="offline" aria-label="Try it in a real Python editor"></section>
   <p class="tip card">👩‍🏫 Tip: open survey.csv in your head as a spreadsheet: each row is a student, each column is a question. A CSV file stores numbers as text, so &quot;7&quot; needs int() before math.</p>
-  <a class="more-games" href="../ai-python-path/#l2u1">Back to the AI &amp; Python path</a>
+  <a class="more-games" href="../ai-python-path/#l2u3">Back to the AI &amp; Python path</a>
   <footer>
     <p>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</p>
     <p>Your Python runs right in this browser. Later, the same code works in a full Python editor.</p>
@@ -101,6 +199,9 @@ def typical_screen_time():
     return statistics.median(hours)
 </script>
 
+<script src="../brand/aipath.js" data-unit="l2u3"></script>
+<script src="../brand/designlog.js"></script>
+<script>DesignLog(document.getElementById("designlog"), { book: "ai", unit: "l2u3" });</script>
 <script src="../ai-python-lab/ai.js"></script>
 <script>
 window.MISSION = {

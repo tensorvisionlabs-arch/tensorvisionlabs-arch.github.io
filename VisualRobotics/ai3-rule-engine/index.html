@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rule Engine: rules vs. learning · iCode AI &amp; Python</title>
+<meta name="description" content="Write keyword rules for a chat scam filter, see them break when scammers change their words, then write a program that learns word scores from labeled examples. A practice game from iCode's AI &amp; Python path, Level 3.">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode AI &amp; Python · Level 3 · Unit 1 · rules vs. learning</p>
+    <h1>⚙️ Rule Engine</h1>
+    <p class="lead">Build a scam filter for a game chat. Write the rules yourself, watch the scammers beat them, then let your program learn its own rules.</p>
+  </header>
+  <div id="unit-ribbon"></div>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: rules vs. learning",
+ "goal": "Write rules for a scam filter, see why rules break, then let the program learn its own rules from examples.",
+ "ideas": [
+  {
+   "title": "A rule-based program follows your rules.",
+   "text": "if \"free\" in words: return True. It's fast and easy to explain, but it only knows what you told it."
+  },
+  {
+   "title": "The world changes.",
+   "text": "Scammers switch to new words, and real friends say \"are you free Saturday?\" Every change means rewriting rules by hand, and broad rules catch innocent messages."
+  },
+  {
+   "title": "Learning finds the rules for you.",
+   "text": "Give the program labeled examples. It counts which words show up in scams and which in real messages, and gives every word a score."
+  },
+  {
+   "title": "That's what AI means here.",
+   "text": "Machine learning is a program that gets better from examples instead of from hand-written rules. It still needs good examples, and it can still be wrong."
+  }
+ ],
+ "code": [
+  {
+   "code": "words = text.lower().split()",
+   "means": "the message as a list of words"
+  },
+  {
+   "code": "if clue in words:",
+   "means": "is this clue word in the message?"
+  },
+  {
+   "code": "scores[word] = scores.get(word, 0) + 1",
+   "means": "this word showed up in a scam once more"
+  },
+  {
+   "code": "for text, label in train:",
+   "means": "visit every labeled example"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Rule-based",
+   "means": "follows rules a person wrote"
+  },
+  {
+   "term": "Training data",
+   "means": "examples with the right answers"
+  },
+  {
+   "term": "Label",
+   "means": "the right answer for an example, like \"scam\""
+  },
+  {
+   "term": "False positive",
+   "means": "a real message wrongly blocked"
+  }
+ ],
+ "mistakes": [
+  "Making a rule so broad that real messages get blocked.",
+  "Checking for a clue inside other words (\"win\" in \"window\") instead of whole words.",
+  "Only adding scores for scams, so nothing pushes real messages the other way."
+ ],
+ "check": [
+  {
+   "q": "Your rule blocks every message with \"free\". What goes wrong?",
+   "options": [
+    "Nothing",
+    "\"Are you free Saturday?\" gets blocked",
+    "Scams get through faster"
+   ],
+   "answer": 1,
+   "why": "That's a false positive: a real message caught by a rule that's too broad."
+  },
+  {
+   "q": "What does a learning program need that a rule program doesn't?",
+   "options": [
+    "Labeled examples",
+    "A faster computer",
+    "More if statements"
+   ],
+   "answer": 0,
+   "why": "It learns its rules from examples that have the right answers."
+  }
+ ],
+ "offline": [
+  "Write 10 messages of your own, label them, and add them to the training list.",
+  "Print the 5 words with the highest scam score. Do they make sense?",
+  "Find a message your learned filter gets wrong, and explain why."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+  <section class="card notebook" id="quickcheck" aria-label="Quick check"></section>
+  <div id="lab"></div>
+  <section class="card" id="designlog"></section>
+  <section class="card" id="offline" aria-label="Try it in a real Python editor"></section>
+  <p class="tip card">👩‍🏫 Tip: after Wave 2, ask &quot;what will happen next week, when the scammers change words again?&quot; That's the problem machine learning solves. In Wave 3, look at the clue list: the program found words nobody told it about.</p>
+  <a class="more-games" href="../ai-python-path/#l3u1">Back to the AI &amp; Python path</a>
+  <footer>
+    <p>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Your Python runs right in this browser. Later, the same code works in a full Python editor.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# is_scam(text) gets one chat message, like "win a free pet hurry".
+# Return True for a scam, False for a real message.
+def is_scam(text):
+    words = text.lower().split()
+    if "free" in words:
+        return True
+    # TODO: add more clue words
+    return False
+</script>
+<script type="text/x-python" id="answer-0">
+SCAM_WORDS = ["free", "win", "prize"]
+
+def is_scam(text):
+    words = text.lower().split()
+    for clue in SCAM_WORDS:
+        if clue in words:
+            return True
+    return False
+</script>
+<script type="text/x-python" id="starter-1">
+# Your rules from Wave 1. The scammers changed their words,
+# and some real friends say "are you free" and "did we win".
+SCAM_WORDS = ["free", "win", "prize"]   # TODO: update the clue words
+
+def is_scam(text):
+    words = text.lower().split()
+    for clue in SCAM_WORDS:
+        if clue in words:
+            return True
+    return False
+</script>
+<script type="text/x-python" id="answer-1">
+SCAM_WORDS = ["fr3e", "w1n", "claim", "bonus", "gift", "selected"]
+
+def is_scam(text):
+    words = text.lower().split()
+    for clue in SCAM_WORDS:
+        if clue in words:
+            return True
+    return False
+</script>
+<script type="text/x-python" id="starter-2">
+# Stop writing rules! TRAIN has 160 labeled messages:
+#   ("claim your bonus hurry", "scam"), ("see you at practice", "real"), ...
+# learn(train) gives every word a score: +1 each time it's in a scam,
+# -1 each time it's in a real message. The game adds up the scores of a
+# message's words: more than 0 means scam.
+def learn(train):
+    scores = {}
+    for text, label in train:
+        for word in text.lower().split():
+            pass            # TODO: add 1 or subtract 1 from scores[word]
+    return scores
+</script>
+<script type="text/x-python" id="answer-2">
+def learn(train):
+    scores = {}
+    for text, label in train:
+        for word in text.lower().split():
+            if label == "scam":
+                scores[word] = scores.get(word, 0) + 1
+            else:
+                scores[word] = scores.get(word, 0) - 1
+    return scores
+</script>
+
+<script src="../brand/aipath.js" data-unit="l3u1"></script>
+<script src="../brand/designlog.js"></script>
+<script>DesignLog(document.getElementById("designlog"), { book: "ai", unit: "l3u1" });</script>
+<script src="../ai-python-lab/ai.js"></script>
+<script>
+window.MISSION = {
+  py: "rules",
+  pyBase: "../ai-python-lab/",
+  height: 360,
+  sceneLabel: "Rule Engine picture",
+  stageWord: "Wave",
+  api: "<pre>words = text.lower().split()   # \"Win a PRIZE\" → [\"win\", \"a\", \"prize\"]\nif \"prize\" in words:           # is this whole word in the message?\nfor clue in SCAM_WORDS:        # check every clue word\nreturn True / return False     # scam or not\nTRAIN                          # Wave 3: [(text, \"scam\" or \"real\"), ...]\nfor text, label in TRAIN:\nscores.get(word, 0)            # the score so far, or 0 if it's new\nscores[word] = scores.get(word, 0) + 1</pre>",
+  apiTitle: "📘 Python you can use",
+  finalTitle: "⚙️ Filter trained!",
+  perfect: "Perfect! Rules work until the world changes. Learning from examples lets the program keep up, and that's the idea behind every AI.",
+  good: "Great filtering! Play again to sort every wave on the first run.",
+  stages: [
+  {
+    "intro": "Wave 1: Write is_scam(text) with keyword rules. Return True for a scam and False for a real message. You need 95% right on 20 new messages.",
+    "hints": [
+      "Look at the scams that got through. Which words do they share?",
+      "Scams in this wave say free, win or prize. Check every one of those words."
+    ]
+  },
+  {
+    "intro": "Wave 2: The scammers changed their words! And now real friends say \"are you free Saturday?\" Rewrite your rules to get 90% right.",
+    "hints": [
+      "Read the messages in the wrong bin. Which new words give the scams away?",
+      "Try clue words like fr3e, w1n, claim, bonus, gift and selected, and drop free and win."
+    ]
+  },
+  {
+    "intro": "Wave 3: Stop writing rules. Write learn(train): give every word +1 each time it's in a scam and −1 each time it's in a real message. It's tested on scams nobody wrote a rule for.",
+    "hints": [
+      "Inside the inner loop: if label == \"scam\", add 1 to scores[word]. Otherwise subtract 1.",
+      "scores[word] = scores.get(word, 0) + 1   (or - 1 for real messages)"
+    ]
+  }
+],
+  share: (s, m) => `I just built a chat scam filter that learns in iCode's AI & Python path and got ${s}/${m} stars! ⚙️🤖`,
+  draw: (ctx, view) => AIDRAW.rules(ctx, view),
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

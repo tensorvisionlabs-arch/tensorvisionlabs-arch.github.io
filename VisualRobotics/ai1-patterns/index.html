@@ -17,7 +17,102 @@
     <h1>🐢 Pattern Painter</h1>
     <p class="lead">Steer a drawing turtle with Python. Use loops to paint a square, a star and a flower made of 48 lines.</p>
   </header>
+  <div id="unit-ribbon"></div>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: turtle drawing and for loops",
+ "goal": "Draw shapes with a turtle, and use loops so a few lines of code draw many lines on screen.",
+ "ideas": [
+  {
+   "title": "The turtle draws as it moves.",
+   "text": "forward(100) draws a line 100 steps long. left(90) and right(90) turn it without drawing."
+  },
+  {
+   "title": "A for loop repeats.",
+   "text": "for side in range(4): repeats the indented lines 4 times. A square is 4 × (forward, turn)."
+  },
+  {
+   "title": "Turns add up to a full spin.",
+   "text": "Walk around any closed shape and you turn 360° in total. A square turns 90° four times. A star's points turn 144°, five times, which is two full spins."
+  },
+  {
+   "title": "Loops can go inside loops.",
+   "text": "The inner loop draws one square; the outer loop repeats the square and turns a little each time, making a flower."
+  }
+ ],
+ "code": [
+  {
+   "code": "forward(100)",
+   "means": "draw a line 100 steps long"
+  },
+  {
+   "code": "left(90)",
+   "means": "turn left 90 degrees"
+  },
+  {
+   "code": "for side in range(4):",
+   "means": "repeat the indented lines 4 times"
+  },
+  {
+   "code": "color(\"orange\")",
+   "means": "change the pen color"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Loop",
+   "means": "code that repeats"
+  },
+  {
+   "term": "Indent",
+   "means": "the 4 spaces that show which lines belong to the loop"
+  },
+  {
+   "term": "Nested loop",
+   "means": "a loop inside another loop"
+  }
+ ],
+ "mistakes": [
+  "Forgetting to indent, so only one line repeats.",
+  "Turning by the shape's inside angle (like 108° for a pentagon) instead of 360 ÷ sides.",
+  "Putting the outer turn inside the inner loop."
+ ],
+ "check": [
+  {
+   "q": "How many times does the turtle turn to draw a hexagon (6 sides)?",
+   "options": [
+    "4",
+    "6",
+    "360"
+   ],
+   "answer": 1,
+   "why": "One turn per side: 6 turns of 360 ÷ 6 = 60°."
+  },
+  {
+   "q": "for i in range(3): with forward(50) and left(120) inside draws…",
+   "options": [
+    "a triangle",
+    "a square",
+    "a straight line"
+   ],
+   "answer": 0,
+   "why": "3 sides and 3 turns of 120° add up to 360°: a triangle."
+  }
+ ],
+ "offline": [
+  "In a Python editor, start with import turtle and t = turtle.Turtle(), then use t.forward(100) and t.left(90).",
+  "Draw a row of 5 squares using a loop inside a loop.",
+  "Make a spiral: forward a little more each time around the loop."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+  <section class="card notebook" id="quickcheck" aria-label="Quick check"></section>
   <div id="lab"></div>
+  <section class="card" id="designlog"></section>
+  <section class="card" id="offline" aria-label="Try it in a real Python editor"></section>
   <p class="tip card">👩‍🏫 Tip: ask &quot;how many times does the turtle repeat the same moves?&quot; That number goes in range(). The turns of a closed shape add up to 360° (or 720° for the star).</p>
   <a class="more-games" href="../ai-python-path/#l1u2">Back to the AI &amp; Python path</a>
   <footer>
@@ -70,6 +165,9 @@ for petal in range(12):
     left(30)
 </script>
 
+<script src="../brand/aipath.js" data-unit="l1u2"></script>
+<script src="../brand/designlog.js"></script>
+<script>DesignLog(document.getElementById("designlog"), { book: "ai", unit: "l1u2" });</script>
 <script src="../ai-python-lab/ai.js"></script>
 <script>
 window.MISSION = {

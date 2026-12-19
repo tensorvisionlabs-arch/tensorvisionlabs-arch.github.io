@@ -17,7 +17,106 @@
     <h1>💬 Chatbot Builder</h1>
     <p class="lead">Teach Robo to talk! Type real Python to make a chatbot that says hello, uses variables and listens to you.</p>
   </header>
+  <div id="unit-ribbon"></div>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: print, variables and input",
+ "goal": "Make a chatbot that talks, remembers things in variables and listens to the user.",
+ "ideas": [
+  {
+   "title": "print() shows text.",
+   "text": "Text goes inside quotes: print(\"Hi!\"). Python prints it exactly as you typed it."
+  },
+  {
+   "title": "A variable is a labeled box.",
+   "text": "age = 10 stores 10 in a box called age. Use the name without quotes and Python swaps in the value."
+  },
+  {
+   "title": "Commas join things in print().",
+   "text": "print(\"I am\", age, \"years old\") puts a space between each part, and works for text and numbers."
+  },
+  {
+   "title": "input() listens.",
+   "text": "name = input(\"What's your name? \") waits for the user to type, then stores what they typed."
+  },
+  {
+   "title": "input() always gives text.",
+   "text": "If the user types 7 you get \"7\", text. Turn it into a number with int() before you do math."
+  }
+ ],
+ "code": [
+  {
+   "code": "print(\"Hi! I'm Robo.\")",
+   "means": "show a line of text"
+  },
+  {
+   "code": "age = 3",
+   "means": "store 3 in a variable called age"
+  },
+  {
+   "code": "name = input(\"Name? \")",
+   "means": "ask, and store the answer"
+  },
+  {
+   "code": "int(number) * 2",
+   "means": "turn text into a number, then double it"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "String",
+   "means": "text in quotes, like \"Robo\""
+  },
+  {
+   "term": "Variable",
+   "means": "a name that stores a value"
+  },
+  {
+   "term": "Integer",
+   "means": "a whole number, like 7"
+  }
+ ],
+ "mistakes": [
+  "Putting a variable name in quotes, so Python prints the word age instead of the number.",
+  "Doing math on input() without int(), so \"5\" * 2 gives \"55\".",
+  "Forgetting the closing quote or bracket."
+ ],
+ "check": [
+  {
+   "q": "age = 10. What does print(\"age\") show?",
+   "options": [
+    "10",
+    "age",
+    "an error"
+   ],
+   "answer": 1,
+   "why": "Quotes mean text, so Python prints the word age. print(age) would show 10."
+  },
+  {
+   "q": "The user types 4 into n = input(). What is n * 2?",
+   "options": [
+    "8",
+    "\"44\"",
+    "an error"
+   ],
+   "answer": 1,
+   "why": "input() gives the text \"4\", and text times 2 repeats it. Use int(n) * 2 to get 8."
+  }
+ ],
+ "offline": [
+  "Make your chatbot ask three questions and remember all three answers in variables.",
+  "Ask for a birth year and print how old the user turns this year (use int()).",
+  "Give your bot a personality: a name, a favorite food, and a joke it tells at the end."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+  <section class="card notebook" id="quickcheck" aria-label="Quick check"></section>
   <div id="lab"></div>
+  <section class="card" id="designlog"></section>
+  <section class="card" id="offline" aria-label="Try it in a real Python editor"></section>
   <p class="tip card">👩‍🏫 Tip: text in quotes is printed exactly; a variable name without quotes is replaced by its value. Try printing &quot;age&quot; and age to see the difference.</p>
   <a class="more-games" href="../ai-python-path/#l1u1">Back to the AI &amp; Python path</a>
   <footer>
@@ -66,6 +165,9 @@ double = int(number) * 2
 print("Double that is", double)
 </script>
 
+<script src="../brand/aipath.js" data-unit="l1u1"></script>
+<script src="../brand/designlog.js"></script>
+<script>DesignLog(document.getElementById("designlog"), { book: "ai", unit: "l1u1" });</script>
 <script src="../ai-python-lab/ai.js"></script>
 <script>
 window.MISSION = {

@@ -17,7 +17,102 @@
     <h1>📊 Chart Maker</h1>
     <p class="lead">Write matplotlib code, the charting library scientists use, to draw a bar chart, a line chart and a scatter plot, then read what they say.</p>
   </header>
+  <div id="unit-ribbon"></div>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: charts with matplotlib",
+ "goal": "Turn data into bar, line and scatter charts, label them, and read what they say.",
+ "ideas": [
+  {
+   "title": "Pick the chart for the question.",
+   "text": "Bar charts compare groups (which pet is most popular?). Line charts show change over time (temperature each day). Scatter plots show if two things are related (games vs. quiz score)."
+  },
+  {
+   "title": "Count first, then draw.",
+   "text": "Counter(PETS) counts each kind. Its keys are the bar names, its values are the bar heights."
+  },
+  {
+   "title": "A chart needs words.",
+   "text": "plt.title(), plt.xlabel() and plt.ylabel() tell the reader what they're looking at. A chart without labels is a puzzle."
+  },
+  {
+   "title": "Read the trend.",
+   "text": "If the dots in a scatter plot go down from left to right, more of one goes with less of the other. That's a pattern, not proof that one causes the other."
+  }
+ ],
+ "code": [
+  {
+   "code": "plt.bar(names, heights)",
+   "means": "one bar per name"
+  },
+  {
+   "code": "plt.plot(DAYS, TEMPS)",
+   "means": "a line through the points"
+  },
+  {
+   "code": "plt.scatter(HOURS, SCORES)",
+   "means": "one dot per student"
+  },
+  {
+   "code": "plt.title(\"Our class pets\")",
+   "means": "a title on top"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Axis",
+   "means": "the line along the bottom (x) or side (y)"
+  },
+  {
+   "term": "Trend",
+   "means": "the overall direction of the data"
+  },
+  {
+   "term": "Correlation",
+   "means": "two things that change together"
+  }
+ ],
+ "mistakes": [
+  "Using a line chart for groups that have no order.",
+  "Leaving off the title or axis labels.",
+  "Saying one thing causes the other just because the dots line up."
+ ],
+ "check": [
+  {
+   "q": "Which chart shows how the temperature changed over a week?",
+   "options": [
+    "Bar chart",
+    "Line chart",
+    "Scatter plot"
+   ],
+   "answer": 1,
+   "why": "Line charts connect points in order, so you can see change over time."
+  },
+  {
+   "q": "Dots go down from left to right. The trend is…",
+   "options": [
+    "up",
+    "down",
+    "no pattern"
+   ],
+   "answer": 1,
+   "why": "As x gets bigger, y gets smaller: a downward trend."
+  }
+ ],
+ "offline": [
+  "Install matplotlib (pip install matplotlib) or open Google Colab, where it's already there.",
+  "Copy your three charts in, and add plt.show() at the end of each.",
+  "Chart something real: your screen time each day this week."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+  <section class="card notebook" id="quickcheck" aria-label="Quick check"></section>
   <div id="lab"></div>
+  <section class="card" id="designlog"></section>
+  <section class="card" id="offline" aria-label="Try it in a real Python editor"></section>
   <p class="tip card">👩‍🏫 Tip: this page runs a classroom version of matplotlib with the same commands as the real library (plt.bar, plt.plot, plt.scatter, plt.title). Code written here works in a full Python IDE too.</p>
   <a class="more-games" href="../ai-python-path/#l2u2">Back to the AI &amp; Python path</a>
   <footer>
@@ -92,6 +187,9 @@ plt.show()
 trend = "down"
 </script>
 
+<script src="../brand/aipath.js" data-unit="l2u2"></script>
+<script src="../brand/designlog.js"></script>
+<script>DesignLog(document.getElementById("designlog"), { book: "ai", unit: "l2u2" });</script>
 <script src="../ai-python-lab/ai.js"></script>
 <script>
 window.MISSION = {

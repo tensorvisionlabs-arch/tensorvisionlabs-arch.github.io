@@ -134,3 +134,16 @@ footer, footer p, footer a { color: #fff !important; }
 .kitnote details { background: #fff8e6; border: 2px dashed #f0b429; border-radius: 12px; padding: 8px 10px; text-align: left; }
 .kitnote details summary { font-weight: 700; cursor: pointer; }
 .kitnote ul { margin: 6px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
+
+/* AI & Python unit ribbon (brand/aipath.js): this unit's badge, with the previous and next unit */
+.unit-ribbon { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; text-align: left;
+  background: linear-gradient(135deg, #eef5ff, #f3ecff); border: 3px solid #196bd0; border-radius: 18px; padding: 12px 14px; color: #17304f; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.unit-ribbon .ur-badge { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; font-size: 1.8rem; background: #fff; box-shadow: inset 0 -4px 0 rgba(0,0,0,.08); }
+.unit-ribbon p { margin: 0; }
+.unit-ribbon .ur-kicker { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5a3fb0; }
+.unit-ribbon .ur-title { margin-top: 2px; font-weight: 700; font-size: 1rem; line-height: 1.3; }
+.unit-ribbon .ur-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 4px; font-size: .9rem; }
+.unit-ribbon .ur-nav { color: #196bd0; font-weight: 700; text-decoration: none; }
+.unit-ribbon .ur-nav:hover, .unit-ribbon .ur-nav:focus-visible { text-decoration: underline; }
+.learn .part, .notebook .part { font-size: .8rem; font-weight: 700; color: #196bd0; text-transform: uppercase; letter-spacing: .08em; }
+@media print { .unit-ribbon { display: none !important; } }

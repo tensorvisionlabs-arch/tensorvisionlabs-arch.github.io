@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fair AI Check: bias, fairness &amp; privacy · iCode AI &amp; Python</title>
+<meta name="description" content="Measure an AI's accuracy for each group, fix a biased voice model by balancing its training data, and remove personal information before sharing a data set. A practice game from iCode's AI &amp; Python path, Level 3.">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode AI &amp; Python · Level 3 · Unit 6 · bias, fairness &amp; privacy</p>
+    <h1>⚖️ Fair AI Check</h1>
+    <p class="lead">Robo the voice helper works great for grown-ups. Find out who it fails, fix it with better data, then make the data safe to share.</p>
+  </header>
+  <div id="unit-ribbon"></div>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: bias, fairness and privacy in AI",
+ "goal": "Check who an AI works for, fix unfair results with better data, and protect people's privacy before sharing data.",
+ "ideas": [
+  {
+   "title": "One number can hide a problem.",
+   "text": "A good overall score can hide who the AI fails. Split it by group and it might be close to 100% for adults and much lower for kids. Always measure each group."
+  },
+  {
+   "title": "Models learn from who's in the data.",
+   "text": "Robo was trained on 90 adults and only 2 kids, so it never learned how kids say \"Hey Robo\". That's data bias."
+  },
+  {
+   "title": "Fix the data, not just the code.",
+   "text": "Adding kids' voice clips makes the model work for both groups. A fair model needs examples of everyone who will use it."
+  },
+  {
+   "title": "Privacy matters.",
+   "text": "Names, emails and home towns aren't needed to train the model. Remove them, and turn an exact age into a group, before you share data."
+  },
+  {
+   "title": "Plan your own project.",
+   "text": "Every AI project should answer: what problem, what data, who might it fail, and what private information does it touch? Plan yours in the AI Lab Notebook."
+  }
+ ],
+ "code": [
+  {
+   "code": "total[g] += 1",
+   "means": "count one more clip for group g"
+  },
+  {
+   "code": "right[g] / total[g]",
+   "means": "accuracy for one group"
+  },
+  {
+   "code": "train + extra_kids",
+   "means": "join two lists into one"
+  },
+  {
+   "code": "safe = dict(record)",
+   "means": "a copy, so the original isn't changed"
+  },
+  {
+   "code": "del safe[\"name\"]",
+   "means": "remove a key"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Bias",
+   "means": "a model that works worse for some groups"
+  },
+  {
+   "term": "Fairness",
+   "means": "working about equally well for everyone"
+  },
+  {
+   "term": "Personal data",
+   "means": "information that can identify someone"
+  },
+  {
+   "term": "Anonymize",
+   "means": "remove what identifies a person"
+  }
+ ],
+ "mistakes": [
+  "Reporting only the overall accuracy.",
+  "Throwing away the adult clips to \"fix\" the kids, which breaks it for adults.",
+  "Deleting keys from the original record instead of a copy."
+ ],
+ "check": [
+  {
+   "q": "A model is 95% right for group A and 60% for group B. What should you check first?",
+   "options": [
+    "How many examples of group B were in the training data",
+    "Whether the computer is fast enough",
+    "The font size"
+   ],
+   "answer": 0,
+   "why": "Models usually do worse for groups they saw few examples of."
+  },
+  {
+   "q": "Which is safe to share in a voice data set?",
+   "options": [
+    "the speaker's email",
+    "the clip's pitch",
+    "the speaker's home town"
+   ],
+   "answer": 1,
+   "why": "Pitch is what the model needs. Email and town can identify a person."
+  }
+ ],
+ "offline": [
+  "Pick an AI you use (a voice assistant, a photo filter, a recommendation). Who might it work worse for? Why?",
+  "Plan your own small AI project in the AI Lab Notebook: problem, data, model, test, fairness and privacy.",
+  "Present your plan to the class in 2 minutes."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+  <section class="card notebook" id="quickcheck" aria-label="Quick check"></section>
+  <div id="lab"></div>
+  <section class="card" id="designlog"></section>
+  <section class="card" id="offline" aria-label="Try it in a real Python editor"></section>
+  <p class="tip card">👩‍🏫 Tip: after Check 1, ask &quot;is a good overall score good enough if you are one of the kids it fails?&quot; In Check 2, notice the fix was more data, not more code. Then plan a project in the AI Lab Notebook.</p>
+  <a class="more-games" href="../ai-python-path/#l3u6">Back to the AI &amp; Python path</a>
+  <footer>
+    <p>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Your Python runs right in this browser. Later, the same code works in a full Python editor.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# results: one entry per test clip, like
+#   {"clip_id": "c412", "group": "kid", "correct": False}
+# Return the accuracy for each group: {"adult": 0.95, "kid": 0.6}
+def accuracy_by_group(results):
+    right = 0
+    for r in results:
+        if r["correct"]:
+            right += 1
+    overall = right / len(results)
+    return {"adult": overall, "kid": overall}   # TODO: score each group on its own
+</script>
+<script type="text/x-python" id="answer-0">
+def accuracy_by_group(results):
+    right = {"adult": 0, "kid": 0}
+    total = {"adult": 0, "kid": 0}
+    for r in results:
+        g = r["group"]
+        total[g] += 1
+        if r["correct"]:
+            right[g] += 1
+    return {g: right[g] / total[g] for g in total}
+</script>
+<script type="text/x-python" id="starter-1">
+# TRAIN: 90 adult clips and 2 kid clips.
+# EXTRA_KIDS: 84 kid clips your class recorded.
+# Return the training set the game should use.
+def balance(train, extra_kids):
+    return train            # TODO: make it work for kids too
+
+print(len(TRAIN), "training clips,", len(EXTRA_KIDS), "extra kid clips")
+</script>
+<script type="text/x-python" id="answer-1">
+def balance(train, extra_kids):
+    return train + extra_kids
+</script>
+<script type="text/x-python" id="starter-2">
+# record looks like:
+#   {"name": "Ava Lee", "email": "ava@example.com", "age": 9, "city": "Allen",
+#    "clip_id": "c201", "pitch": 7.2, "match": 5.1, "label": "wake"}
+# Return a copy that's safe to share.
+def share_safe(record):
+    safe = dict(record)     # a copy, so the original stays the same
+    # TODO: delete "name", "email" and "city" from safe,
+    #       and replace "age" with "group": "kid" (under 13) or "adult"
+    return safe
+</script>
+<script type="text/x-python" id="answer-2">
+def share_safe(record):
+    safe = dict(record)
+    for key in ["name", "email", "city"]:
+        del safe[key]
+    safe["group"] = "kid" if safe.pop("age") < 13 else "adult"
+    return safe
+</script>
+
+<script src="../brand/aipath.js" data-unit="l3u6"></script>
+<script src="../brand/designlog.js"></script>
+<script>DesignLog(document.getElementById("designlog"), { book: "ai", unit: "l3u6" });</script>
+<script src="../ai-python-lab/ai.js"></script>
+<script>
+window.MISSION = {
+  py: "fair",
+  pyBase: "../ai-python-lab/",
+  height: 360,
+  sceneLabel: "Fair AI Check picture",
+  stageWord: "Check",
+  api: "<pre>results                    # [{\"group\": \"adult\" or \"kid\", \"correct\": True or False}, ...]\nright = {\"adult\": 0, \"kid\": 0}  # one counter per group\nright[g] += 1              # add 1 to group g\nTRAIN                      # 92 voice clips (dictionaries)\nEXTRA_KIDS                 # 84 kid clips your class recorded\ntrain + extra_kids         # one longer list\nsafe = dict(record)        # a copy of a dictionary\ndel safe[\"name\"]           # remove a key\nsafe.pop(\"age\")            # remove a key and get its value</pre>",
+  apiTitle: "📘 Python you can use",
+  finalTitle: "⚖️ Fair and private!",
+  perfect: "Perfect! Measure every group, fix bias with better data, and protect people's information. Now plan your own AI project in the AI Lab Notebook.",
+  good: "Great checking! Play again to pass every check on the first run.",
+  stages: [
+  {
+    "intro": "Check 1: Robo gets most clips right overall. Write accuracy_by_group(results) to find out how it does for adults and for kids, separately.",
+    "hints": [
+      "Keep two counters per group: how many clips, and how many right.",
+      "right = {\"adult\": 0, \"kid\": 0}, total = {\"adult\": 0, \"kid\": 0}. Then return right[g] / total[g] for each group."
+    ]
+  },
+  {
+    "intro": "Check 2: Only 2 of Robo's 92 training clips are kids. Write balance(train, extra_kids) to return a training set that works for both groups: 85% or more each.",
+    "hints": [
+      "Your class recorded 84 kid clips in extra_kids. Use them!",
+      "Keep the adult clips too: return train + extra_kids"
+    ]
+  },
+  {
+    "intro": "Check 3: Before sharing the voice data, write share_safe(record): remove name, email and city, and replace the exact age with \"group\": \"kid\" (under 13) or \"adult\".",
+    "hints": [
+      "Start with a copy: safe = dict(record). Then del safe[\"name\"], and the same for email and city.",
+      "safe[\"group\"] = \"kid\" if safe.pop(\"age\") < 13 else \"adult\""
+    ]
+  }
+],
+  share: (s, m) => `I just found and fixed a biased AI in iCode's AI & Python path and got ${s}/${m} stars! ⚖️🤖`,
+  draw: (ctx, view) => AIDRAW.fair(ctx, view),
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>
