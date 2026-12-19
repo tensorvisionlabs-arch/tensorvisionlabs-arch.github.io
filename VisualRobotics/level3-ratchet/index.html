@@ -15,6 +15,7 @@
 <meta name="theme-color" content="#FF3131">
 <link rel="stylesheet" href="../hwlab/hwlab.css">
 <link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/designlog.js"></script>
 <style>
   .pawls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .pawls .label { grid-column: 1 / -1; }
@@ -29,7 +30,7 @@
 <body>
 <main>
   <header>
-    <p class="eyebrow">iCode Robotics · Level 3 · Unit 4: Up and Over</p>
+    <p class="eyebrow">iCode Robotics · Level 3 · Unit 5: Up and Over</p>
     <h1>Motor Sharing</h1>
     <p class="lead">One Smart Motor, two jobs. Ratchets let forward run the intake and reverse raise the dumper.</p>
   </header>
@@ -167,15 +168,18 @@
         <li><b>Part B:</b> Mission 1 needs the intake pawl on forward and the dumper pawl on reverse. The best scoring run is 3 forward, then 2 reverse (5 moves). Going forward while the bucket is up lets it drop, which wastes moves.</li>
         <li>Motor sharing is common on VEX IQ competition robots because the number of motors and ports is limited.</li>
         <li>The on-screen mechanism is a simple model to show the idea.</li>
+        <li><b>1st or 2nd generation kits:</b> beams, shafts, bushings, collars and gears are the same building system in both, so this lab works with either kit. In VEXcode IQ, pick the Brain generation that matches your kit in the Robot Brain menu.</li>
       </ul>
     </details>
     <button type="button" class="ui noprint" id="print">🖨️ Print this worksheet</button>
   </section>
 
+  <section class="card" id="designlog"></section>
+
   <a class="more-games" href="../robotics-path/#level3">See the whole robotics path</a>
 
   <footer>
-    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Free to play. No login, no tracking. Your Design Log is saved only in this browser.</p>
     <p>VEX and VEX IQ are trademarks of Innovation First, Inc. This lab is made by iCode and isn't made or endorsed by VEX Robotics.</p>
   </footer>
 </main>
@@ -394,5 +398,6 @@ HW.wireShare("share", () => `I made one robot motor do two jobs with ratchets an
 restart();
 requestAnimationFrame(loop);
 </script>
+<script>DesignLog(document.getElementById("designlog"), { unit: 5 });</script>
 </body>
 </html>

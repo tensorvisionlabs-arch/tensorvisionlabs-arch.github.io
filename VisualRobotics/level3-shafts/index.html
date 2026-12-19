@@ -15,6 +15,7 @@
 <meta name="theme-color" content="#FF3131">
 <link rel="stylesheet" href="../hwlab/hwlab.css">
 <link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/designlog.js"></script>
 </head>
 <body>
 <main>
@@ -160,15 +161,18 @@
         <li><b>Part A:</b> 1. A smooth bearing for the shaft · 2. It bends and the wheel tilts · 3. Stops the shaft sliding out · 4. A wheel hub and a beam for leverage · 5. Slides out sideways</li>
         <li>VEX IQ beam holes are made for pins. A spinning shaft rubbing straight on the plastic wears the hole and wastes power, which is why the bushing matters.</li>
         <li>The lap times on screen are a simple model to show the idea, not measurements of real parts.</li>
+        <li><b>1st or 2nd generation kits:</b> beams, shafts, bushings, collars and gears are the same building system in both, so this lab works with either kit. In VEXcode IQ, pick the Brain generation that matches your kit in the Robot Brain menu.</li>
       </ul>
     </details>
     <button type="button" class="ui noprint" id="print">🖨️ Print this worksheet</button>
   </section>
 
+  <section class="card" id="designlog"></section>
+
   <a class="more-games" href="../robotics-path/#level3">See the whole robotics path</a>
 
   <footer>
-    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Free to play. No login, no tracking. Your Design Log is saved only in this browser.</p>
     <p>VEX, VEX IQ and VEX V5 are trademarks of Innovation First, Inc. This lab is made by iCode and isn't made or endorsed by VEX Robotics.</p>
   </footer>
 </main>
@@ -374,5 +378,6 @@ HW.wireShare("share", () => `I built a robot wheel that survived 3 laps and got 
 restart();
 requestAnimationFrame(loop);
 </script>
+<script>DesignLog(document.getElementById("designlog"), { unit: 1 });</script>
 </body>
 </html>

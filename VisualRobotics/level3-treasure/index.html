@@ -111,11 +111,12 @@
   .coder.long .pcard { cursor: default; }
 </style>
 <link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/designlog.js"></script>
 </head>
 <body>
 <main>
   <header>
-    <p class="eyebrow" id="brand">iCode Robotics · Level 3 · Unit 3: Treasure Hunt</p>
+    <p class="eyebrow" id="brand">iCode Robotics · Level 3 · Unit 4: Treasure Hunt</p>
     <h1>Treasure Hunt</h1>
     <p class="lead">Fill in the loop so the color sensor stops the robot right at the red cube.</p>
   </header>
@@ -152,10 +153,13 @@
     </div>
   </section>
 
-  <a class="more-games" href="../robotics-path/">See the whole robotics path</a>
+  <section class="card" id="designlog"></section>
+  <section class="card kitnote" aria-label="Notes for teachers"><details><summary>Notes for teachers: 1st or 2nd generation VEX IQ kit?</summary><ul><li><b>Color vs. Optical Sensor:</b> 1st-generation kits come with the Color Sensor and 2nd-generation kits with the Optical Sensor. Both can find a red cube, but the blocks have different names (for example, Optical detects red?). Both sensors work on either Brain.</li><li>Mount the sensor low and close to the cube, and slow the drive down. Both sensors need the object to be close.</li><li>In VEXcode IQ, pick the Brain generation that matches your kit in the Robot Brain menu, then add the sensor in Devices.</li></ul></details></section>
+
+  <a class="more-games" href="../robotics-path/#level3">See the whole robotics path</a>
 
   <footer>
-    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Free to play. No login, no tracking. Your Design Log is saved only in this browser.</p>
     <p>VEX and VEX IQ are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
   </footer>
 </main>
@@ -163,7 +167,7 @@
 <script>
 // ================== EDIT THESE FOR YOUR CAMP ==================
 const CAMP = {
-  brand: "iCode Robotics · Level 3 · Unit 3: Treasure Hunt",
+  brand: "iCode Robotics · Level 3 · Unit 4: Treasure Hunt",
 };
 // ==============================================================
 
@@ -436,5 +440,6 @@ restart();
 requestAnimationFrame(loop);
 
 </script>
+<script>DesignLog(document.getElementById("designlog"), { unit: 4 });</script>
 </body>
 </html>

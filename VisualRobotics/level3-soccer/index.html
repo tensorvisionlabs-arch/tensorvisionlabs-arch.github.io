@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penalty Shootout: Robot Soccer · iCode Robotics</title>
+<meta name="description" content="Program a VEX IQ striker to aim a penalty past the goalie, then program your own goalie with a Distance Sensor threshold and a patrol speed. Log every kick and win the shootout. A free Level 3 practice game from iCode Robotics.">
+<meta property="og:title" content="Can your robot win the penalty shootout? ⚽🤖">
+<meta property="og:description" content="Aim the striker, tune the Distance Sensor goalie, win the shootout. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level3-soccer/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level3-soccer/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../hwlab/hwlab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+<style>
+  .script { background: #f6f8fb; border: 2px solid #e1e9f5; border-radius: 14px; padding: 10px; display: grid; gap: 4px; justify-items: start; }
+  .hat { background: #e8a317; color: #fff; font-weight: 700; border-radius: 16px 16px 8px 8px; padding: 8px 14px; font-size: .95rem; }
+  .blk { color: #fff; font-weight: 700; border-radius: 8px; padding: 8px 12px; font-size: .92rem; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
+         box-shadow: 0 3px 0 rgba(0,0,0,.2); text-transform: none !important; letter-spacing: normal !important; min-height: 40px; }
+  .blk.drive { background: #3b7de0; } .blk.ctl { background: #e8a317; } .blk.sense { background: #2a95b4; }
+  .blk .val { background: #fff; color: #17304f; border-radius: 999px; padding: 2px 10px; min-width: 2.6em; text-align: center; }
+  .blk.indent { margin-left: 22px; } .blk.indent2 { margin-left: 44px; }
+  .knob { display: grid; gap: 4px; }
+  .knob .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .knob output { font-weight: 700; font-size: 1.2rem; }
+  .knob input[type=range] { width: 100%; height: 36px; accent-color: #196bd0; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .seg button.on { background: var(--gold); border-color: var(--gold); }
+  .score { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; text-align: center; font-weight: 700; }
+  .score b { font-size: 1.8rem; }
+  .kicks { display: flex; gap: 4px; justify-content: center; font-size: 1.1rem; min-height: 1.4em; }
+  .final { text-align: center; border: 4px solid var(--gold); }
+  .bigstars { font-size: 2.2rem; color: var(--gold); letter-spacing: .1em; margin: 0; }
+</style>
+<script src="../brand/datalog.js"></script>
+<script src="../brand/designlog.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 3 · Unit 6: Robot Soccer</p>
+    <h1>Penalty Shootout</h1>
+    <p class="lead">Aim your striker's penalty past the goalie. Then tune your own goalie's Distance Sensor so it finds the ball before the kick.</p>
+  </header>
+
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: striker angles and a sensor goalie",
+ "goal": "Aim an autonomous penalty with a turn angle and kick power, then program a goalie that uses a Distance Sensor threshold to stop in front of the ball.",
+ "ideas": [
+  {
+   "title": "Aim for the corners.",
+   "text": "A goalie standing in front of the ball blocks a straight shot. Turn a few degrees so the ball goes into the gap between the goalie and the post."
+  },
+  {
+   "title": "Angle and distance.",
+   "text": "The farther the ball travels, the more a small turn moves it sideways. Over 900 mm, every 10° moves the ball about 160 mm. Sideways ÷ forward = tan(angle)."
+  },
+  {
+   "title": "Power is a trade-off.",
+   "text": "A slow kick gives the goalie time to dive, and a very slow kick stops before the goal. A fast kick gets there before the goalie can react."
+  },
+  {
+   "title": "The goalie's Distance Sensor.",
+   "text": "The goalie drives back and forth along the goal line with a Distance Sensor facing the field. When the reading is less than the threshold, something is right in front of it: the ball. Stop there."
+  },
+  {
+   "title": "Pick the threshold from data.",
+   "text": "With nothing in front, the sensor sees the far wall. With the ball in front, it reads the ball's distance. The threshold must be bigger than the farthest ball and smaller than the wall."
+  },
+  {
+   "title": "Patrol speed matters.",
+   "text": "Too slow and the goalie doesn't reach the ball before the kick. Too fast and it can't stop in time, so it slides past the ball and loses it."
+  }
+ ],
+ "code": [
+  {
+   "code": "turn left for 20 degrees",
+   "means": "aim the striker before the kick"
+  },
+  {
+   "code": "drive forward at 90 %",
+   "means": "kick power: how fast the striker hits the ball"
+  },
+  {
+   "code": "if <Distance1 object distance in mm < 1500> then stop driving",
+   "means": "the goalie stops when the ball is in front of the sensor"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Threshold",
+   "means": "the number where the program switches from one action to another"
+  },
+  {
+   "term": "Patrol",
+   "means": "driving back and forth to search an area"
+  },
+  {
+   "term": "Overshoot",
+   "means": "going past the target because the robot can't stop instantly"
+  },
+  {
+   "term": "Autonomous",
+   "means": "the robot runs its program with no driver"
+  }
+ ],
+ "mistakes": [
+  "A threshold bigger than the far wall's distance, so the goalie always 'sees' something and stops right away.",
+  "A threshold smaller than the ball's distance, so the goalie never sees the ball.",
+  "Patrolling so fast that the goalie slides past the ball before it stops.",
+  "Kicking straight at the goalie instead of turning toward a corner."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+
+  <section class="card" id="quiz" aria-labelledby="quizTitle">
+    <span class="part">Part A</span>
+    <h2 id="quizTitle">Quick check</h2>
+    <div id="questions"></div>
+  </section>
+
+  <section class="stage" aria-label="Penalty shootout field">
+    <canvas id="scene" width="560" height="362" role="img" aria-label="A soccer field from above: the ball on a penalty spot, a striker robot, and a goalie robot in front of the goal"></canvas>
+    <div class="hud"><span class="pill" id="roundName">Round 1</span><span class="pill" id="stars"></span></div>
+  </section>
+
+  <section class="card" id="play" aria-label="Game controls">
+    <span class="part" id="partLabel"></span>
+    <div class="sayrow">
+      <p class="say" id="say" aria-live="polite"></p>
+      <button type="button" class="ui small" id="speak" aria-label="Read it out loud">🔊</button>
+    </div>
+    <div class="score" id="scoreRow" hidden>
+      <div><span>You</span><br><b id="sYou">0</b></div><div>–</div><div><span>Rival</span><br><b id="sAI">0</b></div>
+    </div>
+    <div class="kicks" id="kicks" hidden></div>
+    <div class="phase" id="strikeCtl">
+      <div class="script" aria-label="Striker program">
+        <div class="hat">when started</div>
+        <div class="blk drive">turn <span class="val" id="pDir">left</span> for <span class="val" id="pAng">0</span> degrees</div>
+        <div class="blk drive">drive forward at <span class="val" id="pPow">80</span> % to kick</div>
+      </div>
+      <div class="seg"><button type="button" class="ui" id="dirL">⟲ Turn left (up)</button><button type="button" class="ui" id="dirR">⟳ Turn right (down)</button></div>
+      <label class="knob"><span class="top"><span class="label">Turn angle</span><output id="angOut">0°</output></span><input type="range" id="ang" min="0" max="40" step="1" value="0"></label>
+      <label class="knob"><span class="top"><span class="label">Kick power</span><output id="powOut">80%</output></span><input type="range" id="pow" min="30" max="100" step="5" value="80"></label>
+      <button type="button" class="ui go" id="kick">⚽ Kick!</button>
+    </div>
+    <div class="phase" id="keepCtl" hidden>
+      <div class="script" aria-label="Goalie program">
+        <div class="hat">when started</div>
+        <div class="blk ctl">forever</div>
+        <div class="blk ctl indent">if <span class="blk sense" style="min-height:0;padding:3px 10px;box-shadow:none">Distance1 object distance in mm &lt; <span class="val" id="pT">2500</span></span> then</div>
+        <div class="blk drive indent2">stop driving</div>
+        <div class="blk ctl indent">else</div>
+        <div class="blk drive indent2">patrol along the goal line at <span class="val" id="pV">100</span> %</div>
+      </div>
+      <label class="knob"><span class="top"><span class="label">Threshold</span><output id="tOut">2500 mm</output></span><input type="range" id="thr" min="200" max="3000" step="100" value="2500"></label>
+      <label class="knob"><span class="top"><span class="label">Patrol velocity</span><output id="vOut">100%</output></span><input type="range" id="vel" min="10" max="100" step="10" value="100"></label>
+      <button type="button" class="ui go" id="defend">🧤 Test 3 kicks</button>
+    </div>
+    <div class="row" id="after" hidden>
+      <button type="button" class="ui" id="retry">Try again</button>
+      <button type="button" class="ui go" id="next">Next ➜</button>
+    </div>
+  </section>
+
+  <section class="card" id="notebook" aria-live="polite"></section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>🏆 Shootout winner!</h2>
+    <p class="bigstars" id="finalStars"></p>
+    <p id="finalText"></p>
+    <div class="row">
+      <button type="button" class="ui" id="share">Send to a friend</button>
+      <button type="button" class="ui" id="again">Play again</button>
+    </div>
+  </section>
+
+  <section class="card" id="designlog"></section>
+
+  <section class="card" id="build" aria-labelledby="buildTitle">
+    <span class="part">Part C · Try it with your VEX IQ robot</span>
+    <h2 id="buildTitle">Penalty Shootout on a real field</h2>
+    <ol class="steps">
+      <li>Pair up. One team builds the striker: a drive base with a kicker, plow or intake. The other builds a goalie with a Distance Sensor facing the field.</li>
+      <li><b>Measure first:</b> print the Distance Sensor reading on the Brain screen. Write down the reading with nothing in front (the far wall) and with the ball on each penalty spot.</li>
+      <li>Pick a threshold between the two and code the goalie: drive along the goal line, and stop when the distance is less than the threshold. Turn around at each post.</li>
+      <li>Striker: in a 15-second autonomous run, turn toward a corner and drive into the ball. Try three different spots and log the angle that scored.</li>
+      <li>Shoot 5 penalties each way. Record every kick: spot, angle or threshold, speed, goal or save.</li>
+    </ol>
+    <details>
+      <summary>Notes for teachers</summary>
+      <ul>
+        <li><b>Part A:</b> 1. Between the ball's farthest reading and the wall's reading · 2. It slides past the ball, loses it and keeps patrolling · 3. Toward a corner, away from the goalie.</li>
+        <li><b>Round 1:</b> the goal is 900 mm wide and the goalie covers the middle. From a centered ball 900 mm out, about 19° to 23° at 80% or more scores. Slow kicks give the goalie time to dive.</li>
+        <li><b>Round 2:</b> the ball reads about 600 to 1000 mm and the far wall reads about 2200 mm, so a threshold from about 1000 to 2100 works. A patrol velocity of about 40% to 80% reaches the ball in time without sliding past it.</li>
+        <li><b>Gen 1 vs Gen 2 kits:</b> the 1st-generation Distance Sensor is ultrasonic (sound) and the 2nd-generation one uses a laser, so readings, range and the blocks you see in VEXcode IQ are not the same. Both work on either Brain. Have students measure the wall and ball readings with their own sensor before picking a threshold. Pick the matching Brain generation when you make the project in VEXcode IQ.</li>
+        <li>The on-screen goalie checks its sensor every 50 ms and needs time to brake (about 0.6 s from full speed). Real robots have the same problem, which is why fast patrols overshoot.</li>
+        <li><b>Live camp version:</b> run a class shootout bracket with real robots and the same log sheet.</li>
+      </ul>
+    </details>
+    <button type="button" class="ui noprint" id="print">🖨️ Print this worksheet</button>
+  </section>
+
+  <a class="more-games" href="../robotics-path/#l3u6">See the whole robotics path</a>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Your Design Log is saved only in this browser.</p>
+    <p>VEX and VEX IQ are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script src="../hwlab/hwlab.js"></script>
+<script>
+const { $, say, tone, celebrate, drawParty, sum } = HW;
+const canvas = $("scene"), ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// ================== Part A ==================
+const quiz = HW.quiz("questions", null, [
+  { title: "Pick the threshold",
+    stem: "The goalie's sensor reads 2200 mm when it sees the far wall and 600 to 1000 mm when the ball is in front. Which threshold works?",
+    opts: ["500 mm", "1500 mm", "2500 mm"], right: 1,
+    why: "1500 is bigger than every ball reading and smaller than the wall, so the goalie only stops for the ball." },
+  { title: "Too fast",
+    stem: "The goalie patrols at 100%. What goes wrong?",
+    opts: ["Nothing, faster is always better", "It slides past the ball before it can stop, loses it and keeps patrolling", "The sensor stops working"], right: 1,
+    why: "A robot needs time and distance to stop. At full speed it overshoots the narrow sensor beam." },
+  { title: "Where to aim",
+    stem: "The goalie is standing right in front of the ball. Where should the striker aim?",
+    opts: ["Straight ahead, as hard as possible", "Toward a corner, away from the goalie", "At the goalie's sensor"], right: 1,
+    why: "A straight shot hits the goalie. Turning a few degrees sends the ball into the gap by the post." },
+], updateHud);
+
+// ================== The field (mm) ==================
+// Goal on the right. x toward the goal, y down the screen. Goal line at GX; posts at y = 300 and 1200.
+const FW = 2400, FH = 1500, GX = 2300, CY = 750, POST = 450, BALL_R = 60;
+const GOALIE_HALF = 100, GOALIE_DEPTH = 200, WALL_READ = 2200;
+const S = 540 / FW, OX = 10, OY = 14;
+const px = (x) => OX + x * S, py = (y) => OY + y * S;
+const KICK_V = 1400, DECEL = 272; // ball speed at 100% kick (mm/s) and rolling slow-down (mm/s²)
+
+let ball = { x: GX - 900, y: CY }, goalie = { y: CY }, striker = null, beam = null, flag = null, aimPreview = true;
+let dir = -1, angle = 0, power = 80, thr = 2500, pv = 100;
+
+function drawRobot(x, y, a, body, label) {
+  ctx.save(); ctx.translate(px(x), py(y)); ctx.rotate(a);
+  const s = 200 * S;
+  ctx.fillStyle = "#2b2f36"; for (const [wx, wy] of [[-s / 2, -s / 2 - 3], [s / 6, -s / 2 - 3], [-s / 2, s / 2 - 3], [s / 6, s / 2 - 3]]) ctx.fillRect(wx, wy, s / 3, 6);
+  ctx.fillStyle = body; ctx.strokeStyle = "#17304f"; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(-s / 2, -s / 2, s, s, 5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.font = "bold 10px Roboto, sans-serif"; ctx.textAlign = "center"; ctx.fillText(label, 0, 4);
+  ctx.restore();
+}
+function draw() {
+  ctx.fillStyle = "#e9eef5"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#3f9b57"; ctx.fillRect(px(0), py(0), FW * S, FH * S);
+  ctx.fillStyle = "rgba(255,255,255,.06)"; for (let x = 0; x < FW; x += 400) ctx.fillRect(px(x), py(0), 200 * S, FH * S);
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+  ctx.strokeRect(px(0), py(0), FW * S, FH * S);
+  ctx.beginPath(); ctx.moveTo(px(GX), py(0)); ctx.lineTo(px(GX), py(FH)); ctx.stroke();
+  // goal and net
+  ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.fillRect(px(GX), py(CY - POST), (FW - GX) * S, 2 * POST * S);
+  ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 1;
+  for (let y = CY - POST; y <= CY + POST; y += 60) { ctx.beginPath(); ctx.moveTo(px(GX), py(y)); ctx.lineTo(px(FW), py(y)); ctx.stroke(); }
+  ctx.fillStyle = "#fff"; ctx.fillRect(px(GX) - 3, py(CY - POST) - 4, 8, 8); ctx.fillRect(px(GX) - 3, py(CY + POST) - 4, 8, 8);
+  // penalty spots
+  ctx.fillStyle = "rgba(255,255,255,.8)"; if (spot) { ctx.beginPath(); ctx.arc(px(GX - spot.d), py(CY), 2.5, 0, 7); ctx.fill(); }
+  // sensor beam
+  if (beam) {
+    const x0 = GX - GOALIE_DEPTH, len = Math.min(beam.read, x0);
+    ctx.strokeStyle = beam.read < thr ? "#ffe066" : "rgba(255,255,255,.45)"; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.moveTo(px(x0), py(goalie.y)); ctx.lineTo(px(x0 - len), py(goalie.y)); ctx.stroke(); ctx.setLineDash([]);
+    // threshold tick
+    if (thr < x0) { ctx.strokeStyle = "#FF3131"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px(x0 - thr), py(goalie.y) - 8); ctx.lineTo(px(x0 - thr), py(goalie.y) + 8); ctx.stroke(); }
+    ctx.fillStyle = "#fff"; ctx.font = "bold 11px Roboto, sans-serif"; ctx.textAlign = "right";
+    ctx.fillText(`sensor ${Math.round(beam.read)} mm`, px(x0) - 6, py(goalie.y) - 10);
+  }
+  // goalie
+  drawRobot(GX - GOALIE_DEPTH / 2, goalie.y, 0, "#196bd0", "GK");
+  ctx.fillStyle = "#ffe066"; ctx.fillRect(px(GX - GOALIE_DEPTH) - 3, py(goalie.y) - 3, 6, 6);
+  // striker
+  if (striker) drawRobot(striker.x, striker.y, striker.a, "#FF3131", "ST");
+  // aim preview
+  if (aimPreview && striker) {
+    const a = dir * angle * Math.PI / 180;
+    ctx.strokeStyle = "#fbae26"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px(ball.x), py(ball.y)); ctx.lineTo(px(ball.x + Math.cos(a) * 280), py(ball.y + Math.sin(a) * 280)); ctx.stroke();
+  }
+  // ball
+  ctx.fillStyle = "#fff"; ctx.strokeStyle = "#17304f"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(px(ball.x), py(ball.y), BALL_R * S + 1, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#17304f"; ctx.beginPath(); ctx.arc(px(ball.x), py(ball.y), 3, 0, 7); ctx.fill();
+  // distance labels
+  ctx.fillStyle = "#fff"; ctx.font = "bold 11px Roboto, sans-serif"; ctx.textAlign = "center";
+  if (spot) ctx.fillText(`${spot.d} mm to goal · ${spot.off === 0 ? "centered" : `${Math.abs(spot.off)} mm ${spot.off < 0 ? "up" : "down"}`}`, px(GX - spot.d), py(FH) - 6);
+  if (flag) { ctx.font = "bold 26px Oswald, sans-serif"; ctx.fillStyle = flag.col; ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; ctx.strokeText(flag.text, W / 2, 70); ctx.fillText(flag.text, W / 2, 70); }
+  drawParty(ctx, H);
+}
+let spot = null;
+function placeSpot(d, off, withStriker) {
+  spot = { d, off }; ball = { x: GX - d, y: CY + off };
+  striker = withStriker ? { x: ball.x - 170, y: ball.y, a: 0 } : { x: ball.x - 240, y: ball.y + (off > 0 ? 180 : -180), a: off > 0 ? -0.6 : 0.6 };
+}
+function loop() { draw(); requestAnimationFrame(loop); }
+
+// ================== Physics ==================
+// Ball rolls from (bx, by) in direction a with speed v0, slowing at DECEL. Returns the outcome.
+// keeper(t, ballPos) moves the goalie and returns its y.
+const DT = 1 / 60;
+function simulate(v0, a, keeper) {
+  let x = ball.x, y = ball.y, v = v0, t = 0;
+  const frames = [];
+  while (t < 8) {
+    const gy = keeper(t, { x, y });
+    frames.push({ x, y, gy, read: beamRead(gy, x, y) });
+    if (v <= 0) return { res: "short", frames };
+    // goalie body
+    if (x + BALL_R >= GX - GOALIE_DEPTH && x - BALL_R <= GX && Math.abs(y - gy) <= GOALIE_HALF + BALL_R) return { res: "save", frames, gy };
+    if (x >= GX) return { res: Math.abs(y - CY) <= POST - BALL_R ? "goal" : "wide", frames };
+    if (y < 0 || y > FH) return { res: "wide", frames };
+    x += Math.cos(a) * v * DT; y += Math.sin(a) * v * DT; v -= DECEL * DT; t += DT;
+  }
+  return { res: "short", frames };
+}
+// What the goalie's Distance Sensor reads: the ball if it is in the narrow beam, else the far wall.
+function beamRead(gy, bx, by) {
+  const front = GX - GOALIE_DEPTH;
+  if (Math.abs(by - gy) <= BALL_R && bx < front) return Math.max(0, front - bx - BALL_R);
+  return WALL_READ;
+}
+async function play(frames) {
+  for (let i = 0; i < frames.length; i += 2) {
+    const f = frames[i]; ball.x = f.x; ball.y = f.y; goalie.y = f.gy; if (beam) beam.read = f.read;
+    await new Promise((r) => requestAnimationFrame(r));
+  }
+  const f = frames[frames.length - 1]; ball.x = f.x; ball.y = f.y; goalie.y = f.gy; if (beam) beam.read = f.read;
+}
+
+// The rival goalie: a sensor goalie already lined up with the ball. After 0.4 s it dives toward the ball at 200 mm/s, up to 150 mm.
+function aiKeeper() {
+  const start = clamp(ball.y, CY - POST + GOALIE_HALF, CY + POST - GOALIE_HALF);
+  return (t, b) => {
+    const reach = clamp((t - 0.4) * 200, 0, 150);
+    return start + clamp(b.y - start, -reach, reach);
+  };
+}
+// The student's goalie: patrol along the goal line, stop while the sensor reads less than the threshold.
+// Starts at the top post. The rival kicks after KICK_AT seconds. Checks the sensor every 50 ms; braking takes time.
+const KICK_AT = 2.5, TOP = CY - POST + GOALIE_HALF, BOT = CY + POST - GOALIE_HALF, VMAX = 400, BRAKE = 600;
+function myKeeperRun(T, V) {
+  let gy = TOP, d = 1, sp = 0, stopping = false, nextCheck = 0, t = 0;
+  const target = (V / 100) * VMAX, frames = [];
+  const stepKeeper = (bx, by) => {
+    if (t >= nextCheck) { nextCheck += 0.05; stopping = beamRead(gy, bx, by) < T; }
+    if (stopping) sp = Math.max(0, sp - BRAKE * DT); else sp = Math.min(target, sp + 2000 * DT);
+    gy += d * sp * DT;
+    if (gy >= BOT) { gy = BOT; d = -1; sp = 0; } else if (gy <= TOP) { gy = TOP; d = 1; sp = 0; }
+    t += DT;
+    return gy;
+  };
+  // before the kick
+  while (t < KICK_AT) { stepKeeper(ball.x, ball.y); frames.push({ x: ball.x, y: ball.y, gy, read: beamRead(gy, ball.x, ball.y) }); }
+  const lockedOff = Math.abs(gy - ball.y), sawBall = beamRead(gy, ball.x, ball.y) < WALL_READ;
+  const keep = (tt, b) => stepKeeper(b.x, b.y);
+  goalie.y = gy;
+  const shot = simulate(KICK_V * 1.4, 0, keep);
+  return { pre: frames, shot, lockedOff, sawBall };
+}
+
+// ================== Controls ==================
+function syncStrike() {
+  $("angOut").textContent = `${angle}°`; $("powOut").textContent = `${power}%`;
+  $("pDir").textContent = dir < 0 ? "left" : "right"; $("pAng").textContent = angle; $("pPow").textContent = power;
+  $("dirL").classList.toggle("on", dir < 0); $("dirR").classList.toggle("on", dir > 0);
+  if (striker && !busy) striker.a = dir * angle * Math.PI / 180;
+}
+function syncKeep() { $("tOut").textContent = `${thr} mm`; $("vOut").textContent = `${pv}%`; $("pT").textContent = thr; $("pV").textContent = pv; }
+$("ang").addEventListener("input", (e) => { angle = +e.target.value; syncStrike(); });
+$("pow").addEventListener("input", (e) => { power = +e.target.value; syncStrike(); });
+$("dirL").addEventListener("click", () => { dir = -1; syncStrike(); tone(500, 0.04); });
+$("dirR").addEventListener("click", () => { dir = 1; syncStrike(); tone(500, 0.04); });
+$("thr").addEventListener("input", (e) => { thr = +e.target.value; syncKeep(); });
+$("vel").addEventListener("input", (e) => { pv = +e.target.value; syncKeep(); });
+
+// ================== Rounds ==================
+// Round 1: three penalties from different spots. Round 2: tune the goalie on 3 kicks. Round 3: shootout, 3 kicks each way.
+const R1_SPOTS = [{ d: 900, off: 0 }, { d: 950, off: 200 }, { d: 1100, off: -150 }];
+const R2_SPOTS = [{ d: 850, off: -260 }, { d: 850, off: 260 }, { d: 1250, off: -180 }];
+const R3 = [{ me: true, d: 1000, off: -120 }, { me: false, d: 850, off: 120 }, { me: true, d: 800, off: 220 }, { me: false, d: 1050, off: -260 }, { me: true, d: 1100, off: 60 }, { me: false, d: 950, off: 30 }];
+let round = 0, busy = false, tries = 0, stars = [0, 0, 0], kickI = 0, r1Goals = 0, r1Kicks = 0, score = { you: 0, ai: 0 }, r3marks = [], badThr = false;
+const RES = { goal: "⚽ GOAL!", save: "🧤 SAVED", wide: "↗ WIDE", short: "🐢 TOO SHORT" };
+const RESCOL = { goal: "#319B51", save: "#196bd0", wide: "#f08c1a", short: "#8a97b3" };
+
+async function strikerKick() {
+  busy = true; aimPreview = false; flag = null; setBusy();
+  const a = dir * angle * Math.PI / 180, keeper = aiKeeper();
+  goalie.y = keeper(0, ball); beam = null;
+  striker.a = a;
+  await sleep(250);
+  const o = simulate(KICK_V * power / 100, a, keeper);
+  tone(300, 0.08, "square");
+  await play(o.frames);
+  flag = { text: RES[o.res], col: RESCOL[o.res] };
+  if (o.res === "goal") celebrate(px(GX), py(ball.y)); else tone(200, 0.2, "sawtooth");
+  const sideways = Math.round(Math.tan(Math.abs(a)) * spot.d);
+  book.add({ kick: round === 0 ? `S${r1Kicks + 1}` : `K${kickI + 1}`, role: "Striker", spot: `${spot.d} / ${spot.off}`, set: `${dir < 0 ? "L" : "R"} ${angle}° · ${power}%`, off: sideways, res: RES[o.res], r: o.res, bar: sideways });
+  await sleep(700);
+  busy = false; aimPreview = true; setBusy();
+  return o.res;
+}
+async function keeperTest(sp) {
+  placeSpot(sp.d, sp.off, false); flag = null; aimPreview = false; beam = { read: WALL_READ }; goalie.y = TOP;
+  const run = myKeeperRun(thr, pv);
+  await play(run.pre);
+  striker = { x: ball.x - 170, y: ball.y, a: 0 }; await sleep(200); tone(300, 0.08, "square");
+  await play(run.shot.frames);
+  const r = run.shot.res === "save" ? "save" : run.shot.res === "goal" ? "goal" : run.shot.res;
+  flag = { text: r === "save" ? "🧤 SAVED" : r === "goal" ? "⚽ THEY SCORED" : RES[r], col: r === "save" ? "#319B51" : "#FF3131" };
+  if (r === "save") celebrate(px(GX - 100), py(goalie.y)); else tone(200, 0.2, "sawtooth");
+  book.add({ kick: round === 1 ? `G${kickI + 1}` : `K${kickI + 1}`, role: "Goalie", spot: `${sp.d} / ${sp.off}`, set: `${thr} mm · ${pv}%`, off: Math.round(run.lockedOff), res: r === "save" ? "🧤 saved" : "⚽ goal against", r: r === "save" ? "goal" : "wide", bar: Math.min(700, Math.round(run.lockedOff)) });
+  await sleep(700);
+  return { saved: r === "save", run };
+}
+
+$("kick").addEventListener("click", async () => {
+  if (busy) return;
+  if (round === 0) {
+    tries++; r1Kicks++;
+    const res = await strikerKick();
+    if (res === "goal") {
+      r1Goals++; kickI++;
+      if (kickI >= R1_SPOTS.length) {
+        const got = r1Kicks <= 3 ? 3 : r1Kicks <= 6 ? 2 : 1; stars[0] = Math.max(stars[0], got); updateHud();
+        say(`${"⭐".repeat(got)} 3 goals from 3 different spots in ${r1Kicks} kicks! Every spot needed a different angle. Now switch sides and program the goalie.`);
+        return done();
+      }
+      const sp = R1_SPOTS[kickI]; placeSpot(sp.d, sp.off, true); syncStrike(); flag = null;
+      say(`Goal! Next spot: the ball is <b>${sp.d} mm</b> from the goal line and <b>${Math.abs(sp.off)} mm ${sp.off < 0 ? "up" : "down"}</b> from the middle. Where's the gap now?`);
+    } else {
+      say(strikerHint(res));
+      setTimeout(() => { if (!busy) { const sp = R1_SPOTS[kickI]; placeSpot(sp.d, sp.off, true); syncStrike(); flag = null; } }, 600);
+    }
+  } else if (round === 2) shootoutStep();
+});
+function strikerHint(res) {
+  if (res === "short") return "Too short: the ball stopped before the goal. Kick harder.";
+  if (res === "wide") return "Wide! Too much angle. Turn a few degrees less.";
+  if (angle < 8) return "Saved! The goalie stands in front of the ball. Turn toward a corner, away from the goalie.";
+  if (power < 70) return "Saved! Your angle is close, but the slow kick gave the goalie time to dive. Kick harder.";
+  return "Saved! Turn a little more so the ball goes into the gap between the goalie and the post.";
+}
+
+$("defend").addEventListener("click", async () => {
+  if (busy) return;
+  busy = true; tries++; setBusy();
+  let saves = 0; const offs = [];
+  for (let i = 0; i < R2_SPOTS.length; i++) { kickI = i; const o = await keeperTest(R2_SPOTS[i]); offs.push(o); if (o.saved) saves++; }
+  busy = false; setBusy();
+  if (saves === 3) {
+    const got = tries === 1 ? 3 : tries <= 3 ? 2 : 1; stars[1] = Math.max(stars[1], got); updateHud();
+    say(`${"⭐".repeat(got)} 3 saves out of 3 with a ${thr} mm threshold at ${pv}%! Your goalie finds the ball with data, not luck.`);
+    designLog.suggest({ kind: "Sensor misread", problem: badThr ? "Our goalie stopped in the wrong place or never stopped for the ball." : "Our goalie missed shots until we tuned it.", cause: "The threshold and patrol speed didn't match what the Distance Sensor reads for the ball and the wall.", change: `Set the threshold to ${thr} mm and the patrol to ${pv}%.`, measure: "saves out of 3", before: firstSaves ?? 0, after: 3 });
+    return done();
+  }
+  if (firstSaves == null) firstSaves = saves;
+  const r0 = offs[0].run;
+  if (thr >= WALL_READ) { badThr = true; return say(`${saves} of 3. The threshold (${thr} mm) is bigger than the far wall's reading (about ${WALL_READ} mm), so the goalie 'sees' something all the time and stops right away. Look at the beam.`); }
+  if (offs.some((o) => !o.run.sawBall) && pv >= 40 && thr < 1000) { badThr = true; return say(`${saves} of 3. The ball reads 600 to 1000 mm, but the threshold is only ${thr} mm, so the goalie never sees the farther balls. Raise it.`); }
+  if (pv <= 30) return say(`${saves} of 3. At ${pv}% the goalie is too slow to reach the ball before the kick. Patrol faster.`);
+  if (pv >= 90) return say(`${saves} of 3. At ${pv}% the goalie sees the ball but slides past it before it stops (look at the 'off by' numbers in your log). Patrol slower.`);
+  if (thr < 1000) { badThr = true; return say(`${saves} of 3. The farthest ball reads about 1000 mm, but the threshold is ${thr} mm. Raise it, and keep it under the wall's ${WALL_READ} mm.`); }
+  say(`${saves} of 3. Check the log: how far off was the goalie on each kick? Try a slightly slower patrol.`);
+});
+let firstSaves = null;
+
+async function shootoutStep() {
+  const k = R3[kickI];
+  if (k.me) {
+    const res = await strikerKick();
+    if (res === "goal") score.you++;
+    r3marks.push(res === "goal" ? "🟢" : "⚪");
+  } else {
+    busy = true; setBusy();
+    const o = await keeperTest(k);
+    busy = false; setBusy();
+    if (!o.saved) score.ai++;
+    r3marks.push(o.saved ? "🧤" : "🔴");
+  }
+  kickI++; renderScore();
+  if (kickI >= R3.length) {
+    const got = score.you > score.ai ? 3 : score.you === score.ai ? 2 : 1; stars[2] = Math.max(stars[2], got); updateHud();
+    say(score.you > score.ai ? `${"⭐".repeat(got)} You win the shootout ${score.you}–${score.ai}!` : score.you === score.ai ? `⭐⭐ A ${score.you}–${score.ai} tie! Try again for the win.` : `⭐ The rival wins ${score.ai}–${score.you}. Change your aim or tune your goalie and try again.`);
+    $("after").hidden = false; $("retry").hidden = false; $("next").textContent = "Finish 🏁";
+    $("strikeCtl").hidden = true; $("keepCtl").hidden = true;
+    return;
+  }
+  nextShootout();
+}
+function nextShootout() {
+  const k = R3[kickI];
+  $("strikeCtl").hidden = !k.me; $("keepCtl").hidden = true;
+  if (k.me) {
+    placeSpot(k.d, k.off, true); beam = null; flag = null; aimPreview = true; syncStrike();
+    say(`Kick ${kickI + 1} of 6: <b>your penalty</b>. The ball is ${k.d} mm out, ${k.off === 0 ? "centered" : `${Math.abs(k.off)} mm ${k.off < 0 ? "up" : "down"}`}. Aim and kick!`);
+  } else {
+    say(`Kick ${kickI + 1} of 6: <b>the rival shoots</b>. Your goalie runs your code: ${thr} mm threshold at ${pv}%.`);
+    $("kick").disabled = true;
+    setTimeout(shootoutStep, 900);
+  }
+}
+function renderScore() { $("sYou").textContent = score.you; $("sAI").textContent = score.ai; $("kicks").textContent = r3marks.join(" ") || " "; }
+
+function setBusy() {
+  $("kick").disabled = busy; $("defend").disabled = busy;
+  for (const id of ["ang", "pow", "dirL", "dirR", "thr", "vel"]) $(id).disabled = busy;
+}
+function updateHud() {
+  $("roundName").textContent = `Round ${round + 1} of 3`;
+  $("stars").textContent = `⭐ ${sum(stars) + quiz.total()}/12`;
+}
+function done() { $("after").hidden = false; $("retry").hidden = true; $("next").textContent = "Next round ➜"; $("strikeCtl").hidden = true; $("keepCtl").hidden = true; }
+function startRound(i) {
+  round = i; tries = 0; kickI = 0; flag = null; $("after").hidden = true;
+  $("strikeCtl").hidden = i === 1; $("keepCtl").hidden = i !== 1;
+  $("scoreRow").hidden = $("kicks").hidden = i !== 2;
+  const labels = ["Part B · Round 1: Striker", "Part B · Round 2: Program the goalie", "Part B · Round 3: The shootout"];
+  $("partLabel").textContent = labels[i];
+  if (i === 0) {
+    r1Goals = 0; r1Kicks = 0; beam = null; aimPreview = true; placeSpot(R1_SPOTS[0].d, R1_SPOTS[0].off, true); goalie.y = CY;
+    say("Your striker's autonomous penalty: pick a <b>turn angle</b> and <b>kick power</b>. The rival goalie stands in front of the ball and dives after the kick. Score from 3 different spots.");
+  } else if (i === 1) {
+    placeSpot(R2_SPOTS[0].d, R2_SPOTS[0].off, false); aimPreview = false; beam = { read: WALL_READ }; goalie.y = TOP; firstSaves = null; badThr = false;
+    say(`Now you're the goalie. It starts at the top post and patrols the goal line. Its Distance Sensor (yellow beam) reads about <b>${WALL_READ} mm</b> to the far wall, and the ball's distance when the ball is in front. The rival kicks after ${KICK_AT} seconds. Set the threshold and speed, then test 3 kicks.`);
+  } else {
+    score = { you: 0, ai: 0 }; r3marks = []; renderScore(); nextShootout();
+  }
+  setBusy(); syncStrike(); syncKeep(); updateHud();
+}
+$("next").addEventListener("click", () => (round < 2 ? startRound(round + 1) : showFinal()));
+$("retry").addEventListener("click", () => startRound(round));
+function showFinal() {
+  const tot = sum(stars) + quiz.total();
+  $("play").hidden = true; $("final").hidden = false;
+  $("finalStars").textContent = `⭐ ${tot}/12`;
+  $("finalText").textContent = tot >= 10 ? "You aimed with angles and tuned a sensor goalie from data. That's real competition engineering." : "Good game! Play again to get all 12 stars.";
+  $("final").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("again").addEventListener("click", () => { $("final").hidden = true; $("play").hidden = false; stars = [0, 0, 0]; quiz.reset(); startRound(0); window.scrollTo({ top: 0, behavior: "smooth" }); });
+HW.wireShare("share", () => `I programmed a VEX IQ striker and a Distance Sensor goalie and got ${sum(stars) + quiz.total()}/12 stars in the Penalty Shootout. ⚽🤖`);
+$("print").addEventListener("click", () => print());
+
+// ---------- Notebook and Design Log ----------
+const book = DataNotebook($("notebook"), {
+  title: "Kick log",
+  intro: "Every kick goes here. For your striker, the bar shows how far sideways you aimed at the goal line. For your goalie, it shows how far the goalie was from the ball when the kick came: under the red line is a save.",
+  empty: "Take your first kick and it will appear here.",
+  columns: [{ key: "kick", label: "Kick" }, { key: "role", label: "Role" }, { key: "spot", label: "Ball: distance / offset", unit: "mm" }, { key: "set", label: "Settings" }, { key: "off", label: "Sideways or off by", unit: "mm" }, { key: "res", label: "Result" }],
+  bar: { label: (r) => r.kick, value: (r) => r.bar, color: (r) => RESCOL[r.r] || "#196bd0" },
+  max: 500, unit: "mm", line: { value: GOALIE_HALF + BALL_R, label: "goalie save zone" }, maxBars: 12, maxRows: 14,
+});
+const designLog = DesignLog($("designlog"), { unit: 6 });
+startRound(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
