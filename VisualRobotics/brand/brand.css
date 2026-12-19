@@ -63,3 +63,39 @@ footer, footer p, footer a { color: #fff !important; }
 .learn .lvideo { font-size: .9rem; color: #56697f; margin: 0; }
 .learn .lvideo a { color: #196bd0; font-weight: 700; }
 .learn .lvideo ul { margin: 4px 0 0; padding-left: 1.1em; list-style: none; display: grid; gap: 2px; }
+
+/* Science notebook (brand/datalog.js): results table and bar chart for trial data */
+.notebook { text-align: left; }
+.notebook h2 { margin: 0; }
+.notebook .nb-intro, .notebook .nb-empty { margin: 0; }
+.notebook .nb-empty { color: #5b6f88; font-style: italic; }
+.notebook .nb-chart svg { display: block; width: 100%; height: auto; background: #fbfdff; border: 2px solid #e1e9f5; border-radius: 12px; }
+.notebook .nb-grid { stroke: #e3eaf4; stroke-width: 1; }
+.notebook .nb-axis { stroke: #17304f; stroke-width: 2; }
+.notebook .nb-num { font: 11px Roboto, sans-serif; fill: #5b6f88; }
+.notebook .nb-val { font: bold 12px Roboto, sans-serif; fill: #17304f; }
+.notebook .nb-lab { font: 11px Roboto, sans-serif; fill: #17304f; }
+.notebook .nb-line { stroke: #FF3131; stroke-width: 2.5; stroke-dasharray: 7 5; }
+.notebook .nb-linelab { font: bold 12px Roboto, sans-serif; fill: #FF3131; }
+.notebook table.nb-table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.notebook table.nb-table th, .notebook table.nb-table td { border: 1px solid #dfe7f2; padding: 4px 6px; text-align: center; }
+.notebook table.nb-table th { background: #eef5ff; font-size: .8rem; }
+.notebook .nb-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.notebook .nb-q { border: 2px solid #e1e9f5; border-radius: 14px; padding: 10px; display: grid; gap: 8px; }
+.notebook .nb-q .stem { font-weight: 700; margin: 0; }
+.notebook .nb-q .opts { display: grid; gap: 6px; }
+.notebook .nb-q button.ui { justify-content: flex-start; text-align: left; text-transform: none !important; letter-spacing: normal; }
+.notebook .nb-q button.ui.right { background: #319B51; border-color: #319B51; color: #fff; }
+.notebook .nb-q button.ui.wrong { background: #ffe3e3; border-color: #ffb3b3; }
+.notebook .nb-q .why { margin: 0; font-size: .95rem; background: #f0faf3; border-radius: 10px; padding: 8px 10px; }
+.notebook .nb-q .why.no { background: #fff4f4; }
+
+/* Story ribbon (brand/story.js): the chapter of "Sprocket and the Sky Islands" a VEX GO game belongs to */
+.story-ribbon { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; text-align: left;
+  background: linear-gradient(135deg, #fff7e0, #ffe9f3); border: 3px solid #fbae26; border-radius: 18px; padding: 10px 12px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.15); color: #17304f; }
+.story-ribbon .sr-badge { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; font-size: 1.8rem; background: #fff; box-shadow: inset 0 -4px 0 rgba(0,0,0,.08); }
+.story-ribbon .sr-kicker { margin: 0; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #b4561b; }
+.story-ribbon .sr-text { margin: 2px 0 0; font-size: .98rem; line-height: 1.35; }
+.story-ribbon a { color: #196bd0; font-weight: 700; white-space: nowrap; }
+@media print { .story-ribbon { display: none !important; } }

@@ -111,6 +111,7 @@
   .coder.long .pcard { cursor: default; }
 </style>
 <link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/datalog.js"></script>
 </head>
 <body>
 <main>
@@ -119,6 +120,7 @@
     <h1>Bridge Inspector</h1>
     <p class="lead">The Eye Sensor reads how bright each plank is. Set the rule so it flags only the bad ones.</p>
   </header>
+  <script src="../brand/story.js" data-page="level2-bridge"></script>
 
   <section class="stage" aria-label="Game board">
     <canvas id="scene" width="560" height="460" role="img" aria-label="A robot driving across a bridge with planks"></canvas>
@@ -142,6 +144,8 @@
     </div>
     <p class="tip">👪 Grown-up tip: ask “what number would a white sock be? A black shoe?” That's what the Eye Sensor measures.</p>
   </section>
+
+  <section class="card" id="notebook" aria-live="polite"></section>
 
   <section class="card final" id="final" hidden aria-live="polite">
     <h2>🌉 Chief inspector!</h2>
@@ -374,8 +378,8 @@ function renderControls() {
   $("cmp").textContent = `Sign: ${cmp === "<" ? "less than <" : "greater than >"}`; $("cmp").disabled = busy || L.lock; $("cmp").hidden = L.lock;
   $("scan").disabled = busy;
 }
-for (const [id, d] of [["tMinus", -5], ["tPlus", 5]]) $(id).addEventListener("click", () => { thr = Math.max(0, Math.min(100, thr + d)); flags = []; verdict = null; tone(400 + thr * 4, 0.04); renderControls(); });
-$("cmp").addEventListener("click", () => { cmp = cmp === "<" ? ">" : "<"; flags = []; verdict = null; tone(600, 0.05); renderControls(); });
+for (const [id, d] of [["tMinus", -5], ["tPlus", 5]]) $(id).addEventListener("click", () => { thr = Math.max(0, Math.min(100, thr + d)); flags = []; verdict = null; tone(400 + thr * 4, 0.04); renderControls(); book.setLine({ value: thr, label: `rule ${cmp}` }); });
+$("cmp").addEventListener("click", () => { cmp = cmp === "<" ? ">" : "<"; flags = []; verdict = null; tone(600, 0.05); renderControls(); book.setLine({ value: thr, label: `rule ${cmp}` }); });
 async function scan() {
   const L = LEVELS[level]; busy = true; tries++; flags = []; verdict = null; renderControls(); botX = 0;
   for (let i = 0; i < L.vals.length; i++) {
@@ -384,6 +388,7 @@ async function scan() {
     await animate(260, (p) => { botX = i + 0.5 + p * 0.5; });
   }
   reading = null; verdict = true; busy = false; renderControls();
+  book.set(L.vals.map((v, i) => ({ plank: i + 1, bright: v, flag: flags[i] ? "🚩 yes" : "no", what: L.bad.includes(i) ? (level === 2 ? "shiny bolt" : "crack") : (level === 1 && v < 60 ? "shadow" : "good") })));
   const miss = L.bad.filter((i) => !flags[i]).length, extra = flags.filter((f, i) => f && !L.bad.includes(i)).length;
   if (!miss && !extra) {
     const got = tries === 1 ? 3 : tries === 2 ? 2 : 1; stars[level] = Math.max(stars[level], got);
@@ -398,7 +403,7 @@ async function scan() {
   updateHud();
 }
 function updateHud() { $("levelName").textContent = `Bridge ${level + 1} of 3`; $("stars").textContent = `⭐ ${sum(stars)}/9`; }
-function startLevel(i) { level = i; const L = LEVELS[i]; cmp = L.cmp; thr = L.start; tries = 0; flags = []; verdict = null; botX = 0; say(L.intro); $("controls").hidden = false; $("after").hidden = true; renderControls(); updateHud(); }
+function startLevel(i) { book.clear(); level = i; const L = LEVELS[i]; cmp = L.cmp; thr = L.start; book.setLine({ value: thr, label: `rule ${cmp}` }); tries = 0; flags = []; verdict = null; botX = 0; say(L.intro); $("controls").hidden = false; $("after").hidden = true; renderControls(); updateHud(); }
 function restart() { stars = [0, 0, 0]; startLevel(0); }
 const shareText = () => `I coded a robot's Eye Sensor to inspect bridges and got ${sum(stars)}/9 stars! 🌉`;
 $("scan").addEventListener("click", scan);
@@ -406,6 +411,16 @@ $("next").addEventListener("click", () => {
   if (level < LEVELS.length - 1) return startLevel(level + 1);
   const tot = sum(stars);
   showFinal(`⭐ ${tot}/9`, tot === 9 ? "Perfect inspections! You set sensor thresholds like a real robotics engineer." : "Great inspecting! Play again to get every bridge on the first scan.");
+});
+// ---------- Science notebook: the Eye Sensor's readings as a bar graph ----------
+const WHAT_COL = { crack: "#3a2a1a", "shiny bolt": "#fbae26", shadow: "#6f8f5f", good: "#c9a77a" };
+const book = DataNotebook($("notebook"), {
+  title: "Eye Sensor readings",
+  intro: "After each scan, every plank's brightness goes on this graph. The red dashed line is the number in your rule. With a < rule, bars below the line get flagged. Find a line that separates the bad planks from the good ones!",
+  empty: "Scan the bridge and the Eye Sensor's readings will appear here.",
+  columns: [{ key: "plank", label: "Plank" }, { key: "bright", label: "Brightness", unit: "%" }, { key: "what", label: "What it really is" }, { key: "flag", label: "Flagged?" }],
+  bar: { label: (r) => `P${r.plank}\n${r.flag.startsWith("🚩") ? "🚩" : ""}`, value: (r) => r.bright, color: (r) => WHAT_COL[r.what] },
+  max: 100, unit: "%", maxBars: 12, maxRows: 12,
 });
 restart();
 requestAnimationFrame(loop);

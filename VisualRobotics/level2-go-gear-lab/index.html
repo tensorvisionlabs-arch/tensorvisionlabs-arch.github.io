@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEX GO Gear Lab · iCode Robotics</title>
+<meta name="description" content="Mesh the real VEX GO gears (red 8, green 16, blue and pink 24), count the turns, and find out why an idler gear never changes the ratio. A free lab from iCode Robotics.">
+<meta property="og:title" content="How many turns of the little red gear spin the big blue one? ⚙️">
+<meta property="og:description" content="Predict, then spin the VEX GO gears. Gear ratios and idler gears for grades 2 to 5. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level2-go-gear-lab/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level2-go-gear-lab/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<style>
+  :root { --ink: #17304f; --muted: #5b6f88; --accent: #FF3131; --gold: #fbae26; --blue: #196bd0; --green: #319B51; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
+  main { max-width: 600px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
+  header { color: #fff; text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 8vw, 2.5rem); line-height: 1.05; }
+  .lead { margin: 0; }
+  .stage { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); background: #f4faff; }
+  canvas { display: block; width: 100%; height: auto; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.94); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .95rem; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .card { background: #fff; border-radius: 18px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.3rem; }
+  .card h3 { margin: 4px 0 0; font-size: 1.05rem; }
+  .card p { margin: 0; }
+  .part { font-size: .8rem; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .08em; }
+  .sayrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
+  .say { font-size: 1.08rem; min-height: 2.6em; }
+  .label { font-weight: 700; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  button.ui, a.btn {
+    min-height: 48px; border-radius: 14px; border: 3px solid #d3deee; background: #f3f7fd; color: var(--ink);
+    font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 8px 10px; text-align: center;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  button.ui:disabled { opacity: .45; cursor: default; }
+  button.small { min-height: 44px; padding: 6px 10px; }
+  .go { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tip { background: #eef6ff; border-radius: 12px; padding: 8px 10px; font-size: .92rem; color: #33506f; }
+  .video { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+  .video .play { width: 54px; height: 54px; border-radius: 14px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 1.6rem; text-decoration: none; }
+  a.ts { color: var(--blue); font-weight: 700; text-decoration: none; white-space: nowrap; }
+  a.ts:hover { text-decoration: underline; }
+  .q { border: 2px solid #e1e9f5; border-radius: 14px; padding: 10px; display: grid; gap: 8px; }
+  .q .stem { font-weight: 700; }
+  .opts { display: grid; gap: 6px; }
+  .opts button.ui { justify-content: flex-start; text-align: left; text-transform: none !important; letter-spacing: normal; min-height: 44px; }
+  .opts button.ui.right { background: var(--green); border-color: var(--green); color: #fff; }
+  .opts button.ui.wrong { background: #ffe3e3; border-color: #ffb3b3; }
+  .why { font-size: .95rem; background: #f0faf3; border-radius: 10px; padding: 8px 10px; }
+  .why.no { background: #fff4f4; }
+  .ctrl { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+  .ctrl .label { text-transform: none; font-size: .95rem; color: var(--ink); }
+  .ctrl button.ui { min-width: 52px; font-size: 1.2rem; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choices button.ui { min-width: 56px; font-size: 1.2rem; }
+  .choices button.ui.on { background: var(--gold); border-color: var(--gold); }
+  .phase { display: grid; gap: 10px; }
+  .checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .checklist label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .checklist input { width: 22px; height: 22px; flex: none; margin-top: 1px; accent-color: var(--green); }
+  ol.steps { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .record { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; }
+  .record input { font: inherit; padding: 8px; border: 2px solid #d3deee; border-radius: 10px; width: 100%; }
+  details { background: #fff8e6; border: 2px dashed #f0b429; border-radius: 12px; padding: 8px 10px; }
+  details summary { font-weight: 700; cursor: pointer; }
+  details ul { margin: 6px 0 0; padding-left: 1.2em; }
+  .final { text-align: center; border: 4px solid var(--gold); }
+  .bigstars { font-size: 2.2rem; color: var(--gold); letter-spacing: .1em; margin: 0; }
+  footer { font-size: .85rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+  @media print {
+    body { background: #fff; }
+    header, footer, .more-games, .stage, #lab, #final, .noprint, .video { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    details { display: block; }
+  }
+</style>
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 2 · Unit 2: Simple Machines · VEX GO kit</p>
+    <h1>VEX GO Gear Lab</h1>
+    <p class="lead">Mesh the real VEX GO gears, count the turns, and meet the idler gear.</p>
+  </header>
+  <script src="../brand/story.js" data-page="level2-go-gear-lab"></script>
+
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: VEX GO gears",
+ "goal": "Use the VEX GO gears to see how gear sizes change speed, strength (torque) and direction, and why an idler gear never changes the ratio.",
+ "ideas": [
+  {
+   "title": "Your kit has four gears.",
+   "text": "Red has 8 teeth, green has 16, and blue and pink both have 24. Red, green and blue have a square hole, so they turn with their shaft. Pink has a round hole, so it spins freely on a pin."
+  },
+  {
+   "title": "Small turns big = slower but stronger.",
+   "text": "When the little red gear drives the big blue gear, the blue gear turns slowly but pushes harder."
+  },
+  {
+   "title": "Count teeth to get the ratio.",
+   "text": "Driven teeth ÷ driving teeth. Red 8 driving blue 24 is 24 ÷ 8 = 3, a 3:1 ratio: the red gear turns 3 times for every 1 turn of the blue gear."
+  },
+  {
+   "title": "Meshed gears spin opposite ways.",
+   "text": "Each gear in a row flips the direction of the gear before it."
+  },
+  {
+   "title": "An idler gear changes direction, not the ratio.",
+   "text": "Put any gear between red and blue and it becomes an idler. Red 8 → pink 24 → blue 24 is still 3:1, and so is red 8 → green 16 → blue 24. Only the first and last gears decide the ratio. The idler makes the last gear spin the same way as the first, and fills a gap."
+  }
+ ],
+ "vocab": [
+  { "term": "Torque", "means": "turning force: how hard a gear can twist" },
+  { "term": "Driving gear", "means": "the gear the motor (or your hand) turns" },
+  { "term": "Driven gear", "means": "the gear that gets turned" },
+  { "term": "Gear ratio", "means": "driven teeth ÷ driving teeth (first and last gear only)" },
+  { "term": "Idler gear", "means": "a gear in the middle that changes direction or fills a gap, without changing the ratio" }
+ ],
+ "mistakes": [
+  "Dividing the wrong way round: the ratio is driven teeth ÷ driving teeth.",
+  "Counting the middle gear in the ratio. In red 8 → green 16 → blue 24, the ratio is 24 ÷ 8 = 3:1, not 16 ÷ 8 or 24 ÷ 16.",
+  "Thinking a bigger idler makes the train stronger or faster. It doesn't change the ratio at all.",
+  "Using a square-hole gear as a free idler on a fixed shaft. It locks to the shaft. Pink's round hole lets it spin on a pin by itself.",
+  "Gears pushed too tight crunch, and gears too far apart slip. Slide them until the teeth just touch."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+
+  <section class="card" id="quiz" aria-labelledby="quizTitle">
+    <span class="part">Part A</span>
+    <h2 id="quizTitle">Quick check</h2>
+    <div id="questions"></div>
+  </section>
+
+  <section class="stage" aria-label="Gear lab">
+    <canvas id="scene" width="560" height="400" role="img" aria-label="VEX GO gears meshed in a row on a beam"></canvas>
+    <div class="hud"><span class="pill" id="taskName"></span><span class="pill" id="stars"></span></div>
+  </section>
+
+  <section class="card" id="lab" aria-label="Lab controls">
+    <span class="part">Part B · Try it on screen</span>
+    <div class="sayrow">
+      <p class="say" id="say" aria-live="polite"></p>
+      <button type="button" class="ui small" id="speak" aria-label="Read it out loud">🔊</button>
+    </div>
+    <div class="phase" id="predict">
+      <span class="label" id="predictLabel">Predict</span>
+      <div class="choices" id="guess"></div>
+    </div>
+    <div class="row" id="spinRow" hidden>
+      <button type="button" class="ui" id="reset">↺ Reset count</button>
+      <button type="button" class="ui go" id="turn">Turn red once ↻</button>
+    </div>
+    <div class="row" id="after" hidden>
+      <span></span>
+      <button type="button" class="ui go" id="next">Next ➜</button>
+    </div>
+    <p class="tip">💡 The ratio only counts the <b>first</b> gear (the one you turn) and the <b>last</b> gear. Every gear in between is an idler.</p>
+  </section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>⚙️ Clocktower fixed!</h2>
+    <p class="bigstars" id="finalStars"></p>
+    <p id="finalText"></p>
+    <div class="row">
+      <button type="button" class="ui" id="share">Send to a friend</button>
+      <button type="button" class="ui" id="again">Play again</button>
+    </div>
+  </section>
+
+  <section class="card" id="build" aria-labelledby="buildTitle">
+    <span class="part">Part C · Hands-on build challenge</span>
+    <h2 id="buildTitle">Build it with your VEX GO kit</h2>
+    <h3>Materials</h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox"> A VEX GO plate or long beam</label></li>
+      <li><label><input type="checkbox"> 3 pins or shafts (a shaft through the red gear makes a handle)</label></li>
+      <li><label><input type="checkbox"> Red 8-tooth gear, blue 24-tooth gear</label></li>
+      <li><label><input type="checkbox"> Pink 24-tooth gear and green 16-tooth gear (the idlers)</label></li>
+      <li><label><input type="checkbox"> A sticker or marker dot</label></li>
+    </ul>
+    <h3>Task 1: Red drives blue</h3>
+    <ol class="steps">
+      <li>Mount the red gear and the blue gear so their teeth just touch. If they crunch, move one a hole away. If they slip, move closer.</li>
+      <li>Put a dot at the top of the blue gear.</li>
+      <li>Turn the red gear and count the turns until the dot is back on top. Which way does blue spin?</li>
+    </ol>
+    <h3>Task 2: Add the pink idler</h3>
+    <ol class="steps">
+      <li>Spread red and blue apart and put the pink gear on a pin between them. Its round hole lets it spin freely.</li>
+      <li>Count again: how many red turns for one blue turn? Which way does blue spin now?</li>
+    </ol>
+    <h3>Task 3: Swap in the green idler</h3>
+    <ol class="steps">
+      <li>Swap pink for the green 16-tooth gear (on a pin it can spin on). Count again.</li>
+    </ol>
+    <h3>My results</h3>
+    <div class="record">
+      <label for="r1">Task 1 turns of red</label><input id="r1" inputmode="numeric" autocomplete="off">
+      <label for="r2">Task 2 turns of red</label><input id="r2" inputmode="numeric" autocomplete="off">
+      <label for="r3">Task 3 turns of red</label><input id="r3" inputmode="numeric" autocomplete="off">
+      <label for="r4">Did the idler change the turns, the direction, or both?</label><input id="r4" autocomplete="off">
+    </div>
+    <details>
+      <summary>Answer key for teachers</summary>
+      <ul>
+        <li><b>Part A:</b> 1. Stronger: blue turns 3× slower with 3× the torque · 2. 3:2 (24 ÷ 16 = 1½) · 3. Its round hole spins freely on a pin, so it can pass motion along between two gears.</li>
+        <li><b>Task 1:</b> 3 turns (24 ÷ 8 = 3). Blue spins the <b>opposite</b> way to red.</li>
+        <li><b>Task 2:</b> Still 3 turns. Blue now spins the <b>same</b> way as red. The pink idler flipped the direction back.</li>
+        <li><b>Task 3:</b> Still 3 turns, same direction. The idler's size never changes the ratio; only red (first) and blue (last) count.</li>
+        <li><b>Watch for:</b> in an 8 → 16 → 24 row the <b>16</b> is the idler. The 3:1 comes from 24 ÷ 8. Some guides call the pink gear "the idler" because its round hole suits that job, but any middle gear is an idler.</li>
+      </ul>
+    </details>
+    <button type="button" class="ui noprint" id="print">🖨️ Print this worksheet</button>
+  </section>
+
+  <p class="tip" style="background:#fff">Using VEX IQ instead? Try the <a href="../level2-gear-lab/">VEX IQ Gear Ratio Lab</a> with the 12, 36 and 60-tooth gears.</p>
+
+  <a class="more-games" href="../vexgo-story/">Back to the Sky Islands map</a>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX and VEX GO are trademarks of Innovation First, Inc. This lab is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const canvas = $("scene"), ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+function animate(ms, fn) {
+  return new Promise((done) => {
+    const start = performance.now();
+    const tick = (now) => { const p = Math.min(1, (now - start) / ms); fn(p); if (p < 1) requestAnimationFrame(tick); else done(); };
+    requestAnimationFrame(tick);
+  });
+}
+function say(html) { $("say").innerHTML = html; } // only ever our own strings
+$("speak").addEventListener("click", () => {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance($("say").textContent.replace(/[^\p{L}\p{N}\s.,!?'’+=÷:-]/gu, ""));
+  u.rate = 0.9; speechSynthesis.speak(u);
+});
+let ac = null;
+function tone(freq, dur = 0.1, type = "triangle") {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = freq; o.type = type; g.gain.value = 0.08;
+    o.connect(g); g.connect(ac.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur); o.stop(ac.currentTime + dur + 0.02);
+  } catch (_) {}
+}
+const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.15), i * 110));
+let party = [];
+function celebrate(x, y) {
+  const cols = ["#FF3131", "#fbae26", "#196bd0", "#319B51", "#e85aa8"];
+  for (let i = 0; i < 60; i++) party.push({ x, y, vx: (Math.random() - 0.5) * 10, vy: -Math.random() * 9 - 3, c: cols[i % cols.length] });
+  fanfare();
+}
+
+// ================== Part A: quick check ==================
+const QUESTIONS = [
+  { stem: "Sprocket puts the little red 8-tooth gear on its motor and meshes it with the big blue 24-tooth gear. Will the blue gear spin faster, or stronger?",
+    opts: ["Faster", "Stronger (more torque)", "Exactly the same"], right: 1,
+    why: "Small gear driving a big gear = slower but <b>stronger</b>. The blue gear turns 3× slower and pushes with 3× the torque." },
+  { stem: "A green 16-tooth gear drives a blue 24-tooth gear. What is the gear ratio?",
+    opts: ["2:1", "3:2", "1:3"], right: 1,
+    why: "24 ÷ 16 = 1½, so the ratio is <b>3:2</b>: the green gear turns 1½ times (3 turns for every 2) for each turn of the blue gear." },
+  { stem: "Why does the pink 24-tooth gear make a great idler?",
+    opts: ["It has more teeth than the blue gear", "Its round hole lets it spin freely on a pin, so it can pass the turning along between two gears", "It makes the gear train faster"], right: 1,
+    why: "Pink has the same 24 teeth as blue. Its <b>round hole</b> means it doesn't need a shaft to drive anything: it just spins on a pin in the middle and passes the motion along." },
+];
+let quizStars = [0, 0, 0], quizDone = [false, false, false];
+function renderQuiz() {
+  const box = $("questions"); box.innerHTML = "";
+  QUESTIONS.forEach((q, i) => {
+    const wrap = document.createElement("div"); wrap.className = "q";
+    const stem = document.createElement("p"); stem.className = "stem"; stem.textContent = `${i + 1}. ${q.stem}`;
+    const opts = document.createElement("div"); opts.className = "opts";
+    const why = document.createElement("p"); why.className = "why"; why.hidden = true;
+    let tries = 0;
+    q.opts.forEach((t, j) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "ui"; b.textContent = t;
+      b.addEventListener("click", () => {
+        if (quizDone[i]) return;
+        tries++;
+        if (j === q.right) {
+          b.classList.add("right"); quizDone[i] = true; quizStars[i] = tries === 1 ? 1 : 0; tone(784, 0.12);
+          why.className = "why"; why.innerHTML = `✅ ${q.why}`;
+          opts.querySelectorAll("button").forEach((x) => (x.disabled = x !== b));
+        } else {
+          b.classList.add("wrong"); b.disabled = true; tone(200, 0.15, "sawtooth");
+          why.className = "why no"; why.textContent = "Not quite. Look back at the Learn it card and try again.";
+        }
+        why.hidden = false; updateHud();
+      });
+      opts.append(b);
+    });
+    wrap.append(stem, opts, why); box.append(wrap);
+  });
+}
+
+// ================== Part B: the gear lab ==================
+// The real VEX GO gears. Pink spins freely on a pin (round hole); the others lock to a shaft (square hole).
+const GEAR = {
+  red: { n: 8, col: "#e23b3b", name: "red 8", round: false },
+  green: { n: 16, col: "#2f9e57", name: "green 16", round: false },
+  blue: { n: 24, col: "#1f6fd6", name: "blue 24", round: false },
+  pink: { n: 24, col: "#e85aa8", name: "pink 24", round: true },
+};
+const TASKS = [
+  { name: "Task 1: Red drives blue", train: ["red", "blue"], ask: "Predict: how many turns of red spin blue around once?", choices: [2, 3, 4, 8], answer: 3,
+    intro: "The clock's hand is on the <b>blue 24</b> gear, and Sprocket's motor turns the <b>red 8</b>. <b>Predict</b>: how many turns of red make blue go around once?",
+    done: (g) => `${g === 3 ? "⭐ You predicted it!" : `You guessed ${g}, and it took 3.`} 24 ÷ 8 = <b>3:1</b>. Red turns 3 times for 1 turn of blue. Did you see blue spin the <b>opposite way</b> to red?` },
+  { name: "Task 2: Add the pink idler", train: ["red", "pink", "blue"], ask: "Predict: with pink in the middle, how many turns of red now?", choices: [1, 3, 6, 9], answer: 3,
+    intro: "The clock hand turns the wrong way! Sprocket adds the <b>pink 24</b> in the middle. Its round hole lets it spin freely on a pin. <b>Predict</b>: how many turns of red for one turn of blue now?",
+    done: (g) => `${g === 3 ? "⭐ Right!" : `You guessed ${g}, and it's still 3.`} The pink idler <b>didn't change the ratio</b>: still 24 ÷ 8 = 3:1. But look: blue now spins the <b>same way</b> as red. The clock hand goes clockwise!` },
+  { name: "Task 3: Swap the idler", train: ["red", "green", "blue"], ask: "Predict: with the green 16 in the middle, how many turns of red?", choices: [1.5, 2, 3], answer: 3,
+    labels: { 1.5: "1½ (24 ÷ 16)", 2: "2 (16 ÷ 8)", 3: "3 (24 ÷ 8)" },
+    intro: "Uh oh, the pink gear rolled away. Sprocket uses the smaller <b>green 16</b> as the idler instead. <b>Predict</b>: does a smaller middle gear change the turns?",
+    done: (g) => `${g === 3 ? "⭐ Gear genius!" : "It's still 3!"} Red 8 → green 16 → blue 24 is still <b>24 ÷ 8 = 3:1</b>. The green 16 is the idler, so it only flips the direction. <b>Only the first and last gears count.</b>` },
+];
+const S = 3.1, BY = 180;                 // pixels per tooth of pitch radius, beam y
+const R = (n) => n * S;
+let task = 0, guess = null, turnsRed = 0, ang = 0, spinning = false, stars2 = [0, 0, 0];
+function layout() {
+  const gs = TASKS[task].train.map((k) => GEAR[k]);
+  let span = 0; gs.forEach((g, i) => { span += i === 0 ? R(g.n) : R(gs[i - 1].n) + R(g.n); }); span += R(gs[gs.length - 1].n);
+  let x = (W - span) / 2 + R(gs[0].n);
+  return gs.map((g, i) => { if (i) x += R(gs[i - 1].n) + R(g.n); return { ...g, x }; });
+}
+function gearShape(x, y, n, rot, col, round) {
+  const r = R(n), amp = Math.min(5, Math.PI * r / n * 0.38);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = col;
+  ctx.beginPath();
+  for (let i = 0; i < n * 4; i++) { const a = (i * Math.PI) / (n * 2), k = i % 4, rr = k === 0 || k === 1 ? r + amp : r - amp; ctx.lineTo(Math.cos(a - Math.PI / (n * 4)) * rr, Math.sin(a - Math.PI / (n * 4)) * rr); }
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.22)"; ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, 7); ctx.fill();
+  if (n >= 24) { ctx.fillStyle = "rgba(0,0,0,.22)"; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(Math.cos(k * Math.PI / 2 + Math.PI / 4) * r * 0.45, Math.sin(k * Math.PI / 2 + Math.PI / 4) * r * 0.45, 5, 0, 7); ctx.fill(); } }
+  ctx.fillStyle = "#fbae26"; ctx.beginPath(); ctx.arc(r * 0.78, 0, Math.max(4, r * 0.09), 0, 7); ctx.fill();   // the dot
+  ctx.fillStyle = "#2c3e66";
+  if (round) { ctx.beginPath(); ctx.arc(0, 0, 7, 0, 7); ctx.fill(); ctx.fillStyle = "#c9d3e3"; ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, 7); ctx.fill(); }
+  else ctx.fillRect(-6, -6, 12, 12);
+  ctx.restore();
+}
+function arrow(x, y, r, cw, col) {
+  ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath();
+  const a0 = -2.3, a1 = -0.85; ctx.arc(x, y, r, a0, a1); ctx.stroke();
+  const ae = cw ? a1 : a0, tx = x + Math.cos(ae) * r, ty = y + Math.sin(ae) * r, d = cw ? 1 : -1;
+  const tang = ae + d * Math.PI / 2;
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(tx + Math.cos(tang) * 9, ty + Math.sin(tang) * 9);
+  ctx.lineTo(tx + Math.cos(ae) * 7, ty + Math.sin(ae) * 7); ctx.lineTo(tx - Math.cos(ae) * 7, ty - Math.sin(ae) * 7); ctx.closePath(); ctx.fill();
+}
+function draw() {
+  // sky-island workshop backdrop
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#d9efff"); g.addColorStop(1, "#fff4df"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "rgba(255,255,255,.8)";
+  for (const [cx, cy, s] of [[70, 50, 1], [460, 70, 1.3], [300, 30, .8]]) { ctx.beginPath(); ctx.arc(cx, cy, 18 * s, 0, 7); ctx.arc(cx + 20 * s, cy - 8 * s, 22 * s, 0, 7); ctx.arc(cx + 44 * s, cy, 16 * s, 0, 7); ctx.fill(); }
+  const gs = layout();
+  // beam
+  const x0 = gs[0].x - 40, x1 = gs[gs.length - 1].x + 40;
+  ctx.fillStyle = "#cfd8e6"; ctx.beginPath(); ctx.roundRect(x0, BY - 16, x1 - x0, 32, 16); ctx.fill();
+  ctx.fillStyle = "#9fb0c8"; for (let x = x0 + 16; x < x1 - 8; x += 26) { ctx.beginPath(); ctx.arc(x, BY, 7, 0, 7); ctx.fill(); }
+  // rotations: the first gear turns by ang (clockwise positive); each mesh flips direction and scales by teeth.
+  let rot = ang; const rots = [];
+  gs.forEach((gr, i) => {
+    if (i === 0) rots.push(rot);
+    else { const prev = gs[i - 1]; rot = -(prev.n / gr.n) * rots[i - 1] + Math.PI - Math.PI / gr.n; rots.push(rot); }
+  });
+  ctx.globalAlpha = 0.95;
+  gs.forEach((gr, i) => gearShape(gr.x, BY, gr.n, rots[i], gr.col, gr.round));
+  ctx.globalAlpha = 1;
+  // labels
+  gs.forEach((gr, i) => {
+    ctx.fillStyle = "#17304f"; ctx.font = "bold 14px Roboto"; ctx.textAlign = "center";
+    const role = i === 0 ? "you turn" : i === gs.length - 1 ? "clock hand" : "idler";
+    ctx.fillText(`${gr.name}`, gr.x, BY + R(gr.n) + 26); ctx.font = "12px Roboto"; ctx.fillText(role, gr.x, BY + R(gr.n) + 42);
+  });
+  if (spinning) gs.forEach((gr, i) => arrow(gr.x, BY, R(gr.n) + 12, i % 2 === 0, gr.col));
+  // readout
+  const last = gs[gs.length - 1];
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(14, H - 74, W - 28, 62, 14); ctx.fill();
+  ctx.fillStyle = "#17304f"; ctx.textAlign = "left"; ctx.font = "bold 16px Roboto";
+  ctx.fillText(`Red turns: ${turnsRed}    Blue turns: ${+(turnsRed * 8 / last.n).toFixed(2)}`, 30, H - 46);
+  ctx.font = "14px Roboto";
+  ctx.fillText(turnsRed >= 3 ? `Ratio: last ÷ first = ${last.n} ÷ 8 = 3:1${gs.length > 2 ? ` · the ${gs[1].name} is an idler` : ""}` : "Watch the yellow dot on the blue gear.", 30, H - 22);
+  for (const p of party) { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 8, 8); }
+}
+function loop() {
+  for (const p of party) { p.x += p.vx; p.y += p.vy; p.vy += 0.25; }
+  party = party.filter((p) => p.y < H + 20);
+  draw(); requestAnimationFrame(loop);
+}
+function updateHud() {
+  $("taskName").textContent = TASKS[task].name;
+  $("stars").textContent = `⭐ ${sum(quizStars) + sum(stars2)}/6`;
+}
+function renderGuess() {
+  const T = TASKS[task], box = $("guess"); box.innerHTML = "";
+  $("predictLabel").textContent = T.ask;
+  for (const n of T.choices) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "ui" + (guess === n ? " on" : ""); b.textContent = T.labels ? T.labels[n] : n;
+    b.disabled = turnsRed > 0;
+    b.addEventListener("click", () => { guess = n; renderGuess(); renderControls(); $("spinRow").hidden = false; say(`You guessed <b>${T.labels ? T.labels[n] : n}</b>. Now press <b>Turn red once</b> and count!`); });
+    box.append(b);
+  }
+}
+function renderControls() { $("turn").disabled = spinning || guess === null || turnsRed >= 3; $("reset").disabled = spinning; }
+async function turnOnce() {
+  if (spinning || guess === null) return;
+  spinning = true; renderControls();
+  const start = ang; await animate(700, (p) => { ang = start + p * Math.PI * 2; });
+  spinning = false; turnsRed++; tone(500 + turnsRed * 60, 0.08); renderGuess(); renderControls();
+  if (turnsRed < 3) return say(`${turnsRed} turn${turnsRed > 1 ? "s" : ""}… blue has gone ${turnsRed}/3 of the way round. Keep going!`);
+  const T = TASKS[task];
+  stars2[task] = guess === T.answer ? 1 : 0;
+  celebrate(layout().slice(-1)[0].x, BY - 60);
+  say(T.done(guess)); updateHud();
+  $("after").hidden = false; $("next").textContent = task < TASKS.length - 1 ? "Next task ➜" : "Finish 🏁";
+}
+function startTask(i) {
+  task = i; guess = null; turnsRed = 0; ang = 0;
+  $("after").hidden = true; $("spinRow").hidden = true;
+  say(TASKS[i].intro); renderGuess(); renderControls(); updateHud();
+}
+function finish() {
+  const tot = sum(quizStars) + sum(stars2);
+  $("lab").hidden = true; $("final").hidden = false;
+  $("finalStars").textContent = `⭐ ${tot}/6`;
+  $("finalText").textContent = tot === 6 ? "Perfect! The Clocktower ticks again. You know gear ratios, torque and idler gears. Now build it with your kit below." : "The Clocktower ticks again! Build it with your kit below, and play again to get all 6 stars.";
+  $("final").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+$("turn").addEventListener("click", turnOnce);
+$("reset").addEventListener("click", () => { if (turnsRed >= 3) return; turnsRed = 0; ang = 0; renderGuess(); renderControls(); });
+$("next").addEventListener("click", () => (task < TASKS.length - 1 ? startTask(task + 1) : finish()));
+$("again").addEventListener("click", () => { quizStars = [0, 0, 0]; quizDone = [false, false, false]; stars2 = [0, 0, 0]; renderQuiz(); $("lab").hidden = false; $("final").hidden = true; startTask(0); window.scrollTo({ top: 0, behavior: "smooth" }); });
+$("print").addEventListener("click", () => window.print());
+$("share").addEventListener("click", async () => {
+  const text = `I fixed the Clocktower with VEX GO gears and got ${sum(quizStars) + sum(stars2)}/6 stars! How many turns of the red gear spin the blue one? ⚙️`, url = location.href.split("#")[0];
+  if (navigator.share) { try { await navigator.share({ title: document.title, text, url }); } catch (_) {} }
+  else { try { await navigator.clipboard.writeText(`${text} ${url}`); $("share").textContent = "Link copied!"; } catch (_) {} }
+});
+renderQuiz();
+startTask(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
