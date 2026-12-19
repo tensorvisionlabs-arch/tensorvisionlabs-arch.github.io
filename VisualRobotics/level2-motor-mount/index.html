@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix the Bad Mount · iCode Robotics</title>
+<meta name="description" content="Fix a wobbly, rubbing motor mount so the gear spins free for 3 seconds. The 3 Golden Rules of motor mounting for VEX IQ and VEX GO. A free lab from iCode Robotics.">
+<meta property="og:title" content="Can your gear spin for 3 seconds? 🔧">
+<meta property="og:description" content="No wobble, low friction, compact: fix the bad motor mount. For VEX IQ and VEX GO builders. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level2-motor-mount/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level2-motor-mount/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<style>
+  :root { --ink: #17304f; --muted: #5b6f88; --accent: #FF3131; --gold: #fbae26; --blue: #196bd0; --green: #319B51; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
+  main { max-width: 600px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
+  header { color: #fff; text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 8vw, 2.5rem); line-height: 1.05; }
+  .lead { margin: 0; }
+  .stage { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); background: #f4faff; }
+  canvas { display: block; width: 100%; height: auto; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.94); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .95rem; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .card { background: #fff; border-radius: 18px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.3rem; }
+  .card h3 { margin: 4px 0 0; font-size: 1.05rem; }
+  .card p { margin: 0; }
+  .part { font-size: .8rem; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .08em; }
+  .sayrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
+  .say { font-size: 1.08rem; min-height: 2.6em; }
+  .label { font-weight: 700; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  button.ui, a.btn {
+    min-height: 48px; border-radius: 14px; border: 3px solid #d3deee; background: #f3f7fd; color: var(--ink);
+    font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 8px 10px; text-align: center;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  button.ui:disabled { opacity: .45; cursor: default; }
+  button.small { min-height: 44px; padding: 6px 10px; }
+  .go { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tip { background: #eef6ff; border-radius: 12px; padding: 8px 10px; font-size: .92rem; color: #33506f; }
+  .video { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+  .video .play { width: 54px; height: 54px; border-radius: 14px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 1.6rem; text-decoration: none; }
+  a.ts { color: var(--blue); font-weight: 700; text-decoration: none; white-space: nowrap; }
+  a.ts:hover { text-decoration: underline; }
+  .q { border: 2px solid #e1e9f5; border-radius: 14px; padding: 10px; display: grid; gap: 8px; }
+  .q .stem { font-weight: 700; }
+  .opts { display: grid; gap: 6px; }
+  .opts button.ui { justify-content: flex-start; text-align: left; text-transform: none !important; letter-spacing: normal; min-height: 44px; }
+  .opts button.ui.right { background: var(--green); border-color: var(--green); color: #fff; }
+  .opts button.ui.wrong { background: #ffe3e3; border-color: #ffb3b3; }
+  .why { font-size: .95rem; background: #f0faf3; border-radius: 10px; padding: 8px 10px; }
+  .why.no { background: #fff4f4; }
+  .ctrl { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+  .ctrl .label { text-transform: none; font-size: .95rem; color: var(--ink); }
+  .ctrl button.ui { min-width: 52px; font-size: 1.2rem; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choices button.ui { min-width: 56px; font-size: 1.2rem; }
+  .choices button.ui.on { background: var(--gold); border-color: var(--gold); }
+  .phase { display: grid; gap: 10px; }
+  .checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .checklist label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .checklist input { width: 22px; height: 22px; flex: none; margin-top: 1px; accent-color: var(--green); }
+  ol.steps { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .record { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; }
+  .record input { font: inherit; padding: 8px; border: 2px solid #d3deee; border-radius: 10px; width: 100%; }
+  details { background: #fff8e6; border: 2px dashed #f0b429; border-radius: 12px; padding: 8px 10px; }
+  details summary { font-weight: 700; cursor: pointer; }
+  details ul { margin: 6px 0 0; padding-left: 1.2em; }
+  .final { text-align: center; border: 4px solid var(--gold); }
+  .bigstars { font-size: 2.2rem; color: var(--gold); letter-spacing: .1em; margin: 0; }
+  footer { font-size: .85rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+  @media print {
+    body { background: #fff; }
+    header, footer, .more-games, .stage, #lab, #final, .noprint, .video { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    details { display: block; }
+  }
+  .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .toggles button.ui { text-transform: none !important; letter-spacing: normal; justify-content: flex-start; text-align: left; }
+  .toggles button.ui.on { background: #e6f6ea; border-color: var(--green); }
+  .toggles button.ui .box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #9fb2cc; display: inline-grid; place-items: center; flex: none; font-size: .9rem; }
+  .toggles button.ui.on .box { background: var(--green); border-color: var(--green); color: #fff; }
+</style>
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 2 · Unit 1: Intro to Building</p>
+    <h1>Fix the Bad Mount</h1>
+    <p class="lead">Mount a motor so the gear spins free: no wobble, low friction, compact.</p>
+  </header>
+
+  <section class="card video noprint">
+    <a class="play" href="https://www.youtube.com/watch?v=1xXOtxlLz9U" target="_blank" rel="noopener" aria-label="Watch the motor mounting video on YouTube">▶</a>
+    <p><b>Watch first:</b> the motor mounting video. It uses metal VEX V5 parts <a class="ts" href="https://www.youtube.com/watch?v=1xXOtxlLz9U&amp;t=68s" target="_blank" rel="noopener">▶ 1:08</a>, so here we use its 3 Golden Rules with VEX IQ and VEX GO plastic beams and shafts.</p>
+  </section>
+
+  <section class="card" id="quiz" aria-labelledby="quizTitle">
+    <span class="part">Part A</span>
+    <h2 id="quizTitle">The Spin Test rules</h2>
+    <div id="questions"></div>
+  </section>
+
+  <section class="stage" aria-label="Motor mount lab">
+    <canvas id="scene" width="560" height="420" role="img" aria-label="A top view of a motor, beams, shaft and gear, and a front view of the gear spinning with a stopwatch"></canvas>
+    <div class="hud"><span class="pill" id="taskName">Fix the mount</span><span class="pill" id="stars"></span></div>
+  </section>
+
+  <section class="card" id="lab" aria-label="Lab controls">
+    <span class="part">Part B · Try it on screen</span>
+    <div class="sayrow">
+      <p class="say" id="say" aria-live="polite"></p>
+      <button type="button" class="ui small" id="speak" aria-label="Read it out loud">🔊</button>
+    </div>
+    <span class="label">Change the build</span>
+    <div class="toggles" id="toggles"></div>
+    <button type="button" class="ui go" id="flick">👆 Flick the gear</button>
+    <p class="tip">💡 Goal: the gear spins freely for <b>at least 3 seconds</b> when you flick it, with no wobble, and the motor stays tucked in close.</p>
+  </section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>🔧 Master builder!</h2>
+    <p class="bigstars" id="finalStars"></p>
+    <p id="finalText"></p>
+    <div class="row">
+      <button type="button" class="ui" id="share">Send to a friend</button>
+      <button type="button" class="ui" id="again">Play again</button>
+    </div>
+  </section>
+
+  <section class="card" id="build" aria-labelledby="buildTitle">
+    <span class="part">Part B · Hands-on troubleshooting</span>
+    <h2 id="buildTitle">Fix the bad mount for real</h2>
+    <h3>Materials</h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox"> 1 Smart Motor</label></li>
+      <li><label><input type="checkbox"> 2 beams the same length</label></li>
+      <li><label><input type="checkbox"> 1 shaft and 1 gear</label></li>
+      <li><label><input type="checkbox"> Spacers or washers, and shaft collars or bushings</label></li>
+      <li><label><input type="checkbox"> Pins or standoffs to join the two beams</label></li>
+      <li><label><input type="checkbox"> A stopwatch (a phone works)</label></li>
+    </ul>
+    <h3>1. Build the bad mount</h3>
+    <p>Attach the Smart Motor to one beam. Push a shaft through the beam into the motor, put a gear on it, and press the gear tight against the beam. No spacer, no second beam.</p>
+    <h3>2. Flick test <a class="ts" href="https://www.youtube.com/watch?v=1xXOtxlLz9U&amp;t=41s" target="_blank" rel="noopener">▶ 0:41</a></h3>
+    <p>Flick the gear with your finger. How fast does it stop? Does it wobble, or slide out of the motor socket?</p>
+    <h3>3. Fix it</h3>
+    <ol class="steps">
+      <li>Add a spacer or washer between the gear and the beam, so they don't rub. <a class="ts" href="https://www.youtube.com/watch?v=1xXOtxlLz9U&amp;t=77s" target="_blank" rel="noopener">▶ 1:17</a></li>
+      <li>Add a second beam, parallel to the first, so the shaft is held at two points.</li>
+      <li>Lock the shaft with a shaft collar or bushing so it can't slide out.</li>
+      <li>Keep the motor tucked close against the beam.</li>
+      <li>Flick again. The shaft should spin freely for <b>at least 3 full seconds</b>.</li>
+    </ol>
+    <h3>My results</h3>
+    <div class="record">
+      <label for="r1">Bad mount: seconds of spin</label><input id="r1" inputmode="decimal" autocomplete="off">
+      <label for="r2">Fixed mount: seconds of spin</label><input id="r2" inputmode="decimal" autocomplete="off">
+      <label for="r3">Which fix helped the most?</label><input id="r3" autocomplete="off">
+    </div>
+    <h3>Spin Test checklist</h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox"> <span><b>No Wobble:</b> the shaft is supported at two points</span></label></li>
+      <li><label><input type="checkbox"> <span><b>Low Friction:</b> a tiny gap or a spacer between every spinning part and a beam</span></label></li>
+      <li><label><input type="checkbox"> <span><b>Compact:</b> the motor is tucked close to the beams</span></label></li>
+    </ul>
+    <details>
+      <summary>Notes for teachers</summary>
+      <ul>
+        <li><b>Part A:</b> 1. It bends, wobbles or slips out <a class="ts" href="https://www.youtube.com/watch?v=1xXOtxlLz9U&amp;t=41s" target="_blank" rel="noopener">0:41</a> · 2. Rubbing slows the robot and drains the battery <a class="ts" href="https://www.youtube.com/watch?v=1xXOtxlLz9U&amp;t=49s" target="_blank" rel="noopener">0:49</a> · 3. Motor tucked close <a class="ts" href="https://www.youtube.com/watch?v=1xXOtxlLz9U&amp;t=49s" target="_blank" rel="noopener">0:49</a></li>
+        <li>The video uses metal VEX V5 parts. On VEX IQ and VEX GO the same rules apply: plastic rubbing on plastic is the main source of friction, so the spacer usually helps most.</li>
+        <li>If a fixed mount still stops fast, check that the two beams' holes line up exactly. A shaft pushed through holes that don't line up binds.</li>
+        <li>The on-screen times are a model to show the idea, not a measurement of real parts.</li>
+      </ul>
+    </details>
+    <button type="button" class="ui noprint" id="print">🖨️ Print this worksheet</button>
+  </section>
+
+  <a class="more-games" href="../robotics-path/">See the whole robotics path</a>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX, VEX IQ, VEX GO and VEX V5 are trademarks of Innovation First, Inc. This lab is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const canvas = $("scene"), ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const VIDEO = "https://www.youtube.com/watch?v=1xXOtxlLz9U";
+const tsLink = (sec) => { const a = document.createElement("a"); a.className = "ts"; a.href = `${VIDEO}&t=${sec}s`; a.target = "_blank"; a.rel = "noopener"; a.textContent = `▶ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; return a; };
+
+// ---------- Talking and sound ----------
+function say(html) { $("say").innerHTML = html; } // only ever our own strings
+$("speak").addEventListener("click", () => {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance($("say").textContent.replace(/[^\p{L}\p{N}\s.,!?'’+=:-]/gu, ""));
+  u.rate = 0.9; speechSynthesis.speak(u);
+});
+let ac = null;
+function tone(freq, dur = 0.1, type = "triangle") {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = freq; o.type = type; g.gain.value = 0.08;
+    o.connect(g); g.connect(ac.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur); o.stop(ac.currentTime + dur + 0.02);
+  } catch (_) {}
+}
+const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.15), i * 110));
+let party = [];
+function celebrate(x, y) {
+  const cols = ["#FF3131", "#fbae26", "#196bd0", "#319B51", "#9b51e0"];
+  for (let i = 0; i < 60; i++) party.push({ x, y, vx: (Math.random() - 0.5) * 10, vy: -Math.random() * 9 - 3, c: cols[i % cols.length] });
+  fanfare();
+}
+
+// ================== Part A: the 3 Golden Rules ==================
+const QUESTIONS = [
+  { rule: "Rule 1 · No Wobble", text: "A shaft should always be supported at two points, so it doesn't bend or slip out of the motor.", at: 41,
+    stem: "A shaft is held only by the motor and one beam, with the gear hanging out past them. What happens when you flick the gear?",
+    opts: ["It spins perfectly", "It wobbles, bends, or slips out of the motor", "It spins backwards"], right: 1,
+    why: "With only one support, the shaft can tip and slide. A second beam holds the other end." },
+  { rule: "Rule 2 · Low Friction", text: "Rubbing plastic slows down your robot and drains the battery. Always leave a tiny gap, or use a spacer or washer, between a spinning gear and a beam.", at: 49, more: 77,
+    stem: "A spinning gear is pressed right against a beam. What happens?",
+    opts: ["Nothing, plastic is slippery", "It makes the robot faster", "The plastic rubs: it slows the robot and drains the battery"], right: 2,
+    why: "Rubbing turns your motor's energy into heat instead of motion. A spacer or washer leaves a tiny gap." },
+  { rule: "Rule 3 · Compact Build", text: "Keep motors tucked close to your beams, so your robot stays strong and compact.", at: 49,
+    stem: "Which motor mount is better?",
+    opts: ["The motor sticks far out on a long shaft", "The motor is tucked close against the beam"], right: 1,
+    why: "A short shaft bends less, and a compact robot is stronger and fits more parts." },
+];
+let quizStars = [0, 0, 0], quizDone = [false, false, false];
+function renderQuiz() {
+  const box = $("questions"); box.innerHTML = "";
+  QUESTIONS.forEach((q, i) => {
+    const wrap = document.createElement("div"); wrap.className = "q";
+    const h = document.createElement("h3"); h.textContent = `${q.rule} `; h.append(tsLink(q.at));
+    const rule = document.createElement("p"); rule.textContent = q.text + " ";
+    if (q.more) rule.append(tsLink(q.more));
+    const stem = document.createElement("p"); stem.className = "stem"; stem.textContent = q.stem;
+    const opts = document.createElement("div"); opts.className = "opts";
+    const why = document.createElement("p"); why.className = "why"; why.hidden = true;
+    let tries = 0;
+    q.opts.forEach((t, j) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "ui"; b.textContent = t;
+      b.addEventListener("click", () => {
+        if (quizDone[i]) return;
+        tries++;
+        if (j === q.right) {
+          b.classList.add("right"); quizDone[i] = true; quizStars[i] = tries === 1 ? 1 : 0; tone(784, 0.12);
+          why.className = "why"; why.textContent = `✅ ${q.why}`;
+          opts.querySelectorAll("button").forEach((x) => (x.disabled = x !== b));
+        } else {
+          b.classList.add("wrong"); b.disabled = true; tone(200, 0.15, "sawtooth");
+          why.className = "why no"; why.textContent = "Not quite. Read the rule again, or watch that part of the video. ";
+          why.append(tsLink(q.at));
+        }
+        why.hidden = false; updateHud();
+      });
+      opts.append(b);
+    });
+    wrap.append(h, rule, stem, opts, why); box.append(wrap);
+  });
+}
+
+// ================== Part B: Fix the Bad Mount ==================
+// A simple model, not a measurement: each missing fix cuts the spin time.
+const BASE = 4.2;                      // seconds a good mount spins after a flick
+const GOAL = 3;
+const PARTS = [
+  { key: "beam2", label: "Second beam" },
+  { key: "spacer", label: "Spacer / washer" },
+  { key: "collar", label: "Shaft collar" },
+  { key: "close", label: "Motor tucked close" },
+];
+let build, flicks = 0, fixStars = 0, spinning = false, solved = false;
+let spinT = 0, spinDur = 0, spinAng = 0, popOut = 0, lastResult = null;
+const rules = () => ({ wobble: build.beam2 && build.collar, friction: build.spacer, compact: build.close });
+function spinTime() {
+  let t = BASE;
+  if (!build.spacer) t *= 0.22;                  // gear rubs the beam
+  if (!build.beam2) t *= 0.55;                   // one support: it wobbles
+  if (!build.collar && build.beam2) t *= 0.65;   // shaft slides sideways and rubs
+  if (!build.close) t *= 0.85;                   // long shaft flexes
+  return t;
+}
+const popsOut = () => !build.beam2 && !build.collar;
+const wobbles = () => !build.beam2 || !build.close;
+
+// ---------- drawing ----------
+function rect(x, y, w, h, col, r = 4) { ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); }
+function label(text, x, y, col = "#17304f", size = 12, align = "center") { ctx.fillStyle = col; ctx.font = `bold ${size}px Roboto`; ctx.textAlign = align; ctx.fillText(text, x, y); }
+function drawTopView(t) {
+  rect(10, 42, W - 20, 196, "#ffffff", 14);
+  label("TOP VIEW OF YOUR BUILD", 24, 62, "#5b6f88", 12, "left");
+  const cyy = 150, b1 = 196;
+  const motorX = build.close ? b1 - 104 : b1 - 160;
+  // motor and standoffs
+  if (!build.close) { rect(motorX + 92, cyy - 40, b1 - motorX - 92, 8, "#9aa8bd", 3); rect(motorX + 92, cyy + 32, b1 - motorX - 92, 8, "#9aa8bd", 3); }
+  rect(motorX, cyy - 46, 92, 92, "#2c3e66", 12);
+  rect(motorX + 10, cyy - 36, 72, 72, "#3d5385", 8);
+  label("SMART", motorX + 46, cyy - 4, "#fff", 12); label("MOTOR", motorX + 46, cyy + 12, "#fff", 12);
+  // wobble angle and pop out offset
+  const wob = spinning && wobbles() ? Math.sin(t * 40) * (build.beam2 ? 0.02 : 0.07) * (1 - spinT / Math.max(spinDur, 0.01)) : 0;
+  const slide = popOut * 40;
+  const gearX = b1 + 12 + (build.spacer ? 14 : 0);
+  const shaftEnd = build.beam2 ? b1 + 108 : gearX + 46;
+  ctx.save(); ctx.translate(b1 + slide, cyy); ctx.rotate(wob); ctx.translate(-b1, -cyy);
+  rect(motorX + 92 - 14, cyy - 5, shaftEnd - motorX - 92 + 30, 10, "#8f9db3", 2);            // shaft
+  if (build.spacer) rect(b1 + 12, cyy - 16, 12, 32, "#fbae26", 3);                           // spacer
+  const rub = !build.spacer;
+  rect(gearX, cyy - 58, 16, 116, rub ? "#d64545" : "#319B51", 4);                             // gear, edge on
+  for (let i = -52; i <= 52; i += 8) rect(gearX - 2, cyy + i - 2, 20, 4, rub ? "#b33232" : "#26803f", 1);
+  if (build.beam2 && build.spacer) rect(b1 + 72, cyy - 16, 12, 32, "#fbae26", 3);
+  if (build.collar) rect(shaftEnd + 2, cyy - 13, 14, 26, "#196bd0", 3);
+  ctx.restore();
+  // beams (fixed to the robot, so they don't move)
+  rect(b1 - 12, 72, 24, 156, "#7d8da6", 8);
+  for (let y = 84; y < 228; y += 24) { ctx.fillStyle = "#4f5d74"; ctx.beginPath(); ctx.arc(b1, y, 5, 0, 7); ctx.fill(); }
+  if (build.beam2) { rect(b1 + 84, 72, 24, 156, "#7d8da6", 8); for (let y = 84; y < 228; y += 24) { ctx.fillStyle = "#4f5d74"; ctx.beginPath(); ctx.arc(b1 + 96, y, 5, 0, 7); ctx.fill(); } }
+  // labels on the right
+  const lx = 360; let ly = 86;
+  const row = (ok, text) => { label(ok ? "✓" : "✗", lx, ly, ok ? "#319B51" : "#d64545", 16, "left"); label(text, lx + 20, ly, "#17304f", 13, "left"); ly += 24; };
+  row(build.beam2, build.beam2 ? "Shaft held at 2 points" : "Shaft held at 1 point");
+  row(build.spacer, build.spacer ? "Gap between gear and beam" : "Gear rubs the beam");
+  row(build.collar, build.collar ? "Collar locks the shaft" : "Shaft can slide out");
+  row(build.close, build.close ? "Motor tucked close" : "Motor sticks far out");
+  label(rub && !popOut ? "rubbing!" : "", gearX + 8, cyy + 76, "#d64545", 12);
+}
+function drawGearFront(x, y, r, n, rot, col) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = col; ctx.beginPath();
+  for (let i = 0; i < n * 2; i++) { const a = (i * Math.PI) / n, rr = i % 2 ? r - 5 : r + 5; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, 7); ctx.fill();
+  ctx.fillStyle = "#fbae26"; ctx.beginPath(); ctx.arc(r * 0.75, 0, 7, 0, 7); ctx.fill();
+  ctx.fillStyle = "#2c3e66"; ctx.fillRect(-7, -7, 14, 14);
+  ctx.restore();
+}
+function drawFlick(t) {
+  rect(10, 248, 250, 162, "#ffffff", 14);
+  label("FRONT VIEW", 24, 268, "#5b6f88", 12, "left");
+  const wob = spinning && wobbles() ? Math.sin(t * 40) * (build.beam2 ? 2 : 7) * (1 - spinT / Math.max(spinDur, 0.01)) : 0;
+  const gy = 338 + popOut * 120;
+  if (popOut < 1) drawGearFront(135 + wob, gy, 52, 24, spinAng, build.spacer ? "#319B51" : "#d64545");
+  if (popOut >= 1) label("💨 it fell out!", 135, 345, "#d64545", 16);
+  // stopwatch panel
+  rect(270, 248, W - 280, 162, "#ffffff", 14);
+  label("SPIN TIME", 286, 268, "#5b6f88", 12, "left");
+  const shown = spinning ? spinT : lastResult ? lastResult.time : 0;
+  label(`${shown.toFixed(1)} s`, 286, 316, shown >= GOAL && (!spinning || true) ? "#319B51" : "#17304f", 40, "left");
+  const bx = 286, bw = W - 316, by = 334, max = 4.5;
+  rect(bx, by, bw, 16, "#e8eef7", 8);
+  rect(bx, by, Math.min(1, shown / max) * bw, 16, shown >= GOAL ? "#319B51" : "#fbae26", 8);
+  const gx = bx + (GOAL / max) * bw;
+  ctx.strokeStyle = "#17304f"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(gx, by - 6); ctx.lineTo(gx, by + 22); ctx.stroke();
+  label("goal 3 s", gx, by + 36, "#17304f", 12);
+  if (lastResult && !spinning) {
+    const r = lastResult;
+    label(r.pass ? "✅ Passes the Spin Test!" : r.popped ? "Shaft slid out of the motor" : r.time < GOAL ? "Stopped too fast" : "Spins long, but not compact", 286, 396, r.pass ? "#319B51" : "#d64545", 14, "left");
+  }
+}
+function draw(t) {
+  ctx.fillStyle = "#e9f1fb"; ctx.fillRect(0, 0, W, H);
+  drawTopView(t); drawFlick(t);
+  for (const p of party) { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 8, 8); }
+}
+function loop(now) {
+  for (const p of party) { p.x += p.vx; p.y += p.vy; p.vy += 0.25; }
+  party = party.filter((p) => p.y < H + 20);
+  draw(now / 1000);
+  requestAnimationFrame(loop);
+}
+
+// ---------- controls ----------
+function updateHud() { $("stars").textContent = `⭐ ${sum(quizStars) + fixStars}/6`; }
+function renderToggles() {
+  const box = $("toggles"); box.innerHTML = "";
+  for (const p of PARTS) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "ui" + (build[p.key] ? " on" : "");
+    b.setAttribute("aria-pressed", build[p.key] ? "true" : "false"); b.disabled = spinning;
+    const box2 = document.createElement("span"); box2.className = "box"; box2.textContent = build[p.key] ? "✓" : "";
+    b.append(box2, document.createTextNode(p.label));
+    b.addEventListener("click", () => { build[p.key] = !build[p.key]; popOut = 0; lastResult = null; tone(build[p.key] ? 520 : 330, 0.06); renderToggles(); });
+    box.append(b);
+  }
+  $("flick").disabled = spinning;
+}
+function verdictText(r) {
+  if (r.pass) return `${"⭐".repeat(fixStars)} It spun for <b>${r.time.toFixed(1)} seconds</b>, smooth and steady! Two supports, a spacer, a collar, and a compact motor.`;
+  if (r.popped) return `It spun for just ${r.time.toFixed(1)} s, wobbled, and the shaft <b>slid out of the motor</b>! Rule 1: hold the shaft at two points, and lock it in.`;
+  const tips = [];
+  if (!build.spacer) tips.push("the gear is <b>rubbing the beam</b> (Rule 2: add a spacer)");
+  if (!build.beam2) tips.push("the shaft <b>wobbles</b> on one support (Rule 1: add a second beam)");
+  else if (!build.collar) tips.push("the shaft <b>slides sideways</b> and rubs (add a shaft collar)");
+  if (!build.close) tips.push("the motor <b>sticks far out</b> (Rule 3: tuck it in close)");
+  return `${r.time.toFixed(1)} seconds. ${r.time >= GOAL ? "Long enough, but" : "Not 3 seconds yet:"} ${tips.join(", and ")}.`;
+}
+async function flick() {
+  if (spinning) return;
+  spinning = true; flicks++; popOut = 0; renderToggles(); tone(900, 0.05, "square");
+  const dur = spinTime(), w0 = 5 * Math.PI * 2;
+  spinDur = dur; spinT = 0; spinAng = 0;
+  const popped = popsOut();
+  say("Spinning… ⏱️");
+  await new Promise((done) => {
+    const start = performance.now();
+    const tick = (now) => {
+      spinT = Math.min(dur, (now - start) / 1000);
+      spinAng = w0 * (spinT - (spinT * spinT) / (2 * dur));
+      if (!build.spacer && Math.random() < 0.15) tone(180 + Math.random() * 60, 0.04, "sawtooth");
+      if (spinT < dur) requestAnimationFrame(tick); else done();
+    };
+    requestAnimationFrame(tick);
+  });
+  if (popped) {
+    tone(150, 0.3, "sawtooth");
+    await new Promise((done) => { const s = performance.now(); const tick = (n) => { popOut = Math.min(1, (n - s) / 600); if (popOut < 1) requestAnimationFrame(tick); else done(); }; requestAnimationFrame(tick); });
+  }
+  spinning = false;
+  const r = rules(), pass = !popped && dur >= GOAL && r.wobble && r.friction && r.compact;
+  lastResult = { time: dur, popped, pass };
+  if (pass && !solved) {
+    solved = true; fixStars = flicks <= 3 ? 3 : flicks <= 5 ? 2 : 1; updateHud();
+    celebrate(135, 330);
+    say(verdictText(lastResult));
+    setTimeout(finish, 2200);
+  } else say(verdictText(lastResult));
+  renderToggles();
+}
+function finish() {
+  const tot = sum(quizStars) + fixStars;
+  $("lab").hidden = true; $("final").hidden = false;
+  $("finalStars").textContent = `⭐ ${tot}/6`;
+  $("finalText").textContent = tot === 6 ? "Perfect! You know all 3 Golden Rules. Now fix a real mount below." : "Great building! Now fix a real mount below, and play again for all 6 stars.";
+  $("final").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function restart() {
+  build = { beam2: false, spacer: false, collar: false, close: true };
+  flicks = 0; fixStars = 0; solved = false; popOut = 0; lastResult = null; spinAng = 0;
+  $("lab").hidden = false; $("final").hidden = true;
+  say("This is the <b>bad mount</b>: the gear is pressed tight against the beam, with no spacer and no second beam. Flick it and see what happens!");
+  renderToggles(); updateHud();
+}
+$("flick").addEventListener("click", flick);
+$("print").addEventListener("click", () => window.print());
+$("again").addEventListener("click", () => { quizStars = [0, 0, 0]; quizDone = [false, false, false]; renderQuiz(); restart(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+$("share").addEventListener("click", async () => {
+  const text = `I fixed a wobbly robot motor mount and got ${sum(quizStars) + fixStars}/6 stars! Can your gear spin for 3 seconds? 🔧`, url = location.href.split("#")[0];
+  if (navigator.share) { try { await navigator.share({ title: document.title, text, url }); } catch (_) {} }
+  else { try { await navigator.clipboard.writeText(`${text} ${url}`); $("share").textContent = "Link copied!"; } catch (_) {} }
+});
+renderQuiz();
+restart();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

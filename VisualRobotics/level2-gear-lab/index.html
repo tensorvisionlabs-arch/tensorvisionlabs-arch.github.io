@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gear Ratio Lab · iCode Robotics</title>
+<meta name="description" content="Build a 12, 36 and 60 tooth gear train on a beam, count the turns, and see how gear size changes speed, torque and direction. A free lab from iCode Robotics.">
+<meta property="og:title" content="How many turns to spin the big gear once? ⚙️">
+<meta property="og:description" content="Line up a gear train on a beam, predict, then spin it. Gear ratios and idler gears for VEX IQ and VEX GO. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level2-gear-lab/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level2-gear-lab/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<style>
+  :root { --ink: #17304f; --muted: #5b6f88; --accent: #FF3131; --gold: #fbae26; --blue: #196bd0; --green: #319B51; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
+  main { max-width: 600px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
+  header { color: #fff; text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 8vw, 2.5rem); line-height: 1.05; }
+  .lead { margin: 0; }
+  .stage { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); background: #f4faff; }
+  canvas { display: block; width: 100%; height: auto; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.94); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .95rem; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .card { background: #fff; border-radius: 18px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.3rem; }
+  .card h3 { margin: 4px 0 0; font-size: 1.05rem; }
+  .card p { margin: 0; }
+  .part { font-size: .8rem; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .08em; }
+  .sayrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
+  .say { font-size: 1.08rem; min-height: 2.6em; }
+  .label { font-weight: 700; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  button.ui, a.btn {
+    min-height: 48px; border-radius: 14px; border: 3px solid #d3deee; background: #f3f7fd; color: var(--ink);
+    font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 8px 10px; text-align: center;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  button.ui:disabled { opacity: .45; cursor: default; }
+  button.small { min-height: 44px; padding: 6px 10px; }
+  .go { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tip { background: #eef6ff; border-radius: 12px; padding: 8px 10px; font-size: .92rem; color: #33506f; }
+  .video { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+  .video .play { width: 54px; height: 54px; border-radius: 14px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 1.6rem; text-decoration: none; }
+  a.ts { color: var(--blue); font-weight: 700; text-decoration: none; white-space: nowrap; }
+  a.ts:hover { text-decoration: underline; }
+  .q { border: 2px solid #e1e9f5; border-radius: 14px; padding: 10px; display: grid; gap: 8px; }
+  .q .stem { font-weight: 700; }
+  .opts { display: grid; gap: 6px; }
+  .opts button.ui { justify-content: flex-start; text-align: left; text-transform: none !important; letter-spacing: normal; min-height: 44px; }
+  .opts button.ui.right { background: var(--green); border-color: var(--green); color: #fff; }
+  .opts button.ui.wrong { background: #ffe3e3; border-color: #ffb3b3; }
+  .why { font-size: .95rem; background: #f0faf3; border-radius: 10px; padding: 8px 10px; }
+  .why.no { background: #fff4f4; }
+  .ctrl { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+  .ctrl .label { text-transform: none; font-size: .95rem; color: var(--ink); }
+  .ctrl button.ui { min-width: 52px; font-size: 1.2rem; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choices button.ui { min-width: 56px; font-size: 1.2rem; }
+  .choices button.ui.on { background: var(--gold); border-color: var(--gold); }
+  .phase { display: grid; gap: 10px; }
+  .checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .checklist label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .checklist input { width: 22px; height: 22px; flex: none; margin-top: 1px; accent-color: var(--green); }
+  ol.steps { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .record { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; }
+  .record input { font: inherit; padding: 8px; border: 2px solid #d3deee; border-radius: 10px; width: 100%; }
+  details { background: #fff8e6; border: 2px dashed #f0b429; border-radius: 12px; padding: 8px 10px; }
+  details summary { font-weight: 700; cursor: pointer; }
+  details ul { margin: 6px 0 0; padding-left: 1.2em; }
+  .final { text-align: center; border: 4px solid var(--gold); }
+  .bigstars { font-size: 2.2rem; color: var(--gold); letter-spacing: .1em; margin: 0; }
+  footer { font-size: .85rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+  @media print {
+    body { background: #fff; }
+    header, footer, .more-games, .stage, #lab, #final, .noprint, .video { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    details { display: block; }
+  }
+</style>
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 2 · Unit 2: Simple Machines</p>
+    <h1>Gear Ratio Lab</h1>
+    <p class="lead">Build a gear train and see how gear sizes change speed, torque (power) and direction.</p>
+  </header>
+
+  <section class="card video noprint">
+    <a class="play" href="https://www.youtube.com/watch?v=tr_F2PjhAnQ" target="_blank" rel="noopener" aria-label="Watch the gear ratio video on YouTube">▶</a>
+    <p><b>Watch first:</b> the gear ratio video. Each question links to the part of the video that answers it.</p>
+  </section>
+
+  <section class="card" id="quiz" aria-labelledby="quizTitle">
+    <span class="part">Part A</span>
+    <h2 id="quizTitle">Quick check</h2>
+    <div id="questions"></div>
+  </section>
+
+  <section class="stage" aria-label="Gear lab">
+    <canvas id="scene" width="560" height="400" role="img" aria-label="A beam with a 12, a middle and a 60 tooth gear on its center line"></canvas>
+    <div class="hud"><span class="pill" id="taskName"></span><span class="pill" id="stars"></span></div>
+  </section>
+
+  <section class="card" id="lab" aria-label="Lab controls">
+    <span class="part">Part B · Try it on screen</span>
+    <div class="sayrow">
+      <p class="say" id="say" aria-live="polite"></p>
+      <button type="button" class="ui small" id="speak" aria-label="Read it out loud">🔊</button>
+    </div>
+    <div class="phase">
+      <div class="ctrl"><span class="label" id="midLabel">Middle gear</span><button type="button" class="ui" id="midL" aria-label="Move the middle gear left">◀</button><button type="button" class="ui" id="midR" aria-label="Move the middle gear right">▶</button></div>
+      <div class="ctrl"><span class="label">60-tooth gear</span><button type="button" class="ui" id="bigL" aria-label="Move the 60 tooth gear left">◀</button><button type="button" class="ui" id="bigR" aria-label="Move the 60 tooth gear right">▶</button></div>
+    </div>
+    <div class="phase" id="predict" hidden>
+      <span class="label">Predict: turns of the 12 for one full circle of the 60</span>
+      <div class="choices" id="guess"></div>
+    </div>
+    <div class="row" id="spinRow" hidden>
+      <button type="button" class="ui" id="reset">↺ Reset count</button>
+      <button type="button" class="ui go" id="turn">Turn the 12 once ↻</button>
+    </div>
+    <div class="phase" id="swapQ" hidden>
+      <span class="label">Task 2: What happens with the 24-tooth gear?</span>
+      <div class="opts" id="swapOpts"></div>
+      <p class="why" id="swapWhy" hidden></p>
+    </div>
+    <div class="row" id="after" hidden>
+      <span></span>
+      <button type="button" class="ui go" id="next">Task 2 ➜</button>
+    </div>
+    <p class="tip">💡 Gear trick for this kit: add the two gears' teeth and divide by 24. That's how many holes apart they mesh. 12 + 36 = 48, so 2 holes.</p>
+  </section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>⚙️ Gear engineer!</h2>
+    <p class="bigstars" id="finalStars"></p>
+    <p id="finalText"></p>
+    <div class="row">
+      <button type="button" class="ui" id="share">Send to a friend</button>
+      <button type="button" class="ui" id="again">Play again</button>
+    </div>
+  </section>
+
+  <section class="card" id="build" aria-labelledby="buildTitle">
+    <span class="part">Part B · Hands-on build challenge</span>
+    <h2 id="buildTitle">Build it for real</h2>
+    <h3>Materials</h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox"> 1 VEX IQ or VEX GO beam</label></li>
+      <li><label><input type="checkbox"> 3 pins or shafts</label></li>
+      <li><label><input type="checkbox"> One 12-tooth, one 36-tooth and one 60-tooth gear</label></li>
+      <li><label><input type="checkbox"> One 24-tooth gear (for Task 2)</label></li>
+    </ul>
+    <h3>Task 1: Alignment <a class="ts" href="https://www.youtube.com/watch?v=tr_F2PjhAnQ&amp;t=283s" target="_blank" rel="noopener">▶ 4:43</a></h3>
+    <ol class="steps">
+      <li>Snap the 12, 36 and 60-tooth gears onto the center line of your beam so their teeth mesh.</li>
+      <li>Put a mark (a sticker or a dot) at the top of the 60-tooth gear.</li>
+      <li>Spin the 12-tooth gear by hand. Count how many times you turn it to make the 60-tooth gear go one full circle. <a class="ts" href="https://www.youtube.com/watch?v=tr_F2PjhAnQ&amp;t=60s" target="_blank" rel="noopener">▶ 1:00</a></li>
+    </ol>
+    <h3>Task 2: Swap test <a class="ts" href="https://www.youtube.com/watch?v=tr_F2PjhAnQ&amp;t=250s" target="_blank" rel="noopener">▶ 4:10</a></h3>
+    <ol class="steps">
+      <li>Take the 36-tooth gear off and try a 24-tooth gear on the same straight line.</li>
+      <li>Try every hole. What happens?</li>
+    </ol>
+    <h3>My results</h3>
+    <div class="record">
+      <label for="r1">Turns I counted</label><input id="r1" inputmode="numeric" autocomplete="off">
+      <label for="r2">Which way did the 60 spin, compared to the 12?</label><input id="r2" autocomplete="off">
+      <label for="r3">What happened with the 24?</label><input id="r3" autocomplete="off">
+    </div>
+    <details>
+      <summary>Answer key for teachers</summary>
+      <ul>
+        <li><b>Part A:</b> 1. Stronger (more torque) <a class="ts" href="https://www.youtube.com/watch?v=tr_F2PjhAnQ&amp;t=24s" target="_blank" rel="noopener">0:24</a> · 2. 3:1 <a class="ts" href="https://www.youtube.com/watch?v=tr_F2PjhAnQ&amp;t=123s" target="_blank" rel="noopener">2:03</a> · 3. An idler gear: it changes the spin direction or bridges space without changing the ratio <a class="ts" href="https://www.youtube.com/watch?v=tr_F2PjhAnQ&amp;t=209s" target="_blank" rel="noopener">3:29</a></li>
+        <li><b>Task 1:</b> 5 turns (60 ÷ 12 = 5) <a class="ts" href="https://www.youtube.com/watch?v=tr_F2PjhAnQ&amp;t=130s" target="_blank" rel="noopener">2:10</a>. With the 36 idler in the middle, the 60 spins the <b>same</b> way as the 12.</li>
+        <li><b>Task 2:</b> The teeth won't line up properly on the center holes <a class="ts" href="https://www.youtube.com/watch?v=tr_F2PjhAnQ&amp;t=256s" target="_blank" rel="noopener">4:16</a>. 12 + 24 = 36 teeth, ÷ 24 = 1½ holes, so one hole jams and the next leaves a gap.</li>
+      </ul>
+    </details>
+    <button type="button" class="ui noprint" id="print">🖨️ Print this worksheet</button>
+  </section>
+
+  <a class="more-games" href="../robotics-path/">See the whole robotics path</a>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX, VEX IQ and VEX GO are trademarks of Innovation First, Inc. This lab is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const canvas = $("scene"), ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const VIDEO = "https://www.youtube.com/watch?v=tr_F2PjhAnQ";
+const tsLink = (sec) => { const a = document.createElement("a"); a.className = "ts"; a.href = `${VIDEO}&t=${sec}s`; a.target = "_blank"; a.rel = "noopener"; a.textContent = `▶ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; return a; };
+function animate(ms, fn) {
+  return new Promise((done) => {
+    const start = performance.now();
+    const tick = (now) => { const p = Math.min(1, (now - start) / ms); fn(p); if (p < 1) requestAnimationFrame(tick); else done(); };
+    requestAnimationFrame(tick);
+  });
+}
+
+// ---------- Talking and sound ----------
+function say(html) { $("say").innerHTML = html; } // only ever our own strings
+$("speak").addEventListener("click", () => {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance($("say").textContent.replace(/[^\p{L}\p{N}\s.,!?'’+=÷:-]/gu, ""));
+  u.rate = 0.9; speechSynthesis.speak(u);
+});
+let ac = null;
+function tone(freq, dur = 0.1, type = "triangle") {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = freq; o.type = type; g.gain.value = 0.08;
+    o.connect(g); g.connect(ac.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur); o.stop(ac.currentTime + dur + 0.02);
+  } catch (_) {}
+}
+const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.15), i * 110));
+let party = [];
+function celebrate(x, y) {
+  const cols = ["#FF3131", "#fbae26", "#196bd0", "#319B51", "#9b51e0"];
+  for (let i = 0; i < 60; i++) party.push({ x, y, vx: (Math.random() - 0.5) * 10, vy: -Math.random() * 9 - 3, c: cols[i % cols.length] });
+  fanfare();
+}
+
+// ================== Part A: quick check ==================
+const QUESTIONS = [
+  { stem: "You put a small 12-tooth gear on your motor and connect it to a big 60-tooth gear. Will the big gear spin faster, or stronger?", ask: 18, ans: 24,
+    opts: ["Faster", "Stronger (more torque)", "Exactly the same"], right: 1,
+    why: "Small gear driving a big gear = slower but <b>stronger</b>. The 60 turns 5× slower and pushes with 5× the torque." },
+  { stem: "A 36-tooth gear is connected to a 12-tooth gear. What gear ratio is that?", ask: 116, ans: 123,
+    opts: ["1:3", "3:1", "12:1", "48:1"], right: 1,
+    why: "36 ÷ 12 = 3, so the ratio is <b>3:1</b>. The small gear turns 3 times for every 1 turn of the big gear." },
+  { stem: "You put a 12-tooth, a 36-tooth and a 60-tooth gear in a row. What is the 36-tooth gear called, and what does it do?", ask: 184, ans: 209,
+    opts: ["A drive gear: it makes the whole train 3× faster", "An idler gear: it changes the spin direction or bridges space, without changing the ratio", "A brake gear: it slows the train down"], right: 1,
+    why: "It's an <b>idler gear</b>. The ratio is still 60 ÷ 12 = 5:1, but now the 60 spins the same way as the 12, and the gears can reach farther along the beam." },
+];
+let quizStars = [0, 0, 0], quizDone = [false, false, false];
+function renderQuiz() {
+  const box = $("questions"); box.innerHTML = "";
+  QUESTIONS.forEach((q, i) => {
+    const wrap = document.createElement("div"); wrap.className = "q";
+    const stem = document.createElement("p"); stem.className = "stem"; stem.textContent = `${i + 1}. ${q.stem} `; stem.append(tsLink(q.ask));
+    const opts = document.createElement("div"); opts.className = "opts";
+    const why = document.createElement("p"); why.className = "why"; why.hidden = true;
+    let tries = 0;
+    q.opts.forEach((t, j) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "ui"; b.textContent = t;
+      b.addEventListener("click", () => {
+        if (quizDone[i]) return;
+        tries++;
+        if (j === q.right) {
+          b.classList.add("right"); quizDone[i] = true; quizStars[i] = tries === 1 ? 1 : 0; tone(784, 0.12);
+          why.className = "why"; why.innerHTML = `✅ ${q.why} `; why.append(tsLink(q.ans));
+          opts.querySelectorAll("button").forEach((x) => (x.disabled = x !== b));
+        } else {
+          b.classList.add("wrong"); b.disabled = true; tone(200, 0.15, "sawtooth");
+          why.className = "why no"; why.textContent = "Not quite. Watch that part of the video and try again. "; why.append(tsLink(q.ask));
+        }
+        why.hidden = false; updateHud();
+      });
+      opts.append(b);
+    });
+    wrap.append(stem, opts, why); box.append(wrap);
+  });
+}
+
+// ================== Part B: the gear lab ==================
+// Gears mesh on this kit when (teeth A + teeth B) ÷ 24 = holes apart. The 12 sits on hole 0.
+const P = 50, X0 = 48, BY = 180;                         // hole spacing, hole 0 x, beam y
+const hx = (h) => X0 + h * P;
+const R = (n) => (n / 24) * P;                           // pitch radius in px
+let mid = 36, midHole = 1, bigHole = 7, task = 1, phase = "align", guess = 0;
+let turns12 = 0, ang = 0, shake = 0, stars2 = [0, 0], tries1 = 0, swapDone = false, alignedOnce = false;
+function meshState(a, b, holes) { const need = (a + b) / 24; return Math.abs(holes - need) < 1e-9 ? "mesh" : holes < need ? "jam" : "gap"; }
+const s1 = () => meshState(12, mid, midHole);
+const s2 = () => meshState(mid, 60, bigHole - midHole);
+const allMesh = () => s1() === "mesh" && s2() === "mesh";
+
+function gearShape(x, y, n, rot, col) {
+  const r = R(n), amp = Math.min(4, Math.PI * r / n * 0.38);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = col;
+  ctx.beginPath();
+  for (let i = 0; i < n * 4; i++) { const a = (i * Math.PI) / (n * 2), k = i % 4, rr = k === 0 || k === 1 ? r + amp : r - amp; ctx.lineTo(Math.cos(a - Math.PI / (n * 4)) * rr, Math.sin(a - Math.PI / (n * 4)) * rr); }
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.22)"; ctx.beginPath(); ctx.arc(0, 0, r * 0.6, 0, 7); ctx.fill();
+  ctx.fillStyle = "#fbae26"; ctx.beginPath(); ctx.arc(r * 0.78, 0, Math.max(3.5, r * 0.08), 0, 7); ctx.fill();   // the mark
+  ctx.fillStyle = "#2c3e66"; ctx.fillRect(-6, -6, 12, 12);                                                   // square shaft
+  ctx.restore();
+}
+function arrow(x, y, r, cw, col) {
+  ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath();
+  const a0 = -2.3, a1 = -0.85; ctx.arc(x, y, r, a0, a1); ctx.stroke();
+  const ae = cw ? a1 : a0, tx = x + Math.cos(ae) * r, ty = y + Math.sin(ae) * r, d = cw ? 1 : -1;
+  const tang = ae + d * Math.PI / 2;
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(tx + Math.cos(tang) * 9, ty + Math.sin(tang) * 9);
+  ctx.lineTo(tx + Math.cos(ae) * 7, ty + Math.sin(ae) * 7); ctx.lineTo(tx - Math.cos(ae) * 7, ty - Math.sin(ae) * 7); ctx.closePath(); ctx.fill();
+}
+function draw(t) {
+  ctx.fillStyle = "#f6efe2"; ctx.fillRect(0, 0, W, H);
+  // beam with holes
+  ctx.fillStyle = "#7d8da6"; ctx.beginPath(); ctx.roundRect(hx(-0.5), BY - 20, P * 9, 40, 20); ctx.fill();
+  for (let h = 0; h <= 8; h++) { ctx.fillStyle = "#4f5d74"; ctx.beginPath(); ctx.arc(hx(h), BY, 9, 0, 7); ctx.fill(); }
+  const sh = shake ? Math.sin(t * 90) * 4 * shake : 0;
+  // rotations: 12 turns by ang (clockwise positive); each mesh flips and scales. Offsets make teeth interlock.
+  const m1 = s1() === "mesh", m2 = m1 && s2() === "mesh";
+  const r12 = ang, rMid = m1 ? -(12 / mid) * ang + Math.PI - Math.PI / mid : 0.3;
+  const rBig = m2 ? -(mid / 60) * (rMid) + Math.PI - Math.PI / 60 : -Math.PI / 2;
+  const gears = [[60, bigHole, rBig, "#9b51e0"], [mid, midHole, rMid, mid === 36 ? "#319B51" : "#e0731f"], [12, 0, r12, "#196bd0"]];
+  ctx.globalAlpha = 0.93;
+  for (const [n, h, rot, col] of gears) gearShape(hx(h) + (n === 12 ? 0 : sh), BY, n, rot, col);
+  ctx.globalAlpha = 1;
+  // contact markers
+  const pairs = [[12, 0, mid, midHole, s1()], [mid, midHole, 60, bigHole, s2()]];
+  for (const [a, ha, b, hb, st] of pairs) {
+    const x = hx(ha) + R(a) + (hx(hb) - R(b) - hx(ha) - R(a)) / 2;
+    if (st === "jam") { ctx.fillStyle = "rgba(255,49,49,.85)"; ctx.font = "bold 26px Roboto"; ctx.textAlign = "center"; ctx.fillText("💥", x, BY - 34); }
+    if (st === "gap") { ctx.strokeStyle = "#FF3131"; ctx.lineWidth = 3; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(hx(ha) + R(a) + 4, BY - 30); ctx.lineTo(hx(hb) - R(b) - 4, BY - 30); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = "#FF3131"; ctx.font = "bold 13px Roboto"; ctx.textAlign = "center"; ctx.fillText("gap", x, BY - 38); }
+    if (st === "mesh") { ctx.fillStyle = "#319B51"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, BY, 10, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fff"; ctx.font = "bold 13px Roboto"; ctx.textAlign = "center"; ctx.fillText("✓", x, BY + 5); }
+  }
+  // labels
+  ctx.fillStyle = "#17304f"; ctx.font = "bold 13px Roboto"; ctx.textAlign = "center";
+  ctx.fillText("12", hx(0), BY + R(12) + 40);
+  ctx.fillStyle = "#fff"; ctx.font = "bold 14px Roboto";
+  ctx.fillText(mid === 36 && m2 ? "36 idler" : `${mid}`, hx(midHole), BY + R(mid) * 0.45);
+  ctx.font = "bold 18px Roboto"; ctx.fillText("60 teeth", hx(bigHole), BY + R(60) * 0.4);
+  // direction arrows while spinning
+  if (spinning) {
+    arrow(hx(0), BY, R(12) + 14, true, "#196bd0");
+    if (m1) arrow(hx(midHole), BY, R(mid) + 12, false, "#319B51");
+    if (m2) arrow(hx(bigHole), BY, R(60) + 10, true, "#9b51e0");
+  }
+  // readout
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(14, H - 78, W - 28, 66, 14); ctx.fill();
+  ctx.fillStyle = "#17304f"; ctx.textAlign = "left"; ctx.font = "bold 16px Roboto";
+  const big = m2 ? turns12 * 12 / 60 : 0;
+  ctx.fillText(`12-gear turns: ${turns12}    60-gear turns: ${+big.toFixed(2)}`, 30, H - 50);
+  ctx.font = "14px Roboto";
+  const line = allMesh() ? `Ratio 60 ÷ 12 = 5:1 · the ${mid} in the middle is an idler`
+    : `12 + ${mid} = ${12 + mid} teeth → ${+((12 + mid) / 24).toFixed(2)} holes apart · ${mid} + 60 = ${mid + 60} → ${+((mid + 60) / 24).toFixed(2)} holes`;
+  ctx.fillText(line, 30, H - 26);
+  for (const p of party) { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 8, 8); }
+}
+let spinning = false;
+function loop(now) {
+  for (const p of party) { p.x += p.vx; p.y += p.vy; p.vy += 0.25; }
+  party = party.filter((p) => p.y < H + 20);
+  draw(now / 1000);
+  requestAnimationFrame(loop);
+}
+
+function updateHud() {
+  $("taskName").textContent = task === 1 ? "Task 1: Alignment" : "Task 2: Swap test";
+  $("stars").textContent = `⭐ ${sum(quizStars) + sum(stars2)}/5`;
+}
+function renderControls() {
+  $("midLabel").textContent = `${mid}-tooth gear`;
+  $("midL").disabled = spinning || midHole <= 1; $("midR").disabled = spinning || midHole >= 4;
+  $("bigL").disabled = spinning || bigHole <= 4; $("bigR").disabled = spinning || bigHole >= 8;
+  $("turn").disabled = spinning || (phase === "spin" && !guess); $("reset").disabled = spinning;
+}
+function stateText() {
+  const a = s1(), b = s2();
+  if (a === "jam") return `The ${mid} is too close to the 12. Their teeth crash 💥. Move it right.`;
+  if (a === "gap") return `The ${mid} doesn't touch the 12. Move it left.`;
+  if (b === "jam") return `The 60 crashes into the ${mid} 💥. Move the 60 right.`;
+  if (b === "gap") return `The 60 doesn't touch the ${mid}. Move the 60 left.`;
+  return "";
+}
+function moved() {
+  turns12 = 0; tone(420, 0.05); renderGuess();
+  if (task === 1) {
+    if (allMesh()) {
+      if (!alignedOnce) { alignedOnce = true; celebrate(W / 2, BY); }
+      phase = "spin"; $("predict").hidden = false; $("spinRow").hidden = false;
+      say(guess ? "All three gears mesh. Turn the 12 and watch the yellow mark on the 60." : "✅ All three teeth mesh! Now <b>predict</b>: how many turns of the 12 will spin the 60 one full circle?");
+    } else { $("spinRow").hidden = !alignedOnce; say(stateText()); }
+  } else {
+    say(`${stateText()} ${swapDone ? "" : "Keep trying holes, then answer the question below."}`);
+  }
+  renderControls();
+}
+function renderGuess() {
+  const box = $("guess"); box.innerHTML = "";
+  for (const n of [2, 3, 4, 5, 6]) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "ui" + (guess === n ? " on" : ""); b.textContent = n;
+    b.disabled = turns12 > 0 || task !== 1;
+    b.addEventListener("click", () => { guess = n; renderGuess(); renderControls(); say(`You guessed <b>${n}</b>. Now press <b>Turn the 12 once</b> and count!`); });
+    box.append(b);
+  }
+}
+async function turnOnce() {
+  const a = s1(), b = s2();
+  if (a === "jam" || (a === "mesh" && b === "jam")) {
+    spinning = true; renderControls(); tone(120, 0.3, "sawtooth");
+    await animate(500, (p) => { shake = 1 - p; ang = Math.sin(p * 30) * 0.05; });
+    shake = 0; ang = 0; spinning = false; renderControls();
+    say("Crunch! The teeth are crashing, so nothing can turn. " + (task === 2 ? "The 24 can't sit on a hole that fits." : "Line up the holes first."));
+    return;
+  }
+  spinning = true; renderControls(); tries1++;
+  const start = ang;
+  await animate(650, (p) => { ang = start + p * Math.PI * 2; });
+  spinning = false; turns12++; tone(500 + turns12 * 40, 0.08); renderGuess(); renderControls();
+  if (a === "gap") return say(`The 12 spins all by itself. The ${mid} isn't touching it, so the rest of the train stays still.`);
+  if (b === "gap") return say(`The 12 turns the ${mid}, but the 60 isn't touching, so it stays still.`);
+  if (task === 1) {
+    if (turns12 < 5) say(`${turns12} turn${turns12 > 1 ? "s" : ""}… the 60 has gone ${turns12}/5 of the way round. Keep going!`);
+    else if (turns12 === 5) {
+      const ok = guess === 5; stars2[0] = ok ? 1 : 0; celebrate(hx(bigHole), BY - 60);
+      say(`${ok ? "⭐ You predicted it!" : `You guessed ${guess}, and it took 5.`} <b>5 turns</b> of the 12 = 1 turn of the 60, because 60 ÷ 12 = 5. Notice the 60 spins the <b>same way</b> as the 12: the 36 idler flipped it back.`);
+      $("after").hidden = false; updateHud();
+    } else say(`The 60 has gone ${+(turns12 / 5).toFixed(1)} times round. Every 5 turns of the 12 is 1 turn of the 60.`);
+  }
+}
+function startTask2() {
+  task = 2; mid = 24; midHole = 2; bigHole = 6; phase = "swap"; turns12 = 0; ang = 0;
+  $("after").hidden = true; $("predict").hidden = true; $("swapQ").hidden = false; $("spinRow").hidden = false;
+  say(`Task 2: We swapped the 36 for a <b>24</b>. Move it to every hole and try turning. Can you make all three mesh? ${stateText()}`);
+  renderControls(); updateHud();
+}
+function renderSwapQ() {
+  const box = $("swapOpts"); box.innerHTML = ""; let tries = 0;
+  const opts = ["It meshes fine, and the 60 spins faster", "The teeth won't line up properly on the center holes", "The 60 spins backwards but works fine"];
+  opts.forEach((t, j) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "ui"; b.textContent = t;
+    b.addEventListener("click", () => {
+      if (swapDone) return; tries++;
+      const why = $("swapWhy"); why.hidden = false;
+      if (j === 1) {
+        swapDone = true; stars2[1] = tries === 1 ? 1 : 0; b.classList.add("right"); box.querySelectorAll("button").forEach((x) => (x.disabled = x !== b));
+        why.className = "why"; why.innerHTML = "✅ Right! 12 + 24 = 36 teeth, and 36 ÷ 24 = <b>1½ holes</b>. There's no half hole on the beam, so one hole jams and the next leaves a gap. "; why.append(tsLink(256));
+        celebrate(W / 2, BY); updateHud(); setTimeout(finish, 1800);
+      } else {
+        b.classList.add("wrong"); b.disabled = true; tone(200, 0.15, "sawtooth");
+        why.className = "why no"; why.textContent = "Try it on the beam above: move the 24 to hole 1 and hole 2, then press Turn. What do you see?";
+      }
+    });
+    box.append(b);
+  });
+}
+function finish() {
+  const tot = sum(quizStars) + sum(stars2);
+  $("lab").hidden = true; $("final").hidden = false;
+  $("finalStars").textContent = `⭐ ${tot}/5`;
+  $("finalText").textContent = tot === 5 ? "Perfect! You know gear ratios, torque and idler gears. Now build it for real below." : "Great gear work! Now build it for real below, and play again to get all 5 stars.";
+  $("final").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function restart() {
+  mid = 36; midHole = 1; bigHole = 7; task = 1; phase = "align"; guess = 0; turns12 = 0; ang = 0; stars2 = [0, 0]; swapDone = false; alignedOnce = false;
+  $("predict").hidden = true; $("spinRow").hidden = true; $("swapQ").hidden = true; $("swapWhy").hidden = true; $("after").hidden = true;
+  $("lab").hidden = false; $("final").hidden = true;
+  say("Task 1: The 12 is fixed on the first hole. Move the <b>36</b> and the <b>60</b> along the beam until all the teeth just touch.");
+  renderGuess(); renderSwapQ(); renderControls(); updateHud();
+}
+$("midL").addEventListener("click", () => { midHole--; moved(); });
+$("midR").addEventListener("click", () => { midHole++; moved(); });
+$("bigL").addEventListener("click", () => { bigHole--; moved(); });
+$("bigR").addEventListener("click", () => { bigHole++; moved(); });
+$("turn").addEventListener("click", turnOnce);
+$("reset").addEventListener("click", () => { turns12 = 0; ang = 0; renderGuess(); renderControls(); });
+$("next").addEventListener("click", startTask2);
+$("again").addEventListener("click", () => { restart(); renderQuiz(); quizStars = [0, 0, 0]; quizDone = [false, false, false]; updateHud(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+$("print").addEventListener("click", () => window.print());
+$("share").addEventListener("click", async () => {
+  const text = `I built a gear train and got ${sum(quizStars) + sum(stars2)}/5 stars in the Gear Ratio Lab! How many turns to spin the big gear once? ⚙️`, url = location.href.split("#")[0];
+  if (navigator.share) { try { await navigator.share({ title: document.title, text, url }); } catch (_) {} }
+  else { try { await navigator.clipboard.writeText(`${text} ${url}`); $("share").textContent = "Link copied!"; } catch (_) {} }
+});
+renderQuiz();
+restart();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
