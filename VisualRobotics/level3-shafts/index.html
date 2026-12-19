@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shaft Shop: keep shafts supported · iCode Robotics</title>
+<meta name="description" content="Build a VEX IQ drive wheel that doesn't wobble, rub or walk off: shaft bushings, a second beam, spacers and rubber shaft collars. Plus the trick for sliding tight hardware onto a shaft. A free lab from iCode Robotics.">
+<meta property="og:title" content="Will your robot's wheel survive 3 laps? 🔧">
+<meta property="og:description" content="Bushings, collars and two supports: build a VEX IQ wheel that stays put. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level3-shafts/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level3-shafts/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../hwlab/hwlab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 3 · Unit 1: Tug of War drive base</p>
+    <h1>Shaft Shop</h1>
+    <p class="lead">Build a drive wheel that doesn't wobble, rub or walk off its shaft, then learn the trick for tight-fitting parts.</p>
+  </header>
+
+  <section class="card noprint">
+    <h2>📺 Watch first</h2>
+    <div class="video">
+      <a class="play" href="https://www.youtube.com/results?search_query=VEX+IQ+Tip+Keeping+Shafts+Supported+and+In+Position" target="_blank" rel="noopener" aria-label="Find the VEX IQ Tip: Keeping Shafts Supported and In Position video on YouTube">▶</a>
+      <p><b>VEX IQ Tip: Keeping Shafts Supported and In Position.</b> Shaft bushings and rubber shaft collars stop wobble and friction in plastic builds. It's the VEX IQ version of the V5 motor mounting video.</p>
+    </div>
+    <div class="video">
+      <a class="play" href="https://www.youtube.com/watch?v=uh_CwnbeH9I" target="_blank" rel="noopener" aria-label="Watch VEX IQ Tip: Mounting Small Hardware on Shafts">▶</a>
+      <p><b>VEX IQ Tip: Mounting Small Hardware on Shafts.</b> Use a wheel hub and a beam for leverage to slide tight shaft collars and gears onto a shaft.</p>
+    </div>
+  </section>
+
+  <section class="card" id="quiz" aria-labelledby="quizTitle">
+    <span class="part">Part A</span>
+    <h2 id="quizTitle">Quick check</h2>
+    <div id="questions"></div>
+  </section>
+
+  <section class="stage" aria-label="Drive wheel lab">
+    <canvas id="scene" width="560" height="430" role="img" aria-label="A front view of a wheel on a shaft between beams, and a robot driving laps on a track"></canvas>
+    <div class="hud"><span class="pill" id="taskName">Drive test</span><span class="pill" id="stars"></span></div>
+  </section>
+
+  <section class="card" id="lab" aria-label="Lab controls">
+    <span class="part">Part B · Try it on screen</span>
+    <div class="sayrow">
+      <p class="say" id="say" aria-live="polite"></p>
+      <button type="button" class="ui small" id="speak" aria-label="Read it out loud">🔊</button>
+    </div>
+    <span class="label">Change the wheel module</span>
+    <div class="toggles" id="toggles"></div>
+    <button type="button" class="ui go" id="drive">🚗 Drive 3 laps</button>
+    <p class="tip">💡 Goal: all 3 laps under <b>6.5 seconds</b> each, and the wheel is still straight and on its shaft at the end.</p>
+  </section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>🔧 Shaft pro!</h2>
+    <p class="bigstars" id="finalStars"></p>
+    <p id="finalText"></p>
+    <div class="row">
+      <button type="button" class="ui" id="share">Send to a friend</button>
+      <button type="button" class="ui" id="again">Play again</button>
+    </div>
+  </section>
+
+  <section class="card" id="build" aria-labelledby="buildTitle">
+    <span class="part">Part C · Hands-on build</span>
+    <h2 id="buildTitle">Build a wheel module that stays put</h2>
+    <h3>Materials</h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox"> 2 beams the same length, plus pins or standoffs to join them</label></li>
+      <li><label><input type="checkbox"> 1 shaft long enough to go through both beams</label></li>
+      <li><label><input type="checkbox"> 1 wheel (or a large gear)</label></li>
+      <li><label><input type="checkbox"> 2 shaft bushings</label></li>
+      <li><label><input type="checkbox"> 2 rubber shaft collars</label></li>
+      <li><label><input type="checkbox"> Spacers, a spare wheel hub, and a stopwatch (a phone works)</label></li>
+    </ul>
+    <h3>1. Build it the wobbly way first</h3>
+    <p>Push the shaft through one beam only, put the wheel on, and leave it there. No bushing, no collar, no second beam. Wiggle the wheel, give it a spin and push the shaft sideways. What happens?</p>
+    <h3>2. Fix it, one part at a time</h3>
+    <ol class="steps">
+      <li>Put a <b>shaft bushing</b> in the beam hole, so the shaft spins in a smooth bearing instead of rubbing the plastic.</li>
+      <li>Add the <b>second beam</b>, parallel to the first, with a bushing in it too. Now the shaft is held on both sides of the wheel.</li>
+      <li>Put a <b>spacer</b> between the wheel and each beam, so the wheel can't rub.</li>
+      <li>Slide a <b>rubber shaft collar</b> onto the shaft outside each beam, so the shaft can't walk out.</li>
+      <li>Tight collar? Don't jam it with your thumbs. Use the <b>wheel hub and beam trick</b> from the second video for leverage, and push straight along the shaft.</li>
+    </ol>
+    <h3>My results</h3>
+    <div class="record">
+      <label for="r1">Wobbly build: seconds of spin</label><input id="r1" inputmode="decimal" autocomplete="off">
+      <label for="r2">Fixed build: seconds of spin</label><input id="r2" inputmode="decimal" autocomplete="off">
+      <label for="r3">Push the shaft sideways: does it move?</label><input id="r3" autocomplete="off">
+      <label for="r4">Which part made the biggest difference?</label><input id="r4" autocomplete="off">
+    </div>
+    <h3>Stays-put checklist</h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox"> <span><b>Supported:</b> the shaft goes through two beams, one on each side of the wheel</span></label></li>
+      <li><label><input type="checkbox"> <span><b>Smooth:</b> a bushing in every beam hole a spinning shaft goes through</span></label></li>
+      <li><label><input type="checkbox"> <span><b>No rubbing:</b> a spacer between the wheel and the beams</span></label></li>
+      <li><label><input type="checkbox"> <span><b>Locked in:</b> a rubber shaft collar outside each beam</span></label></li>
+    </ul>
+    <details>
+      <summary>Notes for teachers</summary>
+      <ul>
+        <li><b>Part A:</b> 1. A smooth bearing for the shaft · 2. It bends and the wheel tilts · 3. Stops the shaft sliding out · 4. A wheel hub and a beam for leverage · 5. Slides out sideways</li>
+        <li>VEX IQ beam holes are made for pins. A spinning shaft rubbing straight on the plastic wears the hole and wastes power, which is why the bushing matters.</li>
+        <li>The first video wasn't linked in the lesson notes, so the button searches YouTube for its title.</li>
+        <li>The lap times on screen are a simple model to show the idea, not measurements of real parts.</li>
+      </ul>
+    </details>
+    <button type="button" class="ui noprint" id="print">🖨️ Print this worksheet</button>
+  </section>
+
+  <a class="more-games" href="../robotics-path/#level3">See the whole robotics path</a>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX, VEX IQ and VEX V5 are trademarks of Innovation First, Inc. This lab is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script src="../hwlab/hwlab.js"></script>
+<script>
+const { $, say, tone, celebrate, rect, label } = HW;
+const canvas = $("scene"), ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+const VIDEO2 = "https://www.youtube.com/watch?v=uh_CwnbeH9I";
+
+// ================== Part A ==================
+const quiz = HW.quiz("questions", null, [
+  { title: "Shaft bushings",
+    stem: "What does a shaft bushing do when you put it in a beam hole?",
+    opts: ["It locks the shaft so it can't turn", "It gives the shaft a smooth bearing to spin in, so it doesn't rub the plastic", "It makes the shaft longer"], right: 1,
+    why: "The bushing is a bearing. The shaft spins inside it instead of grinding on the beam." },
+  { title: "Two supports",
+    stem: "A wheel's shaft goes through only one beam, with the wheel hanging off the end. What happens when the robot's weight sits on it?",
+    opts: ["The shaft bends and the wheel tilts and wobbles", "Nothing: one beam is enough", "The wheel spins faster"], right: 0,
+    why: "Hold the shaft on both sides of the wheel with two beams, so it can't bend." },
+  { title: "Rubber shaft collars",
+    stem: "What is a rubber shaft collar for?",
+    opts: ["To make the wheel grip the floor", "To hold the shaft in position so it can't slide out sideways", "To make the shaft spin freely"], right: 1,
+    why: "The collar grips the shaft outside the beam. The shaft can still spin, but it can't walk out." },
+  { title: "Tight-fitting parts",
+    stem: "A shaft collar is too tight to push on with your thumbs. What does the mounting tip video suggest?",
+    opts: ["Hit it with a hammer", "Use a wheel hub and a beam to get leverage and slide it on", "Cut the shaft shorter"], right: 1,
+    why: "A wheel hub and a beam give you leverage, so the part slides on straight without hurting your fingers.",
+    nope: "Not quite. Watch the mounting tip video for the trick. " },
+  { title: "Debug it",
+    stem: "After a few laps, a robot's wheel has moved along its shaft and is rubbing the beam. Which part was missing?",
+    opts: ["A shaft collar", "A bigger wheel", "A faster motor"], right: 0,
+    why: "Without a collar the shaft slowly walks out as the robot drives. A collar on the outside of each beam keeps it in place." },
+], () => updateHud());
+
+// ================== Part B: the wheel module and the 3-lap drive test ==================
+// A simple model, not a measurement.
+const BASE_LAP = 5.4, GOAL = 6.5;
+const PARTS = [
+  { key: "beam2", label: "Second beam" },
+  { key: "bushing", label: "Shaft bushings" },
+  { key: "spacer", label: "Spacers by the wheel" },
+  { key: "collar", label: "Rubber shaft collars" },
+];
+let build, runs = 0, testStars = 0, driving = false, solved = false;
+let lap = 0, lapT = 0, laps = [], slide = 0, fallen = false, carT = 0, lastVerdict = null;
+
+function lapTime(n) {
+  let t = BASE_LAP;
+  if (!build.bushing) t *= 1.22;              // shaft grinds the plastic hole
+  if (!build.spacer || slideAt(n) > 0.5) t *= 1.15;  // wheel rubs the beam
+  if (!build.beam2) t *= 1.12;                // bent shaft, tilted wheel
+  return t;
+}
+// how far the shaft has walked out after n laps (0..1+), only without collars
+function slideAt(n) { return build.collar ? 0 : n * (build.beam2 ? 0.34 : 0.5); }
+
+// ---------- drawing ----------
+function drawModule(t) {
+  rect(ctx, 10, 40, W - 20, 200, "#fff", 14);
+  label(ctx, "FRONT VIEW OF THE WHEEL MODULE", 24, 60, "#5b6f88", 12, "left");
+  const cy = 150, bA = 150, bB = 330;
+  const wob = driving && !build.beam2 ? Math.sin(t * 30) * 0.05 : 0;
+  const tilt = build.beam2 ? 0 : 0.12;
+  const off = Math.min(1.2, slide) * 70;                 // shaft walking out to the right
+  // shaft and wheel move together
+  ctx.save(); ctx.translate(bA, cy); ctx.rotate(tilt + wob); ctx.translate(-bA, -cy); ctx.translate(off, 0);
+  const shaftEnd = build.beam2 ? bB + 40 : bA + 170;
+  rect(ctx, bA - 60, cy - 6, shaftEnd - bA + 60, 12, "#8f9db3", 2);
+  const wx = build.beam2 ? (bA + bB) / 2 : bA + 105;
+  const gap = build.spacer ? 0 : 1;
+  // wheel, seen edge-on: a tall rounded rectangle with tread
+  rect(ctx, wx - 26, cy - 72, 52, 144, "#2c3e66", 16);
+  for (let y = -64; y <= 64; y += 12) rect(ctx, wx - 30, cy + y - 3, 60, 6, "#17304f", 2);
+  rect(ctx, wx - 14, cy - 22, 28, 44, "#9aa8bd", 6); // hub
+  if (build.spacer) { rect(ctx, bA + 14, cy - 15, wx - 26 - bA - 14, 30, "#fbae26", 4); if (build.beam2) rect(ctx, wx + 26, cy - 15, bB - 14 - wx - 26, 30, "#fbae26", 4); }
+  if (build.collar) { rect(ctx, bA - 44, cy - 16, 22, 32, "#d64545", 6); if (build.beam2) rect(ctx, bB + 18, cy - 16, 22, 32, "#d64545", 6); }
+  ctx.restore();
+  // beams stay put (they're the robot's frame)
+  for (const bx of build.beam2 ? [bA, bB] : [bA]) {
+    rect(ctx, bx - 12, 70, 24, 160, "#7d8da6", 8);
+    for (let y = 82; y < 230; y += 24) { ctx.fillStyle = "#4f5d74"; ctx.beginPath(); ctx.arc(bx, y, 5, 0, 7); ctx.fill(); }
+    if (build.bushing) { ctx.fillStyle = "#fbae26"; ctx.beginPath(); ctx.arc(bx, cy, 11, 0, 7); ctx.fill(); ctx.fillStyle = "#8f9db3"; ctx.fillRect(bx - 5, cy - 5, 10, 10); }
+    else if (driving && Math.sin(t * 50) > 0.6) label(ctx, "✶", bx, cy - 14, "#d64545", 16);
+  }
+  // status list
+  const lx = 410; let ly = 92;
+  const row = (ok, text) => { label(ctx, ok ? "✓" : "✗", lx, ly, ok ? "#319B51" : "#d64545", 15, "left"); label(ctx, text, lx + 18, ly, "#17304f", 12, "left"); ly += 22; };
+  row(build.beam2, build.beam2 ? "2 supports" : "1 support: tilts");
+  row(build.bushing, build.bushing ? "Smooth bearings" : "Grinds the hole");
+  row(build.spacer, build.spacer ? "No rubbing" : "Wheel rubs beam");
+  row(build.collar, build.collar ? "Locked in place" : "Can walk out");
+  if (fallen) label(ctx, "💥 The wheel fell off!", 280, 228, "#d64545", 15);
+}
+function drawTrack(t) {
+  rect(ctx, 10, 250, W - 20, 170, "#fff", 14);
+  label(ctx, "DRIVE TEST", 24, 270, "#5b6f88", 12, "left");
+  // oval track
+  const cx = 150, cy = 340, rx = 110, ry = 52;
+  ctx.strokeStyle = "#dfe7f2"; ctx.lineWidth = 26; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); ctx.stroke();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.setLineDash([8, 8]); ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#17304f"; ctx.fillRect(cx - 2, cy + ry - 14, 4, 28);
+  const a = carT * Math.PI * 2 + Math.PI / 2, px = cx + Math.cos(a) * rx, py = cy + Math.sin(a) * ry;
+  ctx.save(); ctx.translate(px, py); ctx.rotate(a + Math.PI / 2); rect(ctx, -16, -11, 32, 22, fallen ? "#d64545" : "#196bd0", 5); ctx.restore();
+  // lap times
+  const x0 = 300;
+  label(ctx, "Lap times", x0, 292, "#17304f", 14, "left");
+  for (let i = 0; i < 3; i++) {
+    const v = laps[i];
+    const txt = v == null ? (driving && i === lap ? `${lapT.toFixed(1)} s…` : "–") : v === "off" ? "wheel fell off" : `${v.toFixed(1)} s`;
+    const col = v == null ? "#5b6f88" : v === "off" || v > GOAL ? "#d64545" : "#319B51";
+    label(ctx, `Lap ${i + 1}:`, x0, 318 + i * 24, "#17304f", 14, "left");
+    label(ctx, txt, x0 + 64, 318 + i * 24, col, 14, "left");
+  }
+  label(ctx, `goal: every lap under ${GOAL} s`, x0, 398, "#5b6f88", 12, "left");
+}
+function loop(now) {
+  const t = now / 1000;
+  ctx.fillStyle = "#e9f1fb"; ctx.fillRect(0, 0, W, H);
+  drawModule(t); drawTrack(t);
+  HW.drawParty(ctx, H);
+  requestAnimationFrame(loop);
+}
+
+// ---------- controls ----------
+function updateHud() { $("stars").textContent = `⭐ ${quiz.total() + testStars}/8`; }
+function renderToggles() {
+  const box = $("toggles"); box.innerHTML = "";
+  for (const p of PARTS) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "ui" + (build[p.key] ? " on" : "");
+    b.setAttribute("aria-pressed", build[p.key] ? "true" : "false"); b.disabled = driving;
+    const k = document.createElement("span"); k.className = "box"; k.textContent = build[p.key] ? "✓" : "";
+    b.append(k, document.createTextNode(p.label));
+    b.addEventListener("click", () => { build[p.key] = !build[p.key]; resetRun(); tone(build[p.key] ? 520 : 330, 0.06); renderToggles(); });
+    box.append(b);
+  }
+  $("drive").disabled = driving;
+}
+function resetRun() { laps = []; lap = 0; lapT = 0; slide = 0; fallen = false; carT = 0; lastVerdict = null; }
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function drive() {
+  if (driving) return;
+  resetRun(); driving = true; runs++; renderToggles(); tone(660, 0.06, "square");
+  say("Driving… 🏁");
+  const SPEED = 4; // animate 4x faster than the lap times
+  for (lap = 0; lap < 3; lap++) {
+    const dur = lapTime(lap), s0 = slideAt(lap), s1 = slideAt(lap + 1);
+    const willFall = s1 >= 1;
+    const start = performance.now();
+    await new Promise((done) => {
+      const tick = (now) => {
+        const p = Math.min(1, ((now - start) / 1000) * SPEED / dur);
+        lapT = p * dur; carT = lap + p; slide = s0 + (s1 - s0) * p;
+        if (willFall && slide >= 1) { fallen = true; done(); return; }
+        if (!build.bushing && Math.random() < 0.08) tone(160 + Math.random() * 40, 0.03, "sawtooth");
+        if (p < 1) requestAnimationFrame(tick); else done();
+      };
+      requestAnimationFrame(tick);
+    });
+    if (fallen) { laps[lap] = "off"; tone(140, 0.4, "sawtooth"); break; }
+    laps[lap] = dur; tone(880, 0.05);
+  }
+  driving = false;
+  const pass = !fallen && laps.length === 3 && laps.every((v) => v <= GOAL) && PARTS.every((p) => build[p.key]);
+  if (pass && !solved) {
+    solved = true; testStars = runs <= 3 ? 3 : runs <= 5 ? 2 : 1; updateHud();
+    celebrate(150, 330);
+    say(`${"⭐".repeat(testStars)} Three fast laps, and the wheel is straight and locked in place! Two supports, bushings, spacers and collars.`);
+    setTimeout(finish, 2200);
+  } else if (pass) {
+    say("Three fast laps again. That wheel isn't going anywhere.");
+  } else say(verdict());
+  renderToggles();
+}
+function verdict() {
+  if (fallen) return `The shaft walked out lap by lap, and the wheel <b>fell off</b> on lap ${laps.length}! A rubber shaft collar outside the beam locks the shaft in place.`;
+  const tips = [];
+  if (!build.collar) tips.push("the shaft is <b>walking out</b> (add collars before it falls off)");
+  if (!build.bushing) tips.push("the shaft <b>grinds the beam holes</b> (add bushings)");
+  if (!build.spacer) tips.push("the wheel <b>rubs the beam</b> (add spacers)");
+  if (!build.beam2) tips.push("the shaft <b>bends and the wheel tilts</b> on one support (add a second beam)");
+  const slow = laps.some((v) => v > GOAL);
+  return `${slow ? "Too slow:" : "Fast enough, but"} ${tips.join(", and ")}.`;
+}
+function finish() {
+  const tot = quiz.total() + testStars;
+  $("lab").hidden = true; $("final").hidden = false;
+  $("finalStars").textContent = `⭐ ${tot}/8`;
+  $("finalText").textContent = tot === 8 ? "Perfect! Now build a real wheel module below and test it." : "Great building! Build a real one below, and play again for all 8 stars.";
+  $("final").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function restart() {
+  build = { beam2: false, bushing: false, spacer: false, collar: false };
+  runs = 0; testStars = 0; solved = false; resetRun();
+  $("lab").hidden = false; $("final").hidden = true;
+  say("This wheel hangs off <b>one beam</b>, with no bushing, no spacer and no collar. Drive 3 laps and watch what happens, then fix it.");
+  renderToggles(); updateHud();
+}
+$("drive").addEventListener("click", drive);
+$("print").addEventListener("click", () => window.print());
+$("again").addEventListener("click", () => { quiz.reset(); restart(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+HW.wireShare("share", () => `I built a robot wheel that survived 3 laps and got ${quiz.total() + testStars}/8 stars! Will yours stay on? 🔧`);
+restart();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

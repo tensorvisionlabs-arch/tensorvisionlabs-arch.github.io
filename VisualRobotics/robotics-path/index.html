@@ -105,7 +105,9 @@
     </section>
     <section class="unit" id="l2u4">
       <div class="uh"><span class="num">4</span><div><h3>Physical Science</h3><p class="goal">Contrast manual, motorized and coded motion; balanced vs. unbalanced forces; program velocity from 25% to 100%.</p></div></div>
-      <p class="soon">🛠️ Practice game coming soon</p>
+      <div class="games">
+        <a class="game" href="../level2-supercar-gears/"><img src="../level2-supercar-gears/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Super Car Gears</span><span class="gl">Small to big or big to little? Gear the motorized Super Car to race 600 mm and climb the hill.</span></a>
+      </div>
     </section>
     <section class="unit" id="l2u5">
       <div class="uh"><span class="num">5</span><div><h3>Code Base</h3><p class="goal">Move from remote control to autonomous block coding; use sensor feedback from the LED Bumper and Eye Sensor.</p></div></div>
@@ -143,6 +145,7 @@
       <div class="uh"><span class="num">1</span><div><h3>Tug of War</h3><p class="build">🔧 Drive base robot, swapping gears and wheels</p><p class="goal">Explore center of mass, friction and gear ratios (torque vs. speed); code basic drive moves and test pulling power.</p></div></div>
       <div class="games">
         <a class="game" href="../level3-tug/"><img src="../level3-tug/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Tug of War</span><span class="gl">Set the gears and wheels, code the drive time, and out-pull the rival robot.</span></a>
+        <a class="game" href="../level3-shafts/"><img src="../level3-shafts/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Shaft Shop</span><span class="gl">Bushings, collars and two supports: build a drive wheel that survives 3 laps.</span></a>
       </div>
     </section>
     <section class="unit" id="l3u2">
@@ -157,7 +160,9 @@
     </section>
     <section class="unit" id="l3u4">
       <div class="uh"><span class="num">4</span><div><h3>Up and Over</h3><p class="build">🔧 Claw robot with an upgraded arm and claw</p><p class="goal">Design linkages and lift mechanisms (like a four-bar) to carry cubes over a barrier; coordinate several motors in one sequence.</p></div></div>
-      <p class="soon">🛠️ Practice game coming soon</p>
+      <div class="games">
+        <a class="game" href="../level3-ratchet/"><img src="../level3-ratchet/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Motor Sharing</span><span class="gl">One motor, two jobs: set the ratchets so forward runs the intake and reverse raises the dumper.</span></a>
+      </div>
     </section>
     <section class="unit" id="l3u5">
       <div class="uh"><span class="num">5</span><div><h3>Robot Soccer</h3><p class="build">🔧 Drive base + your own intake, kicker or plow</p><p class="goal">Engineer a way to move the ball; write timed and sensor-assisted routines to pass, dribble and score.</p></div></div>
@@ -189,16 +194,19 @@
       </div>
     </section>
     <section class="unit" id="l4u2">
-      <div class="uh"><span class="num">2</span><div><h3>Sensors and Telemetry</h3><p class="build">📈 Distance sensor readings, live charts</p><p class="goal">Read noisy sensor telemetry and write filters: moving averages, medians that ignore glitches, and predict-and-correct for a fast robot.</p></div></div>
+      <div class="uh"><span class="num">2</span><div><h3>Sensors and Telemetry</h3><p class="build">📈 Brain screen printing, distance and inertial sensors, live charts</p><p class="goal">Print live telemetry to the Brain screen, calibrate and read the gyro (heading, rotation, pitch), and write filters for noisy sensors.</p></div></div>
       <div class="games">
+        <a class="game" href="../level4-screen/"><img src="../level4-screen/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Brain Screen</span><span class="gl">Print to the IQ Brain, fix a loop that locks it up, and build a live dashboard.</span></a>
         <a class="game" href="../level4-filter/"><img src="../level4-filter/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Noisy Sensor</span><span class="gl">The sensor jitters and glitches. Write a filter that finds the real distance.</span></a>
+        <a class="game" href="../level4-gyro/"><img src="../level4-gyro/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Gyro Lab</span><span class="gl">Calibrate the gyro, spin exactly 720° with rotation, and park on a ramp with pitch.</span></a>
       </div>
     </section>
     <section class="unit" id="l4u3">
-      <div class="uh"><span class="num">3</span><div><h3>Feedback Control (PID)</h3><p class="build">🎛️ P, I and D control with sensor feedback</p><p class="goal">Close the loop: stop exactly at a wall with P and PD control, then lift an arm against gravity and hold it steady with full PID, tuning gains from the telemetry.</p></div></div>
+      <div class="uh"><span class="num">3</span><div><h3>Feedback Control (PID)</h3><p class="build">🎛️ P, I and D control with sensor feedback</p><p class="goal">Close the loop: stop exactly at a wall with P and PD control, lift an arm against gravity with full PID, and write gyro turns and straight drives with an integral cap, tolerance and settle time.</p></div></div>
       <div class="games">
         <a class="game" href="../level4-wallstop/"><img src="../level4-wallstop/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Wall Stop</span><span class="gl">Park exactly 100 mm from the wall: on/off, then P, then PD with an egg on board.</span></a>
         <a class="game" href="../level4-arm/"><img src="../level4-arm/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Arm Lift PID</span><span class="gl">P gets close, I beats gravity, D calms the swing. Hold the arm steady.</span></a>
+        <a class="game" href="../level4-turn/"><img src="../level4-turn/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Gyro Turns PID</span><span class="gl">A P turn to 90°, driving straight, then a full PID turn_to() with a windup cap and settle time.</span></a>
       </div>
     </section>
   </section>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gyro Lab: the VEX IQ inertial sensor in Python · iCode Robotics</title>
+<meta name="description" content="Use the VEX IQ Brain's built-in inertial sensor in Python: calibrate the gyro, learn heading vs rotation, and use pitch to park on top of a ramp. A free coding game from iCode Robotics.">
+<meta property="og:title" content="Can you trust your robot's gyro? 🐍🧭">
+<meta property="og:description" content="Calibrate, heading vs rotation, and pitch on a ramp, in real Python. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-gyro/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-gyro/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 4 · Sensors and Telemetry · Gyro Lab</p>
+    <h1>Gyro Lab</h1>
+    <p class="lead">The IQ Brain has a gyro inside it. Calibrate it, learn heading vs. rotation, and use pitch to find the top of a ramp.</p>
+  </header>
+  <section class="card watch">
+    <h2>📺 Watch first</h2>
+    <ul>
+      <li><a class="play" href="https://www.youtube.com/watch?v=aVwXS54C7CE" target="_blank" rel="noopener" aria-label="Watch Advanced Inertial Sensor Coding for VEX IQ (Python)">▶</a>
+        <span><b>Advanced Inertial Sensor Coding for VEX IQ (Python)</b><br><small>Calibrating, then reading heading, rotation, pitch, roll, yaw and acceleration.</small> <a class="ts" href="https://www.youtube.com/watch?v=aVwXS54C7CE&amp;t=521s" target="_blank" rel="noopener">▶ 8:41</a></span></li>
+    </ul>
+  </section>
+  <div id="lab"></div>
+  <p class="tip card">👪 Grown-up tip: ask “what's the difference between heading and rotation?” Heading is like a compass and starts again at 0 after 359. Rotation keeps counting: two full spins is 720. Pitch is how much the robot tips nose-up or nose-down.</p>
+  <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX, VEX IQ and VEXcode are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# Gyro 1: turn right until the robot faces 90 degrees.
+# This robot got bumped when it was switched on, so its gyro drifts.
+# The sensor will say 90... but did the robot really turn 90?
+
+drivetrain.set_turn_velocity(15, PERCENT)
+drivetrain.turn(RIGHT)
+while brain_inertial.heading() < 90:
+    wait(20, MSEC)
+drivetrain.stop()
+</script>
+<script type="text/x-python" id="answer-0">
+brain_inertial.calibrate()
+while brain_inertial.is_calibrating():
+    wait(50, MSEC)
+
+drivetrain.set_turn_velocity(15, PERCENT)
+drivetrain.turn(RIGHT)
+while brain_inertial.heading() < 90:
+    wait(20, MSEC)
+drivetrain.stop()
+</script>
+<script type="text/x-python" id="starter-1">
+# Gyro 2: spin exactly two full turns (720 degrees), then stop.
+# The gyro is calibrated this time. Run it: why does it never stop?
+
+drivetrain.set_turn_velocity(50, PERCENT)
+drivetrain.turn(RIGHT)
+while brain_inertial.heading() < 720:
+    wait(20, MSEC)
+drivetrain.stop()
+</script>
+<script type="text/x-python" id="answer-1">
+drivetrain.set_turn_velocity(50, PERCENT)
+drivetrain.turn(RIGHT)
+while brain_inertial.rotation() < 720:
+    wait(20, MSEC)
+drivetrain.stop()
+</script>
+<script type="text/x-python" id="starter-2">
+# Gyro 3: drive up the ramp and park on the flat top.
+# The wheels slip on the slope, a different amount every run,
+# so a fixed distance doesn't always work. Use the pitch instead:
+#   brain_inertial.orientation(PITCH)  is about 15 on the slope, 0 on flat ground
+
+drivetrain.set_drive_velocity(40, PERCENT)
+drivetrain.drive_for(FORWARD, 700, MM)
+</script>
+<script type="text/x-python" id="answer-2">
+drivetrain.set_drive_velocity(40, PERCENT)
+drivetrain.drive(FORWARD)
+while brain_inertial.orientation(PITCH) < 8:    # flat ground: wait for the slope
+    wait(20, MSEC)
+while brain_inertial.orientation(PITCH) > 3:    # on the slope: wait for the top
+    wait(20, MSEC)
+drivetrain.drive_for(FORWARD, 100, MM)           # roll onto the middle of the top
+</script>
+
+<script src="../level4-lab/iqdraw.js"></script>
+<script>
+const RAMP = [300, 600, 800, 1100, 15];
+window.MISSION = {
+  py: "gyro",
+  pyExtra: ["iqbot"],
+  height: 340,
+  sceneLabel: "A robot seen from above next to a compass dial, or from the side driving up a ramp",
+  stageWord: "Gyro",
+  stages: [
+    { intro: "Gyro 1: Turn the robot to face 90°. The gyro drifts because it was never calibrated. Run it and compare the blue needle (real) with the orange one (sensor).",
+      hints: ["brain_inertial.calibrate() starts calibrating. It takes about 2 seconds, and the robot must sit still.",
+              "Wait for it: while brain_inertial.is_calibrating(): wait(50, MSEC). Then turn."] },
+    { intro: "Gyro 2: Spin exactly two full turns, 720°, then stop. Run it first: why does the loop never end?",
+      hints: ["heading() goes 0 to 359.99 and then starts again at 0. It can never reach 720.", "rotation() keeps counting: 360 after one spin, 720 after two."] },
+    { intro: "Gyro 3: Park on the flat top of the ramp. The wheels slip on the slope, so counting distance comes up short. Watch the pitch.",
+      hints: ["The pitch is about 15° on the slope and about 0° on flat ground. Drive, then wait until the pitch goes up, then wait until it comes back down.",
+              "Use two while loops: while pitch < 8: wait. Then while pitch > 3: wait. Then drive_for 100 mm onto the middle of the top."] },
+  ],
+  apiTitle: "📘 Inertial sensor commands you can use",
+  api: `<pre>brain_inertial.calibrate()          # start calibrating (about 2 s, keep still)
+brain_inertial.is_calibrating()     # True while it's still calibrating
+brain_inertial.heading()            # 0 to 359.99, like a compass
+brain_inertial.rotation()           # keeps counting: 720 = two spins right
+brain_inertial.orientation(PITCH)   # nose up (+) or down (-), degrees
+brain_inertial.orientation(ROLL)    # tipping left or right
+brain_inertial.acceleration(XAXIS)  # speeding up or slowing down, in g
+brain_inertial.set_heading(0)       # call the current direction 0
+drivetrain.set_turn_velocity(15, PERCENT)
+drivetrain.turn(RIGHT)    drivetrain.drive(FORWARD)    drivetrain.stop()
+drivetrain.drive_for(FORWARD, 100, MM)
+wait(20, MSEC)</pre>
+<p>Headings grow when the robot turns right (clockwise). On this simulated robot pitch is positive going up a slope. On a real robot, print the pitch to the Brain screen to check which way is plus.</p>`,
+  finalTitle: "🧭 Gyro expert!",
+  perfect: "Perfect! You calibrated the gyro, used rotation for full spins, and found the top of the ramp with pitch.",
+  good: "Nice work! Play again to get every stage on the first run.",
+  share: (s, m) => `I coded a VEX IQ gyro in Python and got ${s}/${m} stars! 🐍🧭`,
+  draw(ctx, { W, H, stage, state }) {
+    IQDraw.grid(ctx, W, H);
+    const st = state || { x: 0, y: 0, h: 0, g: 0, cal: 0, z: 0, p: 0 };
+    if (stage < 2) {
+      IQDraw.robot(ctx, 150, 170, st.h - 90, 0.65);
+      IQDraw.dial(ctx, 410, 175, 120, [
+        { deg: ((st.h % 360) + 360) % 360, color: "#196bd0", width: 6 },
+        { deg: ((st.g % 360) + 360) % 360, color: "#e39b14", width: 3 },
+      ], { targets: stage === 0 ? [90] : [] });
+      IQDraw.label(ctx, `real: ${stage === 0 ? (((st.h % 360) + 360) % 360).toFixed(0) + "°" : st.h.toFixed(0) + "° turned"}`, 20, 300, "#196bd0", 15);
+      const sensor = stage === 0 ? `heading(): ${(((st.g % 360) + 360) % 360).toFixed(1)}` : `rotation(): ${st.g.toFixed(0)}   heading(): ${(((st.g % 360) + 360) % 360).toFixed(0)}`;
+      IQDraw.label(ctx, `sensor ${sensor}`, 20, 324, "#e39b14", 15);
+      if (st.cal) IQDraw.label(ctx, "⏳ calibrating… keep still", 20, 60, "#9b51e0", 15);
+      return;
+    }
+    // side view of the ramp
+    const s = 0.42, x0 = 40, gy = 290, [a, b, c, d, ang] = RAMP, top = (b - a) * Math.tan((ang * Math.PI) / 180);
+    const X = (mm) => x0 + mm * s, Y = (mm) => gy - mm * s;
+    ctx.fillStyle = "#c9d6e8"; ctx.beginPath(); ctx.moveTo(X(a), Y(0)); ctx.lineTo(X(b), Y(top)); ctx.lineTo(X(c), Y(top)); ctx.lineTo(X(d), Y(0)); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#8fa3bf"; ctx.fillRect(0, gy, W, H - gy);
+    ctx.fillStyle = "rgba(49,155,81,.25)"; ctx.fillRect(X(650), Y(top) - 70, (760 - 650) * s, 70);
+    IQDraw.label(ctx, "park here", X(705), Y(top) - 76, "#319B51", 12, "center");
+    // robot body, side view, tilted with the pitch; x is the robot's middle
+    ctx.save(); ctx.translate(X(st.x), Y(st.z)); ctx.rotate((-st.p * Math.PI) / 180);
+    ctx.fillStyle = "#196bd0"; ctx.beginPath(); ctx.roundRect(-100 * s, -60 * s - 8, 200 * s, 60 * s, 6); ctx.fill();
+    ctx.fillStyle = "#fbae26"; ctx.beginPath(); ctx.moveTo(100 * s, -30 * s - 8); ctx.lineTo(100 * s - 14, -30 * s - 16); ctx.lineTo(100 * s - 14, -30 * s); ctx.fill();
+    ctx.fillStyle = "#17304f"; for (const wx of [-65, 65]) { ctx.beginPath(); ctx.arc(wx * s, -8, 9, 0, 7); ctx.fill(); }
+    ctx.restore();
+    IQDraw.label(ctx, `pitch: ${st.p > 0 ? "+" : ""}${Math.round(st.p)}°`, 20, 40, "#9b51e0", 16);
+    IQDraw.label(ctx, `robot at ${Math.round(st.x)} mm`, 20, 62, "#17304f", 14);
+  },
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

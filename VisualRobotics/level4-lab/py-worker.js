@@ -12,8 +12,8 @@ self.onmessage = async (e) => {
       py = await loadPyodide({ indexURL: msg.pyodide });
       py.setStdout({ batched: (text) => self.postMessage({ type: "out", text }) });
       py.setStderr({ batched: (text) => self.postMessage({ type: "out", text }) });
-      for (const name of ["lab", msg.mission]) {
-        const dir = name === "lab" || !msg.missionBase ? msg.base : msg.missionBase;
+      for (const name of ["lab", ...(msg.extra || []), msg.mission]) {
+        const dir = name === "lab" || (msg.extra || []).includes(name) || !msg.missionBase ? msg.base : msg.missionBase;
         const src = await (await fetch(dir + "py/" + name + ".py")).text();
         py.FS.writeFile(name + ".py", src);
       }

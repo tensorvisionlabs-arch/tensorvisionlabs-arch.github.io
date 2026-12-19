@@ -53,3 +53,11 @@ button.small { min-height: 44px; padding: 6px 10px; }
 footer { font-size: .85rem; text-align: center; }
 @media (max-width: 420px) { .edbody { height: 260px; } #code, .gutter { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+/* "Watch first" video cards on the VEX IQ Python pages */
+.watch { display: grid; gap: 8px; }
+.watch h2 { font-size: 1.05rem; }
+.watch ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.watch li { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; }
+.watch .play { width: 40px; height: 40px; border-radius: 12px; background: var(--accent); color: #fff; display: grid; place-items: center; text-decoration: none; font-size: 1.1rem; }
+.watch a.ts { color: var(--blue); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.watch small { color: var(--muted); }

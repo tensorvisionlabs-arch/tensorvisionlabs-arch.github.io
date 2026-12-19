@@ -118,7 +118,7 @@
       else if (m.type === "out") out(m.text + "\n");
       else if (m.type === "result" && pending && m.id === pending.id) { clearTimeout(timer); const p = pending; pending = null; p.resolve(JSON.parse(m.json)); }
     };
-    worker.postMessage({ type: "init", pyodide: PYODIDE, base: BASE, mission: M.py, missionBase: M.pyBase ? new URL(M.pyBase, location.href).href : null });
+    worker.postMessage({ type: "init", pyodide: PYODIDE, base: BASE, mission: M.py, extra: M.pyExtra || [], missionBase: M.pyBase ? new URL(M.pyBase, location.href).href : null });
   }
   function runPython(src) {
     return new Promise((resolve) => {

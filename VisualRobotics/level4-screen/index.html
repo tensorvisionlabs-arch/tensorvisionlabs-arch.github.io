@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brain Screen: print and live telemetry in Python · iCode Robotics</title>
+<meta name="description" content="Print to the VEX IQ Brain screen in Python, then stream live sensor telemetry without locking up the Brain: rows, the cursor, clearing the screen and wait() inside loops. A free coding game from iCode Robotics.">
+<meta property="og:title" content="Can you build a live robot dashboard in Python? 🐍📟">
+<meta property="og:description" content="brain.screen.print(), rows, and live sensor telemetry on a VEX IQ Brain. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-screen/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-screen/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 4 · Sensors and Telemetry · Brain Screen</p>
+    <h1>Brain Screen</h1>
+    <p class="lead">Print to the VEX IQ Brain, then turn it into a live dashboard that shows what the sensors see while the robot drives.</p>
+  </header>
+  <section class="card watch">
+    <h2>📺 Watch first</h2>
+    <ul>
+      <li><a class="play" href="https://www.youtube.com/watch?v=pykaZYVEjcY" target="_blank" rel="noopener" aria-label="Watch A Brief Intro to Python on the VEX IQ V2">▶</a>
+        <span><b>A Brief Intro to Python on the VEX IQ V2</b><br><small>Set up a drivetrain and print to the Brain screen.</small> <a class="ts" href="https://www.youtube.com/watch?v=pykaZYVEjcY&amp;t=407s" target="_blank" rel="noopener">▶ 6:47</a></span></li>
+      <li><a class="play" href="https://www.youtube.com/watch?v=KVDf1DcqucQ" target="_blank" rel="noopener" aria-label="Watch VEXcode VR Python, Printing to the Monitor">▶</a>
+        <span><b>VEXcode VR Python: Printing to the Monitor</b><br><small>Print, new lines and wait() inside loops. VR uses brain.print() and brain.new_line(); a real IQ Brain uses brain.screen.print() and brain.screen.next_row().</small> <a class="ts" href="https://www.youtube.com/watch?v=KVDf1DcqucQ&amp;t=285s" target="_blank" rel="noopener">▶ 4:45</a></span></li>
+    </ul>
+  </section>
+  <div id="lab"></div>
+  <p class="tip card">👪 Grown-up tip: ask “what is telemetry for?” Printing sensor values while the robot runs is how real teams debug: you see what the robot sees, instead of guessing. The wait() keeps the Brain from spending all its time printing.</p>
+  <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX, VEX IQ and VEXcode are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# Screen 1: make the Brain say hello on two rows:
+#   row 1:  Hello, iCode!
+#   row 2:  Ready to drive
+# Something is missing between the two prints...
+
+brain.screen.print("Hello, iCode!")
+brain.screen.print("Ready to drive")
+</script>
+<script type="text/x-python" id="answer-0">
+brain.screen.print("Hello, iCode!")
+brain.screen.next_row()
+brain.screen.print("Ready to drive")
+</script>
+<script type="text/x-python" id="starter-1">
+# Screen 2: live telemetry. The robot drives slowly toward a wall and
+# should show the distance sensor reading on row 1 the whole way.
+# This code locks up the Brain! Fix it so it:
+#   - waits a little every time round the loop
+#   - shows only the newest reading on row 1
+
+drivetrain.set_drive_velocity(30, PERCENT)
+drivetrain.drive(FORWARD)
+while distance.object_distance(MM) > 150:
+    brain.screen.print(distance.object_distance(MM))
+drivetrain.stop()
+</script>
+<script type="text/x-python" id="answer-1">
+drivetrain.set_drive_velocity(30, PERCENT)
+drivetrain.drive(FORWARD)
+while distance.object_distance(MM) > 150:
+    brain.screen.clear_screen()
+    brain.screen.set_cursor(1, 1)
+    brain.screen.print(distance.object_distance(MM))
+    wait(50, MSEC)
+drivetrain.stop()
+</script>
+<script type="text/x-python" id="starter-2">
+# Screen 3: a driver dashboard. When the robot stops, the screen must read
+#   row 1:  Dist: 61 mm      (whole number, then " mm")
+#   row 2:  Head: 3          (whole number)
+# Run it and look closely at row 1 at the end. Then fix it.
+
+drivetrain.set_drive_velocity(40, PERCENT)
+drivetrain.drive(FORWARD)
+while distance.object_distance(MM) > 60:
+    brain.screen.set_cursor(1, 1)
+    brain.screen.print("Dist:", distance.object_distance(MM), "mm")
+    brain.screen.next_row()
+    brain.screen.print("Head:", brain_inertial.heading())
+    wait(50, MSEC)
+drivetrain.stop()
+</script>
+<script type="text/x-python" id="answer-2">
+drivetrain.set_drive_velocity(40, PERCENT)
+drivetrain.drive(FORWARD)
+while distance.object_distance(MM) > 60:
+    brain.screen.clear_screen()
+    brain.screen.set_cursor(1, 1)
+    brain.screen.print("Dist:", round(distance.object_distance(MM)), "mm")
+    brain.screen.next_row()
+    brain.screen.print("Head:", round(brain_inertial.heading()))
+    wait(50, MSEC)
+drivetrain.stop()
+</script>
+
+<script src="../level4-lab/iqdraw.js"></script>
+<script>
+const WALLS = [null, 600, 400];
+window.MISSION = {
+  py: "screen",
+  pyExtra: ["iqbot"],
+  height: 340,
+  sceneLabel: "A VEX IQ Brain screen, and a top view of the robot driving toward a wall",
+  stageWord: "Screen",
+  stages: [
+    { intro: "Screen 1: Make the Brain say Hello, iCode! on row 1 and Ready to drive on row 2. Press Run to see what this code does first.",
+      hints: ["print() keeps writing on the same row, right where it stopped.", "brain.screen.next_row() moves the cursor to the start of the next row."] },
+    { intro: "Screen 2: This telemetry loop locks up the Brain. Make it show the live distance on row 1 while the robot drives to the wall.",
+      hints: ["A loop with no wait() runs millions of times a second, and the Brain never gets a break. Add wait(50, MSEC) at the end of the loop.",
+              "Each print carries on from the last one. Start the loop with brain.screen.clear_screen() and brain.screen.set_cursor(1, 1)."] },
+    { intro: "Screen 3: Build a two-row dashboard: Dist: 61 mm and Head: 3, as whole numbers with nothing left over. Run it and read row 1 at the end.",
+      hints: ["When 100 becomes 99 the text gets one letter shorter, but print() never erases, so the old last letter stays. Clear the screen each loop.",
+              "round(312.45) gives 312. Wrap both readings in round().",
+              "The fixed loop starts with brain.screen.clear_screen() and brain.screen.set_cursor(1, 1)."] },
+  ],
+  apiTitle: "📘 Brain and sensor commands you can use",
+  api: `<pre>brain.screen.print("Hi")         # print at the cursor
+brain.screen.print("Dist:", d, "mm")  # several things, with spaces
+brain.screen.next_row()          # go to the start of the next row
+brain.screen.set_cursor(1, 1)    # row 1, column 1 (top left)
+brain.screen.clear_screen()      # wipe everything, cursor to 1, 1
+brain.screen.clear_row(2)        # wipe one row
+distance.object_distance(MM)     # how far to the wall, in mm
+brain_inertial.heading()         # which way the robot points, 0-359.99
+drivetrain.set_drive_velocity(40, PERCENT)
+drivetrain.drive(FORWARD)
+drivetrain.stop()
+wait(50, MSEC)                   # let the robot run for 50 ms
+round(x)                         # 312.45 becomes 312</pre>
+<p>The IQ Brain screen fits 5 rows of 16 letters in its normal font. Decimals print with 2 places. Python's own <code>print()</code> goes to the output box under the code, like the Print Console in VEXcode, not to the Brain.</p>`,
+  finalTitle: "📟 Telemetry pro!",
+  perfect: "Perfect! You printed to the Brain, fixed a locked-up loop and built a clean live dashboard. That's how real teams debug their robots.",
+  good: "Nice work! Play again to get every screen right on the first run.",
+  share: (s, m) => `I built a live robot dashboard on a VEX IQ Brain in Python and got ${s}/${m} stars! 🐍📟`,
+  draw(ctx, { W, H, stage, state }) {
+    IQDraw.grid(ctx, W, H);
+    const rows = state ? state.s : ["", "", "", "", ""];
+    if (stage === 0) {
+      IQDraw.brain(ctx, 120, 40, 320, rows, { grid: true });
+      return;
+    }
+    IQDraw.brain(ctx, 300, 20, 240, rows, { grid: true });
+    // lane, top view
+    const wall = WALLS[stage], s = 200 / (wall + 40), x0 = 70, cy = 250;
+    ctx.fillStyle = "#dfe7f2"; ctx.fillRect(10, cy - 50, 280, 100);
+    ctx.fillStyle = "#56697f"; ctx.fillRect(x0 + wall * s, cy - 58, 10, 116);
+    IQDraw.label(ctx, "wall", x0 + wall * s + 5, cy - 64, "#56697f", 12, "center");
+    const x = state ? state.x : 0, y = state ? state.y : 0, h = state ? state.h : 0;
+    IQDraw.robot(ctx, x0 + (x - 100) * s, cy + y * s, h, s * 0.9);  // x is the sensor at the front
+    // sensor beam
+    ctx.strokeStyle = "rgba(255,49,49,.6)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0 + x * s, cy + y * s); ctx.lineTo(x0 + wall * s, cy + y * s); ctx.stroke(); ctx.setLineDash([]);
+    IQDraw.label(ctx, `actual gap now: ${Math.round(wall - x)} mm`, 20, 330, "#56697f", 13);
+  },
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>
