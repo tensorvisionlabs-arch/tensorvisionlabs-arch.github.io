@@ -1,0 +1,77 @@
+/* Shared look for the hands-on hardware labs (shafts, motor sharing, Super Car gears).
+   Same style as Fix the Bad Mount and Gear Ratio Lab. */
+  :root { --ink: #17304f; --muted: #5b6f88; --accent: #FF3131; --gold: #fbae26; --blue: #196bd0; --green: #319B51; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
+  main { max-width: 600px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
+  header { color: #fff; text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 8vw, 2.5rem); line-height: 1.05; }
+  .lead { margin: 0; }
+  .stage { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); background: #f4faff; }
+  canvas { display: block; width: 100%; height: auto; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.94); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .95rem; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .card { background: #fff; border-radius: 18px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.3rem; }
+  .card h3 { margin: 4px 0 0; font-size: 1.05rem; }
+  .card p { margin: 0; }
+  .part { font-size: .8rem; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .08em; }
+  .sayrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
+  .say { font-size: 1.08rem; min-height: 2.6em; }
+  .label { font-weight: 700; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  button.ui, a.btn {
+    min-height: 48px; border-radius: 14px; border: 3px solid #d3deee; background: #f3f7fd; color: var(--ink);
+    font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 8px 10px; text-align: center;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  button.ui:disabled { opacity: .45; cursor: default; }
+  button.small { min-height: 44px; padding: 6px 10px; }
+  .go { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tip { background: #eef6ff; border-radius: 12px; padding: 8px 10px; font-size: .92rem; color: #33506f; }
+  .video { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+  .video .play { width: 54px; height: 54px; border-radius: 14px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 1.6rem; text-decoration: none; }
+  a.ts { color: var(--blue); font-weight: 700; text-decoration: none; white-space: nowrap; }
+  a.ts:hover { text-decoration: underline; }
+  .q { border: 2px solid #e1e9f5; border-radius: 14px; padding: 10px; display: grid; gap: 8px; }
+  .q .stem { font-weight: 700; }
+  .opts { display: grid; gap: 6px; }
+  .opts button.ui { justify-content: flex-start; text-align: left; text-transform: none !important; letter-spacing: normal; min-height: 44px; }
+  .opts button.ui.right { background: var(--green); border-color: var(--green); color: #fff; }
+  .opts button.ui.wrong { background: #ffe3e3; border-color: #ffb3b3; }
+  .why { font-size: .95rem; background: #f0faf3; border-radius: 10px; padding: 8px 10px; }
+  .why.no { background: #fff4f4; }
+  .ctrl { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+  .ctrl .label { text-transform: none; font-size: .95rem; color: var(--ink); }
+  .ctrl button.ui { min-width: 52px; font-size: 1.2rem; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choices button.ui { min-width: 56px; font-size: 1.2rem; }
+  .choices button.ui.on { background: var(--gold); border-color: var(--gold); }
+  .phase { display: grid; gap: 10px; }
+  .checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .checklist label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .checklist input { width: 22px; height: 22px; flex: none; margin-top: 1px; accent-color: var(--green); }
+  ol.steps { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .record { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; }
+  .record input { font: inherit; padding: 8px; border: 2px solid #d3deee; border-radius: 10px; width: 100%; }
+  details { background: #fff8e6; border: 2px dashed #f0b429; border-radius: 12px; padding: 8px 10px; }
+  details summary { font-weight: 700; cursor: pointer; }
+  details ul { margin: 6px 0 0; padding-left: 1.2em; }
+  .final { text-align: center; border: 4px solid var(--gold); }
+  .bigstars { font-size: 2.2rem; color: var(--gold); letter-spacing: .1em; margin: 0; }
+  footer { font-size: .85rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+  @media print {
+    body { background: #fff; }
+    header, footer, .more-games, .stage, #lab, #final, .noprint, .video { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    details { display: block; }
+  }
+  .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .toggles button.ui { text-transform: none !important; letter-spacing: normal; justify-content: flex-start; text-align: left; }
+  .toggles button.ui.on { background: #e6f6ea; border-color: var(--green); }
+  .toggles button.ui .box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #9fb2cc; display: inline-grid; place-items: center; flex: none; font-size: .9rem; }
+  .toggles button.ui.on .box { background: var(--green); border-color: var(--green); color: #fff; }

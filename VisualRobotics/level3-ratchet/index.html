@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motor Sharing: one motor, two jobs · iCode Robotics</title>
+<meta name="description" content="Use ratchets so one VEX IQ Smart Motor runs two subsystems: spin forward to run the intake, reverse to raise the dumper. Set the pawls, then plan the fastest scoring run. A free lab from iCode Robotics.">
+<meta property="og:title" content="Can one motor do two jobs? ⚙️">
+<meta property="og:description" content="Ratchets and motor sharing for VEX IQ builders. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level3-ratchet/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level3-ratchet/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../hwlab/hwlab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+<style>
+  .pawls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pawls .label { grid-column: 1 / -1; }
+  .pawl { display: grid; gap: 6px; border: 2px solid #e1e9f5; border-radius: 14px; padding: 8px; }
+  .pawl b { font-size: .95rem; }
+  .pawl .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pawl .seg button.ui { min-height: 44px; font-size: .9rem; padding: 4px; }
+  .pawl .seg button.ui.on { background: var(--gold); border-color: var(--gold); }
+  .moves { font-weight: 700; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 3 · Unit 4: Up and Over</p>
+    <h1>Motor Sharing</h1>
+    <p class="lead">One Smart Motor, two jobs. Ratchets let forward run the intake and reverse raise the dumper.</p>
+  </header>
+
+  <section class="card video noprint">
+    <a class="play" href="https://www.youtube.com/watch?v=T_Hf3L5jT9o" target="_blank" rel="noopener" aria-label="Watch The Ultimate Guide To Motor Sharing In VEX IQ on YouTube">▶</a>
+    <p><b>Watch first:</b> The Ultimate Guide To Motor Sharing In VEX IQ. It shows how to build a ratchet so one Smart Motor can power two separate subsystems.</p>
+  </section>
+
+  <section class="card" id="quiz" aria-labelledby="quizTitle">
+    <span class="part">Part A</span>
+    <h2 id="quizTitle">Quick check</h2>
+    <div id="questions"></div>
+  </section>
+
+  <section class="stage" aria-label="Motor sharing lab">
+    <canvas id="scene" width="560" height="440" role="img" aria-label="One motor driving two ratchets: one runs an intake roller, the other raises a dumper bucket"></canvas>
+    <div class="hud"><span class="pill" id="taskName">Mission 1</span><span class="pill" id="stars"></span></div>
+  </section>
+
+  <section class="card" id="lab" aria-label="Lab controls">
+    <span class="part">Part B · Try it on screen</span>
+    <div class="sayrow">
+      <p class="say" id="say" aria-live="polite"></p>
+      <button type="button" class="ui small" id="speak" aria-label="Read it out loud">🔊</button>
+    </div>
+    <div class="pawls" id="pawls">
+      <span class="label">Which way does each ratchet's pawl catch?</span>
+    </div>
+    <div class="row">
+      <button type="button" class="ui go" id="fwd">⟳ Motor forward</button>
+      <button type="button" class="ui go" id="rev">⟲ Motor reverse</button>
+    </div>
+    <p class="moves" id="moves"></p>
+    <button type="button" class="ui" id="resetRun" hidden>↺ Start the run again</button>
+  </section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>⚙️ Motor sharing master!</h2>
+    <p class="bigstars" id="finalStars"></p>
+    <p id="finalText"></p>
+    <div class="row">
+      <button type="button" class="ui" id="share">Send to a friend</button>
+      <button type="button" class="ui" id="again">Play again</button>
+    </div>
+  </section>
+
+  <section class="card" id="build" aria-labelledby="buildTitle">
+    <span class="part">Part C · Hands-on build</span>
+    <h2 id="buildTitle">Build and test a motor-sharing ratchet</h2>
+    <h3>Materials</h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox"> 1 Smart Motor, a Brain and a controller</label></li>
+      <li><label><input type="checkbox"> The ratchet parts from the video (gears, a pawl that pivots, and a rubber band to hold the pawl on the teeth)</label></li>
+      <li><label><input type="checkbox"> Beams, shafts, bushings and collars</label></li>
+      <li><label><input type="checkbox"> Two small subsystems to drive, like a roller and an arm</label></li>
+    </ul>
+    <h3>1. Build one ratchet</h3>
+    <p>Follow the video to build a ratchet. Turn the input shaft by hand both ways. One way should drive the output. The other way the pawl should click over the teeth and the output should stay still.</p>
+    <h3>2. Add the second ratchet, facing the other way</h3>
+    <p>Put the second ratchet on the same motor, with its pawl catching the opposite direction. Hook one ratchet to each subsystem.</p>
+    <h3>3. Test with the motor</h3>
+    <ol class="steps">
+      <li>Spin the motor forward. Which subsystem moves? Which one clicks?</li>
+      <li>Spin the motor reverse. Did they swap?</li>
+      <li>Raise the arm, then spin forward. Does the arm stay up, or fall? If it falls, how could you hold it (a stop, a rubber band, or a second pawl)?</li>
+    </ol>
+    <h3>My results</h3>
+    <div class="record">
+      <label for="r1">Forward runs:</label><input id="r1" autocomplete="off">
+      <label for="r2">Reverse runs:</label><input id="r2" autocomplete="off">
+      <label for="r3">What does the free side do?</label><input id="r3" autocomplete="off">
+      <label for="r4">A job on my robot that could share a motor:</label><input id="r4" autocomplete="off">
+    </div>
+    <details>
+      <summary>Notes for teachers</summary>
+      <ul>
+        <li><b>Part A:</b> 1. Drives one way, slips (clicks) the other · 2. One motor does two jobs, saving a motor and a port · 3. Only the intake · 4. You can't run both jobs at the same time, and the free side isn't held</li>
+        <li><b>Part B:</b> Mission 1 needs the intake pawl on forward and the dumper pawl on reverse. The best scoring run is 3 forward, then 2 reverse (5 moves). Going forward while the bucket is up lets it drop, which wastes moves.</li>
+        <li>Motor sharing is common on VEX IQ competition robots because the number of motors and ports is limited.</li>
+        <li>The on-screen mechanism is a simple model to show the idea.</li>
+      </ul>
+    </details>
+    <button type="button" class="ui noprint" id="print">🖨️ Print this worksheet</button>
+  </section>
+
+  <a class="more-games" href="../robotics-path/#level3">See the whole robotics path</a>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX and VEX IQ are trademarks of Innovation First, Inc. This lab is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script src="../hwlab/hwlab.js"></script>
+<script>
+const { $, say, tone, celebrate, rect, label, gear } = HW;
+const canvas = $("scene"), ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+
+// ================== Part A ==================
+const quiz = HW.quiz("questions", null, [
+  { title: "What's a ratchet?",
+    stem: "What does a ratchet do?",
+    opts: ["It makes a shaft spin faster", "It drives when turned one way, and slips (clicks) when turned the other way", "It stops a motor from overheating"], right: 1,
+    why: "The pawl catches the teeth in one direction and rides over them in the other." },
+  { title: "Why share a motor?",
+    stem: "Why would a team build a motor-sharing mechanism?",
+    opts: ["So one motor can do two jobs, saving a motor and a port for something else", "Because two motors are too fast", "To make the robot heavier"], right: 0,
+    why: "Robots only have so many motors and ports. Sharing frees one up for another job." },
+  { title: "Two ratchets, opposite ways",
+    stem: "The intake's ratchet catches forward and the dumper's ratchet catches reverse. The motor spins forward. What moves?",
+    opts: ["Both", "Only the intake", "Only the dumper"], right: 1,
+    why: "Forward catches the intake's pawl. The dumper's pawl just clicks over its teeth." },
+  { title: "The trade-off",
+    stem: "What's the catch with motor sharing?",
+    opts: ["You can't run both jobs at the same time", "The motor runs backwards forever", "There's no catch"], right: 0,
+    why: "One direction, one job. The free side also isn't held, so an arm can fall unless something holds it." },
+], () => updateHud());
+
+// ================== Part B ==================
+// dir: +1 forward, -1 reverse. Each ratchet drives when the motor turns the way its pawl catches.
+let pawl, mission, busy = false, firstTry = true, wireStars = 0, runStars = 0, moves = 0;
+let tested, balls, basket, lift, scored, motorAng = 0, roll = 0, clicks = { intake: 0, dumper: 0 }, spinDir = 0;
+const NAMES = { intake: "Intake roller", dumper: "Dumper bucket" };
+
+function renderPawls() {
+  const box = $("pawls");
+  box.querySelectorAll(".pawl").forEach((n) => n.remove());
+  for (const k of ["intake", "dumper"]) {
+    const d = document.createElement("div"); d.className = "pawl";
+    const b = document.createElement("b"); b.textContent = NAMES[k];
+    const seg = document.createElement("div"); seg.className = "seg";
+    for (const [v, txt] of [[1, "⟳ catches forward"], [-1, "⟲ catches reverse"]]) {
+      const bt = document.createElement("button"); bt.type = "button"; bt.className = "ui" + (pawl[k] === v ? " on" : "");
+      bt.textContent = txt; bt.setAttribute("aria-pressed", pawl[k] === v ? "true" : "false"); bt.disabled = busy || mission === 2;
+      bt.addEventListener("click", () => { pawl[k] = v; tested = { 1: null, "-1": null }; tone(520, 0.05); renderPawls(); });
+      seg.append(bt);
+    }
+    d.append(b, seg); box.append(d);
+  }
+  $("fwd").disabled = $("rev").disabled = busy;
+}
+
+// ---------- drawing ----------
+function ratchet(x, y, r, rot, catchDir, active, clickN) {
+  // saw-tooth wheel
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  ctx.fillStyle = active ? "#319B51" : "#7d8da6"; ctx.beginPath();
+  const n = 12;
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * Math.PI * 2, a1 = ((i + 1) / n) * Math.PI * 2;
+    ctx.lineTo(Math.cos(a0) * r * 0.78, Math.sin(a0) * r * 0.78);
+    ctx.lineTo(Math.cos(catchDir > 0 ? a1 : a0) * r, Math.sin(catchDir > 0 ? a1 : a0) * r);
+    ctx.lineTo(Math.cos(a1) * r * 0.78, Math.sin(a1) * r * 0.78);
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#2c3e66"; ctx.fillRect(-5, -5, 10, 10);
+  ctx.restore();
+  // pawl on top, pointing the way it catches
+  const bump = clickN > 0 ? Math.abs(Math.sin(clickN * 12)) * 6 : 0;
+  ctx.save(); ctx.translate(x, y - r - 12 - bump);
+  ctx.fillStyle = "#fbae26"; ctx.beginPath(); ctx.moveTo(-catchDir * 22, -6); ctx.lineTo(catchDir * 6, 8); ctx.lineTo(catchDir * 12, -2); ctx.lineTo(-catchDir * 22, -12); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#17304f"; ctx.beginPath(); ctx.arc(-catchDir * 22, -9, 4, 0, 7); ctx.fill();
+  ctx.restore();
+  label(ctx, catchDir > 0 ? "catches ⟳" : "catches ⟲", x, y + r + 18, "#56697f", 12);
+}
+function drawMechanism() {
+  rect(ctx, 10, 40, W - 20, 200, "#fff", 14);
+  label(ctx, "ONE MOTOR, TWO RATCHETS", 24, 60, "#5b6f88", 12, "left");
+  const cy = 140;
+  // shared shaft
+  rect(ctx, 90, cy - 5, 380, 10, "#8f9db3", 2);
+  // motor in the middle
+  rect(ctx, 236, cy - 44, 88, 88, "#2c3e66", 12);
+  label(ctx, "SMART", 280, cy - 4, "#fff", 12); label(ctx, "MOTOR", 280, cy + 12, "#fff", 12);
+  if (spinDir) label(ctx, spinDir > 0 ? "⟳ forward" : "⟲ reverse", 280, cy + 70, "#FF3131", 14);
+  const aIn = spinDir === pawl.intake, aDu = spinDir === pawl.dumper;
+  ratchet(140, cy, 42, motorAng, pawl.intake, spinDir && aIn, clicks.intake);
+  ratchet(420, cy, 42, motorAng, pawl.dumper, spinDir && aDu, clicks.dumper);
+  label(ctx, "runs the intake", 140, 224, "#17304f", 13); label(ctx, "runs the dumper", 420, 224, "#17304f", 13);
+  if (spinDir && !aIn) label(ctx, "click click", 140, cy + 6, "#d64545", 12);
+  if (spinDir && !aDu) label(ctx, "click click", 420, cy + 6, "#d64545", 12);
+}
+function drawRobot() {
+  rect(ctx, 10, 250, W - 20, 180, "#fff", 14);
+  label(ctx, mission === 1 ? "WHAT MOVES?" : "SCORING RUN: 3 BALLS IN THE GOAL", 24, 270, "#5b6f88", 12, "left");
+  // floor balls waiting
+  for (let i = 0; i < balls; i++) { ctx.fillStyle = "#FF3131"; ctx.beginPath(); ctx.arc(40 + i * 26, 400, 10, 0, 7); ctx.fill(); }
+  // intake roller
+  gear(ctx, 150, 388, 22, 10, roll, "#319B51");
+  label(ctx, "intake", 150, 424, "#17304f", 12);
+  // robot body and dumper bucket (pivot at 260, 380)
+  rect(ctx, 170, 370, 170, 34, "#196bd0", 8);
+  const ang = (-lift * Math.PI) / 1.6;
+  ctx.save(); ctx.translate(330, 372); ctx.rotate(ang);
+  rect(ctx, -110, -40, 110, 40, "#9b51e0", 8);
+  for (let i = 0; i < basket; i++) { ctx.fillStyle = "#FF3131"; ctx.beginPath(); ctx.arc(-90 + i * 26, -18, 10, 0, 7); ctx.fill(); }
+  ctx.restore();
+  label(ctx, "dumper", 260, 424, "#17304f", 12);
+  // goal on the right
+  rect(ctx, 420, 300, 110, 100, "#eef6ff", 10);
+  ctx.strokeStyle = "#196bd0"; ctx.lineWidth = 3; ctx.strokeRect(420, 300, 110, 100);
+  label(ctx, "GOAL", 475, 322, "#196bd0", 13);
+  for (let i = 0; i < scored; i++) { ctx.fillStyle = "#FF3131"; ctx.beginPath(); ctx.arc(445 + i * 26, 382, 10, 0, 7); ctx.fill(); }
+  if (mission === 1) {
+    const t = (d) => (tested[d] == null ? "?" : tested[d]);
+    label(ctx, `Forward: ${t(1)}`, 24, 292, "#17304f", 13, "left");
+    label(ctx, `Reverse: ${t(-1)}`, 24, 312, "#17304f", 13, "left");
+  }
+}
+function loop() {
+  ctx.fillStyle = "#e9f1fb"; ctx.fillRect(0, 0, W, H);
+  drawMechanism(); drawRobot();
+  HW.drawParty(ctx, H);
+  requestAnimationFrame(loop);
+}
+
+// ---------- one motor move: 1 second ----------
+async function move(dir) {
+  if (busy) return;
+  busy = true; spinDir = dir; renderPawls(); tone(dir > 0 ? 440 : 330, 0.08, "square");
+  moves++;
+  const runsIntake = pawl.intake === dir, runsDumper = pawl.dumper === dir;
+  const lift0 = lift, ball0 = balls;
+  const liftTo = runsDumper ? Math.min(1, lift + 0.5) : 0;     // a free dumper falls back down
+  const start = performance.now();
+  await new Promise((done) => {
+    const tick = (now) => {
+      const p = Math.min(1, (now - start) / 900);
+      motorAng = (motorAng + dir * 0.12);
+      if (runsIntake) roll += 0.25;
+      clicks.intake = runsIntake ? 0 : p; clicks.dumper = runsDumper ? 0 : p;
+      lift = lift0 + (liftTo - lift0) * p;
+      if (Math.random() < 0.12 && (!runsIntake || !runsDumper)) tone(1200, 0.02, "square");
+      if (p < 1) requestAnimationFrame(tick); else done();
+    };
+    requestAnimationFrame(tick);
+  });
+  clicks = { intake: 0, dumper: 0 };
+  if (runsIntake && ball0 > 0 && lift0 === 0) { balls--; basket++; }
+  if (lift >= 1 && basket > 0) { scored += basket; basket = 0; tone(988, 0.12); }
+  spinDir = 0; busy = false;
+  const what = runsIntake && runsDumper ? "both" : runsIntake ? "intake" : runsDumper ? "dumper" : "nothing";
+  if (mission === 1) afterWireTest(dir, what); else afterRunMove(dir, runsIntake, runsDumper, lift0);
+  renderPawls(); updateHud();
+}
+
+function afterWireTest(dir, what) {
+  tested[dir] = what === "both" ? "both run" : what === "nothing" ? "nothing runs" : `${NAMES[what].toLowerCase()} runs`;
+  const ok = pawl.intake === 1 && pawl.dumper === -1;
+  if (what === "both") { firstTry = false; say("Both subsystems moved! Both pawls catch the same way. Flip one so they face <b>opposite</b> directions."); return; }
+  if (dir === 1 && what !== "intake") { firstTry = false; say("Forward should run the <b>intake</b>. Set the intake's pawl to catch forward."); return; }
+  if (dir === -1 && what !== "dumper") { firstTry = false; say("Reverse should raise the <b>dumper</b>. Set the dumper's pawl to catch reverse."); return; }
+  if (ok && tested[1] && tested[-1]) {
+    wireStars = 1; updateHud(); celebrate(280, 140);
+    say(`⭐ Wired! Forward runs the intake and reverse raises the dumper, and the other side just clicks. Now plan a scoring run.`);
+    setTimeout(startRun, 2400);
+  } else say(dir === 1 ? "Forward runs the intake ✓. Now try reverse." : "Reverse raises the dumper ✓. Now try forward.");
+}
+
+function startRun() {
+  mission = 2; moves = 0; balls = 3; basket = 0; lift = 0; scored = 0;
+  $("taskName").textContent = "Mission 2"; $("resetRun").hidden = false;
+  say("Mission 2: score all <b>3 balls</b> in the goal in as few motor moves as you can. Each forward move grabs one ball. Each reverse move raises the bucket halfway, and it dumps at the top.");
+  renderPawls(); updateHud();
+}
+function afterRunMove(dir, runsIntake, runsDumper, lift0) {
+  if (scored === 3) {
+    runStars = moves <= 5 ? 2 : 1; updateHud(); celebrate(475, 350);
+    say(`${"⭐".repeat(runStars)} All 3 scored in <b>${moves} moves</b>!${moves <= 5 ? " That's the best possible: grab all three, then lift once." : " The best is 5 moves: grab all three first, then lift."}`);
+    setTimeout(finish, 2600);
+    return;
+  }
+  if (runsIntake && lift0 > 0) say("Uh oh, the bucket fell back down! The dumper's ratchet slips when the motor goes forward, so nothing holds it up. Grab the balls first, then lift.");
+  else if (runsDumper && scored > 0 && balls > 0) say("Scored some! But the bucket has to come back down for more, and that costs moves.");
+  else if (runsDumper) say(lift >= 1 ? "The bucket is at the top." : "The bucket is halfway up. One more reverse to dump.");
+  else say(`Grabbed a ball. ${balls} left on the floor.`);
+}
+
+$("fwd").addEventListener("click", () => move(1));
+$("rev").addEventListener("click", () => move(-1));
+$("resetRun").addEventListener("click", () => { if (!busy) startRun(); });
+
+function updateHud() {
+  $("stars").textContent = `⭐ ${quiz.total() + wireStars + runStars}/7`;
+  $("moves").textContent = mission === 2 ? `Motor moves: ${moves}` : "";
+}
+function finish() {
+  const tot = quiz.total() + wireStars + runStars;
+  $("lab").hidden = true; $("final").hidden = false;
+  $("finalStars").textContent = `⭐ ${tot}/7`;
+  $("finalText").textContent = tot === 7 ? "Perfect! One motor, two jobs, no wasted moves. Now build a real one below." : "Great work! Build a real one below, and play again for all 7 stars.";
+  $("final").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function restart() {
+  pawl = { intake: 1, dumper: 1 }; mission = 1; firstTry = true; wireStars = 0; runStars = 0; moves = 0;
+  tested = { 1: null, "-1": null }; balls = 3; basket = 0; lift = 0; scored = 0;
+  $("taskName").textContent = "Mission 1"; $("resetRun").hidden = true;
+  $("lab").hidden = false; $("final").hidden = true;
+  say("Mission 1: make <b>forward</b> run only the intake and <b>reverse</b> run only the dumper. Right now both pawls catch forward. Test it, then fix it.");
+  renderPawls(); updateHud();
+}
+$("print").addEventListener("click", () => window.print());
+$("again").addEventListener("click", () => { quiz.reset(); restart(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+HW.wireShare("share", () => `I made one robot motor do two jobs with ratchets and got ${quiz.total() + wireStars + runStars}/7 stars! ⚙️`);
+restart();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

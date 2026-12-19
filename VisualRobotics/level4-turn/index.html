@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gyro Turns PID: P turns, driving straight and turn_to() in Python · iCode Robotics</title>
+<meta name="description" content="Write VEX IQ Python control loops with the inertial sensor: a proportional turn to 90 degrees, driving straight with P control, and a full PID turn_to() with an integral cap, a tolerance and a settle time. A free coding game from iCode Robotics.">
+<meta property="og:title" content="Can your Python PID turn a robot exactly 90°? 🐍🎯">
+<meta property="og:description" content="P turns, driving straight and full PID with the VEX IQ gyro, with live telemetry. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-turn/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-turn/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 4 · Feedback Control · Gyro Turns</p>
+    <h1>Gyro Turns PID</h1>
+    <p class="lead">Write the control loop yourself: a P turn to 90°, then drive straight on a robot that pulls to one side, then a full PID turn_to().</p>
+  </header>
+  <section class="card watch">
+    <h2>📺 Watch first</h2>
+    <ul>
+      <li><a class="play" href="https://www.youtube.com/watch?v=dKArVD4eTv4" target="_blank" rel="noopener" aria-label="Watch Proportional Turns: The P in PID for VEX IQ (Python)">▶</a>
+        <span><b>Proportional Turns: The P in PID for VEX IQ</b><br><small>error from the inertial sensor × KP slows the robot into a 90° turn. (Turn 1)</small></span></li>
+      <li><a class="play" href="https://www.youtube.com/watch?v=f_pGgHfo_hs" target="_blank" rel="noopener" aria-label="Watch Design PID formula to Fit Your Robot">▶</a>
+        <span><b>Design a PID formula to fit your robot</b><br><small>Pick a KP so the robot drives straight and stops on target. (Turn 2)</small></span></li>
+      <li><a class="play" href="https://www.youtube.com/watch?v=BS-uop_ahWM" target="_blank" rel="noopener" aria-label="Watch How to Program PID in VEX IQ: Full Tutorial">▶</a>
+        <span><b>How to Program PID in VEX IQ: Full Tutorial</b><br><small>turn_to with an integral windup cap, a tolerance and a settle time. (Turn 3)</small></span></li>
+    </ul>
+  </section>
+  <div id="lab"></div>
+  <p class="tip card">👪 Grown-up tip: ask “why not just turn at full speed and stop at 90?” A robot keeps moving for a moment after the motors stop, so it overshoots. P control slows down as it gets close, I fixes the last little bit, and D brakes. The settle time makes sure it has really stopped before the next move.</p>
+  <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX, VEX IQ and VEXcode are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# Turn 1: a proportional (P) turn to 90 degrees.
+# The further from the target, the faster it turns. Close to the
+# target it slows down. Tune kP so it ends within 3 degrees of 90.
+
+TARGET = 90
+kP = 0.1                    # TODO: tune me
+
+error = TARGET - brain_inertial.rotation()
+while abs(error) > 3:
+    error = TARGET - brain_inertial.rotation()
+    power = kP * error
+    left_motor.spin(FORWARD, power, PERCENT)
+    right_motor.spin(REVERSE, power, PERCENT)
+    wait(20, MSEC)
+left_motor.stop()
+right_motor.stop()
+</script>
+<script type="text/x-python" id="answer-0">
+TARGET = 90
+kP = 1.5
+
+error = TARGET - brain_inertial.rotation()
+while abs(error) > 3:
+    error = TARGET - brain_inertial.rotation()
+    power = kP * error
+    left_motor.spin(FORWARD, power, PERCENT)
+    right_motor.spin(REVERSE, power, PERCENT)
+    wait(20, MSEC)
+left_motor.stop()
+right_motor.stop()
+</script>
+<script type="text/x-python" id="starter-1">
+# Turn 2: drive 800 mm straight and stop on the line.
+# This robot's right motor is weaker, so it curves to the right.
+#   kP: power from the distance error (stop on target)
+#   kH: correction from the rotation (stay straight)
+
+TARGET = 800                # mm
+kP = 0.1                    # TODO: tune me
+kH = 0                      # TODO: tune me
+
+while True:
+    # one wheel turn is 200 mm
+    dist = (left_motor.position(DEGREES) + right_motor.position(DEGREES)) / 2 / 360 * 200
+    error = TARGET - dist
+    if abs(error) < 10:
+        break
+    power = min(60, kP * error)
+    correction = kH * brain_inertial.rotation()
+    left_motor.spin(FORWARD, power - correction, PERCENT)
+    right_motor.spin(FORWARD, power + correction, PERCENT)
+    wait(20, MSEC)
+left_motor.stop()
+right_motor.stop()
+</script>
+<script type="text/x-python" id="answer-1">
+TARGET = 800
+kP = 0.8
+kH = 3
+
+while True:
+    dist = (left_motor.position(DEGREES) + right_motor.position(DEGREES)) / 2 / 360 * 200
+    error = TARGET - dist
+    if abs(error) < 10:
+        break
+    power = min(60, kP * error)
+    correction = kH * brain_inertial.rotation()
+    left_motor.spin(FORWARD, power - correction, PERCENT)
+    right_motor.spin(FORWARD, power + correction, PERCENT)
+    wait(20, MSEC)
+left_motor.stop()
+right_motor.stop()
+</script>
+<script type="text/x-python" id="starter-2">
+# Turn 3: full PID. Write turn_to(target) for a heavy robot.
+# It's tested on three turns in a row: turn_to(90), turn_to(-45), turn_to(180).
+# Each must end within 1 degree, and still be there after it returns.
+# Three problems to fix:
+#   1. total keeps growing on a big turn (integral windup): cap it
+#   2. it returns the moment error < 1, while still moving: add a settle time
+#   3. no D term to brake the swing
+
+kP = 1.0
+kI = 0.1
+
+def turn_to(target):
+    total = 0
+    error = target - brain_inertial.rotation()
+    while abs(error) > 1:
+        error = target - brain_inertial.rotation()
+        total = total + error
+        power = kP * error + kI * total
+        left_motor.spin(FORWARD, power, PERCENT)
+        right_motor.spin(REVERSE, power, PERCENT)
+        wait(20, MSEC)
+    left_motor.stop()
+    right_motor.stop()
+</script>
+<script type="text/x-python" id="answer-2">
+kP = 1.0
+kI = 0.1
+kD = 4
+CAP = 100                   # the most total can ever be
+
+def turn_to(target):
+    total = 0
+    last_error = target - brain_inertial.rotation()
+    settled = 0                       # loops in a row inside the tolerance
+    while settled < 10:               # 10 x 20 ms = 200 ms settle time
+        error = target - brain_inertial.rotation()
+        if abs(error) < 15:           # only add up error when close
+            total = total + error
+        else:
+            total = 0
+        total = max(-CAP, min(CAP, total))
+        change = error - last_error
+        last_error = error
+        power = kP * error + kI * total + kD * change
+        power = max(-80, min(80, power))
+        left_motor.spin(FORWARD, power, PERCENT)
+        right_motor.spin(REVERSE, power, PERCENT)
+        if abs(error) < 1:
+            settled = settled + 1
+        else:
+            settled = 0
+        wait(20, MSEC)
+    left_motor.stop()
+    right_motor.stop()
+</script>
+
+<script src="../level4-lab/iqdraw.js"></script>
+<script>
+const TARGETS = [[90], [], [90, -45, 180]];
+window.MISSION = {
+  py: "turnpid",
+  pyExtra: ["iqbot"],
+  height: 330,
+  chart: true,
+  power: true,
+  sceneLabel: "A robot seen from above, turning to a target angle or driving along a line",
+  stageWord: "Turn",
+  stages: [
+    { intro: "Turn 1: With kP = 0.1 the turn is far too slow. Tune kP so the robot turns to 90° and ends within 3°, without swinging more than 8° past.",
+      hints: ["power = kP × error. At the start the error is 90, so kP = 1 gives 90% power, and it drops as the robot gets close.",
+              "Too small and the robot stalls short: this robot needs 3% power to move at all. Too big and it swings past. Try kP between 1.2 and 1.8."] },
+    { intro: "Turn 2: Drive 800 mm and stop within 10 mm, staying on the line. The right motor is weaker, so tune kP for the stop and kH to keep it straight.",
+      hints: ["Start with kP. Around 0.5 to 1 stops it on target. Then look at the purple heading line in the telemetry.",
+              "When rotation goes above 0 the robot is turning right. kH × rotation slows the left side and speeds up the right. Try kH = 3."] },
+    { intro: "Turn 3: A heavy robot. Make turn_to(target) land within 1° three times in a row. Cap the integral, add a settle time and a D term.",
+      hints: ["This robot needs 8% power to move, so P alone stalls a few degrees short. The I term (total) pushes it the rest of the way.",
+              "Integral windup: on the 225° turn total gets huge and swings the robot past. Only add to total when abs(error) < 15, and cap it: total = max(-CAP, min(CAP, total)).",
+              "Settle time: count loops in a row with abs(error) < 1, and only leave the loop after 10 of them (200 ms). D: kD × (error - last_error), try kD = 4."] },
+  ],
+  apiTitle: "📘 Motor and gyro commands you can use",
+  api: `<pre>brain_inertial.rotation()             # degrees turned, + is right (clockwise)
+left_motor.spin(FORWARD, power, PERCENT)   # negative power spins backwards
+right_motor.spin(REVERSE, power, PERCENT)
+left_motor.stop()
+left_motor.position(DEGREES)          # wheel angle: 360 = one turn = 200 mm
+wait(20, MSEC)                        # one loop every 20 ms
+abs(x)   min(a, b)   max(a, b)        # size, smaller, bigger</pre>
+<p>P = kP × error. I = kI × total, where total adds up the error every loop. D = kD × (error − last error). Motor power is cut off at 100%. Under the deadband (3% for the light robot, 8% for the heavy one) the robot doesn't move.</p>`,
+  finalTitle: "🎯 PID turn master!",
+  perfect: "Perfect! P turns, a straight drive and a full PID turn_to() with a windup cap and settle time. That's a real competition autonomous toolkit.",
+  good: "Nice tuning! Play again to get every stage on the first run.",
+  share: (s, m) => `I wrote a PID turn for a VEX IQ robot in Python and got ${s}/${m} stars! 🐍🎯`,
+  chartIdle: (stage) => stage === 1
+    ? { x: [0, 8], y: [-100, 900], series: [], ylabel: "distance (mm)", hlines: [{ y: 800, label: "target 800 mm", color: "#319B51" }] }
+    : { x: [0, stage === 0 ? 5 : 12], y: stage === 0 ? [0, 120] : [-90, 270], xstep: stage === 0 ? 1 : 2, series: [], ylabel: "rotation (°)",
+        hlines: TARGETS[stage].map((t) => ({ y: t, label: `${t}°`, color: "#319B51" })) },
+  draw(ctx, { W, H, stage, state, result, t }) {
+    IQDraw.grid(ctx, W, H);
+    const st = state || { x: 0, y: 0, h: 0, pl: 0, pr: 0 };
+    if (stage === 1) {
+      const s = 0.5, x0 = 70, cy = 150;
+      ctx.strokeStyle = "#319B51"; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.moveTo(x0, cy); ctx.lineTo(x0 + 800 * s, cy); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(49,155,81,.25)"; ctx.fillRect(x0 + 790 * s, cy - 60, 20 * s, 120);
+      IQDraw.label(ctx, "stop line 800 mm", x0 + 800 * s, cy - 66, "#319B51", 12, "center");
+      if (result && result.frames) {
+        ctx.strokeStyle = "rgba(25,107,208,.55)"; ctx.lineWidth = 3; ctx.beginPath();
+        result.frames.filter((f) => f.t <= t).forEach((f, i) => (i ? ctx.lineTo(x0 + f.x * s, cy + f.y * s) : ctx.moveTo(x0 + f.x * s, cy + f.y * s)));
+        ctx.stroke();
+      }
+      IQDraw.robot(ctx, x0 + st.x * s, cy + st.y * s, st.h, s * 0.8);
+      IQDraw.label(ctx, `distance ${Math.round(st.x)} mm   off the line ${Math.abs(st.y).toFixed(0)} mm   rotation ${st.h.toFixed(1)}°`, 20, 300, "#17304f", 14);
+      return;
+    }
+    IQDraw.robot(ctx, 150, 170, st.h - 90, 0.6);
+    const tg = TARGETS[stage].map((d) => ((d % 360) + 360) % 360);
+    IQDraw.dial(ctx, 410, 170, 125, [{ deg: ((st.h % 360) + 360) % 360, color: "#196bd0", width: 6 }], { targets: tg });
+    IQDraw.label(ctx, `rotation ${st.h.toFixed(1)}°`, 20, 296, "#196bd0", 16);
+    IQDraw.label(ctx, `power  L ${Math.round(st.pl)}%   R ${Math.round(st.pr)}%`, 20, 318, "#e39b14", 14);
+    if (stage === 2) IQDraw.label(ctx, "turn_to(90) → turn_to(-45) → turn_to(180)", 20, 34, "#9b51e0", 14);
+  },
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

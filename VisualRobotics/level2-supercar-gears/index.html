@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Super Car Gears · iCode Robotics</title>
+<meta name="description" content="Gear up a VEX GO motorized Super Car: small gear to big gear for strength, big to small for speed. Predict, race 600 mm, and climb the hill. A free lab from iCode Robotics.">
+<meta property="og:title" content="Fast or strong? Gear up the Super Car! 🏎️">
+<meta property="og:description" content="Pick the gears, race 600 mm, climb the hill. For VEX GO builders. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level2-supercar-gears/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level2-supercar-gears/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../hwlab/hwlab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+<style>
+  .pick { display: grid; grid-template-columns: 110px 1fr 1fr 1fr; gap: 6px; align-items: center; }
+  .pick .label { text-transform: none; color: var(--ink); font-size: .95rem; }
+  .pick button.ui { min-height: 44px; font-size: .9rem; padding: 4px; text-transform: none !important; letter-spacing: normal; }
+  .pick button.ui.on { background: var(--gold); border-color: var(--gold); }
+  .predict { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .predict button.ui.on { background: var(--gold); border-color: var(--gold); }
+  table.trials { border-collapse: collapse; width: 100%; }
+  table.trials th, table.trials td { border: 1px solid #d3deee; padding: 6px; text-align: left; font-size: .92rem; }
+  table.trials input { width: 100%; font: inherit; border: 0; padding: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 2 · Unit 4: Physical Science</p>
+    <h1>Super Car Gears</h1>
+    <p class="lead">Your motorized Super Car can be fast or strong. The gears decide. Predict, race, then climb the hill.</p>
+  </header>
+
+  <section class="card video noprint">
+    <a class="play" href="https://www.youtube.com/watch?v=SPOEXxKO-V4" target="_blank" rel="noopener" aria-label="Watch VEX Camp GO Session 1: Super Car on YouTube">▶</a>
+    <p><b>Watch first:</b> VEX Camp GO Session 1: Super Car. A step-by-step build with VEX GO beams, pins and gears <a class="ts" href="https://www.youtube.com/watch?v=SPOEXxKO-V4&amp;t=94s" target="_blank" rel="noopener">▶ 1:34</a>. VEX GO uses the Switch and VEXcode GO blocks, not Python.</p>
+  </section>
+
+  <section class="card" id="quiz" aria-labelledby="quizTitle">
+    <span class="part">Part A</span>
+    <h2 id="quizTitle">Quick check</h2>
+    <div id="questions"></div>
+  </section>
+
+  <section class="stage" aria-label="Super Car gear lab">
+    <canvas id="scene" width="560" height="420" role="img" aria-label="The car's motor gear and wheel gear, and the car driving along a track or up a hill"></canvas>
+    <div class="hud"><span class="pill" id="taskName">Test 1 of 3</span><span class="pill" id="stars"></span></div>
+  </section>
+
+  <section class="card" id="lab" aria-label="Lab controls">
+    <span class="part">Part B · Try it on screen</span>
+    <div class="sayrow">
+      <p class="say" id="say" aria-live="polite"></p>
+      <button type="button" class="ui small" id="speak" aria-label="Read it out loud">🔊</button>
+    </div>
+    <div class="pick" id="pickMotor"></div>
+    <div class="pick" id="pickWheel"></div>
+    <div class="predict" id="predict" hidden>
+      <button type="button" class="ui" data-p="slower">🐢 Slower than before</button>
+      <button type="button" class="ui" data-p="faster">🐇 Faster than before</button>
+    </div>
+    <button type="button" class="ui go" id="go">▶ Flip the Switch to +</button>
+  </section>
+
+  <section class="card final" id="final" hidden aria-live="polite">
+    <h2>🏎️ Gear genius!</h2>
+    <p class="bigstars" id="finalStars"></p>
+    <p id="finalText"></p>
+    <div class="row">
+      <button type="button" class="ui" id="share">Send to a friend</button>
+      <button type="button" class="ui" id="again">Play again</button>
+    </div>
+  </section>
+
+  <section class="card" id="build" aria-labelledby="buildTitle">
+    <span class="part">Part C · Hands-on build</span>
+    <h2 id="buildTitle">Race your real Super Car</h2>
+    <h3>Materials</h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox"> A VEX GO kit, built into the motorized Super Car from the video</label></li>
+      <li><label><input type="checkbox"> Gears in three sizes: small, medium and large</label></li>
+      <li><label><input type="checkbox"> Tape and a ruler to mark a 600 mm (about 24 inch) track</label></li>
+      <li><label><input type="checkbox"> A stopwatch (a phone works)</label></li>
+    </ul>
+    <h3>1. Same-size gears first</h3>
+    <p>Build the car with two medium gears. Start the timer when you push the Switch to + and the car takes off, and stop it at the finish line. Do 3 trials.</p>
+    <h3>2. Swap the gears</h3>
+    <p>Small gear on the motor, large gear on the wheels ("small to big"): 2 trials. Then large on the motor, small on the wheels ("big to little"): 2 trials. Predict before each one!</p>
+    <table class="trials">
+      <tr><th>Gears</th><th>My prediction</th><th>Trial 1 (s)</th><th>Trial 2 (s)</th><th>Trial 3 (s)</th></tr>
+      <tr><td>Medium to medium</td><td>–</td><td><input aria-label="Medium to medium, trial 1"></td><td><input aria-label="Medium to medium, trial 2"></td><td><input aria-label="Medium to medium, trial 3"></td></tr>
+      <tr><td>Small to big</td><td><input aria-label="Small to big, prediction"></td><td><input aria-label="Small to big, trial 1"></td><td><input aria-label="Small to big, trial 2"></td><td>–</td></tr>
+      <tr><td>Big to little</td><td><input aria-label="Big to little, prediction"></td><td><input aria-label="Big to little, trial 1"></td><td><input aria-label="Big to little, trial 2"></td><td>–</td></tr>
+    </table>
+    <h3>3. Think about it</h3>
+    <div class="record">
+      <label for="r1">Which gears were fastest?</label><input id="r1" autocomplete="off">
+      <label for="r2">Which gears would you use to climb a hill? Why?</label><input id="r2" autocomplete="off">
+    </div>
+    <details>
+      <summary>Notes for teachers</summary>
+      <ul>
+        <li><b>Part A:</b> 1. Forward, reverse, stop · 2. Slower but stronger · 3. Faster but weaker · 4. The same speed as the motor</li>
+        <li><b>Part B:</b> Test 2 passes with a large or medium gear on the motor and a smaller gear on the wheels. Test 3 passes with the same size gears or a smaller gear on the motor.</li>
+        <li>The track and trials follow the VEX GO Motorized Super Car lab. The on-screen times and the hill are a simple model, not measurements.</li>
+      </ul>
+    </details>
+    <button type="button" class="ui noprint" id="print">🖨️ Print this worksheet</button>
+  </section>
+
+  <a class="more-games" href="../robotics-path/#level2">See the whole robotics path</a>
+
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX and VEX GO are trademarks of Innovation First, Inc. This lab is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script src="../hwlab/hwlab.js"></script>
+<script>
+const { $, say, tone, celebrate, rect, label, gear } = HW;
+const canvas = $("scene"), ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+const VIDEO = "https://www.youtube.com/watch?v=SPOEXxKO-V4";
+
+// ================== Part A ==================
+const quiz = HW.quiz("questions", VIDEO, [
+  { title: "The Switch",
+    stem: "On the motorized Super Car, what does the Switch do?",
+    opts: ["+ drives forward, − drives in reverse, and letting go stops the motor", "It changes the gears for you", "It turns the lights on"], right: 0,
+    why: "Push to + for forward, − for reverse. Let go and it springs back to the middle, which stops the motor." },
+  { title: "Small to big",
+    stem: "A small gear on the motor turns a big gear on the wheels. The car is…",
+    opts: ["Faster but weaker", "Slower but stronger", "Exactly the same"], right: 1,
+    why: "The small gear has to turn many times to turn the big gear once, so the wheels turn slowly, with more force." },
+  { title: "Big to little",
+    stem: "A big gear on the motor turns a small gear on the wheels. The car is…",
+    opts: ["Faster but weaker", "Slower but stronger", "Stopped"], right: 0,
+    why: "One turn of the big gear spins the small gear many times, so the wheels spin fast, with less force." },
+  { title: "Same size",
+    stem: "Two medium gears of the same size. How fast do the wheels turn?",
+    opts: ["Twice as fast as the motor", "Half as fast as the motor", "The same speed as the motor"], right: 2,
+    why: "Same number of teeth, so one turn in gives one turn out. The gears just pass the motion along." },
+], () => updateHud());
+
+// ================== Part B ==================
+// A simple model, not a measurement. Gear sizes: small 1, medium 3, large 5.
+const SIZE = { small: 1, medium: 3, large: 5 };
+const COLOR = { small: "#d64545", medium: "#319B51", large: "#196bd0" };
+const RADIUS = { small: 16, medium: 34, large: 52 };
+const BASE_TIME = 6;              // seconds for 600 mm with same-size gears
+const TESTS = [
+  { name: "Predict", start: ["small", "large"], intro: "Test 1: Your car ran 600 mm in <b>6.0 seconds</b> with two medium gears. Now it has a <b>small gear on the motor</b> and a <b>large gear on the wheels</b>. Will it be faster or slower? Predict, then flip the Switch." },
+  { name: "Speed race", start: ["medium", "medium"], intro: "Test 2: Race! Pick gears that get the car across 600 mm in <b>under 3 seconds</b>." },
+  { name: "Hill climb", start: ["large", "small"], intro: "Test 3: Now the car carries a heavy load up a hill. Fast gears might not be strong enough. Pick gears that make it <b>to the top</b>." },
+];
+let test, gears, prediction, running = false, carX = 0, carT = 0, wheelAng = 0, stalled = false, tries = 0, testStars = [0, 0, 0], last = null;
+const ratio = () => SIZE[gears.motor] / SIZE[gears.wheel];        // wheel turns per motor turn
+
+function renderPicks() {
+  for (const [id, key, title] of [["pickMotor", "motor", "Motor gear"], ["pickWheel", "wheel", "Wheel gear"]]) {
+    const box = $(id); box.innerHTML = "";
+    const l = document.createElement("span"); l.className = "label"; l.textContent = title; box.append(l);
+    for (const sz of ["small", "medium", "large"]) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "ui" + (gears[key] === sz ? " on" : "");
+      b.textContent = sz; b.setAttribute("aria-pressed", gears[key] === sz ? "true" : "false");
+      b.disabled = running || test === 0;
+      b.addEventListener("click", () => { gears[key] = sz; last = null; carX = 0; stalled = false; tone(520, 0.05); renderPicks(); });
+      box.append(b);
+    }
+  }
+  $("predict").hidden = test !== 0;
+  $("predict").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.p === prediction));
+  $("go").disabled = running || (test === 0 && !prediction);
+}
+
+// ---------- drawing ----------
+function drawGears(t) {
+  rect(ctx, 10, 40, W - 20, 160, "#fff", 14);
+  label(ctx, "THE CAR'S GEARS", 24, 60, "#5b6f88", 12, "left");
+  const rm = RADIUS[gears.motor], rw = RADIUS[gears.wheel], cy = 125, mx = 150, wx = mx + rm + rw + 4;
+  const motorAng = wheelAng * (SIZE[gears.wheel] / SIZE[gears.motor]);
+  rect(ctx, mx - 30, cy - 30, 60, 60, "#2c3e66", 10);
+  gear(ctx, mx, cy, rm, Math.max(8, Math.round(rm / 3.4)), motorAng, COLOR[gears.motor]);
+  gear(ctx, wx, cy, rw, Math.max(8, Math.round(rw / 3.4)), -wheelAng + 0.2, COLOR[gears.wheel]);
+  label(ctx, `motor: ${gears.motor}`, mx, 192, "#17304f", 12);
+  label(ctx, `wheels: ${gears.wheel}`, wx, 192, "#17304f", 12);
+  // speed and strength bars
+  const r = ratio(), x0 = 400;
+  const speed = Math.min(1, r / 5), strength = Math.min(1, 1 / r / 5);
+  label(ctx, "Speed", x0, 92, "#17304f", 13, "left"); rect(ctx, x0, 98, 130, 14, "#e8eef7", 7); rect(ctx, x0, 98, Math.max(8, 130 * speed), 14, "#fbae26", 7);
+  label(ctx, "Strength", x0, 136, "#17304f", 13, "left"); rect(ctx, x0, 142, 130, 14, "#e8eef7", 7); rect(ctx, x0, 142, Math.max(8, 130 * strength), 14, "#9b51e0", 7);
+  label(ctx, r > 1 ? "big to little: fast" : r < 1 ? "small to big: strong" : "same size: in between", x0, 180, "#56697f", 12, "left");
+}
+function drawTrack() {
+  rect(ctx, 10, 210, W - 20, 200, "#fff", 14);
+  const hill = test === 2, gy = 370, x0 = 40, x1 = 520;
+  label(ctx, hill ? "HILL CLIMB WITH A LOAD" : "600 MM TRACK", 24, 230, "#5b6f88", 12, "left");
+  let cx, cy, tilt = 0;
+  if (!hill) {
+    ctx.fillStyle = "#dfe7f2"; ctx.fillRect(x0 - 10, gy, x1 - x0 + 20, 14);
+    ctx.fillStyle = "#17304f"; ctx.fillRect(x1, gy - 50, 4, 64); label(ctx, "finish", x1, gy - 56, "#17304f", 12);
+    cx = x0 + (x1 - x0) * carX; cy = gy;
+  } else {
+    const hx0 = 150, hx1 = 450, top = 120;
+    ctx.fillStyle = "#c9d6e8"; ctx.beginPath(); ctx.moveTo(x0 - 10, gy + 14); ctx.lineTo(hx0, gy + 14); ctx.lineTo(hx1, gy + 14 - top); ctx.lineTo(x1 + 20, gy + 14 - top); ctx.lineTo(x1 + 20, gy + 14); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#319B51"; ctx.fillRect(x1 - 10, gy - top - 46, 4, 46); label(ctx, "top", x1 - 8, gy - top - 52, "#319B51", 12);
+    const px = x0 + (x1 - x0) * carX;
+    cx = px;
+    if (px < hx0) cy = gy; else if (px < hx1) { cy = gy - ((px - hx0) / (hx1 - hx0)) * top; tilt = -Math.atan2(top, hx1 - hx0); } else cy = gy - top;
+  }
+  // car
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(tilt);
+  rect(ctx, -40, -34, 80, 22, "#FF3131", 8);
+  if (hill) rect(ctx, -26, -52, 34, 18, "#8a6d3b", 4);
+  for (const wx of [-26, 26]) { ctx.save(); ctx.translate(wx, -8); ctx.rotate(wheelAng); ctx.fillStyle = "#17304f"; ctx.beginPath(); ctx.arc(0, 0, 11, 0, 7); ctx.fill(); ctx.fillStyle = "#9aa8bd"; ctx.fillRect(-2, -9, 4, 18); ctx.restore(); }
+  ctx.restore();
+  // timer
+  label(ctx, `⏱ ${carT.toFixed(1)} s`, 24, 260, "#17304f", 22, "left");
+  if (stalled) label(ctx, "😫 stalled! Not strong enough", cx, cy - 66, "#d64545", 14);
+}
+function loop() {
+  ctx.fillStyle = "#e9f1fb"; ctx.fillRect(0, 0, W, H);
+  drawGears(); drawTrack();
+  HW.drawParty(ctx, H);
+  requestAnimationFrame(loop);
+}
+
+// ---------- run ----------
+async function run() {
+  if (running) return;
+  running = true; tries++; carX = 0; carT = 0; stalled = false; renderPicks(); tone(660, 0.08, "square");
+  const r = ratio(), hill = test === 2;
+  const time = BASE_TIME / r * (hill ? 1.6 : 1);                 // seconds to finish
+  const stallAt = hill && r > 1 ? 0.25 + 0.12 / r : null;        // fast gears stall on the slope
+  const show = Math.min(4, Math.max(1.2, time / 3));            // animate faster than real time
+  say("Vroom… 🏎️");
+  const start = performance.now();
+  await new Promise((done) => {
+    const tick = (now) => {
+      const p = Math.min(1, (now - start) / 1000 / show);
+      const goal = stallAt ?? 1;
+      carX = Math.min(goal, p);
+      carT = carX * time;
+      wheelAng += 0.35 * Math.min(1, r);
+      if (stallAt != null && p >= stallAt) { carX = stallAt; stalled = true; done(); return; }
+      if (p < 1) requestAnimationFrame(tick); else done();
+    };
+    requestAnimationFrame(tick);
+  });
+  running = false;
+  if (stalled) carT = stallAt * time;
+  last = { time, r };
+  judge();
+  renderPicks();
+}
+function judge() {
+  const r = last.r;
+  let ok = false, msg = "";
+  if (test === 0) {
+    ok = true;
+    const right = prediction === "slower";
+    msg = `It took <b>${last.time.toFixed(1)} seconds</b>, much slower than 6.0. ${right ? "You predicted it! " : "Surprise! "}The small motor gear turns many times for each turn of the big wheel gear, so the wheels turn slowly but strongly.`;
+    testStars[0] = right ? 1 : 0;
+  } else if (test === 1) {
+    ok = last.time < 3;
+    msg = ok ? `<b>${last.time.toFixed(1)} seconds!</b> A bigger gear on the motor spins the smaller wheel gear fast.`
+             : `${last.time.toFixed(1)} seconds. Too slow. ${r <= 1 ? "For speed, put the bigger gear on the motor and the smaller one on the wheels." : "Faster! Try an even bigger difference between the gears."}`;
+    if (ok) testStars[1] = tries <= 2 ? 1 : 0;
+  } else {
+    ok = !stalled;
+    msg = ok ? `Made it to the top in ${last.time.toFixed(1)} seconds! ${r < 1 ? "Small to big gives the strength to haul the load." : "Same-size gears were just strong enough, and quicker."}`
+             : "The car stalled on the hill. Big to little is fast but weak. Use the same size gears, or a small gear on the motor, for more strength.";
+    if (ok) testStars[2] = tries <= 2 ? 1 : 0;
+  }
+  updateHud();
+  if (ok) {
+    celebrate(280, 300);
+    say(`${testStars[test] ? "⭐ " : ""}${msg}`);
+    setTimeout(() => (test < 2 ? startTest(test + 1) : finish()), 3200);
+  } else { tone(200, 0.25, "square"); say(msg); }
+}
+function startTest(i) {
+  test = i; tries = 0; prediction = null; last = null; carX = 0; carT = 0; stalled = false;
+  gears = { motor: TESTS[i].start[0], wheel: TESTS[i].start[1] };
+  $("taskName").textContent = `Test ${i + 1} of 3: ${TESTS[i].name}`;
+  say(TESTS[i].intro);
+  renderPicks(); updateHud();
+}
+function updateHud() { $("stars").textContent = `⭐ ${quiz.total() + HW.sum(testStars)}/7`; }
+function finish() {
+  const tot = quiz.total() + HW.sum(testStars);
+  $("lab").hidden = true; $("final").hidden = false;
+  $("finalStars").textContent = `⭐ ${tot}/7`;
+  $("finalText").textContent = tot === 7 ? "Perfect! Fast or strong, you know which gears to pick. Now race your real Super Car below." : "Great racing! Try your real Super Car below, and play again for all 7 stars.";
+  $("final").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+$("predict").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { if (running) return; prediction = b.dataset.p; tone(600, 0.05); renderPicks(); }));
+$("go").addEventListener("click", run);
+$("print").addEventListener("click", () => window.print());
+$("again").addEventListener("click", () => { quiz.reset(); testStars = [0, 0, 0]; $("lab").hidden = false; $("final").hidden = true; startTest(0); window.scrollTo({ top: 0, behavior: "smooth" }); });
+HW.wireShare("share", () => `I geared up a Super Car for speed and strength and got ${quiz.total() + HW.sum(testStars)}/7 stars! 🏎️`);
+startTest(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
