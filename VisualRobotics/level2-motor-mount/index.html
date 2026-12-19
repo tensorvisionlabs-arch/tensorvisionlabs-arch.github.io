@@ -100,10 +100,66 @@
     <p class="lead">Mount a motor so the gear spins free: no wobble, low friction, compact.</p>
   </header>
 
-  <section class="card video noprint">
-    <a class="play" href="https://www.youtube.com/watch?v=1xXOtxlLz9U" target="_blank" rel="noopener" aria-label="Watch the motor mounting video on YouTube">▶</a>
-    <p><b>Watch first:</b> the motor mounting video. It uses metal VEX V5 parts <a class="ts" href="https://www.youtube.com/watch?v=1xXOtxlLz9U&amp;t=68s" target="_blank" rel="noopener">▶ 1:08</a>, so here we use its 3 Golden Rules with VEX IQ and VEX GO plastic beams and shafts.</p>
-  </section>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: the 3 Golden Rules of mounting a motor",
+ "goal": "Mount a motor so the gear spins free: no wobble, low friction, compact.",
+ "ideas": [
+  {
+   "title": "No wobble.",
+   "text": "Support a shaft at two points, like two parallel beams, so it can't bend or slip out of the motor."
+  },
+  {
+   "title": "Low friction.",
+   "text": "Plastic rubbing on plastic slows the robot and drains the battery. Leave a tiny gap, or put a spacer or washer, between a spinning gear and a beam."
+  },
+  {
+   "title": "Compact.",
+   "text": "Keep the motor tucked close to the beams. A short shaft bends less and the robot stays strong."
+  },
+  {
+   "title": "Lock it in.",
+   "text": "A shaft collar or bushing stops the shaft sliding sideways out of the motor."
+  },
+  {
+   "title": "Test it with a flick.",
+   "text": "A good mount spins freely for at least 3 seconds when you flick the gear."
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Shaft",
+   "means": "the square rod that carries turning from the motor to a gear or wheel"
+  },
+  {
+   "term": "Spacer / washer",
+   "means": "a thin part that keeps a gap between a spinning part and a beam"
+  },
+  {
+   "term": "Shaft collar",
+   "means": "a part that grips the shaft so it can't slide"
+  },
+  {
+   "term": "Friction",
+   "means": "rubbing that slows things down and wastes energy"
+  }
+ ],
+ "mistakes": [
+  "Pressing the gear tight against the beam, so it rubs.",
+  "Holding the shaft with only one beam, so it wobbles.",
+  "Beam holes that don't line up exactly: the shaft binds even with two beams."
+ ],
+ "videos": [
+  {
+   "title": "Motor mounting video",
+   "url": "https://www.youtube.com/watch?v=1xXOtxlLz9U",
+   "note": "uses metal VEX V5 parts; the rules are the same for IQ and GO"
+  }
+ ]
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
 
   <section class="card" id="quiz" aria-labelledby="quizTitle">
     <span class="part">Part A</span>
@@ -266,7 +322,7 @@ function renderQuiz() {
           opts.querySelectorAll("button").forEach((x) => (x.disabled = x !== b));
         } else {
           b.classList.add("wrong"); b.disabled = true; tone(200, 0.15, "sawtooth");
-          why.className = "why no"; why.textContent = "Not quite. Read the rule again, or watch that part of the video. ";
+          why.className = "why no"; why.textContent = "Not quite. Read the rule again, or watch that part of the optional video. ";
           why.append(tsLink(q.at));
         }
         why.hidden = false; updateHud();

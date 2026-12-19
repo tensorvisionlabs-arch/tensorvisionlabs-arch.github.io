@@ -95,10 +95,70 @@
     <p class="lead">Build a gear train and see how gear sizes change speed, torque (power) and direction.</p>
   </header>
 
-  <section class="card video noprint">
-    <a class="play" href="https://www.youtube.com/watch?v=tr_F2PjhAnQ" target="_blank" rel="noopener" aria-label="Watch the gear ratio video on YouTube">▶</a>
-    <p><b>Watch first:</b> the gear ratio video. Each question links to the part of the video that answers it.</p>
-  </section>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: gear ratios",
+ "goal": "Build a gear train and see how gear sizes change speed, torque (strength) and direction.",
+ "ideas": [
+  {
+   "title": "Small turns big = slower but stronger.",
+   "text": "When a small gear drives a big gear, the big gear turns slowly but with more torque (turning force)."
+  },
+  {
+   "title": "Big turns small = faster but weaker.",
+   "text": "A big gear driving a small gear makes the small one spin fast, with less torque."
+  },
+  {
+   "title": "Count teeth to get the ratio.",
+   "text": "Driven teeth ÷ driving teeth. A 12-tooth gear driving a 36-tooth gear is 36 ÷ 12 = 3:1, so the small gear turns 3 times for every 1 turn of the big gear."
+  },
+  {
+   "title": "Meshed gears spin opposite ways.",
+   "text": "Each gear in a row reverses the direction of the one before it."
+  },
+  {
+   "title": "An idler gear changes direction, not the ratio.",
+   "text": "In a 12 → 36 → 60 row, the 36 in the middle is an idler. The ratio is still 60 ÷ 12 = 5:1, but the 60 now spins the same way as the 12."
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Torque",
+   "means": "turning force: how hard a gear can twist"
+  },
+  {
+   "term": "Driving gear",
+   "means": "the gear the motor (or your hand) turns"
+  },
+  {
+   "term": "Driven gear",
+   "means": "the gear that gets turned"
+  },
+  {
+   "term": "Gear ratio",
+   "means": "driven teeth ÷ driving teeth"
+  },
+  {
+   "term": "Idler gear",
+   "means": "a gear in the middle that changes direction or fills a gap, without changing the ratio"
+  }
+ ],
+ "mistakes": [
+  "Dividing the wrong way round: the ratio is driven teeth ÷ driving teeth.",
+  "Thinking a bigger middle gear makes the train stronger. An idler doesn't change the ratio.",
+  "Gears that don't sit on the right holes: on a beam, two gears only mesh at the right spacing. Some sizes, like a 24 next to a 36 and 60, won't line up on the same straight row."
+ ],
+ "videos": [
+  {
+   "title": "Gear ratio video",
+   "url": "https://www.youtube.com/watch?v=tr_F2PjhAnQ",
+   "note": "the quick check below links to its timestamps"
+  }
+ ]
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
 
   <section class="card" id="quiz" aria-labelledby="quizTitle">
     <span class="part">Part A</span>

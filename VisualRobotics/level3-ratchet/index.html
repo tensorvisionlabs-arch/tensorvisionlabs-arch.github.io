@@ -34,10 +34,66 @@
     <p class="lead">One Smart Motor, two jobs. Ratchets let forward run the intake and reverse raise the dumper.</p>
   </header>
 
-  <section class="card video noprint">
-    <a class="play" href="https://www.youtube.com/watch?v=T_Hf3L5jT9o" target="_blank" rel="noopener" aria-label="Watch The Ultimate Guide To Motor Sharing In VEX IQ on YouTube">▶</a>
-    <p><b>Watch first:</b> The Ultimate Guide To Motor Sharing In VEX IQ. It shows how to build a ratchet so one Smart Motor can power two separate subsystems.</p>
-  </section>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: one motor, two jobs",
+ "goal": "Use ratchets so one Smart Motor runs two subsystems, one in each direction.",
+ "ideas": [
+  {
+   "title": "A ratchet drives one way only.",
+   "text": "A pawl catches the teeth when the shaft turns one way, so the output turns. The other way, the pawl clicks over the teeth and the output stays still."
+  },
+  {
+   "title": "Two ratchets, facing opposite ways.",
+   "text": "Put two ratchets on one motor with their pawls catching opposite directions. Forward runs one subsystem, reverse runs the other."
+  },
+  {
+   "title": "Why share?",
+   "text": "A robot only has so many motors and ports. Sharing frees one up for another job."
+  },
+  {
+   "title": "The trade-off.",
+   "text": "You can't run both jobs at the same time. The free side isn't held either, so a raised arm can fall back down unless something holds it."
+  },
+  {
+   "title": "Plan the order.",
+   "text": "Because one direction undoes the other's hold, do all of one job first (collect), then the other (lift and score)."
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Ratchet",
+   "means": "a mechanism that drives in one direction and slips in the other"
+  },
+  {
+   "term": "Pawl",
+   "means": "the little arm that catches the ratchet's teeth"
+  },
+  {
+   "term": "Subsystem",
+   "means": "one part of the robot with one job, like an intake or a lift"
+  },
+  {
+   "term": "Motor sharing",
+   "means": "one motor powering more than one subsystem"
+  }
+ ],
+ "mistakes": [
+  "Both pawls facing the same way, so both jobs run together.",
+  "Switching direction while the arm is up, so it drops.",
+  "Forgetting the rubber band that keeps the pawl pressed on the teeth."
+ ],
+ "videos": [
+  {
+   "title": "The Ultimate Guide To Motor Sharing In VEX IQ",
+   "url": "https://www.youtube.com/watch?v=T_Hf3L5jT9o",
+   "note": "how to build the ratchet"
+  }
+ ]
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
 
   <section class="card" id="quiz" aria-labelledby="quizTitle">
     <span class="part">Part A</span>
@@ -83,12 +139,12 @@
     <h3>Materials</h3>
     <ul class="checklist">
       <li><label><input type="checkbox"> 1 Smart Motor, a Brain and a controller</label></li>
-      <li><label><input type="checkbox"> The ratchet parts from the video (gears, a pawl that pivots, and a rubber band to hold the pawl on the teeth)</label></li>
+      <li><label><input type="checkbox"> Ratchet parts: a gear, a pawl that pivots, and a rubber band to hold the pawl on the teeth</label></li>
       <li><label><input type="checkbox"> Beams, shafts, bushings and collars</label></li>
       <li><label><input type="checkbox"> Two small subsystems to drive, like a roller and an arm</label></li>
     </ul>
     <h3>1. Build one ratchet</h3>
-    <p>Follow the video to build a ratchet. Turn the input shaft by hand both ways. One way should drive the output. The other way the pawl should click over the teeth and the output should stay still.</p>
+    <p>Build a ratchet: a pawl on a pivot, held against a gear's teeth by a rubber band (the optional video shows one way to build it). Turn the input shaft by hand both ways. One way should drive the output. The other way the pawl should click over the teeth and the output should stay still.</p>
     <h3>2. Add the second ratchet, facing the other way</h3>
     <p>Put the second ratchet on the same motor, with its pawl catching the opposite direction. Hook one ratchet to each subsystem.</p>
     <h3>3. Test with the motor</h3>
