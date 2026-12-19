@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driver Control in Python: joysticks, deadband and drive curves · iCode Robotics</title>
+<meta name="description" content="Write VEX IQ (2nd gen) driver control in Python: read the controller sticks in a loop, add a deadband for stick drift, and map a cubic drive curve for fine control.">
+<meta property="og:title" content="Driver Control in Python: joysticks, deadband and drive curves">
+<meta property="og:description" content="Read the VEX IQ Controller in Python, ignore stick drift and add a cubic drive curve, with live telemetry. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-driver/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-driver/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 4 · Python · Driver Control</p>
+    <h1>Driver Control in Python</h1>
+    <p class="lead">In Level 3 you paired the controller with Blocks. Now write the driver loop yourself: tank drive, a deadband for stick drift, and a cubic drive curve.</p>
+  </header>
+  <aside class="card simreal" aria-label="Simulator or real robot">
+    <p><span class="srbadge robot">🤖 Runs on your robot</span>Every command here is VEXcode IQ Python for the 2nd-gen Brain and Controller. Copy your loop into VEXcode IQ and drive.</p>
+    <details><summary>What changes on a real VEX IQ (2nd gen) robot</summary><ul>
+      <li>In VEXcode IQ, add the Controller and both drive motors in Devices first, so <code>controller</code>, <code>left_motor</code> and <code>right_motor</code> exist. If the right motor is mounted the other way, tick Reverse for it.</li>
+      <li>Here a recorded driver holds the sticks. On the real robot it's you, so test your deadband by letting go of the sticks and watching the robot.</li>
+      <li>The live chart is a simulator extra. On the robot, print the stick and power values to the Brain screen.</li>
+    </ul></details>
+  </aside>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: driver control in Python",
+ "goal": "Turn controller stick positions into motor power, ignore stick drift, and make small stick moves gentle while full stick stays fast.",
+ "ideas": [
+  {
+   "title": "A stick is a number.",
+   "text": "controller.axisA.position() gives -100 (all the way down) to 100 (all the way up), and 0 in the middle. On the IQ (2nd gen) Controller, A is the left stick up and down, B the left stick sideways, C the right stick sideways and D the right stick up and down."
+  },
+  {
+   "title": "Driver control is a loop.",
+   "text": "Read the sticks, spin the motors, wait 20 ms, and do it again, forever. Read only once and the robot never hears the driver again."
+  },
+  {
+   "title": "Tank or arcade.",
+   "text": "Tank: the left stick (A) drives the left motor and the right stick (D) the right motor. Split arcade: A drives forward and back, C turns, so left = forward + turn and right = forward - turn."
+  },
+  {
+   "title": "Deadband: ignore drift.",
+   "text": "Real sticks rarely rest at exactly 0. They might read 3 or -4, and that's enough to make the robot creep. If abs(value) < 5, use 0. Keep the deadband small so real gentle pushes still work."
+  },
+  {
+   "title": "A curve gives fine control.",
+   "text": "curve(x) = x ** 3 / 10000. Full stick is still 100, but half stick is 12.5 and a nervous 15 is only 0.3. Fast when you push all the way, gentle when you line up."
+  }
+ ],
+ "code": [
+  {
+   "code": "controller.axisA.position()",
+   "means": "left stick up and down, -100 to 100"
+  },
+  {
+   "code": "left_motor.spin(FORWARD, power, PERCENT)",
+   "means": "negative power spins backwards"
+  },
+  {
+   "code": "if abs(value) < 5:\n    return 0",
+   "means": "the deadband"
+  },
+  {
+   "code": "return value ** 3 / 10000",
+   "means": "the cubic drive curve"
+  },
+  {
+   "code": "wait(20, MSEC)",
+   "means": "read the sticks 50 times a second"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Axis",
+   "means": "one direction of a stick: up and down, or sideways"
+  },
+  {
+   "term": "Stick drift",
+   "means": "a stick that reads a little above or below 0 when nobody touches it"
+  },
+  {
+   "term": "Deadband",
+   "means": "a small range around 0 that the code treats as 0"
+  },
+  {
+   "term": "Drive curve",
+   "means": "a function that changes how stick position turns into power"
+  },
+  {
+   "term": "Split arcade",
+   "means": "one stick for forward and back, the other stick for turning"
+  }
+ ],
+ "mistakes": [
+  "Reading the sticks once, before the loop, instead of inside it.",
+  "Reading the same stick (axisA) for both motors.",
+  "A deadband so wide that gentle pushes are thrown away.",
+  "Scaling every stick down to go slow: you lose top speed. A curve keeps 100 → 100.",
+  "Forgetting wait(20, MSEC), so the loop locks up the Brain."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+  <div id="lab"></div>
+  <p class="tip card">👪 Grown-up tip: ask “why does 50 cubed over 10,000 make 12.5?” 50 × 50 × 50 = 125,000, and 125,000 ÷ 10,000 = 12.5. The curve is a math function that changes how the stick feels, without changing what full stick does.</p>
+  <section class="card kitnote" aria-label="Notes for teachers"><details><summary>Notes for teachers: 1st or 2nd generation VEX IQ kit?</summary><ul><li>This lab is written for the 2nd-generation Brain and Controller in VEXcode IQ Python. The axis names (A, B, C, D) are the same on both controllers.</li><li>A 1st-generation Brain runs Blocks only. With 1st-generation kits, use the Controller blocks and a Drivetrain set to tank or arcade for the same ideas.</li><li>VEXcode IQ can also write a driver control loop for you when you add a Controller in Devices. The code it writes uses the same deadband idea (it ignores anything under 5%). This lab has students write that loop themselves, so they can change it.</li></ul></details></section>
+  <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>
+  <footer>
+    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>VEX, VEX IQ and VEXcode are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# Drive 1: tank drive. A recorded driver drives to the parking box.
+# Left stick (axisA) -> left motor, right stick (axisD) -> right motor.
+# Bug: this reads the sticks once, at the start, and then the program ends.
+
+left = controller.axisA.position()
+right = controller.axisD.position()
+left_motor.spin(FORWARD, left, PERCENT)
+right_motor.spin(FORWARD, right, PERCENT)
+</script>
+<script type="text/x-python" id="answer-0">
+while True:
+    left = controller.axisA.position()
+    right = controller.axisD.position()
+    left_motor.spin(FORWARD, left, PERCENT)
+    right_motor.spin(FORWARD, right, PERCENT)
+    wait(20, MSEC)
+</script>
+<script type="text/x-python" id="starter-1">
+# Drive 2: these sticks drift. At rest they read a few percent, not 0,
+# so the robot creeps at the pit stop. Finish deadband(value):
+# anything between -5 and 5 should become 0.
+
+def deadband(value):
+    return value                # TODO
+
+while True:
+    left = deadband(controller.axisA.position())
+    right = deadband(controller.axisD.position())
+    left_motor.spin(FORWARD, left, PERCENT)
+    right_motor.spin(FORWARD, right, PERCENT)
+    wait(20, MSEC)
+</script>
+<script type="text/x-python" id="answer-1">
+def deadband(value):
+    if abs(value) < 5:
+        return 0
+    return value
+
+while True:
+    left = deadband(controller.axisA.position())
+    right = deadband(controller.axisD.position())
+    left_motor.spin(FORWARD, left, PERCENT)
+    right_motor.spin(FORWARD, right, PERCENT)
+    wait(20, MSEC)
+</script>
+<script type="text/x-python" id="starter-2">
+# Drive 3: split arcade. axisA = forward and back, axisC = turn.
+# Sprint, then line up with shaky hands, then nudge into the slot.
+# Write curve(value) so full stick is still 100 but small moves are gentle.
+
+def deadband(value):
+    if abs(value) < 5:
+        return 0
+    return value
+
+def curve(value):
+    return value                # TODO: a cubic curve
+
+while True:
+    forward = curve(deadband(controller.axisA.position()))
+    turn = curve(deadband(controller.axisC.position()))
+    left_motor.spin(FORWARD, forward + turn, PERCENT)
+    right_motor.spin(FORWARD, forward - turn, PERCENT)
+    wait(20, MSEC)
+</script>
+<script type="text/x-python" id="answer-2">
+def deadband(value):
+    if abs(value) < 5:
+        return 0
+    return value
+
+def curve(value):
+    return value ** 3 / 10000     # 100 -> 100, 50 -> 12.5, 15 -> 0.3
+
+while True:
+    forward = curve(deadband(controller.axisA.position()))
+    turn = curve(deadband(controller.axisC.position()))
+    left_motor.spin(FORWARD, forward + turn, PERCENT)
+    right_motor.spin(FORWARD, forward - turn, PERCENT)
+    wait(20, MSEC)
+</script>
+
+<script src="../level4-lab/iqdraw.js"></script>
+<script>
+window.MISSION = {
+  py: "driver",
+  pyExtra: ["iqbot"],
+  height: 330,
+  chart: true,
+  sceneLabel: "A robot seen from above, driven by two controller sticks",
+  stageWord: "Drive",
+  stages: [
+    { intro: "Drive 1: A driver drives forward, turns right and parks. Tank drive: the left stick drives the left motor and the right stick the right motor. Make it read the sticks in a loop.",
+      hints: ["Driver control never ends: wrap the reading and spinning in while True:.", "Put wait(20, MSEC) at the end of the loop so the Brain gets a turn to move the robot."] },
+    { intro: "Drive 2: These sticks drift. With hands off at the pit stop the robot should stay still, and the driver's gentle 15% push at the end should still move it.",
+      hints: ["Look at the purple stick line in the telemetry while the driver's hands are off: it isn't 0.", "if abs(value) < 5: return 0. Anything bigger is a real push, so return value."] },
+    { intro: "Drive 3: Split arcade. The driver sprints, lines up with shaky hands, then pushes half stick to nudge into the slot. Write a cubic curve(value).",
+      hints: ["Scaling down (value * 0.4) loses top speed in the sprint. You want 100 to stay 100.", "value ** 3 / 10000: 100 → 100, 50 → 12.5, 15 → 0.3. The ** sign means \"to the power of\"."] },
+  ],
+  apiTitle: "📘 Controller and motor commands you can use",
+  api: `<pre>controller.axisA.position()   # left stick up/down,     -100 to 100
+controller.axisB.position()   # left stick sideways
+controller.axisC.position()   # right stick sideways
+controller.axisD.position()   # right stick up/down
+left_motor.spin(FORWARD, power, PERCENT)   # negative power spins backwards
+right_motor.spin(FORWARD, power, PERCENT)
+wait(20, MSEC)
+abs(x)   x ** 3                 # size, x cubed</pre>
+<p>The purple line in the telemetry is the left stick (axisA), and the blue line is the power your code sent to the left motor. The dashed orange lines mark ±5.</p>`,
+  finalTitle: "🎮 Driver control unlocked!",
+  perfect: "Perfect! Tank drive, a deadband for drift, and a cubic curve. That's the driver code competition teams use.",
+  good: "Nice driving code! Play again to get every stage on the first run.",
+  share: (s, m) => `I wrote VEX IQ driver control in Python and got ${s}/${m} stars! 🐍🎮`,
+  chartIdle: () => ({ x: [0, 7], y: [-100, 100], series: [], ylabel: "%", hlines: [{ y: 0, label: "", color: "#9aa7b8" }] }),
+  draw(ctx, { W, H, stage, state, result }) {
+    IQDraw.grid(ctx, W, H);
+    const st = state || { x: 0, y: 0, h: 0, ja: 0, jb: 0 };
+    const s = 0.5, x0 = 60, y0 = stage === 0 ? 90 : 210;
+    const X = (mm) => x0 + mm * s, Y = (mm) => y0 + mm * s;
+    if (stage === 0) {
+      const g = result && result.goal ? result.goal : { x: 565, y: 278 };
+      ctx.fillStyle = "rgba(49,155,81,.22)"; ctx.fillRect(X(g.x) - 60 * s, Y(g.y) - 60 * s, 120 * s, 120 * s);
+      IQDraw.label(ctx, "parking box", X(g.x), Y(g.y) - 36, "#319B51", 12, "center");
+    } else if (stage === 1) {
+      const p = result && result.pit != null ? result.pit : 380;
+      ctx.fillStyle = "rgba(227,155,20,.18)"; ctx.fillRect(X(p) - 60, Y(0) - 60, 120, 120);
+      IQDraw.label(ctx, "pit stop: hands off", X(p), Y(0) - 66, "#b06f00", 12, "center");
+    } else {
+      const sl = result && result.slot ? result.slot : [620, 660];
+      ctx.fillStyle = "rgba(49,155,81,.22)"; ctx.fillRect(X(sl[0]) + 50, Y(0) - 50, (sl[1] - sl[0]) * s, 100);
+      IQDraw.label(ctx, "slot", X(sl[0]) + 50 + ((sl[1] - sl[0]) * s) / 2, Y(0) - 56, "#319B51", 12, "center");
+    }
+    if (result && result.frames) {
+      ctx.strokeStyle = "rgba(25,107,208,.5)"; ctx.lineWidth = 3; ctx.beginPath();
+      result.frames.filter((f) => f.t <= st.t + 1e-6).forEach((f, i) => (i ? ctx.lineTo(X(f.x), Y(f.y)) : ctx.moveTo(X(f.x), Y(f.y))));
+      ctx.stroke();
+    }
+    IQDraw.robot(ctx, X(st.x), Y(st.y), st.h, s * 0.8);
+    // the two sticks, drawn as a controller
+    const cx = 470, cy = 72;
+    ctx.fillStyle = "#2d3440"; ctx.beginPath(); ctx.roundRect(cx - 82, cy - 46, 164, 92, 30); ctx.fill();
+    const knob = (kx, dx, dy, name) => {
+      ctx.fillStyle = "#4a5260"; ctx.beginPath(); ctx.arc(kx, cy, 30, 0, 7); ctx.fill();
+      ctx.fillStyle = "#fbae26"; ctx.beginPath(); ctx.arc(kx + dx * 0.24, cy - dy * 0.24, 12, 0, 7); ctx.fill();
+      IQDraw.label(ctx, name, kx, cy + 44 + 16, "#17304f", 12, "center");
+    };
+    if (stage === 2) { knob(cx - 42, 0, st.ja, `A ${Math.round(st.ja)}`); knob(cx + 42, st.jb, 0, `C ${Math.round(st.jb)}`); }
+    else { knob(cx - 42, 0, st.ja, `A ${Math.round(st.ja)}`); knob(cx + 42, 0, st.jb, `D ${Math.round(st.jb)}`); }
+    IQDraw.label(ctx, `power  L ${Math.round(st.pl || 0)}%   R ${Math.round(st.pr || 0)}%`, 20, 318, "#e39b14", 14);
+    IQDraw.label(ctx, stage === 2 ? "split arcade" : "tank drive", 20, 30, "#9b51e0", 14);
+  },
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

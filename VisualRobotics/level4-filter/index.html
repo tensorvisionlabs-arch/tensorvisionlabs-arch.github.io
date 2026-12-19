@@ -23,6 +23,14 @@
     <h1>Noisy Sensor</h1>
     <p class="lead">A real distance sensor jitters and glitches. Write a Python filter that finds the true distance in the telemetry.</p>
   </header>
+  <aside class="card simreal" aria-label="Simulator or real robot">
+    <p><span class="srbadge mixed">🔧 Your function runs on your robot</span>Your <code>smooth(reading)</code> function runs on a real 2nd-gen Brain unchanged. Here the simulator calls it 50 times a second; on the robot, you write that loop.</p>
+    <details><summary>What changes on a real VEX IQ (2nd gen) robot</summary><ul>
+      <li>On the robot: <code>while True:</code> read <code>distance.object_distance(MM)</code>, pass it to <code>smooth()</code>, use or print the result, then <code>wait(20, MSEC)</code>.</li>
+      <li>The noise and glitches here are simulated. A real Distance Sensor's noise depends on what it points at, so test your filter on the real thing.</li>
+      <li>The live telemetry chart is a simulator extra. On the robot, print values to the Brain screen with <code>brain.screen.print()</code>.</li>
+    </ul></details>
+  </aside>
   <div id="lab"></div>
   <p class="tip card">👪 Grown-up tip: ask “why not just average 100 readings?” Big averages are smooth but late. Every filter trades smoothness for delay, and Reading 3 shows the trick that beats it: predict, then correct.</p>
   <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>

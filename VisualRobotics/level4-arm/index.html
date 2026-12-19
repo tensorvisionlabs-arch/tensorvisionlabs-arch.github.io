@@ -23,6 +23,14 @@
     <h1>Arm Lift PID</h1>
     <p class="lead">Gravity pulls the arm down. Write P, then I, then D control in Python to lift it to the target and hold it steady.</p>
   </header>
+  <aside class="card simreal" aria-label="Simulator or real robot">
+    <p><span class="srbadge mixed">🔧 Your function runs on your robot</span>Your <code>control(angle)</code> function runs on a real 2nd-gen Brain unchanged. Here the simulator measures the angle and calls it every 20 ms; on the robot, you write that loop.</p>
+    <details><summary>What changes on a real VEX IQ (2nd gen) robot</summary><ul>
+      <li>On the robot: <code>angle = arm_motor.position(DEGREES) / 5</code> for an arm geared 1:5, then <code>arm_motor.spin(FORWARD, control(angle), PERCENT)</code> and <code>wait(20, MSEC)</code>.</li>
+      <li>The gravity model here is simple (it pulls hardest when the arm is level). A real arm also has gear backlash and rubber bands, so retune kP, kI and kD on the robot.</li>
+      <li>The live telemetry chart is a simulator extra. On the robot, print values to the Brain screen with <code>brain.screen.print()</code>.</li>
+    </ul></details>
+  </aside>
   <div id="lab"></div>
   <p class="tip card">👪 Grown-up tip: ask “what does each letter fix?” P pushes toward the target, I adds up leftover error until gravity is beaten, and D brakes the swing. Competition robots use exactly this on their lifts.</p>
   <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>

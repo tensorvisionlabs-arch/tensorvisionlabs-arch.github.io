@@ -23,6 +23,14 @@
     <h1>Precise Driving in Python</h1>
     <p class="lead">The Level 3 course in real code: exact distances, a function for wheel turns, and a loop up the staircase.</p>
   </header>
+  <aside class="card simreal" aria-label="Simulator or real robot">
+    <p><span class="srbadge mixed">🔧 Runs on your robot with one change</span>Your <code>mm_to_turns()</code> function and loops run on a real 2nd-gen Brain as they are. Only the drive command changes.</p>
+    <details><summary>What changes on a real VEX IQ (2nd gen) robot</summary><ul>
+      <li>On a real robot, <code>drivetrain.drive_for()</code> takes MM or INCHES, not TURNS. To drive by wheel turns, spin both motors: <code>left_motor.spin_for(FORWARD, turns, TURNS, wait=False)</code> then <code>right_motor.spin_for(FORWARD, turns, TURNS)</code>.</li>
+      <li>Measure your own wheel. The 2nd-gen IQ kit's 200 mm Travel Tire rolls 200 mm per turn.</li>
+      <li>The live telemetry chart is a simulator extra. On the robot, print values to the Brain screen with <code>brain.screen.print()</code>.</li>
+    </ul></details>
+  </aside>
   <div id="lab"></div>
   <p class="tip card">👪 Grown-up tip: measure a real wheel or a can and roll it once along a ruler. Is the distance about π × its width? That's exactly what mm_to_turns() uses.</p>
   <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>

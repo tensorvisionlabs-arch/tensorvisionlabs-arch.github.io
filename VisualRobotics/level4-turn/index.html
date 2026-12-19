@@ -23,6 +23,14 @@
     <h1>Gyro Turns PID</h1>
     <p class="lead">Write the control loop yourself: a P turn to 90°, then drive straight on a robot that pulls to one side, then a full PID turn_to().</p>
   </header>
+  <aside class="card simreal" aria-label="Simulator or real robot">
+    <p><span class="srbadge robot">🤖 Runs on your robot</span>Your control loops use only VEXcode IQ Python commands for the 2nd-gen Brain (<code>brain_inertial</code>, motor <code>spin()</code> and <code>position()</code>, <code>wait()</code>). They run on a real robot.</p>
+    <details><summary>What changes on a real VEX IQ (2nd gen) robot</summary><ul>
+      <li>Add both drive motors in Devices. If one is mounted the other way, tick Reverse for it.</li>
+      <li>Expect to retune kP, kI and kD: a real robot's weight, battery and friction are different.</li>
+      <li>The live telemetry chart is a simulator extra. On the robot, print values to the Brain screen with <code>brain.screen.print()</code>.</li>
+    </ul></details>
+  </aside>
   <section class="card" id="learn" aria-label="Learn it"></section>
   <script type="application/json" id="lesson">
 {

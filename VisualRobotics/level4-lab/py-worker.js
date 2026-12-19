@@ -28,7 +28,8 @@ self.onmessage = async (e) => {
   if (msg.type === "run") {
     try {
       py.globals.set("_code", msg.code);
-      const json = py.runPython(`import lab, ${mission}\nlab.run(${mission}, ${msg.stage | 0}, _code)`);
+      py.globals.set("_library", py.toPy(msg.library || []));
+      const json = py.runPython(`import lab, ${mission}\nlab.LIBRARY = list(_library)\nlab.run(${mission}, ${msg.stage | 0}, _code)`);
       self.postMessage({ type: "result", id: msg.id, json });
     } catch (err) {
       self.postMessage({ type: "result", id: msg.id, json: JSON.stringify({ ok: false, error: String(err).split("\n").slice(-2).join(" "), frames: [] }) });

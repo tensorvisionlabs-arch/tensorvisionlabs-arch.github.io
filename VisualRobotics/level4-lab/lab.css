@@ -53,3 +53,14 @@ button.small { min-height: 44px; padding: 6px 10px; }
 footer { font-size: .85rem; text-align: center; }
 @media (max-width: 420px) { .edbody { height: 260px; } #code, .gutter { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+
+/* Sim or robot? Every Level 4 lab says whether its code runs 1:1 on a VEX IQ (2nd gen) Brain. */
+.simreal { gap: 6px; }
+.simreal p { margin: 0; }
+.srbadge { display: inline-block; border-radius: 999px; padding: 3px 12px; font-weight: 700; font-size: .92rem; margin-right: 6px; white-space: nowrap; }
+.srbadge.robot { background: #e3f5e9; color: #1f7a3f; border: 2px solid #319B51; }
+.srbadge.mixed { background: #fff3dc; color: #8a5a00; border: 2px solid #e39b14; }
+.srbadge.sim { background: #efe7fd; color: #5a3fb0; border: 2px solid #9b51e0; }
+.simreal details { background: #f4f7fc; border-radius: 12px; padding: 8px 10px; font-size: .92rem; }
+.simreal details summary { font-weight: 700; cursor: pointer; }
+.simreal ul { margin: 6px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autonomous Skills Run: drive, turn and lift PID together · iCode Robotics</title>
+<meta name="description" content="The Level 4 capstone: write drive_pid(), turn_to() and lift_to() for a VEX IQ (2nd gen) robot in Python, then import them into one autonomous skills run.">
+<meta property="og:title" content="Autonomous Skills Run: drive, turn and lift PID together">
+<meta property="og:description" content="Combine your own drive, turn and arm PID functions into one VEX IQ autonomous mission. Free, no login.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-skills/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level4-skills/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · Level 4 · Feedback Control · Capstone</p>
+    <h1>Autonomous Skills Run</h1>
+    <p class="lead">Wall Stop, Arm Lift and Gyro Turns tested one part at a time. Now build your own drive, turn and lift functions and run them as one autonomous mission.</p>
+  </header>
+  <aside class="card simreal" aria-label="Simulator or real robot">
+    <p><span class="srbadge robot">🤖 Runs on your robot</span>drive_pid(), turn_to() and lift_to() use only VEXcode IQ Python commands for the 2nd-gen Brain, so they run on a real robot. Expect to retune the gains.</p>
+    <details><summary>What changes on a real VEX IQ (2nd gen) robot</summary><ul>
+      <li>Add <code>left_motor</code>, <code>right_motor</code>, <code>arm_motor</code> and <code>claw_motor</code> in Devices. Set <code>GEAR = 5</code> (or your own arm gear ratio) at the top of your code.</li>
+      <li>In VEXcode IQ everything goes in one file, so paste your functions above the mission instead of importing <code>my_robot</code>.</li>
+      <li>Your gains won't match exactly: a real robot has a different weight, battery and friction. Tune kP first, then I, then D, the same way you did here.</li>
+      <li>The live chart is a simulator extra. On the robot, print values to the Brain screen.</li>
+    </ul></details>
+  </aside>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: an autonomous run from your own functions",
+ "goal": "Write drive_pid(), turn_to() and lift_to(), check each one alone, then put them together into one multi-step autonomous mission.",
+ "ideas": [
+  {
+   "title": "Sensors, not timers.",
+   "text": "A timed move (spin, wait 3 seconds, stop) changes as the battery runs down. drive_pid() watches the wheel positions and turn_to() watches the gyro, so they end in the same place every time."
+  },
+  {
+   "title": "One function per job.",
+   "text": "drive_pid(distance) drives straight, turn_to(target) turns, and lift_to(angle) moves the arm. Each one only returns when its job is really done."
+  },
+  {
+   "title": "Settle, then return.",
+   "text": "Each function counts loops in a row inside a tolerance (like 10 loops = 200 ms) before it stops the motors and returns. Otherwise the next move starts while the robot is still moving."
+  },
+  {
+   "title": "Gravity never stops.",
+   "text": "With a cube in the claw, P alone sags: it needs an error to make power. The I term adds up the error until it beats gravity. After the lift, arm_motor.stop(HOLD) keeps the arm where it is while the robot drives."
+  },
+  {
+   "title": "Test each part, then the whole run.",
+   "text": "Engineers test subsystems alone first (Stages 1 and 2), then run the full mission (Stage 3). When the whole run fails, you already know each part works, so the bug is in the order or the numbers of the mission."
+  },
+  {
+   "title": "Write it down.",
+   "text": "Log what went wrong and what you changed in your engineering notebook. Judges look for a problem, the reason, the fix and a test that proves it."
+  }
+ ],
+ "code": [
+  {
+   "code": "from my_robot import drive_pid, turn_to, lift_to",
+   "means": "bring in your own functions from Stages 1 and 2"
+  },
+  {
+   "code": "arm_motor.position(DEGREES) / GEAR",
+   "means": "the arm angle, when the arm is geared 1:5"
+  },
+  {
+   "code": "arm_motor.stop(HOLD)",
+   "means": "stop the arm and hold it in place"
+  },
+  {
+   "code": "claw_motor.spin_for(FORWARD, 90, DEGREES)",
+   "means": "close the claw (REVERSE opens it)"
+  },
+  {
+   "code": "settled = settled + 1",
+   "means": "count loops in a row inside the tolerance"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Autonomous",
+   "means": "the robot runs on its own code, with no driver"
+  },
+  {
+   "term": "Subsystem",
+   "means": "one part of the robot with one job: the drive, the arm, the claw"
+  },
+  {
+   "term": "Settle time",
+   "means": "how long the error must stay small before a move counts as done"
+  },
+  {
+   "term": "HOLD",
+   "means": "a stopping mode where the motor keeps its position against a push"
+  },
+  {
+   "term": "Gear ratio",
+   "means": "how many times the motor turns for one turn of what it drives"
+  }
+ ],
+ "mistakes": [
+  "Timed moves: they work on a full battery and fall short on a tired one.",
+  "Leaving a loop the instant the error is small, while the robot or arm is still moving.",
+  "Using the same name (kP) for the drive, the turn and the arm, so one overwrites the others when they share a file.",
+  "Forgetting arm_motor.stop(HOLD), so the arm sags while the robot drives.",
+  "Driving to the barrier before lifting the cube above it."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+  <div id="lab"></div>
+  <section class="card" id="designlog"></section>
+  <p class="tip card">👪 Grown-up tip: ask “which part would you test first if the whole run failed?” Testing each part alone before the full run is how engineers find bugs fast. In VEX IQ competitions, the Autonomous Coding Skills match is exactly this: one robot, no driver, as many points as possible in 60 seconds.</p>
+  <section class="card kitnote" aria-label="Notes for teachers"><details><summary>Notes for teachers: 1st or 2nd generation VEX IQ kit?</summary><ul><li>This capstone uses the 2nd-generation Brain's built-in inertial sensor (<code>brain_inertial</code>) and VEXcode IQ Python. A 1st-generation Brain runs Blocks only: build the same mission with Drivetrain and Motor blocks and a separate Gyro Sensor.</li><li>The Design Log on this page goes into the same engineering notebook as Level 3, filed under Unit 7 (Competition 101), next to the autonomous entries students wrote there.</li><li>The page keeps the code that passed Stages 1 and 2 only until it is reloaded. Students who reload start at Stage 1 again, so have them keep a copy of their functions.</li></ul></details></section>
+  <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>
+  <footer>
+    <p>Free to play. No login, no tracking. Your Design Log is saved only in this browser, on this device. Nothing is sent anywhere.</p>
+    <p>VEX, VEX IQ and VEXcode are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# Stage 1: drive_pid(distance) and turn_to(target).
+# The battery is tired today, so these timed moves fall short.
+# Make them use the sensors: copy your turn_to() from Gyro Turns PID,
+# and turn your drive-straight loop (Turn 2) into drive_pid(distance).
+# Tested on: drive_pid(600), turn_to(90), drive_pid(300), turn_to(0).
+# Tip: give each function its own gain names (kP_drive, kP_turn), because
+# all three functions end up in one file in Stage 3.
+
+def drive_pid(distance):
+    left_motor.spin(FORWARD, 50, PERCENT)
+    right_motor.spin(FORWARD, 50, PERCENT)
+    wait(distance / 140, SECONDS)        # 50% was about 140 mm/s yesterday
+    left_motor.stop()
+    right_motor.stop()
+
+def turn_to(target):
+    error = target - brain_inertial.rotation()
+    direction = FORWARD if error > 0 else REVERSE
+    other = REVERSE if error > 0 else FORWARD
+    left_motor.spin(direction, 40, PERCENT)
+    right_motor.spin(other, 40, PERCENT)
+    wait(abs(error) / 75, SECONDS)       # 40% turned about 75 degrees a second
+    left_motor.stop()
+    right_motor.stop()
+</script>
+<script type="text/x-python" id="answer-0">
+kP_drive = 1.0
+kH = 2
+kP_turn = 1.0
+kI_turn = 0.05
+kD_turn = 4
+
+def drive_pid(distance):
+    start = (left_motor.position(DEGREES) + right_motor.position(DEGREES)) / 2
+    heading = brain_inertial.rotation()        # hold the heading we start on
+    settled = 0
+    while settled < 10:
+        driven = ((left_motor.position(DEGREES) + right_motor.position(DEGREES)) / 2 - start) / 360 * 200
+        error = distance - driven
+        power = max(-70, min(70, kP_drive * error))
+        correction = kH * (brain_inertial.rotation() - heading)
+        if abs(error) < 10:
+            settled = settled + 1
+        else:
+            settled = 0
+        left_motor.spin(FORWARD, power - correction, PERCENT)
+        right_motor.spin(FORWARD, power + correction, PERCENT)
+        wait(20, MSEC)
+    left_motor.stop()
+    right_motor.stop()
+
+def turn_to(target):
+    total = 0
+    last_error = target - brain_inertial.rotation()
+    settled = 0
+    while settled < 10:
+        error = target - brain_inertial.rotation()
+        if abs(error) < 15:
+            total = total + error
+        else:
+            total = 0
+        total = max(-100, min(100, total))
+        change = error - last_error
+        last_error = error
+        power = kP_turn * error + kI_turn * total + kD_turn * change
+        power = max(-80, min(80, power))
+        left_motor.spin(FORWARD, power, PERCENT)
+        right_motor.spin(REVERSE, power, PERCENT)
+        if abs(error) < 1:
+            settled = settled + 1
+        else:
+            settled = 0
+        wait(20, MSEC)
+    left_motor.stop()
+    right_motor.stop()
+</script>
+<script type="text/x-python" id="starter-1">
+# Stage 2: lift_to(target) for an arm carrying a cube.
+# The arm is geared 1:5, so the arm angle is the motor angle / 5.
+# Tested on three lifts in a row: lift_to(30), lift_to(55), lift_to(80).
+# Each must settle within 2 degrees, then stay there for a second.
+# Three things to fix:
+#   1. P alone sags: the cube and gravity pull the arm down. Add I.
+#   2. It leaves the loop the moment the error is small: add a settle time.
+#   3. After the loop, arm_motor.stop() lets the arm droop. Stop in HOLD mode.
+
+def arm_angle():
+    return arm_motor.position(DEGREES) / GEAR    # the arm is geared 1:5
+
+kP_arm = 3
+
+def lift_to(target):
+    error = target - arm_angle()
+    while abs(error) > 2:
+        error = target - arm_angle()
+        arm_motor.spin(FORWARD, kP_arm * error, PERCENT)
+        wait(20, MSEC)
+    arm_motor.stop()
+</script>
+<script type="text/x-python" id="answer-1">
+def arm_angle():
+    return arm_motor.position(DEGREES) / GEAR
+
+kP_arm = 4
+kI_arm = 0.2
+kD_arm = 14
+
+def lift_to(target):
+    total = 0
+    last_error = target - arm_angle()
+    settled = 0
+    while settled < 10:
+        error = target - arm_angle()
+        if abs(error) < 15:
+            total = total + error
+        total = max(-600, min(600, total))
+        change = error - last_error
+        last_error = error
+        power = kP_arm * error + kI_arm * total + kD_arm * change
+        power = max(-30, min(100, power))       # lower gently: gravity helps on the way down
+        arm_motor.spin(FORWARD, power, PERCENT)
+        if abs(error) < 1.5:
+            settled = settled + 1
+        else:
+            settled = 0
+        wait(20, MSEC)
+    arm_motor.stop(HOLD)
+</script>
+<script type="text/x-python" id="starter-2">
+# Stage 3: the skills run! Your Stage 1 and Stage 2 code is saved as
+# my_robot, so import your own functions from it.
+# The cube is 360 mm ahead of the claw. Behind it, after a right turn,
+# is the barrier: drive up close, with the cube lifted to 80 degrees,
+# and drop it over. The claw closes with spin_for(FORWARD, 90, DEGREES).
+
+from my_robot import drive_pid, turn_to, lift_to
+
+drive_pid(360)       # 1. drive to the cube
+# 2. lower the arm onto the cube
+# 3. close the claw
+# 4. lift the cube above the barrier
+# 5. turn right to face the barrier
+# 6. drive up to the barrier (stop before you touch it)
+# 7. open the claw
+</script>
+<script type="text/x-python" id="answer-2">
+from my_robot import drive_pid, turn_to, lift_to
+
+drive_pid(360)       # 1. drive to the cube
+lift_to(0)           # 2. lower the arm
+claw_motor.spin_for(FORWARD, 90, DEGREES)   # 3. grab
+lift_to(80)          # 4. lift above the barrier
+turn_to(90)          # 5. face the barrier
+drive_pid(130)       # 6. drive up to it
+claw_motor.spin_for(REVERSE, 90, DEGREES)   # 7. drop the cube over it
+</script>
+<script src="../brand/designlog.js"></script>
+<script src="../level4-lab/iqdraw.js"></script>
+<script>
+const ROUTE = [[0, 0], [600, 0], [600, 300]];
+window.MISSION = {
+  py: "skills",
+  pyExtra: ["iqbot"],
+  height: 340,
+  chart: true,
+  power: false,
+  sceneLabel: "A claw robot seen from above, driving to a cube and lifting it over a barrier",
+  stages: [
+    { intro: "Stage 1: The battery is tired, so these timed moves fall short. Rewrite drive_pid(distance) and turn_to(target) to use the wheel positions and the gyro.",
+      hints: ["drive_pid: remember where the wheels started, then loop: driven = (position now - start) / 360 × 200 mm, error = distance - driven, power = kP_drive × error.",
+              "Keep it straight like Gyro Turns Turn 2: correction = kH × (rotation now - rotation at the start). Leave once abs(error) < 10 for 10 loops in a row.",
+              "turn_to: paste the PID turn_to() from Gyro Turns PID, and rename its gains kP_turn, kI_turn, kD_turn."] },
+    { intro: "Stage 2: The arm holds a heavy cube. Make lift_to(target) reach 30°, 55° and 80° in a row, settle within 2°, and hold there.",
+      hints: ["P alone sags with the cube. Add total = total + error every loop (only when abs(error) < 15), and kI_arm × total to the power.",
+              "Settle time: count loops in a row with abs(error) < 1.5, and leave after 10. Add kD_arm × (error - last_error) to calm the swing.",
+              "After the loop, arm_motor.stop(HOLD) holds the arm. Plain stop() lets it droop."] },
+    { library: [0, 1],
+      intro: "Stage 3: The skills run! Import your own functions from my_robot, then write the mission: drive to the cube, lower, grab, lift, turn, drive to the barrier and drop.",
+      hints: ["The order matters: lift_to(0) before you close the claw, and lift_to(80) before you drive toward the barrier.",
+              "After turn_to(90) the barrier is 150 mm in front of the robot's nose. drive_pid(130) stops close without touching it.",
+              "Open the claw with claw_motor.spin_for(REVERSE, 90, DEGREES)."] },
+  ],
+  apiTitle: "📘 Robot commands you can use",
+  api: `<pre>left_motor.spin(FORWARD, power, PERCENT)   # negative power spins backwards
+left_motor.position(DEGREES)          # 360 = one wheel turn = 200 mm
+brain_inertial.rotation()             # degrees turned, + is right
+arm_motor.spin(FORWARD, power, PERCENT)
+arm_motor.position(DEGREES) / GEAR    # arm angle (GEAR = 5)
+arm_motor.stop(HOLD)                  # or BRAKE, COAST
+claw_motor.spin_for(FORWARD, 90, DEGREES)   # close; REVERSE opens
+wait(20, MSEC)
+from my_robot import drive_pid, turn_to, lift_to   # Stage 3</pre>
+<p>This robot needs 5% power to move its wheels. With the cube, the arm needs about half power just to stay level. In Stage 3 the cube waits 360 mm ahead of the claw, and the barrier is to the right of it.</p>`,
+  finalTitle: "🏆 Skills run complete!",
+  perfect: "Perfect! Your own drive, turn and lift functions, tested alone and then together in one autonomous run. That's how competition teams build their autonomous code.",
+  good: "Skills run complete! Play again to get every stage on the first run, and log what you fixed in your notebook below.",
+  share: (s, m) => `I built a VEX IQ autonomous skills run from my own PID functions and got ${s}/${m} stars! 🐍🏆`,
+  chartIdle: (stage) => stage === 1
+    ? { x: [0, 8], y: [0, 120], series: [], ylabel: "arm angle (°)", hlines: [30, 55, 80].map((y) => ({ y, label: `${y}°`, color: "#319B51" })) }
+    : { x: [0, 16], xstep: 2, y: [-100, 700], series: [], ylabel: "mm / °", hlines: [{ y: 0, label: "", color: "#9aa7b8" }] },
+  draw(ctx, { W, H, stage, state, result }) {
+    const st = state || { x: 0, y: 0, h: 0, a: stage === 1 ? 0 : 40, c: 0, k: stage === 1 ? 1 : 0, cx: 500, cy: 0 };
+    if (stage === 1) return drawArm(ctx, W, H, st);
+    IQDraw.grid(ctx, W, H);
+    const s = stage === 0 ? 0.55 : 0.62, x0 = stage === 0 ? 70 : 120, y0 = stage === 0 ? 90 : 70;
+    const X = (mm) => x0 + mm * s, Y = (mm) => y0 + mm * s;
+    if (stage === 0) {
+      ctx.strokeStyle = "#319B51"; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.beginPath();
+      ROUTE.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)))); ctx.stroke(); ctx.setLineDash([]);
+      for (const [x, y] of ROUTE.slice(1)) { ctx.fillStyle = "rgba(49,155,81,.25)"; ctx.beginPath(); ctx.arc(X(x), Y(y), 15 * s * 2, 0, 7); ctx.fill(); }
+    } else {
+      ctx.fillStyle = "#8a5a00"; ctx.fillRect(X(250), Y(250), 220 * s, 40 * s);
+      IQDraw.label(ctx, "barrier", X(250) - 6, Y(270) + 4, "#8a5a00", 12, "right");
+      ctx.fillStyle = "rgba(49,155,81,.22)"; ctx.fillRect(X(250), Y(290), 220 * s, 120 * s);
+      IQDraw.label(ctx, "goal", X(250) - 6, Y(350), "#319B51", 13, "right");
+    }
+    if (result && result.frames) {
+      ctx.strokeStyle = "rgba(25,107,208,.5)"; ctx.lineWidth = 3; ctx.beginPath();
+      result.frames.filter((f) => f.t <= st.t + 1e-6).forEach((f, i) => (i ? ctx.lineTo(X(f.x), Y(f.y)) : ctx.moveTo(X(f.x), Y(f.y))));
+      ctx.stroke();
+    }
+    IQDraw.robot(ctx, X(st.x), Y(st.y), st.h, s * 0.8);
+    // the claw and the cube
+    const hr = (st.h * Math.PI) / 180, px = st.x + Math.cos(hr) * 140, py = st.y + Math.sin(hr) * 140;
+    ctx.strokeStyle = "#56697f"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(X(st.x + Math.cos(hr) * 100), Y(st.y + Math.sin(hr) * 100)); ctx.lineTo(X(px), Y(py)); ctx.stroke();
+    if (stage === 2) {
+      const cube = st.k ? [px, py] : [st.cx, st.cy];
+      const lift = st.k ? 1 + st.a / 160 : 1;
+      ctx.fillStyle = "#FF3131"; const cs = 40 * s * lift; ctx.fillRect(X(cube[0]) - cs / 2, Y(cube[1]) - cs / 2, cs, cs);
+      drawArmInset(ctx, W - 150, H - 130, st);
+    }
+    IQDraw.label(ctx, `rotation ${st.h.toFixed(1)}°   x ${Math.round(st.x)}  y ${Math.round(st.y)} mm`, 20, H - 14, "#17304f", 13);
+  },
+};
+function drawArm(ctx, W, H, st) {
+  const PX = 220, PY = 210, LEN = 140;
+  ctx.fillStyle = "#f4f7fc"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#dfe7f2"; ctx.fillRect(0, 236, W, H - 236);
+  ctx.fillStyle = "#196bd0"; ctx.beginPath(); ctx.roundRect(PX - 80, PY - 10, 120, 36, 8); ctx.fill();
+  ctx.fillStyle = "#17304f"; for (const wx of [PX - 60, PX + 20]) { ctx.beginPath(); ctx.arc(wx, 238, 11, 0, 7); ctx.fill(); }
+  for (const tg of [30, 55, 80]) {
+    const ta = (tg * Math.PI) / 180;
+    ctx.strokeStyle = "#319B51"; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(PX, PY); ctx.lineTo(PX + Math.cos(ta) * (LEN + 30), PY - Math.sin(ta) * (LEN + 30)); ctx.stroke(); ctx.setLineDash([]);
+    IQDraw.label(ctx, `${tg}°`, PX + Math.cos(ta) * (LEN + 44), PY - Math.sin(ta) * (LEN + 44), "#319B51", 12, "center");
+  }
+  const r = (st.a * Math.PI) / 180, ex = PX + Math.cos(r) * LEN, ey = PY - Math.sin(r) * LEN;
+  ctx.strokeStyle = "#9b51e0"; ctx.lineWidth = 14; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(PX, PY); ctx.lineTo(ex, ey); ctx.stroke();
+  ctx.fillStyle = "#17304f"; ctx.beginPath(); ctx.arc(PX, PY, 10, 0, 7); ctx.fill();
+  ctx.fillStyle = "#56697f"; ctx.fillRect(ex - 6, ey - 16, 12, 32);
+  ctx.fillStyle = "#FF3131"; ctx.fillRect(ex + 4, ey - 14, 28, 28);
+  IQDraw.label(ctx, `arm angle ${st.a.toFixed(1)}°`, 400, 120, "#196bd0", 15);
+  IQDraw.label(ctx, "motor turns 5× for each arm turn", 400, 144, "#56697f", 12);
+}
+function drawArmInset(ctx, x, y, st) {
+  ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.beginPath(); ctx.roundRect(x, y, 140, 110, 12); ctx.fill();
+  const PX = x + 40, PY = y + 80, r = (st.a * Math.PI) / 180;
+  ctx.strokeStyle = "#9b51e0"; ctx.lineWidth = 8; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(PX, PY); ctx.lineTo(PX + Math.cos(r) * 60, PY - Math.sin(r) * 60); ctx.stroke();
+  if (st.k) { ctx.fillStyle = "#FF3131"; ctx.fillRect(PX + Math.cos(r) * 60 - 8, PY - Math.sin(r) * 60 - 8, 16, 16); }
+  IQDraw.label(ctx, `arm ${Math.round(st.a)}°  claw ${st.c > 45 ? "closed" : "open"}`, x + 8, y + 104, "#17304f", 11);
+}
+</script>
+<script src="../level4-lab/lab.js"></script>
+<script>
+DesignLog(document.getElementById("designlog"), {
+  unit: 7,
+  title: "📓 Design Log: Level 4 Autonomous Skills (filed with Unit 7, Competition 101)",
+  intro: "Log one thing that went wrong in your skills run and how you fixed it. It goes into the same engineering notebook as your Level 3 Design Logs, next to your Competition 101 autonomous entries.",
+  kind: "Code bug",
+  source: "level4-skills",
+  hint: { problem: "lift_to() never finished, so the robot stopped before the turn.", cause: "With the cube, P alone sagged 16° below the target and never got inside the tolerance.",
+          change: "Added an I term (only when the error is small) and stopped the arm in HOLD mode.", measure: "seconds for the whole skills run", before: 25, after: 9 },
+});
+</script>
+</body>
+</html>
