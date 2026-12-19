@@ -23,17 +23,103 @@
     <h1>Gyro Turns PID</h1>
     <p class="lead">Write the control loop yourself: a P turn to 90°, then drive straight on a robot that pulls to one side, then a full PID turn_to().</p>
   </header>
-  <section class="card watch">
-    <h2>📺 Watch first</h2>
-    <ul>
-      <li><a class="play" href="https://www.youtube.com/watch?v=dKArVD4eTv4" target="_blank" rel="noopener" aria-label="Watch Proportional Turns: The P in PID for VEX IQ (Python)">▶</a>
-        <span><b>Proportional Turns: The P in PID for VEX IQ</b><br><small>error from the inertial sensor × KP slows the robot into a 90° turn. (Turn 1)</small></span></li>
-      <li><a class="play" href="https://www.youtube.com/watch?v=f_pGgHfo_hs" target="_blank" rel="noopener" aria-label="Watch Design PID formula to Fit Your Robot">▶</a>
-        <span><b>Design a PID formula to fit your robot</b><br><small>Pick a KP so the robot drives straight and stops on target. (Turn 2)</small></span></li>
-      <li><a class="play" href="https://www.youtube.com/watch?v=BS-uop_ahWM" target="_blank" rel="noopener" aria-label="Watch How to Program PID in VEX IQ: Full Tutorial">▶</a>
-        <span><b>How to Program PID in VEX IQ: Full Tutorial</b><br><small>turn_to with an integral windup cap, a tolerance and a settle time. (Turn 3)</small></span></li>
-    </ul>
-  </section>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: P and PID control with the gyro",
+ "goal": "Write control loops that turn the robot to an exact angle and drive straight to a line.",
+ "ideas": [
+  {
+   "title": "Error is how far you still have to go.",
+   "text": "error = target − brain_inertial.rotation(). Big error: far away. Zero: there."
+  },
+  {
+   "title": "P: power = kP × error.",
+   "text": "Far away the robot turns fast; close in it slows down. Too small a kP and it stalls short, because the robot needs a little power just to move. Too big and it swings past."
+  },
+  {
+   "title": "Drive straight with a correction.",
+   "text": "Use P on the distance for the stop, and P on the rotation to stay straight: correction = kH × rotation. Slow the left side and speed up the right when the robot turns right."
+  },
+  {
+   "title": "I fixes the last little bit.",
+   "text": "total adds up the error every loop, and kI × total keeps pushing until the robot really gets there. Cap total, or only add to it when the error is small, or it winds up and overshoots on a big turn."
+  },
+  {
+   "title": "D brakes.",
+   "text": "kD × (error − last error) pushes against fast changes, like a shock absorber."
+  },
+  {
+   "title": "Finish properly.",
+   "text": "Stop only when the error has stayed inside a tolerance (like 1°) for a settle time (like 200 ms), then stop the motors."
+  }
+ ],
+ "code": [
+  {
+   "code": "error = target - brain_inertial.rotation()",
+   "means": "how far to go"
+  },
+  {
+   "code": "left_motor.spin(FORWARD, power, PERCENT)",
+   "means": "negative power spins backwards"
+  },
+  {
+   "code": "total = max(-CAP, min(CAP, total))",
+   "means": "cap the integral"
+  },
+  {
+   "code": "change = error - last_error",
+   "means": "for the D term"
+  },
+  {
+   "code": "wait(20, MSEC)",
+   "means": "one loop every 20 ms"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "kP, kI, kD",
+   "means": "the gains: how strongly each part reacts"
+  },
+  {
+   "term": "Overshoot",
+   "means": "going past the target"
+  },
+  {
+   "term": "Integral windup",
+   "means": "total grows huge during a long move and causes a big overshoot"
+  },
+  {
+   "term": "Tolerance",
+   "means": "how close counts as there"
+  },
+  {
+   "term": "Settle time",
+   "means": "how long it must stay close before you call it done"
+  }
+ ],
+ "mistakes": [
+  "Leaving the loop the instant error < 1 while the robot is still moving.",
+  "No cap on total, so big turns overshoot.",
+  "Tuning everything at once. Tune kP first, then add I, then D."
+ ],
+ "videos": [
+  {
+   "title": "Proportional Turns: The P in PID for VEX IQ",
+   "url": "https://www.youtube.com/watch?v=dKArVD4eTv4"
+  },
+  {
+   "title": "Design a PID formula to fit your robot",
+   "url": "https://www.youtube.com/watch?v=f_pGgHfo_hs"
+  },
+  {
+   "title": "How to Program PID in VEX IQ: Full Tutorial",
+   "url": "https://www.youtube.com/watch?v=BS-uop_ahWM"
+  }
+ ]
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
   <div id="lab"></div>
   <p class="tip card">👪 Grown-up tip: ask “why not just turn at full speed and stop at 90?” A robot keeps moving for a moment after the motors stop, so it overshoots. P control slows down as it gets close, I fixes the last little bit, and D brakes. The settle time makes sure it has really stopped before the next move.</p>
   <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>

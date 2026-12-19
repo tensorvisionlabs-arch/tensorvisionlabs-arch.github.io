@@ -23,13 +23,83 @@
     <h1>Gyro Lab</h1>
     <p class="lead">The IQ Brain has a gyro inside it. Calibrate it, learn heading vs. rotation, and use pitch to find the top of a ramp.</p>
   </header>
-  <section class="card watch">
-    <h2>📺 Watch first</h2>
-    <ul>
-      <li><a class="play" href="https://www.youtube.com/watch?v=aVwXS54C7CE" target="_blank" rel="noopener" aria-label="Watch Advanced Inertial Sensor Coding for VEX IQ (Python)">▶</a>
-        <span><b>Advanced Inertial Sensor Coding for VEX IQ (Python)</b><br><small>Calibrating, then reading heading, rotation, pitch, roll, yaw and acceleration.</small> <a class="ts" href="https://www.youtube.com/watch?v=aVwXS54C7CE&amp;t=521s" target="_blank" rel="noopener">▶ 8:41</a></span></li>
-    </ul>
-  </section>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: the inertial sensor (gyro)",
+ "goal": "Use the IQ Brain's built-in inertial sensor to know which way the robot points and whether it's tilted.",
+ "ideas": [
+  {
+   "title": "Calibrate first, keep still.",
+   "text": "brain_inertial.calibrate() takes about 2 seconds, and the robot must not move. Wait with while brain_inertial.is_calibrating(): before you drive. A gyro that isn't calibrated drifts: it says it turned more than it really did."
+  },
+  {
+   "title": "Heading is a compass.",
+   "text": "heading() goes from 0 to 359.99 and then starts again at 0. Turning right (clockwise) makes it bigger."
+  },
+  {
+   "title": "Rotation keeps counting.",
+   "text": "rotation() goes past 360: two full turns right is 720, and turning left goes negative. Use it for spins and for PID turns."
+  },
+  {
+   "title": "Pitch and roll measure tilt.",
+   "text": "orientation(PITCH) is nose up or down, orientation(ROLL) is tipping left or right. On a ramp the pitch jumps up, and it goes back near 0 on flat ground."
+  },
+  {
+   "title": "Check signs with telemetry.",
+   "text": "Print a reading to the Brain screen and tilt the robot to see which way is plus on your robot."
+  }
+ ],
+ "code": [
+  {
+   "code": "brain_inertial.calibrate()",
+   "means": "start calibrating (keep still)"
+  },
+  {
+   "code": "brain_inertial.is_calibrating()",
+   "means": "True while it's still calibrating"
+  },
+  {
+   "code": "brain_inertial.heading()",
+   "means": "0 to 359.99, like a compass"
+  },
+  {
+   "code": "brain_inertial.rotation()",
+   "means": "total degrees turned; keeps counting"
+  },
+  {
+   "code": "brain_inertial.orientation(PITCH)",
+   "means": "nose up (+) or down (−)"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Gyro / inertial sensor",
+   "means": "a sensor that feels turning and tilting"
+  },
+  {
+   "term": "Calibrate",
+   "means": "let the sensor measure itself at rest so it reads correctly"
+  },
+  {
+   "term": "Drift",
+   "means": "a reading that slowly creeps even though the robot isn't turning"
+  }
+ ],
+ "mistakes": [
+  "Driving before calibration finishes.",
+  "Waiting for heading() to reach 720 (it never will).",
+  "Counting wheel turns on a slippery ramp instead of watching the pitch."
+ ],
+ "videos": [
+  {
+   "title": "Advanced Inertial Sensor Coding for VEX IQ (Python)",
+   "url": "https://www.youtube.com/watch?v=aVwXS54C7CE&t=521s"
+  }
+ ]
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
   <div id="lab"></div>
   <p class="tip card">👪 Grown-up tip: ask “what's the difference between heading and rotation?” Heading is like a compass and starts again at 0 after 359. Rotation keeps counting: two full spins is 720. Pitch is how much the robot tips nose-up or nose-down.</p>
   <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>

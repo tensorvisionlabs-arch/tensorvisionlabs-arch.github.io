@@ -44,3 +44,22 @@ footer, footer p, footer a { color: #fff !important; }
 .choices button, .feed button, .guess, .mq button, .gtab, .fchip, .topic, .topic-main, nav.tabs button, .no-caps {
   text-transform: none !important; letter-spacing: normal;
 }
+
+/* "Learn it" lesson card (filled in by brand/lesson.js from the page's lesson data) */
+.learn { text-align: left; }
+.learn h2 { margin: 0; }
+.learn .goal { margin: 0; }
+.learn ol.ideas { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; }
+.learn ol.ideas li { line-height: 1.4; }
+.learn table.lcode { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.learn table.lcode td { padding: 4px 6px; border-top: 1px solid #e1e9f5; vertical-align: top; }
+.learn table.lcode code { font: 13px ui-monospace, Menlo, Consolas, monospace; background: #f4f7fc; border-radius: 6px; padding: 2px 5px; white-space: pre-wrap; }
+.learn details { background: #f4f7fc; border: 0; border-radius: 12px; padding: 8px 10px; }
+.learn details summary { font-weight: 700; cursor: pointer; }
+.learn dl.vocab { margin: 6px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; }
+.learn dl.vocab dt { font-weight: 700; }
+.learn dl.vocab dd { margin: 0; }
+.learn details ul { margin: 6px 0 0; padding-left: 1.2em; }
+.learn .lvideo { font-size: .9rem; color: #56697f; margin: 0; }
+.learn .lvideo a { color: #196bd0; font-weight: 700; }
+.learn .lvideo ul { margin: 4px 0 0; padding-left: 1.1em; list-style: none; display: grid; gap: 2px; }

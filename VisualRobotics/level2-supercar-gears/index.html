@@ -35,10 +35,70 @@
     <p class="lead">Your motorized Super Car can be fast or strong. The gears decide. Predict, race, then climb the hill.</p>
   </header>
 
-  <section class="card video noprint">
-    <a class="play" href="https://www.youtube.com/watch?v=SPOEXxKO-V4" target="_blank" rel="noopener" aria-label="Watch VEX Camp GO Session 1: Super Car on YouTube">▶</a>
-    <p><b>Watch first:</b> VEX Camp GO Session 1: Super Car. A step-by-step build with VEX GO beams, pins and gears <a class="ts" href="https://www.youtube.com/watch?v=SPOEXxKO-V4&amp;t=94s" target="_blank" rel="noopener">▶ 1:34</a>. VEX GO uses the Switch and VEXcode GO blocks, not Python.</p>
-  </section>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: fast or strong?",
+ "goal": "Choose the Super Car's gears for speed on a flat track or strength up a hill.",
+ "ideas": [
+  {
+   "title": "The Switch runs the motor.",
+   "text": "Push it to + to drive forward, to − to drive in reverse, and let go to stop."
+  },
+  {
+   "title": "Gears connect the motor to the wheels.",
+   "text": "The motor turns its gear, which turns the gear on the wheels' axle."
+  },
+  {
+   "title": "Same size = same speed.",
+   "text": "Two gears of the same size just pass the motor's turning along."
+  },
+  {
+   "title": "Small to big = slow and strong.",
+   "text": "A small gear on the motor turning a big gear on the wheels makes the car slower but able to push harder, like up a hill."
+  },
+  {
+   "title": "Big to little = fast but weak.",
+   "text": "A big gear on the motor turning a small gear on the wheels makes the car fast, but it might not be strong enough to climb."
+  },
+  {
+   "title": "Test it fairly.",
+   "text": "Use the same 600 mm track, start the timer when the car takes off, and do more than one trial."
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Gear",
+   "means": "a wheel with teeth that turns another gear"
+  },
+  {
+   "term": "Axle",
+   "means": "the rod the wheels turn on"
+  },
+  {
+   "term": "Trial",
+   "means": "one test run; do several and compare"
+  },
+  {
+   "term": "Predict",
+   "means": "say what you think will happen before you test"
+  }
+ ],
+ "mistakes": [
+  "Thinking a bigger gear always means faster. It depends on which gear the motor turns.",
+  "Changing two things at once (gears and track), so you can't tell which one made the difference.",
+  "Only doing one trial."
+ ],
+ "videos": [
+  {
+   "title": "VEX Camp GO Session 1: Super Car",
+   "url": "https://www.youtube.com/watch?v=SPOEXxKO-V4&t=94s",
+   "note": "step-by-step VEX GO build"
+  }
+ ]
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
 
   <section class="card" id="quiz" aria-labelledby="quizTitle">
     <span class="part">Part A</span>
@@ -81,7 +141,7 @@
     <h2 id="buildTitle">Race your real Super Car</h2>
     <h3>Materials</h3>
     <ul class="checklist">
-      <li><label><input type="checkbox"> A VEX GO kit, built into the motorized Super Car from the video</label></li>
+      <li><label><input type="checkbox"> A VEX GO kit, built into the motorized Super Car (the VEX GO build instructions show the steps)</label></li>
       <li><label><input type="checkbox"> Gears in three sizes: small, medium and large</label></li>
       <li><label><input type="checkbox"> Tape and a ruler to mark a 600 mm (about 24 inch) track</label></li>
       <li><label><input type="checkbox"> A stopwatch (a phone works)</label></li>

@@ -23,15 +23,93 @@
     <h1>Brain Screen</h1>
     <p class="lead">Print to the VEX IQ Brain, then turn it into a live dashboard that shows what the sensors see while the robot drives.</p>
   </header>
-  <section class="card watch">
-    <h2>📺 Watch first</h2>
-    <ul>
-      <li><a class="play" href="https://www.youtube.com/watch?v=pykaZYVEjcY" target="_blank" rel="noopener" aria-label="Watch A Brief Intro to Python on the VEX IQ V2">▶</a>
-        <span><b>A Brief Intro to Python on the VEX IQ V2</b><br><small>Set up a drivetrain and print to the Brain screen.</small> <a class="ts" href="https://www.youtube.com/watch?v=pykaZYVEjcY&amp;t=407s" target="_blank" rel="noopener">▶ 6:47</a></span></li>
-      <li><a class="play" href="https://www.youtube.com/watch?v=KVDf1DcqucQ" target="_blank" rel="noopener" aria-label="Watch VEXcode VR Python, Printing to the Monitor">▶</a>
-        <span><b>VEXcode VR Python: Printing to the Monitor</b><br><small>Print, new lines and wait() inside loops. VR uses brain.print() and brain.new_line(); a real IQ Brain uses brain.screen.print() and brain.screen.next_row().</small> <a class="ts" href="https://www.youtube.com/watch?v=KVDf1DcqucQ&amp;t=285s" target="_blank" rel="noopener">▶ 4:45</a></span></li>
-    </ul>
-  </section>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: printing and live telemetry",
+ "goal": "Print to the VEX IQ Brain screen, then show live sensor values while the robot drives.",
+ "ideas": [
+  {
+   "title": "print() writes at the cursor.",
+   "text": "brain.screen.print() puts text where the cursor is, and the cursor moves along to the end of it. The next print carries on from there."
+  },
+  {
+   "title": "Rows are like lines in a notebook.",
+   "text": "brain.screen.next_row() moves to the start of the next row. set_cursor(row, column) jumps anywhere; (1, 1) is the top left. The screen fits 5 rows of 16 letters."
+  },
+  {
+   "title": "Printing never erases.",
+   "text": "New text covers old text letter by letter, but if the new text is shorter, the old end stays. Clear the screen (or the row) before you print new values."
+  },
+  {
+   "title": "Telemetry = printing sensor values in a loop.",
+   "text": "Read the sensor, clear, print, wait, repeat. Now you can see what the robot sees while it runs."
+  },
+  {
+   "title": "Every loop needs a wait().",
+   "text": "A loop with no wait runs as fast as it can and never lets the robot do anything else. wait(20, MSEC) to wait(50, MSEC) is plenty for a screen."
+  },
+  {
+   "title": "Round for people.",
+   "text": "Readings print with 2 decimals. round(x) gives a whole number that's easier to read."
+  }
+ ],
+ "code": [
+  {
+   "code": "brain.screen.print(\"Dist:\", d, \"mm\")",
+   "means": "print several things with spaces between"
+  },
+  {
+   "code": "brain.screen.next_row()",
+   "means": "go to the start of the next row"
+  },
+  {
+   "code": "brain.screen.set_cursor(1, 1)",
+   "means": "jump to row 1, column 1"
+  },
+  {
+   "code": "brain.screen.clear_screen()",
+   "means": "wipe the screen"
+  },
+  {
+   "code": "wait(50, MSEC)",
+   "means": "pause 50 milliseconds"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Telemetry",
+   "means": "live data from the robot's sensors, shown while it runs"
+  },
+  {
+   "term": "Cursor",
+   "means": "the spot where the next print will go"
+  },
+  {
+   "term": "Print Console",
+   "means": "Python's own print() goes here (the output box), not to the Brain"
+  }
+ ],
+ "mistakes": [
+  "A loop with no wait(): the Brain locks up.",
+  "No clear or set_cursor: numbers run together along row 1.",
+  "Leftover letters like “Dist: 99 mmm” when a number gets shorter.",
+  "Using Python's print() and expecting it on the Brain screen."
+ ],
+ "videos": [
+  {
+   "title": "A Brief Intro to Python on the VEX IQ V2",
+   "url": "https://www.youtube.com/watch?v=pykaZYVEjcY&t=407s"
+  },
+  {
+   "title": "VEXcode VR Python: Printing to the Monitor",
+   "url": "https://www.youtube.com/watch?v=KVDf1DcqucQ&t=285s",
+   "note": "VR says brain.print(); a real IQ Brain uses brain.screen.print()"
+  }
+ ]
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
   <div id="lab"></div>
   <p class="tip card">👪 Grown-up tip: ask “what is telemetry for?” Printing sensor values while the robot runs is how real teams debug: you see what the robot sees, instead of guessing. The wait() keeps the Brain from spending all its time printing.</p>
   <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>

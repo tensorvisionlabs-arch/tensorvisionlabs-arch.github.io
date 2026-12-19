@@ -73,7 +73,7 @@ window.HW = (() => {
               opts.querySelectorAll("button").forEach((x) => (x.disabled = x !== b));
             } else {
               b.classList.add("wrong"); b.disabled = true; tone(200, 0.15, "sawtooth");
-              why.className = "why no"; why.textContent = q.nope || "Not quite. Think about it again, or watch that part of the video. ";
+              why.className = "why no"; why.textContent = q.nope || "Not quite. Check the Learn it card and try again. ";
               if (video && q.at != null) why.append(tsLink(video, q.at));
             }
             why.hidden = false; onChange && onChange();

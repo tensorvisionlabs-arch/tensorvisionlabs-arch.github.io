@@ -24,17 +24,66 @@
     <p class="lead">Build a drive wheel that doesn't wobble, rub or walk off its shaft, then learn the trick for tight-fitting parts.</p>
   </header>
 
-  <section class="card noprint">
-    <h2>📺 Watch first</h2>
-    <div class="video">
-      <a class="play" href="https://www.youtube.com/results?search_query=VEX+IQ+Tip+Keeping+Shafts+Supported+and+In+Position" target="_blank" rel="noopener" aria-label="Find the VEX IQ Tip: Keeping Shafts Supported and In Position video on YouTube">▶</a>
-      <p><b>VEX IQ Tip: Keeping Shafts Supported and In Position.</b> Shaft bushings and rubber shaft collars stop wobble and friction in plastic builds. It's the VEX IQ version of the V5 motor mounting video.</p>
-    </div>
-    <div class="video">
-      <a class="play" href="https://www.youtube.com/watch?v=uh_CwnbeH9I" target="_blank" rel="noopener" aria-label="Watch VEX IQ Tip: Mounting Small Hardware on Shafts">▶</a>
-      <p><b>VEX IQ Tip: Mounting Small Hardware on Shafts.</b> Use a wheel hub and a beam for leverage to slide tight shaft collars and gears onto a shaft.</p>
-    </div>
-  </section>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: keep shafts supported and in place",
+ "goal": "Build a drive wheel that doesn't wobble, rub or walk off its shaft.",
+ "ideas": [
+  {
+   "title": "Two supports.",
+   "text": "Run the shaft through two beams, one on each side of the wheel. A wheel hanging off one beam bends the shaft and tilts."
+  },
+  {
+   "title": "Bushings are bearings.",
+   "text": "Put a shaft bushing in every beam hole a spinning shaft goes through. The shaft spins smoothly in the bushing instead of grinding the plastic."
+  },
+  {
+   "title": "Spacers stop rubbing.",
+   "text": "Put a spacer between the wheel and each beam so they never touch."
+  },
+  {
+   "title": "Collars stop walking.",
+   "text": "A rubber shaft collar on the outside of each beam keeps the shaft from slowly sliding out as the robot drives."
+  },
+  {
+   "title": "Tight parts need leverage, not thumbs.",
+   "text": "If a collar or gear is too tight to push on, use a wheel hub and a beam to get leverage and push it straight along the shaft."
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Shaft bushing",
+   "means": "a small round bearing that sits in a beam hole so a shaft can spin smoothly"
+  },
+  {
+   "term": "Rubber shaft collar",
+   "means": "a stretchy ring that grips the shaft to hold it in position"
+  },
+  {
+   "term": "Spacer",
+   "means": "keeps a gap between parts"
+  },
+  {
+   "term": "Leverage",
+   "means": "using a part as a lever so a small push makes a big force"
+  }
+ ],
+ "mistakes": [
+  "Leaving out collars: the build works at first, then the shaft walks out after a few laps.",
+  "Spinning a shaft straight in a bare beam hole.",
+  "Pushing a tight collar on at an angle, which can bend the shaft or hurt your fingers."
+ ],
+ "videos": [
+  {
+   "title": "VEX IQ Tip: Mounting Small Hardware on Shafts",
+   "url": "https://www.youtube.com/watch?v=uh_CwnbeH9I",
+   "note": "the wheel hub and beam trick"
+  }
+ ]
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
 
   <section class="card" id="quiz" aria-labelledby="quizTitle">
     <span class="part">Part A</span>
@@ -89,7 +138,7 @@
       <li>Add the <b>second beam</b>, parallel to the first, with a bushing in it too. Now the shaft is held on both sides of the wheel.</li>
       <li>Put a <b>spacer</b> between the wheel and each beam, so the wheel can't rub.</li>
       <li>Slide a <b>rubber shaft collar</b> onto the shaft outside each beam, so the shaft can't walk out.</li>
-      <li>Tight collar? Don't jam it with your thumbs. Use the <b>wheel hub and beam trick</b> from the second video for leverage, and push straight along the shaft.</li>
+      <li>Tight collar? Don't jam it with your thumbs. Use the <b>wheel hub and beam trick</b> for leverage, and push straight along the shaft.</li>
     </ol>
     <h3>My results</h3>
     <div class="record">
@@ -110,7 +159,6 @@
       <ul>
         <li><b>Part A:</b> 1. A smooth bearing for the shaft · 2. It bends and the wheel tilts · 3. Stops the shaft sliding out · 4. A wheel hub and a beam for leverage · 5. Slides out sideways</li>
         <li>VEX IQ beam holes are made for pins. A spinning shaft rubbing straight on the plastic wears the hole and wastes power, which is why the bushing matters.</li>
-        <li>The first video wasn't linked in the lesson notes, so the button searches YouTube for its title.</li>
         <li>The lap times on screen are a simple model to show the idea, not measurements of real parts.</li>
       </ul>
     </details>
@@ -146,10 +194,10 @@ const quiz = HW.quiz("questions", null, [
     opts: ["To make the wheel grip the floor", "To hold the shaft in position so it can't slide out sideways", "To make the shaft spin freely"], right: 1,
     why: "The collar grips the shaft outside the beam. The shaft can still spin, but it can't walk out." },
   { title: "Tight-fitting parts",
-    stem: "A shaft collar is too tight to push on with your thumbs. What does the mounting tip video suggest?",
+    stem: "A shaft collar is too tight to push on with your thumbs. What's the trick?",
     opts: ["Hit it with a hammer", "Use a wheel hub and a beam to get leverage and slide it on", "Cut the shaft shorter"], right: 1,
     why: "A wheel hub and a beam give you leverage, so the part slides on straight without hurting your fingers.",
-    nope: "Not quite. Watch the mounting tip video for the trick. " },
+    nope: "Not quite. Look at key idea 5 in the Learn it card. " },
   { title: "Debug it",
     stem: "After a few laps, a robot's wheel has moved along its shaft and is rubbing the beam. Which part was missing?",
     opts: ["A shaft collar", "A bigger wheel", "A faster motor"], right: 0,
