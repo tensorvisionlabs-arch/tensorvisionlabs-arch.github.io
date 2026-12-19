@@ -17,7 +17,106 @@
     <h1>🧠 Neuron Lab</h1>
     <p class="lead">Build an artificial neuron, train it to tell X from O, then use a layer of 10 neurons to read handwritten-style digits.</p>
   </header>
+  <div id="unit-ribbon"></div>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: neurons and neural networks",
+ "goal": "Build a single neuron, train it on pictures, then use a layer of neurons to read handwritten digits.",
+ "ideas": [
+  {
+   "title": "A neuron adds up evidence.",
+   "text": "Multiply each input by its weight, add them with the bias, and fire 1 if the total is more than 0."
+  },
+  {
+   "title": "Weights are what it learned.",
+   "text": "A big positive weight means \"this pixel being on is a clue for yes\". A negative weight is a clue for no."
+  },
+  {
+   "title": "Training nudges the weights.",
+   "text": "After each guess, error = right answer − guess. Nudge every weight by rate × error × input, and the bias by rate × error. Right answers change nothing."
+  },
+  {
+   "title": "A layer is many neurons.",
+   "text": "Give each digit its own neuron. Score the picture with all 10 and pick the highest. Deep learning stacks many layers like this."
+  }
+ ],
+ "code": [
+  {
+   "code": "total = bias",
+   "means": "start with the bias"
+  },
+  {
+   "code": "total += x * w",
+   "means": "add each input times its weight"
+  },
+  {
+   "code": "weights[i] += lr * error * pixels[i]",
+   "means": "nudge one weight after a mistake"
+  },
+  {
+   "code": "scores.index(max(scores))",
+   "means": "the position of the highest score"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Neuron",
+   "means": "adds weighted inputs and decides"
+  },
+  {
+   "term": "Weight",
+   "means": "how much one input matters"
+  },
+  {
+   "term": "Bias",
+   "means": "how easily the neuron fires"
+  },
+  {
+   "term": "Epoch",
+   "means": "one pass through all the training data"
+  }
+ ],
+ "mistakes": [
+  "Forgetting to add the bias.",
+  "Updating weights even when the guess was right (error is 0, so it does nothing, but check your error sign).",
+  "Returning the highest score instead of its position."
+ ],
+ "check": [
+  {
+   "q": "Inputs [1, 0, 1], weights [2, 5, −1], bias 0. What's the total?",
+   "options": [
+    "1",
+    "6",
+    "7"
+   ],
+   "answer": 0,
+   "why": "1×2 + 0×5 + 1×(−1) = 1. More than 0, so it fires."
+  },
+  {
+   "q": "The neuron guessed 1 but the answer was 0. What's the error?",
+   "options": [
+    "1",
+    "0",
+    "−1"
+   ],
+   "answer": 2,
+   "why": "error = answer − guess = 0 − 1 = −1, so weights get nudged down."
+  }
+ ],
+ "offline": [
+  "Write neuron() in a Python editor and train it on AND: it should fire only when both inputs are 1.",
+  "Try OR, then try XOR. Why can't one neuron learn XOR?",
+  "In Google Colab, load the 8×8 digits from sklearn.datasets and train MLPClassifier."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+  <section class="card notebook" id="quickcheck" aria-label="Quick check"></section>
   <div id="lab"></div>
+  <section class="card" id="designlog"></section>
+  <section class="card" id="offline" aria-label="Try it in a real Python editor"></section>
   <p class="tip card">👩‍🏫 Tip: the weight pictures show what each neuron learned. Blue pixels push toward &quot;yes, that&#x27;s me&quot;, red pixels push away. Deep learning stacks many layers of these.</p>
   <a class="more-games" href="../ai-python-path/#l3u5">Back to the AI &amp; Python path</a>
   <footer>
@@ -104,6 +203,9 @@ def predict(pixels):
     return scores.index(max(scores))
 </script>
 
+<script src="../brand/aipath.js" data-unit="l3u5"></script>
+<script src="../brand/designlog.js"></script>
+<script>DesignLog(document.getElementById("designlog"), { book: "ai", unit: "l3u5" });</script>
 <script src="../ai-python-lab/ai.js"></script>
 <script>
 window.MISSION = {

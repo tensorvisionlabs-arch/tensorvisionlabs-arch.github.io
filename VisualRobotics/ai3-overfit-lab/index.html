@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overfit Lab: training, testing &amp; overfitting · iCode AI &amp; Python</title>
+<meta name="description" content="Split data into training and test sets, write an accuracy function, and pick a k-nearest-neighbor model by test accuracy to avoid overfitting. A practice game from iCode's AI &amp; Python path, Level 3.">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode AI &amp; Python · Level 3 · Unit 4 · training, testing &amp; overfitting</p>
+    <h1>🧪 Overfit Lab</h1>
+    <p class="lead">Plant Doctor: split the leaf data fairly, write the scorecard, then catch a model that memorized its training data.</p>
+  </header>
+  <div id="unit-ribbon"></div>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: training, testing and overfitting",
+ "goal": "Split data fairly, score a model honestly, and choose a model that works on new data, not just the data it learned.",
+ "ideas": [
+  {
+   "title": "Keep some data secret.",
+   "text": "Train on most of the data and hold back a test set the model never sees. The test score tells you how it will do on new data."
+  },
+  {
+   "title": "Shuffle before you split.",
+   "text": "Data often comes sorted. If the last quarter is all sick leaves, your test is unfair. random.shuffle() mixes it first."
+  },
+  {
+   "title": "Accuracy is right ÷ total.",
+   "text": "Ask the model about every row, count how many it gets right, and divide by the number of rows."
+  },
+  {
+   "title": "Overfitting is memorizing.",
+   "text": "With k = 1, every training leaf is its own neighbor, so training accuracy is 100%. But it learned the noise too, and new leaves suffer. Bigger k smooths that out."
+  },
+  {
+   "title": "Pick with the test score.",
+   "text": "Try several settings and keep the one with the best TEST accuracy. That's how data scientists choose models."
+  }
+ ],
+ "code": [
+  {
+   "code": "random.shuffle(rows)",
+   "means": "mix the rows in place"
+  },
+  {
+   "code": "rows[:cut], rows[cut:]",
+   "means": "everything before cut, and everything after"
+  },
+  {
+   "code": "right / len(rows)",
+   "means": "accuracy, from 0 to 1"
+  },
+  {
+   "code": "model = knn(train, k)",
+   "means": "build a k-nearest-neighbor model"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Training set",
+   "means": "the data the model learns from"
+  },
+  {
+   "term": "Test set",
+   "means": "data held back to check the model"
+  },
+  {
+   "term": "Overfitting",
+   "means": "great on training data, worse on new data"
+  },
+  {
+   "term": "Hyperparameter",
+   "means": "a setting you choose, like k"
+  }
+ ],
+ "mistakes": [
+  "Splitting without shuffling sorted data.",
+  "Returning the count of right answers instead of the fraction.",
+  "Choosing k by training accuracy, which always picks k = 1."
+ ],
+ "check": [
+  {
+   "q": "A model gets 100% on training data and 65% on test data. It's probably…",
+   "options": [
+    "perfect",
+    "overfitting",
+    "broken"
+   ],
+   "answer": 1,
+   "why": "It memorized the training data and doesn't generalize."
+  },
+  {
+   "q": "Which score should you use to pick k?",
+   "options": [
+    "training accuracy",
+    "test accuracy",
+    "the biggest k"
+   ],
+   "answer": 1,
+   "why": "The test set shows how the model does on data it hasn't seen."
+  }
+ ],
+ "offline": [
+  "In Google Colab, use sklearn.model_selection.train_test_split on a small dataset.",
+  "Train KNeighborsClassifier with k = 1, 5 and 15 and print train and test accuracy.",
+  "Draw your own train vs. test chart with matplotlib."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+  <section class="card notebook" id="quickcheck" aria-label="Quick check"></section>
+  <div id="lab"></div>
+  <section class="card" id="designlog"></section>
+  <section class="card" id="offline" aria-label="Try it in a real Python editor"></section>
+  <p class="tip card">👩‍🏫 Tip: in Test 3, point at the chart: the blue training line is highest at k = 1 and the gold test line isn't. Ask &quot;which one would you trust with a leaf from your own garden?&quot; That gap is overfitting.</p>
+  <a class="more-games" href="../ai-python-path/#l3u4">Back to the AI &amp; Python path</a>
+  <footer>
+    <p>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Your Python runs right in this browser. Later, the same code works in a full Python editor.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# DATA: 120 leaves as (greenness, spots, label). It's sorted by label!
+# Keep test_fraction of the leaves for testing, and train on the rest.
+import random
+
+def split(data, test_fraction):
+    rows = list(data)
+    # TODO: shuffle rows first
+    cut = len(rows) - round(len(rows) * test_fraction)
+    return rows[:cut], rows[cut:]
+</script>
+<script type="text/x-python" id="answer-0">
+import random
+
+def split(data, test_fraction):
+    rows = list(data)
+    random.shuffle(rows)
+    cut = len(rows) - round(len(rows) * test_fraction)
+    return rows[:cut], rows[cut:]
+</script>
+<script type="text/x-python" id="starter-1">
+# model(x, y) returns "healthy" or "sick".
+# rows is a list of (x, y, label).
+# Return the fraction the model gets right, from 0 to 1.
+def accuracy(model, rows):
+    right = 0
+    for x, y, label in rows:
+        pass                # TODO: add 1 to right when model(x, y) == label
+    return right / len(rows)
+</script>
+<script type="text/x-python" id="answer-1">
+def accuracy(model, rows):
+    right = 0
+    for x, y, label in rows:
+        if model(x, y) == label:
+            right += 1
+    return right / len(rows)
+</script>
+<script type="text/x-python" id="starter-2">
+# knn(train, k) builds a k-nearest-neighbor model, and
+# accuracy(model, rows) is the scorecard from Test 2.
+# Return the k from K_VALUES that does best. But best on what?
+def best_k(train, test):
+    best, best_score = None, -1
+    for k in K_VALUES:
+        model = knn(train, k)
+        score = accuracy(model, train)     # TODO: is this the right data to judge on?
+        if score > best_score:
+            best, best_score = k, score
+    return best
+</script>
+<script type="text/x-python" id="answer-2">
+def best_k(train, test):
+    best, best_score = None, -1
+    for k in K_VALUES:
+        model = knn(train, k)
+        score = accuracy(model, test)
+        if score > best_score:
+            best, best_score = k, score
+    return best
+</script>
+
+<script src="../brand/aipath.js" data-unit="l3u4"></script>
+<script src="../brand/designlog.js"></script>
+<script>DesignLog(document.getElementById("designlog"), { book: "ai", unit: "l3u4" });</script>
+<script src="../ai-python-lab/ai.js"></script>
+<script>
+window.MISSION = {
+  py: "overfit",
+  pyBase: "../ai-python-lab/",
+  height: 340,
+  sceneLabel: "Overfit Lab picture",
+  stageWord: "Test",
+  api: "<pre>DATA                       # [(greenness, spots, \"healthy\" or \"sick\"), ...]\nrows = list(data)          # a copy you can change\nrandom.shuffle(rows)       # mix the rows\nrows[:cut], rows[cut:]     # before cut, and from cut on\nmodel = knn(train, k)      # a k-nearest-neighbor model\nmodel(x, y)                # \"healthy\" or \"sick\"\naccuracy(model, rows)      # your scorecard, 0 to 1\nK_VALUES                   # [1, 3, 5, 7, 9, 11, 13, 15]</pre>",
+  apiTitle: "📘 Python you can use",
+  finalTitle: "🧪 Model chosen honestly!",
+  perfect: "Perfect! Shuffle, split, score on data the model never saw, and choose by the test score. That's how real data scientists avoid fooling themselves.",
+  good: "Great lab work! Play again to pass every test on the first run.",
+  stages: [
+  {
+    "intro": "Test 1: Write split(data, test_fraction): keep a quarter of the leaves for testing and train on the rest. Watch out: DATA is sorted by label.",
+    "hints": [
+      "Without shuffling, the last quarter is all sick leaves. That isn't a fair test.",
+      "Add random.shuffle(rows) before you cut."
+    ]
+  },
+  {
+    "intro": "Test 2: Write accuracy(model, rows): the fraction of rows the model gets right, from 0 to 1. Then look at the chart it draws.",
+    "hints": [
+      "Inside the loop: if model(x, y) == label: right += 1",
+      "Return right / len(rows), a number from 0 to 1."
+    ]
+  },
+  {
+    "intro": "Test 3: Write best_k(train, test): return the k with the best accuracy. But which data should you judge it on?",
+    "hints": [
+      "Training accuracy always picks k = 1, because every leaf is its own nearest neighbor.",
+      "Score each model on test: accuracy(model, test)."
+    ]
+  }
+],
+  share: (s, m) => `I just caught an overfitting AI model in iCode's AI & Python path and got ${s}/${m} stars! 🧪🌱`,
+  draw: (ctx, view) => AIDRAW.overfit(ctx, view),
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

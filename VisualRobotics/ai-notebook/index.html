@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Lab Notebook · iCode AI &amp; Python</title>
+<meta name="description" content="The AI &amp; Python capstone: your Debug Logs from every unit, and a plan for your own AI project with data, testing, fairness and privacy. Saved only in this browser.">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+<style>
+  main { max-width: 680px; }
+  .f { display: grid; gap: 3px; }
+  .f > span { font-weight: 700; font-size: .85rem; color: var(--muted); }
+  .f input, .f textarea, .f select { font: inherit; font-size: 1rem; border: 2px solid #d3deee; border-radius: 10px; padding: 8px 10px; color: var(--ink); background: #fbfdff; width: 100%; min-height: 44px; }
+  .f textarea { resize: vertical; }
+  .f input:focus, .f textarea:focus, .f select:focus { outline: 3px solid var(--gold); outline-offset: 1px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+  .lvl h3 { margin: 6px 0 0; font-size: 1.05rem; }
+  .entry { border: 2px solid #e1e9f5; border-radius: 12px; padding: 8px 10px; display: grid; gap: 4px; }
+  .entry p { margin: 0; }
+  .entry .meta { font-size: .85rem; color: var(--muted); font-weight: 700; }
+  .entry .res { font-size: .92rem; color: #33506f; }
+  .entry img { max-width: 220px; border: 1px solid #d3deee; border-radius: 8px; }
+  .entry a { color: var(--blue); font-weight: 700; }
+  .empty { color: var(--muted); font-style: italic; }
+  .count { font-weight: 700; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tools .ui { flex: 1 1 180px; }
+  .saved { min-height: 1.2em; font-weight: 700; color: #1f7a3f; }
+  .checklist { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+  .part { font-size: .8rem; font-weight: 700; color: #196bd0; text-transform: uppercase; letter-spacing: .08em; }
+  @media print {
+    body { background: #fff !important; }
+    header { color: var(--ink) !important; }
+    header *, header .lead, header .eyebrow { color: var(--ink) !important; }
+    .noprint, .tools, footer, .more-games { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #ccd; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode AI &amp; Python · Level 3 · Unit 6 · capstone</p>
+    <h1>📓 AI Lab Notebook</h1>
+    <p class="lead">Every Debug Log you saved, and a plan for your own AI project: the problem, the data, how you'll test it, who it might fail and how you'll protect people's privacy.</p>
+  </header>
+
+  <section class="card">
+    <span class="part">About you</span>
+    <div class="grid2">
+      <label class="f"><span>Your name or initials</span><input id="who" autocomplete="off" placeholder="like M.K."></label>
+      <label class="f"><span>Class or group</span><input id="group" autocomplete="off" placeholder="like Tuesday AI &amp; Python"></label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="logsTitle">
+    <span class="part">Part 1 · your Debug Logs</span>
+    <h2 id="logsTitle">🐞 What broke, and how you fixed it</h2>
+    <p class="count" id="logCount"></p>
+    <div id="logs"></div>
+    <p class="tip noprint">Add a Debug Log at the end of any AI &amp; Python game. Each one appears here, sorted by level and unit.</p>
+  </section>
+
+  <section class="card" aria-labelledby="planTitle">
+    <span class="part">Part 2 · capstone</span>
+    <h2 id="planTitle">🚀 My AI project plan</h2>
+    <p>Pick a small problem an AI could help with, like sorting your photos, predicting the lunch line, or spotting a ripe tomato. Answer every box, then present it to the class in 2 minutes.</p>
+    <label class="f"><span>1. Project name</span><input data-k="name" autocomplete="off" placeholder="like Ripe or Not?"></label>
+    <label class="f"><span>2. What problem does it solve, and for whom?</span><textarea data-k="problem" rows="2" placeholder="like Tell my grandma which tomatoes in her garden are ready to pick."></textarea></label>
+    <label class="f"><span>3. What data will it learn from? How will you collect it?</span><textarea data-k="data" rows="2" placeholder="like 60 tomato photos, labeled ripe or not, measured by redness and size."></textarea></label>
+    <label class="f"><span>4. What kind of model?</span><select data-k="model">
+      <option value="">Choose one</option>
+      <option>Rules I write myself (Rule Engine)</option>
+      <option>Nearest neighbors (Fruit Sorter)</option>
+      <option>A line of best fit (Price Predictor)</option>
+      <option>A neuron or a layer of neurons (Neuron Lab)</option>
+      <option>Not sure yet</option>
+    </select></label>
+    <label class="f"><span>5. How will you test it fairly?</span><textarea data-k="test" rows="2" placeholder="like Shuffle, keep 15 photos as a test set, and report test accuracy (Overfit Lab)."></textarea></label>
+    <label class="f"><span>6. Who might it work worse for? How will you check?</span><textarea data-k="fair" rows="2" placeholder="like Yellow tomato types. I'll measure accuracy for each type separately (Fair AI Check)."></textarea></label>
+    <label class="f"><span>7. What personal information does it touch? How will you protect it?</span><textarea data-k="privacy" rows="2" placeholder="like None, unless photos show people. I'll crop them out before sharing."></textarea></label>
+    <label class="f"><span>8. What would make it a success? (a number)</span><input data-k="goal" autocomplete="off" placeholder="like 85% right on the test photos"></label>
+    <details class="noprint"><summary><b>Before you present: check your plan</b></summary>
+      <ul class="checklist">
+        <li>The problem is small enough to build in a few class sessions.</li>
+        <li>You know exactly where the data comes from, and it has the right answers (labels).</li>
+        <li>You'll judge it on test data it never trained on.</li>
+        <li>You checked each group it might treat differently, not just the overall number.</li>
+        <li>No names, emails, addresses or faces leave your computer.</li>
+      </ul>
+    </details>
+    <p class="saved" id="saved" aria-live="polite"></p>
+  </section>
+
+  <section class="card noprint">
+    <div class="tools">
+      <button type="button" class="ui go" id="printBook">🖨️ Print my notebook</button>
+      <button type="button" class="ui" id="download">💾 Download a backup</button>
+      <label class="ui" style="cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;border:3px solid #d3deee;background:#f3f7fd;font-weight:700">📂 Load a backup<input type="file" id="upload" accept="application/json,.json" hidden></label>
+    </div>
+    <p class="tip">Your notebook is saved only in this browser, on this device. Nothing is sent anywhere. To keep working on another computer, download a backup and load it there.</p>
+  </section>
+
+  <a class="more-games" href="../ai-python-path/#l3u6">Back to the AI &amp; Python path</a>
+  <footer><p>For iCode students at the center. Free to use. No login, no tracking. Saved only in this browser.</p></footer>
+</main>
+<script src="../brand/aipath.js"></script>
+<script src="../brand/designlog.js"></script>
+<script>
+(() => {
+  const NB = window.AINotebook, B = NB.book();
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  let data = NB.load();
+  data.book = data.book || {}; data.book.plan = data.book.plan || {}; data.team = data.team || {};
+
+  function renderLogs() {
+    const box = $("logs"); box.innerHTML = "";
+    const logs = data.logs || [];
+    $("logCount").textContent = logs.length ? `${logs.length} ${logs.length === 1 ? "entry" : "entries"} in your notebook` : "";
+    if (!logs.length) { box.append(el("p", "empty", "No Debug Logs yet. Finish a game, then fill in its Debug Log checkpoint.")); return; }
+    for (const lv of [1, 2, 3]) {
+      const units = B.units.filter((u) => u.label.startsWith(`Level ${lv} `));
+      const mine = logs.filter((g) => units.some((u) => u.n === g.unit));
+      if (!mine.length) continue;
+      const sec = el("div", "lvl"); sec.append(el("h3", null, `Level ${lv}`));
+      for (const u of units) for (const g of mine.filter((x) => x.unit === u.n)) {
+        const e = el("div", "entry");
+        const meta = el("p", "meta", `${g.date} · ${u.label} · ${u.name} · ${g.kind}${g.who ? ` · ${g.who}` : ""}`);
+        e.append(meta, el("p", null, `What went wrong: ${g.problem}`), el("p", null, `Why: ${g.cause}`), el("p", null, `What I changed: ${g.change}`));
+        if (g.before !== "" || g.after !== "") e.append(el("p", "res", `${g.measure}: ${g.before} → ${g.after}`));
+        if (g.sketch) { const im = el("img"); im.src = g.sketch; im.alt = "Sketch"; e.append(im); }
+        if (u.page) { const a = el("a", "noprint", "Open this game →"); a.href = `../${u.page}/#designlog`; e.append(a); }
+        const del = el("button", "ui small noprint", "Delete"); del.type = "button";
+        del.addEventListener("click", () => { data.logs = data.logs.filter((x) => x.id !== g.id); save(); renderLogs(); });
+        e.append(del); sec.append(e);
+      }
+      box.append(sec);
+    }
+  }
+  function save() {
+    $("saved").textContent = NB.save(data) ? `Saved in this browser at ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "This browser won't let the page save (private mode?). Print or download instead.";
+  }
+  const fields = [...document.querySelectorAll("[data-k]")];
+  for (const f of fields) { f.value = data.book.plan[f.dataset.k] || ""; f.addEventListener("input", () => { data.book.plan[f.dataset.k] = f.value; save(); }); }
+  $("who").value = data.team.initials || ""; $("group").value = data.team.group || "";
+  $("who").addEventListener("input", () => { data.team.initials = $("who").value.trim(); save(); });
+  $("group").addEventListener("input", () => { data.team.group = $("group").value.trim(); save(); });
+  $("printBook").addEventListener("click", () => print());
+  $("download").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
+    const a = el("a"); a.href = URL.createObjectURL(blob); a.download = `ai-lab-notebook-${(data.team.initials || "me").replace(/[^\w-]/g, "")}-${NB.today()}.json`;
+    document.body.append(a); a.click(); a.remove();
+  });
+  $("upload").addEventListener("change", async (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      const d = JSON.parse(await file.text());
+      if (!d || !Array.isArray(d.logs)) throw new Error("not a notebook");
+      // Merge: keep every entry from both, by id.
+      const ids = new Set(data.logs.map((g) => g.id));
+      data.logs = [...data.logs, ...d.logs.filter((g) => !ids.has(g.id))];
+      data.book.plan = { ...(d.book && d.book.plan), ...Object.fromEntries(Object.entries(data.book.plan).filter(([, v]) => v)) };
+      for (const f of fields) f.value = data.book.plan[f.dataset.k] || "";
+      save(); renderLogs(); $("saved").textContent = "Backup loaded and merged into this notebook.";
+    } catch (_) { $("saved").textContent = "That file isn't a backup from this page."; }
+    e.target.value = "";
+  });
+  renderLogs();
+})();
+</script>
+</body>
+</html>

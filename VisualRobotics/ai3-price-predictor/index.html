@@ -13,11 +13,110 @@
 <body>
 <main>
   <header>
-    <p class="eyebrow">iCode AI &amp; Python · Level 3 · Unit 3 & 4 · lines of best fit, training &amp; testing</p>
+    <p class="eyebrow">iCode AI &amp; Python · Level 3 · Unit 3 · lines of best fit</p>
     <h1>🍕 Price Predictor</h1>
     <p class="lead">Predict pizza prices with a line. Fit it by hand, let the computer learn it step by step, then catch a model that memorizes instead of learning.</p>
   </header>
+  <div id="unit-ribbon"></div>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: lines of best fit",
+ "goal": "Fit a line to data, measure its error, let the computer learn the line, and spot a curve that's too wiggly.",
+ "ideas": [
+  {
+   "title": "A line is a prediction machine.",
+   "text": "price = m × toppings + b. m is the slope (cost per topping) and b is where it starts."
+  },
+  {
+   "title": "Error says how wrong it is.",
+   "text": "For each pizza, square the gap between the line and the real price, then average them: the mean squared error (MSE)."
+  },
+  {
+   "title": "Learning is walking downhill.",
+   "text": "Gradient descent nudges m and b a little in the direction that lowers the error, again and again. Big AI models learn with this same loop."
+  },
+  {
+   "title": "Test on data it didn't see.",
+   "text": "A wiggly curve can go through every training dot and still be bad at new ones. Judge a model on test data."
+  }
+ ],
+ "code": [
+  {
+   "code": "m * x + b",
+   "means": "the line's prediction for x"
+  },
+  {
+   "code": "(predict(x) - y) ** 2",
+   "means": "squared error for one point"
+  },
+  {
+   "code": "m = m - lr * grad_m",
+   "means": "one small step downhill"
+  },
+  {
+   "code": "best_degree = 2",
+   "means": "the curve that does best on test data"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Slope",
+   "means": "how much y goes up for each 1 of x"
+  },
+  {
+   "term": "MSE",
+   "means": "the average squared error"
+  },
+  {
+   "term": "Learning rate",
+   "means": "how big each step is"
+  },
+  {
+   "term": "Gradient descent",
+   "means": "learning by stepping downhill on the error"
+  }
+ ],
+ "mistakes": [
+  "A learning rate of 0 (nothing changes) or too big (it jumps around).",
+  "Forgetting to square the errors, so plus and minus cancel out.",
+  "Picking the model with the lowest TRAINING error."
+ ],
+ "check": [
+  {
+   "q": "price = 1.25 × toppings + 8. What does a 4-topping pizza cost?",
+   "options": [
+    "$9.25",
+    "$13",
+    "$37"
+   ],
+   "answer": 1,
+   "why": "1.25 × 4 = 5, plus 8 = 13."
+  },
+  {
+   "q": "Why square the errors?",
+   "options": [
+    "So misses above and below don't cancel out",
+    "To make the numbers smaller",
+    "Python needs it"
+   ],
+   "answer": 0,
+   "why": "−3 and +3 would add to 0. Squared, they're 9 and 9."
+  }
+ ],
+ "offline": [
+  "Collect 8 data points from your life, like hours of sleep and how awake you feel.",
+  "Plot them with plt.scatter and draw your best line by guessing m and b.",
+  "In Google Colab, try numpy.polyfit(x, y, 1) and compare its line to yours."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+  <section class="card notebook" id="quickcheck" aria-label="Quick check"></section>
   <div id="lab"></div>
+  <section class="card" id="designlog"></section>
+  <section class="card" id="offline" aria-label="Try it in a real Python editor"></section>
   <p class="tip card">👩‍🏫 Tip: in Round 2, watch the red line move as it trains. Each step goes a little downhill on the error. That loop is the same idea that trains giant AI models.</p>
   <a class="more-games" href="../ai-python-path/#l3u3">Back to the AI &amp; Python path</a>
   <footer>
@@ -87,6 +186,9 @@ def mse(predict, points):
 best_degree = 2
 </script>
 
+<script src="../brand/aipath.js" data-unit="l3u3"></script>
+<script src="../brand/designlog.js"></script>
+<script>DesignLog(document.getElementById("designlog"), { book: "ai", unit: "l3u3" });</script>
 <script src="../ai-python-lab/ai.js"></script>
 <script>
 window.MISSION = {

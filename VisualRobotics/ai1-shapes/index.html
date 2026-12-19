@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shape Toolkit: functions with inputs · iCode AI &amp; Python</title>
+<meta name="description" content="Write turtle functions with inputs: square(size), polygon(sides, size), and a ring() that reuses polygon(). A practice game from iCode's AI &amp; Python path, Level 1.">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode AI &amp; Python · Level 1 · Unit 4 · functions with inputs</p>
+    <h1>🔷 Shape Toolkit</h1>
+    <p class="lead">Write drawing functions that work at any size: a square, any polygon, then a ring of shapes built from your own polygon().</p>
+  </header>
+  <div id="unit-ribbon"></div>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: functions with inputs",
+ "goal": "Write drawing functions that work for any size, then build bigger tools out of smaller ones.",
+ "ideas": [
+  {
+   "title": "def names a set of steps.",
+   "text": "def square(size): followed by indented lines makes a new command. Nothing draws until you call it: square(50)."
+  },
+  {
+   "title": "Inputs make it reusable.",
+   "text": "size is a parameter: a variable that gets a new value every call. square(40) and square(110) run the same code with different sizes."
+  },
+  {
+   "title": "One function, many shapes.",
+   "text": "polygon(sides, size) turns 360 ÷ sides each time, so the same code draws a triangle, a hexagon or an octagon."
+  },
+  {
+   "title": "Functions can call functions.",
+   "text": "ring() calls polygon() again and again. Build small tools first, test them, then use them to build bigger ones. That's how big programs are made."
+  }
+ ],
+ "code": [
+  {
+   "code": "def square(size):",
+   "means": "make a new command with one input"
+  },
+  {
+   "code": "forward(size)",
+   "means": "use the input inside the function"
+  },
+  {
+   "code": "left(360 / sides)",
+   "means": "the turn for any shape with equal sides"
+  },
+  {
+   "code": "polygon(sides, size)",
+   "means": "call your own function from another one"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Function",
+   "means": "a named set of steps you can reuse"
+  },
+  {
+   "term": "Parameter",
+   "means": "the input name in def, like size"
+  },
+  {
+   "term": "Argument",
+   "means": "the value you pass in a call, like 40"
+  }
+ ],
+ "mistakes": [
+  "Using a fixed number like forward(100) inside the function, so every square is the same size.",
+  "Defining the function but never calling it.",
+  "Copying polygon's code into ring() instead of calling polygon()."
+ ],
+ "check": [
+  {
+   "q": "What does polygon(5, 60) draw?",
+   "options": [
+    "5 shapes of size 60",
+    "a pentagon with sides of 60",
+    "a line of 300 steps"
+   ],
+   "answer": 1,
+   "why": "sides = 5 and size = 60: five sides, turning 360 ÷ 5 = 72° each time."
+  },
+  {
+   "q": "Why give square() a size input?",
+   "options": [
+    "So one function draws squares of any size",
+    "Python needs every function to have one",
+    "It makes the turtle faster"
+   ],
+   "answer": 0,
+   "why": "A parameter lets one set of steps do many jobs."
+  }
+ ],
+ "offline": [
+  "With import turtle, write square(t, size) and polygon(t, sides, size) that take the turtle as an input.",
+  "Write house(size): a square with a triangle roof, using your two functions.",
+  "Draw a street: call house() 4 times with different sizes."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+  <section class="card notebook" id="quickcheck" aria-label="Quick check"></section>
+  <div id="lab"></div>
+  <section class="card" id="designlog"></section>
+  <section class="card" id="offline" aria-label="Try it in a real Python editor"></section>
+  <p class="tip card">👩‍🏫 Tip: ask &quot;what changes between the three squares, and what stays the same?&quot; What changes becomes the input. In Round 3, point out that ring() never says forward(): it trusts polygon() to do that job.</p>
+  <a class="more-games" href="../ai-python-path/#l1u4">Back to the AI &amp; Python path</a>
+  <footer>
+    <p>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Your Python runs right in this browser. Later, the same code works in a full Python editor.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# square(size) draws a square with sides of any size.
+# The game calls square(40), square(70) and square(110).
+def square(size):
+    for side in range(4):
+        forward(100)        # TODO: use the input instead of 100
+        left(90)
+</script>
+<script type="text/x-python" id="answer-0">
+def square(size):
+    for side in range(4):
+        forward(size)
+        left(90)
+</script>
+<script type="text/x-python" id="starter-1">
+# polygon(sides, size) draws any shape with equal sides.
+# The game draws a triangle, a pentagon, a hexagon and an octagon with it.
+def polygon(sides, size):
+    for side in range(sides):
+        forward(size)
+        left(90)            # TODO: the turns must add up to 360
+</script>
+<script type="text/x-python" id="answer-1">
+def polygon(sides, size):
+    for side in range(sides):
+        forward(size)
+        left(360 / sides)
+</script>
+<script type="text/x-python" id="starter-2">
+# Your polygon() from Round 2, ready to reuse.
+def polygon(sides, size):
+    for side in range(sides):
+        forward(size)
+        left(360 / sides)
+
+# ring(count, sides, size): count polygons in a circle.
+# The game calls ring(8, 6, 32) and ring(12, 4, 40).
+def ring(count, sides, size):
+    polygon(sides, size)    # TODO: repeat count times, turning after each
+</script>
+<script type="text/x-python" id="answer-2">
+def polygon(sides, size):
+    for side in range(sides):
+        forward(size)
+        left(360 / sides)
+
+def ring(count, sides, size):
+    for i in range(count):
+        polygon(sides, size)
+        left(360 / count)
+</script>
+
+<script src="../brand/aipath.js" data-unit="l1u4"></script>
+<script src="../brand/designlog.js"></script>
+<script>DesignLog(document.getElementById("designlog"), { book: "ai", unit: "l1u4" });</script>
+<script src="../ai-python-lab/ai.js"></script>
+<script>
+window.MISSION = {
+  py: "shapes",
+  pyBase: "../ai-python-lab/",
+  height: 340,
+  sceneLabel: "Shape Toolkit picture",
+  stageWord: "Round",
+  api: "<pre>def square(size):        # a new command with one input\n    forward(size)        # use the input\nsquare(40)               # call it: size is 40 this time\nforward(n)  back(n)      # move and draw\nleft(deg)   right(deg)   # turn\n360 / sides              # the turn for a shape with equal sides</pre>",
+  apiTitle: "📘 Python you can use",
+  finalTitle: "🔷 Toolkit built!",
+  perfect: "Perfect! Functions take inputs, so one set of steps draws any size, and functions can call each other to build bigger tools.",
+  good: "Great toolkit! Play again to get every round on the first run.",
+  stages: [
+  {
+    "intro": "Round 1: Finish square(size). The game calls it three times, with sizes 40, 70 and 110. Each square must match its gray outline.",
+    "hints": [
+      "The 100 inside the function never changes. Which word holds the size the game asked for?",
+      "Change forward(100) to forward(size)."
+    ]
+  },
+  {
+    "intro": "Round 2: Make polygon(sides, size) draw any shape with equal sides: a triangle, a pentagon, a hexagon and an octagon.",
+    "hints": [
+      "The turtle must turn all the way around, 360°, in sides turns.",
+      "Change left(90) to left(360 / sides)."
+    ]
+  },
+  {
+    "intro": "Round 3: Write ring(count, sides, size): draw count polygons in a circle by calling your polygon(), turning 360 / count after each one.",
+    "hints": [
+      "Put polygon(sides, size) inside a loop: for i in range(count):",
+      "After each polygon, turn left(360 / count)."
+    ]
+  }
+],
+  share: (s, m) => `I just built a Shape Toolkit with Python functions in iCode's AI & Python path and got ${s}/${m} stars! 🔷🐍`,
+  draw: (ctx, view) => AIDRAW.shapes(ctx, view),
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

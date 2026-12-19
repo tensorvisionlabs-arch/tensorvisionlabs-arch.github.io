@@ -13,11 +13,110 @@
 <body>
 <main>
   <header>
-    <p class="eyebrow">iCode AI &amp; Python · Level 1 · Unit 3 & 4 · if/else decisions &amp; functions</p>
+    <p class="eyebrow">iCode AI &amp; Python · Level 1 · Unit 3 · if/else decisions</p>
     <h1>🤖 Guess Bot</h1>
     <p class="lead">Write the brains of three games: a number-guessing checker, a rock-paper-scissors judge and a bot that never loses.</p>
   </header>
+  <div id="unit-ribbon"></div>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: decisions with if, elif and else",
+ "goal": "Make your program choose what to do, and build a guessing bot that never needs more than 7 tries.",
+ "ideas": [
+  {
+   "title": "if checks something.",
+   "text": "if guess == secret: runs the indented lines only when it's true. Note the double ==, which compares. A single = stores a value."
+  },
+  {
+   "title": "elif and else add choices.",
+   "text": "elif checks another thing if the first was false. else catches everything left. Exactly one branch runs."
+  },
+  {
+   "title": "and, or combine checks.",
+   "text": "a and b needs both to be true. a or b needs at least one. Use brackets to keep them clear."
+  },
+  {
+   "title": "A function packages a decision.",
+   "text": "def check(guess, secret): names your code and gives it inputs. return hands back the answer."
+  },
+  {
+   "title": "Halving wins.",
+   "text": "Guessing the middle of the range throws away half the numbers each time. 100 → 50 → 25 → 12 → 6 → 3 → 1: 7 guesses at most. That's binary search."
+  }
+ ],
+ "code": [
+  {
+   "code": "if guess == secret:",
+   "means": "do this only if they're equal"
+  },
+  {
+   "code": "elif guess < secret:",
+   "means": "otherwise, check this"
+  },
+  {
+   "code": "else:",
+   "means": "everything else"
+  },
+  {
+   "code": "(low + high) // 2",
+   "means": "the middle, as a whole number"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Condition",
+   "means": "a question that's True or False"
+  },
+  {
+   "term": "Branch",
+   "means": "one path the program can take"
+  },
+  {
+   "term": "Binary search",
+   "means": "finding something by halving the range each time"
+  }
+ ],
+ "mistakes": [
+  "Writing = instead of == in an if.",
+  "Checking things in the wrong order, so the first branch catches cases meant for a later one.",
+  "Forgetting the colon at the end of if, elif and else lines."
+ ],
+ "check": [
+  {
+   "q": "guess = 30, secret = 50. Which branch runs?",
+   "options": [
+    "if guess == secret",
+    "elif guess < secret",
+    "else"
+   ],
+   "answer": 1,
+   "why": "30 isn't 50, but it is less than 50, so the elif runs and the else is skipped."
+  },
+  {
+   "q": "The secret is from 1 to 100. What's the smartest first guess?",
+   "options": [
+    "1",
+    "50",
+    "100"
+   ],
+   "answer": 1,
+   "why": "The middle cuts the range in half, whatever the answer is."
+  }
+ ],
+ "offline": [
+  "Make a full number-guessing game with input(): the computer picks random.randint(1, 100) and you guess.",
+  "Count the guesses and print a message that depends on how many it took.",
+  "Turn the tables: you think of a number and your bot guesses it with binary search."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+  <section class="card notebook" id="quickcheck" aria-label="Quick check"></section>
   <div id="lab"></div>
+  <section class="card" id="designlog"></section>
+  <section class="card" id="offline" aria-label="Try it in a real Python editor"></section>
   <p class="tip card">👩‍🏫 Tip: in Round 3, ask &quot;how many numbers are left after each guess?&quot; Guessing the middle halves the range: 100, 50, 25, 12, 6, 3, 1. That&#x27;s 7 guesses.</p>
   <a class="more-games" href="../ai-python-path/#l1u3">Back to the AI &amp; Python path</a>
   <footer>
@@ -72,6 +171,9 @@ def next_guess(low, high):
     return (low + high) // 2
 </script>
 
+<script src="../brand/aipath.js" data-unit="l1u3"></script>
+<script src="../brand/designlog.js"></script>
+<script>DesignLog(document.getElementById("designlog"), { book: "ai", unit: "l1u3" });</script>
 <script src="../ai-python-lab/ai.js"></script>
 <script>
 window.MISSION = {

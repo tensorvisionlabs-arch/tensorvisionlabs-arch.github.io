@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Survey Scanner: reading rows of data · iCode AI &amp; Python</title>
+<meta name="description" content="Loop through rows of survey data: filter by grade, tally answers with a dictionary, and clean messy text before counting. A practice game from iCode's AI &amp; Python path, Level 2.">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../level4-lab/lab.css">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode AI &amp; Python · Level 2 · Unit 1 · reading rows of data</p>
+    <h1>📋 Survey Scanner</h1>
+    <p class="lead">Scan a class survey row by row: find everyone in one grade, tally the answers, then clean up a survey full of typos.</p>
+  </header>
+  <div id="unit-ribbon"></div>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: reading rows of data",
+ "goal": "Loop through a survey row by row, filter it, count it, and clean up messy answers.",
+ "ideas": [
+  {
+   "title": "Data is a list of rows.",
+   "text": "Each row is one student. Each row is a dictionary: row[\"name\"] is the name and row[\"lunch\"] is their favorite lunch. csv.DictReader gives you exactly this shape from a spreadsheet file."
+  },
+  {
+   "title": "Filter with a loop and an if.",
+   "text": "Visit every row, and keep only the rows you want: if row[\"grade\"] == 6."
+  },
+  {
+   "title": "Tally with a dictionary.",
+   "text": "counts = {} starts empty. For each answer, add 1 to counts[answer], or set it to 1 the first time you see it. The result is the height of every bar in a bar chart."
+  },
+  {
+   "title": "Real data is messy.",
+   "text": "People type \" Pizza\", \"PIZZA\" and leave blanks. .strip() cuts spaces, .lower() makes lowercase, and blanks get skipped. Cleaning comes before counting."
+  }
+ ],
+ "code": [
+  {
+   "code": "for row in SURVEY:",
+   "means": "visit every row"
+  },
+  {
+   "code": "row[\"grade\"] == grade",
+   "means": "is this row in the grade we want?"
+  },
+  {
+   "code": "counts[value] = counts.get(value, 0) + 1",
+   "means": "add 1 to this answer's count"
+  },
+  {
+   "code": "value.strip().lower()",
+   "means": "cut spaces and make lowercase"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Row",
+   "means": "one record, like one student's answers"
+  },
+  {
+   "term": "Column",
+   "means": "one question everyone answered"
+  },
+  {
+   "term": "Dictionary",
+   "means": "labels (keys) that each hold a value"
+  },
+  {
+   "term": "Data cleaning",
+   "means": "fixing messy data before you use it"
+  }
+ ],
+ "mistakes": [
+  "Adding every name instead of only the ones that pass the if.",
+  "Setting counts[value] = 1 every time, which resets the count.",
+  "Counting before cleaning, so \"Pizza\" and \"pizza\" become two bars."
+ ],
+ "check": [
+  {
+   "q": "row = {\"name\": \"Ava\", \"grade\": 6}. What is row[\"grade\"]?",
+   "options": [
+    "\"grade\"",
+    "6",
+    "Ava"
+   ],
+   "answer": 1,
+   "why": "The key \"grade\" holds the value 6."
+  },
+  {
+   "q": "What does \"  Tacos \".strip().lower() give?",
+   "options": [
+    "\"tacos\"",
+    "\"  tacos \"",
+    "\"TACOS\""
+   ],
+   "answer": 0,
+   "why": "strip() cuts the spaces at both ends and lower() makes every letter lowercase."
+  }
+ ],
+ "offline": [
+  "Make a class survey in a spreadsheet and save it as survey.csv.",
+  "Read it with import csv and rows = list(csv.DictReader(open(\"survey.csv\"))).",
+  "Print a tally of one column, cleaned, from most popular to least."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+  <section class="card notebook" id="quickcheck" aria-label="Quick check"></section>
+  <div id="lab"></div>
+  <section class="card" id="designlog"></section>
+  <section class="card" id="offline" aria-label="Try it in a real Python editor"></section>
+  <p class="tip card">👩‍🏫 Tip: before Scan 3, ask &quot;how many different lunches do you see in the list?&quot; Students usually count 5. The computer sees a dozen, because &quot;Pizza&quot; and &quot;pizza &quot; aren't the same text.</p>
+  <a class="more-games" href="../ai-python-path/#l2u1">Back to the AI &amp; Python path</a>
+  <footer>
+    <p>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Your Python runs right in this browser. Later, the same code works in a full Python editor.</p>
+  </footer>
+</main>
+
+<script type="text/x-python" id="starter-0">
+# SURVEY is a list of rows. Each row is a dictionary, like:
+#   {"name": "Ava", "grade": 6, "lunch": "pizza", "sport": "soccer"}
+def in_grade(rows, grade):
+    names = []
+    for row in rows:
+        names.append(row["name"])   # TODO: only add students in this grade
+    return names
+
+print(len(SURVEY), "students. The first row is:", SURVEY[0])
+</script>
+<script type="text/x-python" id="answer-0">
+def in_grade(rows, grade):
+    names = []
+    for row in rows:
+        if row["grade"] == grade:
+            names.append(row["name"])
+    return names
+
+print(in_grade(SURVEY, 6))
+</script>
+<script type="text/x-python" id="starter-1">
+def tally(rows, column):
+    counts = {}
+    for row in rows:
+        value = row[column]
+        # TODO: if value is already in counts, add 1.
+        #       Otherwise, start it at 1.
+        pass
+    return counts
+
+print(tally(SURVEY, "lunch"))
+</script>
+<script type="text/x-python" id="answer-1">
+def tally(rows, column):
+    counts = {}
+    for row in rows:
+        value = row[column]
+        if value in counts:
+            counts[value] += 1
+        else:
+            counts[value] = 1
+    return counts
+
+print(tally(SURVEY, "lunch"))
+</script>
+<script type="text/x-python" id="starter-2">
+# This survey's lunch answers were typed by hand:
+# "Pizza", " pizza", "PIZZA " and "" (left blank).
+# clean(value) should give back one tidy answer, or None if it's blank.
+def clean(value):
+    return value            # TODO: cut the spaces, make it lowercase, skip blanks
+
+print(repr(clean("  Pizza ")))
+</script>
+<script type="text/x-python" id="answer-2">
+def clean(value):
+    value = value.strip().lower()
+    if value == "":
+        return None
+    return value
+
+print(repr(clean("  Pizza ")))
+</script>
+
+<script src="../brand/aipath.js" data-unit="l2u1"></script>
+<script src="../brand/designlog.js"></script>
+<script>DesignLog(document.getElementById("designlog"), { book: "ai", unit: "l2u1" });</script>
+<script src="../ai-python-lab/ai.js"></script>
+<script>
+window.MISSION = {
+  py: "scanner",
+  pyBase: "../ai-python-lab/",
+  height: 360,
+  sceneLabel: "Survey Scanner picture",
+  stageWord: "Scan",
+  api: "<pre>SURVEY                     # a list of rows\nrow = SURVEY[0]            # {\"name\": \"Ava\", \"grade\": 6, \"lunch\": \"pizza\", \"sport\": \"soccer\"}\nrow[\"grade\"]               # 6\nfor row in SURVEY:         # visit every row\nnames.append(row[\"name\"])  # add to a list\ncounts = {}                # an empty dictionary\nif value in counts:        # seen it before?\n    counts[value] += 1\nelse:\n    counts[value] = 1\n\"  Pizza \".strip()         # \"Pizza\": cut spaces\n\"Pizza\".lower()            # \"pizza\"</pre>",
+  apiTitle: "📘 Python you can use",
+  finalTitle: "📋 Survey scanned!",
+  perfect: "Perfect! Loop through rows, keep what you need, count with a dictionary, and clean before you count. That's the start of every data project.",
+  good: "Great scanning! Play again to get every scan on the first run.",
+  stages: [
+  {
+    "intro": "Scan 1: Finish in_grade(rows, grade) so it returns the names of only the students in that grade. The game checks grades 5, 6 and 7.",
+    "hints": [
+      "Right now every name gets added. Put the append inside an if.",
+      "if row[\"grade\"] == grade:  then, indented: names.append(row[\"name\"])"
+    ]
+  },
+  {
+    "intro": "Scan 2: Write tally(rows, column) so it counts every answer in a column, like {\"pizza\": 7, \"tacos\": 5}. That's how a bar chart gets its bars.",
+    "hints": [
+      "Check if value in counts. If it is, add 1. If it isn't, start it at 1.",
+      "if value in counts:\n    counts[value] += 1\nelse:\n    counts[value] = 1"
+    ]
+  },
+  {
+    "intro": "Scan 3: This survey was typed by hand: \" Pizza\", \"PIZZA\" and blanks. Write clean(value) so the same answer always looks the same, and blanks return None.",
+    "hints": [
+      "value.strip() cuts the spaces off both ends, and .lower() makes it lowercase.",
+      "Clean it first, then: if value == \"\": return None"
+    ]
+  }
+],
+  share: (s, m) => `I just scanned a class survey with Python in iCode's AI & Python path and got ${s}/${m} stars! 📋🐍`,
+  draw: (ctx, view) => AIDRAW.scanner(ctx, view),
+};
+</script>
+<script src="../level4-lab/lab.js"></script>
+</body>
+</html>

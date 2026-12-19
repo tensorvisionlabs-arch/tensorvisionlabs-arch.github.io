@@ -17,7 +17,102 @@
     <h1>🎲 Probability Lab</h1>
     <p class="lead">Roll thousands of dice in a blink, discover why 7 is the luckiest sum, and find pi by throwing random darts.</p>
   </header>
+  <div id="unit-ribbon"></div>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: simulations with random numbers",
+ "goal": "Use random numbers and loops to run thousands of experiments in a second, and compare them to what math predicts.",
+ "ideas": [
+  {
+   "title": "random makes chance happen.",
+   "text": "random.randint(1, 6) is a fair die: every face is equally likely."
+  },
+  {
+   "title": "Run it many times.",
+   "text": "One roll tells you nothing. 6,000 rolls show that each face comes up about 1,000 times. The more trials, the closer to the math."
+  },
+  {
+   "title": "Two dice aren't randint(2, 12).",
+   "text": "There are 6 ways to make 7 and only 1 way to make 2, so 7 is the most common sum. Roll each die separately and add them."
+  },
+  {
+   "title": "Simulations can find numbers.",
+   "text": "Throw random darts at a square: the share that lands inside a quarter circle is about π ÷ 4. This is called a Monte Carlo method."
+  }
+ ],
+ "code": [
+  {
+   "code": "random.randint(1, 6)",
+   "means": "a whole number from 1 to 6"
+  },
+  {
+   "code": "random.random()",
+   "means": "a decimal from 0 to 1"
+  },
+  {
+   "code": "for i in range(n):",
+   "means": "repeat the experiment n times"
+  },
+  {
+   "code": "4 * inside / n",
+   "means": "turn the share of hits into a π estimate"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Probability",
+   "means": "how likely something is, from 0 to 1"
+  },
+  {
+   "term": "Simulation",
+   "means": "a pretend experiment the computer runs"
+  },
+  {
+   "term": "Trial",
+   "means": "one run of the experiment"
+  }
+ ],
+ "mistakes": [
+  "Using randint(2, 12) for two dice.",
+  "Running too few trials and trusting the result.",
+  "Dividing by the wrong total."
+ ],
+ "check": [
+  {
+   "q": "In 600 rolls of a fair die, about how many 6s?",
+   "options": [
+    "about 100",
+    "about 60",
+    "exactly 6"
+   ],
+   "answer": 0,
+   "why": "Each face is 1 out of 6, and 600 ÷ 6 = 100. It won't be exactly 100, but close."
+  },
+  {
+   "q": "Which sum of two dice comes up most?",
+   "options": [
+    "2",
+    "7",
+    "12"
+   ],
+   "answer": 1,
+   "why": "7 can be made 6 ways (1+6, 2+5, 3+4, 4+3, 5+2, 6+1)."
+  }
+ ],
+ "offline": [
+  "Simulate 1,000 coin flips and count the longest streak of heads.",
+  "Chart the results of 10,000 two-dice rolls with matplotlib.",
+  "Raise the number of darts in estimate_pi and watch the estimate get closer."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+  <section class="card notebook" id="quickcheck" aria-label="Quick check"></section>
   <div id="lab"></div>
+  <section class="card" id="designlog"></section>
+  <section class="card" id="offline" aria-label="Try it in a real Python editor"></section>
   <p class="tip card">👩‍🏫 Tip: ask students to predict before they press Run. How many 6s in 6,000 rolls? Which sum of two dice wins? Simulations let us test guesses fast.</p>
   <a class="more-games" href="../ai-python-path/#l2u4">Back to the AI &amp; Python path</a>
   <footer>
@@ -78,6 +173,9 @@ def estimate_pi(n):
     return 4 * inside / n
 </script>
 
+<script src="../brand/aipath.js" data-unit="l2u4"></script>
+<script src="../brand/designlog.js"></script>
+<script>DesignLog(document.getElementById("designlog"), { book: "ai", unit: "l2u4" });</script>
 <script src="../ai-python-lab/ai.js"></script>
 <script>
 window.MISSION = {

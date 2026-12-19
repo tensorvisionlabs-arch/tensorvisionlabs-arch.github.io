@@ -17,7 +17,102 @@
     <h1>📝 Quiz Machine</h1>
     <p class="lead">Build a quiz app with lists: grade the answers, pick random questions so every game is different, and rank the players.</p>
   </header>
+  <div id="unit-ribbon"></div>
+  <section class="card" id="learn" aria-label="Learn it"></section>
+  <script type="application/json" id="lesson">
+{
+ "title": "Learn it: lists and randomness",
+ "goal": "Store many values in a list, loop through them, and pick at random without repeats.",
+ "ideas": [
+  {
+   "title": "A list holds many values in order.",
+   "text": "key = [\"b\", \"a\", \"d\"]. Positions start at 0, so key[0] is \"b\" and len(key) is 3."
+  },
+  {
+   "title": "Loop through a list.",
+   "text": "for i in range(len(key)): visits every position, so you can compare answers[i] with key[i]."
+  },
+  {
+   "title": "random picks for you.",
+   "text": "random.choice(bank) picks one item. random.sample(bank, 5) picks 5 different items, never the same one twice."
+  },
+  {
+   "title": "Sorting ranks things.",
+   "text": "Pair each score with a name, sort from highest to lowest, and keep the first 3 for a leaderboard."
+  }
+ ],
+ "code": [
+  {
+   "code": "key[0]",
+   "means": "the first item"
+  },
+  {
+   "code": "len(key)",
+   "means": "how many items"
+  },
+  {
+   "code": "random.sample(bank, n)",
+   "means": "n different random items"
+  },
+  {
+   "code": "pairs.sort(reverse=True)",
+   "means": "sort from biggest to smallest"
+  }
+ ],
+ "vocab": [
+  {
+   "term": "Index",
+   "means": "an item's position, starting at 0"
+  },
+  {
+   "term": "Random",
+   "means": "picked by chance, different each run"
+  },
+  {
+   "term": "Sort",
+   "means": "put in order"
+  }
+ ],
+ "mistakes": [
+  "Starting to count at 1, so the last item is skipped or you get an IndexError.",
+  "Using random.choice in a loop, which can pick the same question twice.",
+  "Sorting names and scores separately, so they no longer match."
+ ],
+ "check": [
+  {
+   "q": "colors = [\"red\", \"blue\", \"green\"]. What is colors[1]?",
+   "options": [
+    "red",
+    "blue",
+    "green"
+   ],
+   "answer": 1,
+   "why": "Positions start at 0: red is 0, blue is 1, green is 2."
+  },
+  {
+   "q": "Which picks 3 questions with no repeats?",
+   "options": [
+    "random.choice(bank) three times",
+    "random.sample(bank, 3)",
+    "bank[0:3]"
+   ],
+   "answer": 1,
+   "why": "sample picks different items. bank[0:3] is always the same first 3."
+  }
+ ],
+ "offline": [
+  "Make a real quiz: a list of questions, a list of answers, and input() for each one.",
+  "Shuffle the order every time with random.shuffle().",
+  "Save the best score in a variable and print a message when someone beats it."
+ ],
+ "videos": []
+}
+  </script>
+  <script src="../brand/lesson.js"></script>
+  <section class="card notebook" id="quickcheck" aria-label="Quick check"></section>
   <div id="lab"></div>
+  <section class="card" id="designlog"></section>
+  <section class="card" id="offline" aria-label="Try it in a real Python editor"></section>
   <p class="tip card">👩‍🏫 Tip: list positions start at 0, so key[0] is the first answer. Try printing a list and one item from it before writing the loop.</p>
   <a class="more-games" href="../ai-python-path/#l1u5">Back to the AI &amp; Python path</a>
   <footer>
@@ -67,6 +162,9 @@ def leaderboard(names, points):
     return [name for p, name in top]
 </script>
 
+<script src="../brand/aipath.js" data-unit="l1u5"></script>
+<script src="../brand/designlog.js"></script>
+<script>DesignLog(document.getElementById("designlog"), { book: "ai", unit: "l1u5" });</script>
 <script src="../ai-python-lab/ai.js"></script>
 <script>
 window.MISSION = {
