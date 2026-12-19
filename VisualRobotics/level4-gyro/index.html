@@ -23,6 +23,14 @@
     <h1>Gyro Lab</h1>
     <p class="lead">The IQ Brain has a gyro inside it. Calibrate it, learn heading vs. rotation, and use pitch to find the top of a ramp.</p>
   </header>
+  <aside class="card simreal" aria-label="Simulator or real robot">
+    <p><span class="srbadge robot">🤖 Runs on your robot</span><code>brain_inertial</code> is the 2nd-gen Brain's built-in gyro, with the same commands as here. Copy your code into VEXcode IQ and it runs as is.</p>
+    <details><summary>What changes on a real VEX IQ (2nd gen) robot</summary><ul>
+      <li>Add both drive motors in Devices, and keep the robot still while it calibrates.</li>
+      <li>On a real ramp, the pitch reading also wobbles a little as the robot bumps over the edge.</li>
+      <li>The live telemetry chart is a simulator extra. On the robot, print values to the Brain screen with <code>brain.screen.print()</code>.</li>
+    </ul></details>
+  </aside>
   <section class="card" id="learn" aria-label="Learn it"></section>
   <script type="application/json" id="lesson">
 {

@@ -16,6 +16,8 @@ import random
 import traceback
 
 USER_FILE = "<your code>"
+# Code from earlier stages that a capstone can import (the page fills this in before a run).
+LIBRARY: list = []
 
 # Constants students use, in the style of VEXcode Python.
 FORWARD, REVERSE = "forward", "reverse"

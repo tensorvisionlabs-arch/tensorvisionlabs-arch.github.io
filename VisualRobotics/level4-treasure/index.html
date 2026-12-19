@@ -23,6 +23,14 @@
     <h1>Treasure Hunt in Python</h1>
     <p class="lead">The Level 3 hunt in real code. A while loop and the color sensor find the red cube, even when it moves.</p>
   </header>
+  <aside class="card simreal" aria-label="Simulator or real robot">
+    <p><span class="srbadge mixed">🔧 Runs on your robot with small changes</span>The while loops, the distance variable and the fast polling loop run on a real 2nd-gen Brain. The sensor and claw names change.</p>
+    <details><summary>What changes on a real VEX IQ (2nd gen) robot</summary><ul>
+      <li>Use the Optical Sensor name you gave it in Devices, and compare with <code>Color.RED</code>: <code>while optical_4.color() != Color.RED:</code>.</li>
+      <li>A real claw is a motor: <code>claw_motor.spin_for(FORWARD, 90, DEGREES)</code> closes it instead of <code>claw.close()</code>.</li>
+      <li>The live telemetry chart is a simulator extra. On the robot, print values to the Brain screen with <code>brain.screen.print()</code>.</li>
+    </ul></details>
+  </aside>
   <div id="lab"></div>
   <p class="tip card">👪 Grown-up tip: in Hunt 3 ask “why does checking the sensor every 20 ms work better than once a second?” How often a robot reads its sensors is called its sample rate.</p>
   <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>

@@ -21,10 +21,19 @@
   <header>
     <p class="eyebrow">iCode Robotics · Level 4 · Python · Tug of War</p>
     <h1>Tug of War in Python</h1>
-    <p class="lead">The Level 3 match, but now you write the code. Set the gears, drive, and out-pull the rival.</p>
+    <p class="lead">The Level 3 match, but now you write the code. Test gears on a digital twin of your robot, drive, and out-pull the rival.</p>
   </header>
+  <aside class="card simreal" aria-label="Simulator or real robot">
+    <p><span class="srbadge sim">🧪 Sim only: digital twin</span><code>set_gear_ratio()</code> and <code>set_wheel_radius()</code> only exist in the simulator. On a real VEX IQ robot you swap gears and wheels by hand. Here Python tests every setup on a digital twin (a computer model of the robot), so you only build the one that wins.</p>
+    <details><summary>What changes on a real VEX IQ (2nd gen) robot</summary><ul>
+      <li>Carries over: the force and speed math, variables, loops and if-statements, and <code>drivetrain.drive(FORWARD)</code>, <code>wait()</code> and <code>drivetrain.stop()</code>.</li>
+      <li>On the robot: build the gear ratio and wheels your search picked, add the Drivetrain in Devices, and delete the two <code>set_</code> lines.</li>
+      <li>There is no command that changes gears on an IQ Brain, so don't look for one. Engineers use digital twins exactly like this: test many designs in a model, then build the best one.</li>
+      <li>The live telemetry chart is a simulator extra. On the robot, print values to the Brain screen with <code>brain.screen.print()</code>.</li>
+    </ul></details>
+  </aside>
   <div id="lab"></div>
-  <p class="tip card">👪 Grown-up tip: in Match 3, ask “how did Python find the answer?” A loop that tests every choice is called a search, and engineers use it all the time.</p>
+  <p class="tip card">👪 Grown-up tip: in Match 3, ask “how did Python find the answer?” A loop that tests every choice is called a search. Running it on a digital twin (a computer model of the robot) means you only build the winning gears by hand, instead of all eight.</p>
   <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>
   <footer>
     <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
@@ -91,7 +100,8 @@ drivetrain.stop()
 <script type="text/x-python" id="starter-2">
 # Match 3: rival force 8. Time limit 4 seconds.
 # This floor is slippery: with a force over 10 the wheels spin out.
-# Let Python test every setup for you. Fix the if-statement.
+# Let Python test every setup on the digital twin. Fix the if-statement.
+# (On a real robot you swap gears by hand, so you only build the winner.)
 
 best = None
 for gear in [1, 2, 3, 5]:
@@ -140,7 +150,7 @@ window.MISSION = {
       hints: ["Force has to be more than 5. Try gear 2 with the small wheels: 6 x 2 / 2 = 6.", "With gear 2 and wheel 2 the speed is 12 cm/s. How many seconds to go 30 cm?", "30 / 12 = 2.5 seconds, so wait at least 3 seconds."] },
     { intro: "Match 2: The referee stops you after 3 seconds, and the rival is a bit stronger (5.5). Change gear and wheel at the top, press Run, and read what Python prints.",
       hints: ["You need force over 5.5 AND speed of at least 10 cm/s (30 cm in 3 s).", "Bigger wheels are faster but weaker. Try gear 3 with wheel 3."] },
-    { intro: "Match 3: Slippery floor! Force over 10 spins the wheels. Instead of guessing, a loop tries all 8 setups. Fix the if-statement so it only keeps setups that win.",
+    { intro: "Match 3: Slippery floor! Force over 10 spins the wheels. Instead of building all 8 setups, a loop tests them on the digital twin. Fix the if-statement so it only keeps setups that win, then build that one.",
       hints: ["A winning setup needs three things: force > 8, force <= 10, and distance >= 30.", "Join conditions with and:  if force > 8 and force <= 10 and distance >= 30:"] },
   ],
   api: `<pre>set_gear_ratio(3)        # 1, 2, 3 or 5
@@ -151,7 +161,7 @@ drivetrain.stop()
 print("anything", 42)    # shows in the output box</pre>
 <p>force = 6 × gear ÷ wheel radius · speed = 12 × wheel radius ÷ gear (cm per second). The robot stops when your program ends.</p>`,
   finalTitle: "💪 Python Tug of War champ!",
-  perfect: "Perfect! You balanced torque and speed, and let Python search for the answer.",
+  perfect: "Perfect! You balanced torque and speed, and let Python search a digital twin for the answer. Now build the winning gears on the real robot.",
   good: "Good pulling! Play again to win every match on the first run.",
   share: (s, m) => `I coded a robot in Python to win Tug of War and got ${s}/${m} stars! 🐍💪`,
   draw(ctx, { W, H, stage, state, result, T }) {

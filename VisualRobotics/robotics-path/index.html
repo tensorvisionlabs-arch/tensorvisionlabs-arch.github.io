@@ -52,6 +52,9 @@
   .kit ul { margin: 6px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
   .capstone { border-color: var(--gold); background: linear-gradient(135deg, #fffaf0, #fff); }
   .capstone .num { background: var(--gold); font-size: 1.2rem; }
+  .sr { justify-self: start; font-size: .75rem; font-weight: 700; border-radius: 999px; padding: 1px 8px; }
+  .sr.robot { background: #e3f5e9; color: #1f7a3f; } .sr.mixed { background: #fff3dc; color: #8a5a00; } .sr.sim { background: #efe7fd; color: #5a3fb0; }
+  .srkey { font-size: .85rem; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 4px 0 0; }
 </style>
 </head>
 <body>
@@ -223,28 +226,31 @@
   </section>
   <section class="level" id="level4">
     <h2>Level 4 <small>Python · 7th grade and up</small></h2><p class="lintro">Same robots, real code. Students type Python in a code window, the robot simulator runs it, and live telemetry charts show what the sensors and motors did. The commands look like VEXcode Python, so the skills carry over to the real robot.</p>
+    <p class="srkey">Every lab says how its code carries over to a VEX IQ (2nd gen) robot: <span class="sr robot">🤖 Runs on your robot</span><span class="sr mixed">🔧 Small changes</span><span class="sr sim">🧪 Sim only</span></p>
     <section class="unit" id="l4u1">
-      <div class="uh"><span class="num">1</span><div><h3>Level 3 Challenges in Python</h3><p class="build">🐍 Variables, functions, for and while loops</p><p class="goal">Replay Tug of War, Precise Driving and Treasure Hunt by writing the code: let a loop search for the winning gears, write a mm-to-wheel-turns function with π, and hunt a cube that moves every run.</p></div></div>
+      <div class="uh"><span class="num">1</span><div><h3>Level 3 Challenges in Python</h3><p class="build">🐍 Variables, functions, for and while loops</p><p class="goal">Replay Tug of War, Precise Driving and Treasure Hunt by writing the code: let a loop search a digital twin for the winning gears, write a mm-to-wheel-turns function with π, and hunt a cube that moves every run. Then write your own driver control with a deadband and a drive curve.</p></div></div>
       <div class="games">
-        <a class="game" href="../level4-tug/"><img src="../level4-tug/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Tug of War in Python</span><span class="gl">Set gears in code, then let a loop find the setup that wins.</span></a>
-        <a class="game" href="../level4-drive/"><img src="../level4-drive/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Precise Driving in Python</span><span class="gl">Write mm_to_turns() with π and climb the rocky staircase with a loop.</span></a>
-        <a class="game" href="../level4-treasure/"><img src="../level4-treasure/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Treasure Hunt in Python</span><span class="gl">A while loop and the color sensor find the red cube, wherever it hides.</span></a>
+        <a class="game" href="../level4-tug/"><img src="../level4-tug/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Tug of War in Python</span><span class="gl">Test every gear setup on a digital twin with a loop, then build the one that wins.</span><span class="sr sim">🧪 Sim only</span></a>
+        <a class="game" href="../level4-drive/"><img src="../level4-drive/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Precise Driving in Python</span><span class="gl">Write mm_to_turns() with π and climb the rocky staircase with a loop.</span><span class="sr mixed">🔧 Robot with one change</span></a>
+        <a class="game" href="../level4-treasure/"><img src="../level4-treasure/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Treasure Hunt in Python</span><span class="gl">A while loop and the color sensor find the red cube, wherever it hides.</span><span class="sr mixed">🔧 Robot with small changes</span></a>
+        <a class="game" href="../level4-driver/"><img src="../level4-driver/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Driver Control in Python</span><span class="gl">Read the controller sticks, add a deadband for drift and a cubic drive curve.</span><span class="sr robot">🤖 Runs on your robot</span></a>
       </div>
     </section>
     <section class="unit" id="l4u2">
       <div class="uh"><span class="num">2</span><div><h3>Sensors and Telemetry</h3><p class="build">📈 Brain screen printing, distance and inertial sensors, live charts</p><p class="goal">Print live telemetry to the Brain screen, calibrate and read the gyro (heading, rotation, pitch), and write filters for noisy sensors.</p></div></div>
       <div class="games">
-        <a class="game" href="../level4-screen/"><img src="../level4-screen/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Brain Screen</span><span class="gl">Print to the IQ Brain, fix a loop that locks it up, and build a live dashboard.</span></a>
-        <a class="game" href="../level4-filter/"><img src="../level4-filter/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Noisy Sensor</span><span class="gl">The sensor jitters and glitches. Write a filter that finds the real distance.</span></a>
-        <a class="game" href="../level4-gyro/"><img src="../level4-gyro/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Gyro Lab</span><span class="gl">Calibrate the gyro, spin exactly 720° with rotation, and park on a ramp with pitch.</span></a>
+        <a class="game" href="../level4-screen/"><img src="../level4-screen/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Brain Screen</span><span class="gl">Print to the IQ Brain, fix a loop that locks it up, and build a live dashboard.</span><span class="sr robot">🤖 Runs on your robot</span></a>
+        <a class="game" href="../level4-filter/"><img src="../level4-filter/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Noisy Sensor</span><span class="gl">The sensor jitters and glitches. Write a filter that finds the real distance.</span><span class="sr mixed">🔧 Function runs on robot</span></a>
+        <a class="game" href="../level4-gyro/"><img src="../level4-gyro/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Gyro Lab</span><span class="gl">Calibrate the gyro, spin exactly 720° with rotation, and park on a ramp with pitch.</span><span class="sr robot">🤖 Runs on your robot</span></a>
       </div>
     </section>
     <section class="unit" id="l4u3">
-      <div class="uh"><span class="num">3</span><div><h3>Feedback Control (PID)</h3><p class="build">🎛️ P, I and D control with sensor feedback</p><p class="goal">Close the loop: stop exactly at a wall with P and PD control, lift an arm against gravity with full PID, and write gyro turns and straight drives with an integral cap, tolerance and settle time.</p></div></div>
+      <div class="uh"><span class="num">3</span><div><h3>Feedback Control (PID)</h3><p class="build">🎛️ P, I and D control with sensor feedback</p><p class="goal">Close the loop: stop exactly at a wall with P and PD control, lift an arm against gravity with full PID, and write gyro turns and straight drives with an integral cap, tolerance and settle time. The capstone puts your drive, turn and lift functions together in one autonomous skills run.</p></div></div>
       <div class="games">
-        <a class="game" href="../level4-wallstop/"><img src="../level4-wallstop/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Wall Stop</span><span class="gl">Park exactly 100 mm from the wall: on/off, then P, then PD with an egg on board.</span></a>
-        <a class="game" href="../level4-arm/"><img src="../level4-arm/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Arm Lift PID</span><span class="gl">P gets close, I beats gravity, D calms the swing. Hold the arm steady.</span></a>
-        <a class="game" href="../level4-turn/"><img src="../level4-turn/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Gyro Turns PID</span><span class="gl">A P turn to 90°, driving straight, then a full PID turn_to() with a windup cap and settle time.</span></a>
+        <a class="game" href="../level4-wallstop/"><img src="../level4-wallstop/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Wall Stop</span><span class="gl">Park exactly 100 mm from the wall: on/off, then P, then PD with an egg on board.</span><span class="sr mixed">🔧 Function runs on robot</span></a>
+        <a class="game" href="../level4-arm/"><img src="../level4-arm/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Arm Lift PID</span><span class="gl">P gets close, I beats gravity, D calms the swing. Hold the arm steady.</span><span class="sr mixed">🔧 Function runs on robot</span></a>
+        <a class="game" href="../level4-turn/"><img src="../level4-turn/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Gyro Turns PID</span><span class="gl">A P turn to 90°, driving straight, then a full PID turn_to() with a windup cap and settle time.</span><span class="sr robot">🤖 Runs on your robot</span></a>
+        <a class="game" href="../level4-skills/"><img src="../level4-skills/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Autonomous Skills Run (capstone)</span><span class="gl">Build drive_pid(), turn_to() and lift_to(), then import them into one autonomous mission. Logs to your engineering notebook.</span><span class="sr robot">🤖 Runs on your robot</span></a>
       </div>
     </section>
   </section>

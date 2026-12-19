@@ -23,6 +23,14 @@
     <h1>Wall Stop</h1>
     <p class="lead">Use the distance sensor to park exactly 100 mm from the wall. On/off, then P, then PD control, with live telemetry.</p>
   </header>
+  <aside class="card simreal" aria-label="Simulator or real robot">
+    <p><span class="srbadge mixed">🔧 Your function runs on your robot</span>Your <code>control(distance)</code> function runs on a real 2nd-gen Brain unchanged. Here the simulator calls it every 20 ms; on the robot, you write that loop.</p>
+    <details><summary>What changes on a real VEX IQ (2nd gen) robot</summary><ul>
+      <li>On the robot: <code>while True:</code> read <code>distance.object_distance(MM)</code>, set <code>power = control(d)</code>, spin both drive motors at that power, then <code>wait(20, MSEC)</code>.</li>
+      <li>Expect to retune kP and kD: a real robot's weight, battery and friction are different. No eggs required.</li>
+      <li>The live telemetry chart is a simulator extra. On the robot, print values to the Brain screen with <code>brain.screen.print()</code>.</li>
+    </ul></details>
+  </aside>
   <div id="lab"></div>
   <p class="tip card">👪 Grown-up tip: ask “why does the robot stop a little short with P control?” Close to the target the power gets too small to beat friction. That leftover gap is called steady-state error.</p>
   <a class="more-games" href="../robotics-path/#level4">See the whole robotics path</a>

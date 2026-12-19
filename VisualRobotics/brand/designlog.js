@@ -9,6 +9,9 @@
 //   <script src="../brand/designlog.js"></script>
 //   <script>DesignLog(document.getElementById("designlog"), { unit: 2 });</script>
 //
+// A Level 4 page can add to the same notebook under a Level 3 unit, with its own heading and
+// example: DesignLog(box, { unit: 7, title: "📓 Design Log: ...", hint: { problem: "...", ... } })
+//
 // The AI & Python path uses the same card as a Debug Log, in its own notebook:
 //   DesignLog(box, { book: "ai", unit: "l3u4" })
 // Its units and hints come from window.AIPATH (brand/aipath.js), and its entries go to
@@ -109,11 +112,13 @@
     const B = book(opts.book);
     const KEY_HERE = B.key;
     const load = (k = KEY_HERE) => loadBook(k), save = (d, k = KEY_HERE) => saveBook(d, k);
-    const U = B.units.find((u) => u.n === opts.unit);
+    const U0 = B.units.find((u) => u.n === opts.unit);
+    // A later level can log into a Level 3 unit with its own example: { unit: 7, hint: {...}, title: "..." }
+    const U = opts.hint ? { ...U0, hint: { ...U0.hint, ...opts.hint } } : U0;
     box.classList.add("designlog");
     box.innerHTML = "";
     box.append(el("span", "part", opts.part || `${B.word} checkpoint · 5 minutes`));
-    box.append(el("h2", null, U.label ? `📓 ${B.word}: ${U.label}, ${U.name}` : `📓 ${B.word}: Unit ${U.n}, ${U.name}`));
+    box.append(el("h2", null, opts.title || (U.label ? `📓 ${B.word}: ${U.label}, ${U.name}` : `📓 ${B.word}: Unit ${U.n}, ${U.name}`)));
     box.append(el("p", null, opts.intro || B.intro));
 
     const f = el("form", "dl-form"); f.noValidate = true;

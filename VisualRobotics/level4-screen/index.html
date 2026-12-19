@@ -23,6 +23,13 @@
     <h1>Brain Screen</h1>
     <p class="lead">Print to the VEX IQ Brain, then turn it into a live dashboard that shows what the sensors see while the robot drives.</p>
   </header>
+  <aside class="card simreal" aria-label="Simulator or real robot">
+    <p><span class="srbadge robot">🤖 Runs on your robot</span><code>brain.screen.print()</code>, <code>set_cursor()</code>, <code>clear_screen()</code> and <code>wait()</code> are VEXcode IQ Python for the 2nd-gen Brain. Copy your code into VEXcode IQ and it runs as is.</p>
+    <details><summary>What changes on a real VEX IQ (2nd gen) robot</summary><ul>
+      <li>Use the Distance Sensor name you gave it in Devices (for example <code>distance_7</code>).</li>
+      <li>The live telemetry chart is a simulator extra. On the robot, print values to the Brain screen with <code>brain.screen.print()</code>.</li>
+    </ul></details>
+  </aside>
   <section class="card" id="learn" aria-label="Learn it"></section>
   <script type="application/json" id="lesson">
 {

@@ -52,6 +52,8 @@
   const canvas = $("scene"), ctx = canvas.getContext("2d");
   const ta = $("code"), gutter = $("gutter");
   let stage = 0, tries = 0, stars = M.stages.map(() => 0), saved = M.stages.map((_, i) => code("starter", i));
+  // the code that last passed each stage: a capstone stage can import it (stage.library = [0, 1])
+  const passed = M.stages.map(() => "");
   let result = null, playT = 0, playStart = 0, playDur = 0, playing = false, T = 0, party = [], errLine = 0;
 
   // ---------- Talking and sound ----------
@@ -123,7 +125,8 @@
   function runPython(src) {
     return new Promise((resolve) => {
       pending = { id: ++runId, resolve };
-      worker.postMessage({ type: "run", id: runId, stage, code: src });
+      const library = (M.stages[stage].library || []).map((i) => passed[i] || "");
+      worker.postMessage({ type: "run", id: runId, stage, code: src, library });
       timer = setTimeout(() => {
         worker.terminate(); pending = null;
         resolve({ ok: false, error: "Your code ran for over 10 seconds without finishing. Is there a loop that never ends? (Restarting Python…)", frames: [] });
@@ -164,6 +167,7 @@
     await new Promise((res) => setTimeout(res, playDur * 1000));
     playing = false;
     if (r.ok) {
+      passed[stage] = ta.value;
       const got = tries === 1 ? 3 : tries === 2 ? 2 : 1;
       stars[stage] = Math.max(stars[stage], got);
       celebrate(canvas.width / 2, canvas.height / 2);
