@@ -5,6 +5,10 @@ classify(size, redness). It's scored on TEST fruits it has never seen.
 Stage 0: two easy groups, a hand-written rule works.
 Stage 1: three groups, use the nearest labeled example (1-nearest neighbor).
 Stage 2: some training labels are wrong; vote among the 5 nearest neighbors.
+
+Stages 1 and 2 also grade the same classify() on two more orchards where the
+three kinds of fruit have swapped places. A hand-written "if size > 5" rule
+fits only the first orchard, so it fails; only code that reads TRAIN passes.
 """
 
 from __future__ import annotations
@@ -41,10 +45,23 @@ def fruits(stage: int, rng: random.Random, n_each: int, wrong_each: int):
     return out
 
 
-def run_stage(stage: int, code: str, seed: int) -> dict:
-    rng = random.Random(POOL[seed % len(POOL)] if stage == 2 and POOL else seed * 7 + stage)
+def orchard(stage: int, seed: int, shift: int):
+    """One train/test set. shift > 0 rotates which kind of fruit grows where (same geometry, new names)."""
+    rng = random.Random(POOL[(seed + shift) % len(POOL)] if stage == 2 else (seed + 1000 * shift) * 7 + stage)
     train = fruits(stage, rng, 14 if stage < 2 else 30, WRONG[stage])
     test = fruits(stage, rng, 20, 0)
+    labels = list(CENTERS[stage])
+    if shift:
+        swap = {l: labels[(i + shift) % len(labels)] for i, l in enumerate(labels)}
+        train = [(x, y, swap[l]) for x, y, l in train]
+        test = [(x, y, swap[l]) for x, y, l in test]
+    return train, test
+
+
+def run_stage(stage: int, code: str, seed: int) -> dict:
+    train, test = orchard(stage, seed, 0)
+    # Stages 1-2: the same function must also work in orchards where the fruit swapped places.
+    extra = [orchard(stage, seed, k) for k in (1, 2)] if stage >= 1 else []
     ns = namespace(TRAIN=list(train), random=random)
     execute(code, ns)
     fn = user_function(ns, "classify", "size, redness")
@@ -60,7 +77,15 @@ def run_stage(stage: int, code: str, seed: int) -> dict:
     preds = [ask(x, y) for x, y, _ in test]
     right = sum(p == l for p, (_, _, l) in zip(preds, test))
     acc = right / len(test)
-    ok = acc >= NEED[stage]
+    # In the swapped orchards, TRAIN is that orchard's training set, so a rule tied to the first one breaks.
+    extra_acc = []
+    for tr, te in extra:
+        ns2 = namespace(TRAIN=list(tr), random=random)
+        execute(code, ns2)
+        fn2 = user_function(ns2, "classify", "size, redness")
+        got = [fn2(x, y) for x, y, _ in te]
+        extra_acc.append(sum(isinstance(g, str) and g.strip().lower() == l for g, (_, _, l) in zip(got, te)) / len(te))
+    ok = acc >= NEED[stage] and all(a >= NEED[stage] for a in extra_acc)
     grid = []
     for j in range(14):
         row = ""
@@ -75,6 +100,10 @@ def run_stage(stage: int, code: str, seed: int) -> dict:
             1: f"{pct}% right! Your program learned from examples instead of rules: that's machine learning.",
             2: f"{pct}% right even with mislabeled training fruit! Letting 5 neighbors vote outvotes the mistakes.",
         }[stage]
+    elif acc >= NEED[stage]:
+        other = ", ".join(f"{round(a * 100)}%" for a in extra_acc)
+        msg = (f"{pct}% right here, but only {other} in the other two orchards, where the fruit grows in different places. "
+               "A rule you typed fits one orchard. Look at TRAIN so your program learns each orchard's labels.")
     else:
         wrong = [l for p, (_, _, l) in zip(preds, test) if p != l]
         most = max(set(wrong), key=wrong.count) if wrong else labels[0]
@@ -84,6 +113,8 @@ def run_stage(stage: int, code: str, seed: int) -> dict:
             2: f"{pct}% right, you need {round(NEED[2] * 100)}%. Some training labels are wrong, so one neighbor can fool you. Let the 5 closest vote.",
         }[stage]
     metrics = [["Test fruits sorted right", f"{right} of {len(test)} ({pct}%)", ok], ["Needed", f"{round(NEED[stage] * 100)}%", None]]
+    if extra_acc:
+        metrics.insert(1, ["Two new orchards (fruit moved around)", " and ".join(f"{round(a * 100)}%" for a in extra_acc), all(a >= NEED[stage] for a in extra_acc)])
     frames = [{"t": round(i * 0.03, 2), "n": i + 1} for i in range(len(test))]
     return {"ok": ok, "msg": msg, "labels": labels, "train": train, "test": [[x, y, l, p] for (x, y, l), p in zip(test, preds)],
             "grid": grid, "frames": frames, "metrics": metrics, "info": {"acc": acc}}

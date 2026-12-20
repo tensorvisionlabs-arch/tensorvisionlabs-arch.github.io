@@ -111,6 +111,7 @@
   .coder.long .pcard { cursor: default; }
 </style>
 <link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/progress.js"></script>
 </head>
 <body>
 <main>
@@ -160,7 +161,7 @@
   <a class="more-games" href="../robotics-path/">See the whole robotics path</a>
 
   <footer>
-    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Free to play. No login, no tracking. Your best stars are saved on this device only.</p>
     <p>VEX and VEX GO are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
   </footer>
 </main>
@@ -410,7 +411,7 @@ canvas.addEventListener("pointerdown", (e) => { if (!free) return; drawing = map
 canvas.addEventListener("pointermove", (e) => { if (!free || !drawing) return; stylus = canvasPt(e); const q = map(stylus, scale ?? 2); poly(actx, [drawing, q], ["#FF3131", "#196bd0", "#319B51", "#9b51e0"][Math.floor(T) % 4], 4); drawing = q; });
 canvas.addEventListener("pointerup", () => { drawing = null; });
 canvas.style.touchAction = "none";
-function updateHud() { $("levelName").textContent = free ? "Free draw" : `Drawing ${level + 1} of 3`; $("stars").textContent = `⭐ ${sum(stars)}/9`; }
+function updateHud() { $("levelName").textContent = free ? "Free draw" : `Drawing ${level + 1} of 3`; $("stars").textContent = `⭐ ${sum(stars)}/9`; window.ICodeProgress && ICodeProgress.record(sum(stars), 9); }
 function startLevel(i) { level = i; scale = null; stylus = null; tries = 0; free = false; actx.clearRect(0, 0, W, H); say(LEVELS[i].intro); $("play").hidden = false; $("controls").hidden = false; $("after").hidden = true; renderControls(); updateHud(); }
 function restart() { stars = [0, 0, 0]; startLevel(0); }
 const shareText = () => `I used a robot pantograph to copy drawings bigger and smaller and got ${sum(stars)}/9 stars! ✏️`;

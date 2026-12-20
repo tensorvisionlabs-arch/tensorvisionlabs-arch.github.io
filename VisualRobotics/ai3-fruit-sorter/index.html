@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#FF3131">
 <link rel="stylesheet" href="../level4-lab/lab.css">
 <link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/progress.js"></script>
 </head>
 <body>
 <main>
@@ -116,7 +117,7 @@
   <p class="tip card">👩‍🏫 Tip: the shaded background shows what the program would answer at every spot. Ask: where are the borders? Why do single wrong labels make little islands in Sort 3?</p>
   <a class="more-games" href="../ai-python-path/#l3u2">Back to the AI &amp; Python path</a>
   <footer>
-    <p>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>For iCode students at the center. Free to play. No login, no tracking. Your best stars are saved on this device only.</p>
     <p>Your Python runs right in this browser. Later, the same code works in a full Python editor.</p>
   </footer>
 </main>
@@ -202,14 +203,14 @@ window.MISSION = {
     ]
   },
   {
-    "intro": "Sort 2: Now there are plums too. Instead of rules, learn from examples: give each new fruit the label of the closest training fruit.",
+    "intro": "Sort 2: Now there are plums too. Instead of rules, learn from examples: give each new fruit the label of the closest training fruit. Your code is also tested in two other orchards where the fruit grows in different places.",
     "hints": [
       "The loop already measures the distance to every training fruit.",
       "if distance < closest_distance: then save closest_distance = distance and closest_label = label"
     ]
   },
   {
-    "intro": "Sort 3: Uh oh, some training fruit has the WRONG label. One neighbor can fool you, so let the 5 nearest neighbors vote.",
+    "intro": "Sort 3: Uh oh, some training fruit has the WRONG label. One neighbor can fool you, so let the 5 nearest neighbors vote. Same two extra orchards.",
     "hints": [
       "by_distance[:1] keeps only the closest fruit. by_distance[:5] keeps the 5 closest.",
       "Counter counts the votes, and most_common(1) gives the winner."

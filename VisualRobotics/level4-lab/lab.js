@@ -5,8 +5,9 @@
 // mission's Python file (py/<mission>.py) simulates the robot and grades the run.
 // Nothing is stored or sent anywhere.
 (() => {
-  const PYODIDE = window.PYODIDE_BASE || "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
   const BASE = new URL("./", document.currentScript.src).href;
+  // Self-hosted Pyodide (web/pyodide/), so a school web filter cannot block the games.
+  const PYODIDE = window.PYODIDE_BASE || new URL("../pyodide/", BASE).href;
   const TIMEOUT_MS = 10000;
   const M = window.MISSION;
   const $ = (id) => document.getElementById(id);
@@ -193,6 +194,7 @@
   function updateHud() {
     $("levelName").textContent = `${M.stageWord || "Stage"} ${stage + 1} of ${M.stages.length}`;
     $("stars").textContent = `⭐ ${sum(stars)}/${M.stages.length * 3}`;
+    window.ICodeProgress && ICodeProgress.record(sum(stars), M.stages.length * 3);
   }
   function startStage(i) {
     stage = i; tries = 0; result = null; playing = false; hintN = 0;

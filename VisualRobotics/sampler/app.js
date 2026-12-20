@@ -452,6 +452,7 @@ $("quizNext").addEventListener("click", () => {
   if (quiz.i >= quiz.items.length) { startQuiz(); return; }
   if (quiz.i < quiz.items.length - 1) { quiz.i++; showQuestion(); return; }
   const stars = Math.round((quiz.right / quiz.items.length) * 3);
+  if (window.ICodeProgress) ICodeProgress.record(stars, 3);
   $("quizProgress").textContent = "Done!";
   $("quizPic").hidden = true; $("quizForm").hidden = true; $("readAloud").hidden = true;
   $("quizChoices").replaceChildren();

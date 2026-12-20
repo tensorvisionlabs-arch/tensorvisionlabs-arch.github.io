@@ -111,6 +111,7 @@
   .coder.long .pcard { cursor: default; }
 </style>
 <link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/progress.js"></script>
 </head>
 <body>
 <main>
@@ -160,7 +161,7 @@
   <a class="more-games" href="../robotics-path/">See the whole robotics path</a>
 
   <footer>
-    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Free to play. No login, no tracking. Your best stars are saved on this device only.</p>
     <p>VEX and VEX GO are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
   </footer>
 </main>
@@ -419,7 +420,7 @@ async function run() {
   else say(`${inBin} of ${iron.length} iron rocks made it to the bin. Remember: the magnet must be <b>ON</b> when the rover is over an iron rock.`);
   updateHud();
 }
-function updateHud() { $("levelName").textContent = `Mission ${level + 1} of 3`; $("stars").textContent = `⭐ ${sum(stars)}/9`; }
+function updateHud() { $("levelName").textContent = `Mission ${level + 1} of 3`; $("stars").textContent = `⭐ ${sum(stars)}/9`; window.ICodeProgress && ICodeProgress.record(sum(stars), 9); }
 function startLevel(i) { level = i; prog = []; n = 1; tries = 0; resetWorld(); say(LEVELS[i].intro); $("controls").hidden = false; $("after").hidden = true; renderControls(); updateHud(); }
 function restart() { stars = [0, 0, 0]; startLevel(0); }
 const shareText = () => `I coded a Mars rover with an electromagnet and got ${sum(stars)}/9 stars! Can you collect the iron rocks? 🧲🚀`;
