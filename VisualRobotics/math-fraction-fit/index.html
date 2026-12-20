@@ -37,7 +37,7 @@
   button.good { border-color: var(--green); background: #e7f6ec; }
   button.bad { border-color: #b3261e; background: #fdecea; }
   button.go { background: var(--accent); border-color: var(--accent); color: #fff; text-align: center; font-size: 1.2rem; }
-  .msg { min-height: 2.6em; font-size: 1.05rem; }
+  .msg { min-height: 4.2em; font-size: 1.05rem; }
   .msg.ok { color: var(--green); font-weight: 700; } .msg.no { color: #b3261e; }
   .teks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .85rem; color: var(--muted); }
   .teks span.chip { background: #eef6ff; border: 1px solid #c4d6ee; border-radius: 999px; padding: 2px 10px; font-weight: 700; color: var(--blue); }
@@ -77,20 +77,52 @@
   <footer><p>For iCode students and families. Free to play. No login, no tracking. Nothing you do here is saved.</p></footer>
 </main>
 
+<script type="application/json" id="pool">{"eq":[{"t":[1,2],"c":[2,4],"d":[[1,3],[3,4],[2,3]]},{"t":[1,2],"c":[3,6],"d":[[1,6],[2,6],[3,8]]},{"t":[2,3],"c":[4,6],"d":[[3,6],[2,6],[4,8]]},{"t":[3,4],"c":[6,8],"d":[[3,8],[4,8],[5,8]]},{"t":[1,4],"c":[2,8],"d":[[1,8],[2,4],[3,8]]},{"t":[2,5],"c":[4,10],"d":[[2,10],[5,10],[3,10]]},{"t":[3,6],"c":[1,2],"d":[[1,3],[3,4],[2,3]]},{"t":[1,3],"c":[3,9],"d":[[1,9],[2,9],[3,6]]},{"t":[4,6],"c":[2,3],"d":[[4,8],[3,6],[6,8]]},{"t":[2,8],"c":[1,4],"d":[[2,4],[1,8],[3,8]]}],"big":[[[1,3],[1,6]],[[2,3],[2,5]],[[3,4],[3,8]],[[1,2],[1,4]],[[3,6],[3,4]],[[4,5],[4,8]],[[3,8],[5,8]],[[2,6],[5,6]],[[4,10],[7,10]],[[5,6],[1,6]],[[3,4],[5,8]],[[2,3],[3,5]],[[5,6],[3,4]],[[3,8],[1,3]],[[5,8],[2,3]],[[7,10],[3,4]],[[4,5],[5,6]],[[1,2],[3,8]],[[2,5],[3,8]],[[7,8],[5,6]],[[3,5],[4,7]]]}</script>
 <script>
 (function () {
-  // type "eq": tap the fraction equal to the target. type "big": tap the bigger fraction.
-  // Each option is [numerator, denominator]; ans is the index of the right one.
-  var ROUNDS = [
-    { type: "eq", t: [1, 2], opts: [[2, 4], [1, 3], [3, 4], [2, 3]], ans: 0, teks: ["3.3F"], why: "1/2 and 2/4 are the same amount: 2 of 4 parts is half the bar." },
-    { type: "eq", t: [2, 3], opts: [[3, 6], [4, 6], [2, 6], [4, 8]], ans: 1, teks: ["3.3F", "3.3G"], why: "Cut every third in half: 2/3 becomes 4/6." },
-    { type: "eq", t: [3, 4], opts: [[6, 8], [3, 8], [4, 8], [5, 8]], ans: 0, teks: ["3.3F", "3.3G"], why: "Double both numbers: 3/4 = 6/8." },
-    { type: "big", opts: [[1, 3], [1, 6]], ans: 0, teks: ["3.3H"], why: "Same numerator, so look at the size of the pieces: thirds are bigger than sixths." },
-    { type: "big", opts: [[3, 4], [5, 8]], ans: 0, teks: ["3.3H", "4.3C"], why: "3/4 = 6/8, and 6/8 is more than 5/8." },
-    { type: "big", opts: [[2, 3], [3, 5]], ans: 0, teks: ["4.3C"], why: "Compare to 1/2 or use a bar: 2/3 is shaded further than 3/5." }
-  ];
+  // The question pool lives in the JSON block above. Each play draws 6 questions at random and shuffles the options.
+  // "eq": tap the fraction equal to the target (t). "big": tap the bigger of two fractions.
+  // The standards chip, the hint and the explanation are worked out from the numbers, so they always match the question.
+  var POOL = JSON.parse(document.getElementById("pool").textContent);
+  var PER_ROUND = { same: 2, unlike: 2 };
   var $ = function (id) { return document.getElementById(id); };
-  var r = 0, score = 0, tries = 0, done = false;
+  var gcd = function (a, b) { return b ? gcd(b, a % b) : a; };
+  var lcm = function (a, b) { return a / gcd(a, b) * b; };
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var show = function (f) { return f[0] + "/" + f[1]; };
+
+  // Turn a pool entry into a question: options already shuffled, ans = index of the right one.
+  function makeEq(e) {
+    var opts = shuffle([e.c].concat(e.d)), k = e.c[1] > e.t[1] ? e.c[1] / e.t[1] : e.t[1] / e.c[1];
+    var how = e.c[1] > e.t[1] ? "Multiply the top and bottom of " + show(e.t) + " by " + k + ": " + show(e.t) + " = " + show(e.c) + "."
+                              : "Divide the top and bottom of " + show(e.t) + " by " + k + ": " + show(e.t) + " = " + show(e.c) + ".";
+    return { kind: "eq", type: "eq", t: e.t, opts: opts, ans: opts.indexOf(e.c), teks: ["3.3F", "3.3G"],
+             why: how, hint: "Equal fractions cover the same amount. Cut every part into the same number of smaller pieces, or join pieces, and compare the bars." };
+  }
+  function makeBig(pair) {
+    var opts = shuffle(pair), a = opts[0], b = opts[1];
+    var ans = a[0] * b[1] > b[0] * a[1] ? 0 : 1, w = opts[ans], l = opts[1 - ans];
+    if (a[0] === b[0]) return { kind: "same", type: "big", opts: opts, ans: ans, teks: ["3.3H"],
+      why: "Same top number, so look at the pieces: " + show(w) + " has fewer, bigger pieces than " + show(l) + ".",
+      hint: "The top numbers match, so compare the size of the pieces. More parts in the whole means smaller pieces." };
+    if (a[1] === b[1]) return { kind: "same", type: "big", opts: opts, ans: ans, teks: ["3.3H"],
+      why: "Same size pieces, so more shaded pieces is more: " + w[0] + " is more than " + l[0] + ".",
+      hint: "The pieces are the same size, so count how many are shaded." };
+    var L = lcm(a[1], b[1]), wn = w[0] * L / w[1], ln = l[0] * L / l[1];
+    return { kind: "unlike", type: "big", opts: opts, ans: ans, teks: ["4.3C"],
+      why: "Rename both with " + L + " parts: " + show(w) + " = " + wn + "/" + L + " and " + show(l) + " = " + ln + "/" + L + ". " + wn + " is more than " + ln + ".",
+      hint: "The tops and bottoms are both different. Rename each fraction so they have the same bottom number (try " + L + "), then compare the tops." };
+  }
+  function pickRound() {
+    var big = POOL.big.map(makeBig);
+    var out = shuffle(POOL.eq).slice(0, 2).map(makeEq);
+    ["same", "unlike"].forEach(function (k) {
+      out = out.concat(shuffle(big.filter(function (q) { return q.kind === k; })).slice(0, PER_ROUND[k]));
+    });
+    return out; // easy to hard: equal, same top or bottom, unlike
+  }
+
+  var ROUNDS = pickRound(), r = 0, score = 0, tries = 0, done = false;
 
   function bar(f) {
     var d = document.createElement("div"); d.className = "bar"; d.style.gridTemplateColumns = "repeat(" + f[1] + ",1fr)";
@@ -123,7 +155,7 @@
       $("next").textContent = r + 1 < ROUNDS.length ? "Next ▶" : "Finish ▶"; $("next").hidden = false;
     } else {
       b.classList.add("bad"); b.disabled = true;
-      $("msg").textContent = "Not quite. Look at how far each bar is shaded, then try again."; $("msg").className = "msg no";
+      $("msg").textContent = "Not quite. " + R.hint + " Then try again."; $("msg").className = "msg no";
     }
   }
   $("next").onclick = function () {
@@ -133,9 +165,10 @@
     $("finaltxt").textContent = "You scored " + score + " of " + max + ". Equal fractions name the same amount, and bars make them easy to compare.";
     $("final").hidden = false; $("final").scrollIntoView({ behavior: "smooth" });
   };
-  $("again").onclick = function () { score = 0; $("final").hidden = true; load(0); window.scrollTo(0, 0); };
+  $("again").onclick = function () { score = 0; ROUNDS = pickRound(); $("final").hidden = true; load(0); window.scrollTo(0, 0); };
   load(0);
 })();
 </script>
+
 </body>
 </html>
