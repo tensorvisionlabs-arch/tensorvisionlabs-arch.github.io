@@ -69,7 +69,7 @@ def climb_stars(sim_result: dict) -> int:
     speed = sim_result["ramp_length_m"] / sim_result["time_s"]
     if speed >= 0.35:
         return 3
-    if speed >= 0.18:
+    if speed >= 0.12:
         return 2
     return 1
 

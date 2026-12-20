@@ -22,6 +22,7 @@ import math
 from dataclasses import asdict, dataclass, replace
 
 G = 9.81  # gravity, m/s^2
+MIN_CLIMB_SPEED_MS = 0.08  # slower than this and the robot never really gets up (it crawls, then gives up)
 
 # Named gear presets used by the sampler buttons and exercises.
 # ratio = driven teeth / driving teeth. Above 1 = more torque, less speed.
@@ -43,8 +44,10 @@ class Robot:
     mass_kg: float = 1.2
     wheel_radius_m: float = 0.032
     motors: int = 2
-    stall_torque_nm: float = 0.25  # per motor; tuned so Rabbit stalls on the 25° volcano
-    free_speed_rpm: float = 120.0  # per motor, unloaded
+    # Tuned so each gear has a job: Rabbit wins up to about 7 degrees, Balanced wins from
+    # about 8 to 25 degrees and stalls above that, and only Turtle climbs the steep (30°+) volcano.
+    stall_torque_nm: float = 0.115  # per motor
+    free_speed_rpm: float = 200.0  # per motor, unloaded
     gear_efficiency: float = 0.85
     rolling_resistance: float = 0.03  # rolling resistance coefficient
     tire_grip: float = 0.9  # friction coefficient between tire and ramp
@@ -126,16 +129,16 @@ def climb_outcome(slope_deg: float, ratio: float, robot: Robot = DEFAULT_ROBOT) 
     push = stall_push_n(ratio, robot)
     grip = max_grip_n(slope_deg, robot)
 
+    steady = top_speed_ms(ratio, robot) * (1.0 - need / push) if push > need else 0.0
     if grip <= need:
         result, speed = "slips", 0.0
         message = "Too steep! The tires can't grip, so it slides back in any gear."
-    elif push <= need:
+    elif steady < MIN_CLIMB_SPEED_MS:
         result, speed = "stalls", 0.0
         message = "Not enough torque! The motors stall and the robot slides back. Try more Turtle."
     else:
         # Steady speed where motor push equals what the hill needs.
-        result = "climbs"
-        speed = top_speed_ms(ratio, robot) * (1.0 - need / push)
+        result, speed = "climbs", steady
         message = "It climbs! " + (
             "Fast and strong." if speed > 0.25 else "Slow and steady, like a turtle."
         )
@@ -168,7 +171,7 @@ def simulate_climb(
     ramp_length_m: float = 1.5,
     robot: Robot = DEFAULT_ROBOT,
     dt: float = 0.02,
-    max_time_s: float = 20.0,
+    max_time_s: float = 30.0,
     start_speed_ms: float = 0.0,
 ) -> dict:
     """Step the robot up the ramp over time, for animation and graphs.

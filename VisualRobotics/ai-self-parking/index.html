@@ -30,7 +30,7 @@
   button.on { border-color:#196bd0; background:#e3efff; }
   button.go { background:#319B51; border-color:#319B51; color:#fff; }
   .row { display:grid; grid-template-columns:2.2rem 1fr 3.2rem; gap:8px; align-items:center; }
-  .row b { font-size:1.2rem; } .row input { width:100%; height:32px; }
+  .row b { font-size:1.2rem; } .row input { width:100%; height:44px; touch-action:manipulation; }
   .row output { font-variant-numeric:tabular-nums; font-weight:700; text-align:right; }
   .btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .result { font-size:1.05rem; min-height:3em; }
@@ -78,10 +78,23 @@
 <script>
 // Car model: fixed speed, bicycle steering. y is sideways position, th is heading.
 const V = 1.5, L = 1.0, DT = 0.02, SPOT_X = 7, END_X = 11, MAXSTEER = 0.6;
+// Car and parked cars are 1.0 m long and 0.8 m wide, exactly as drawn. Three parked cars line each side.
+const CAR_HL = 0.5, CAR_HW = 0.4, PARKED_X = [7.6, 9.0, 10.4];
+const PARKED_GAP = 0.05; // the parked cars' inner edges sit this far past the spot's edge
+// Does the driving car's rectangle (center x,y, heading th) overlap a parked car drawn beside the spot?
+function touchesParked(x, y, th, target, gap) {
+  const c = Math.cos(th), s = Math.sin(th), inner = gap + PARKED_GAP; // parked car inner edge, from the spot's middle
+  for (let i = 0; i <= 6; i++) for (let j = 0; j <= 4; j++) { // sample points over the car body
+    const u = CAR_HL * (i / 3 - 1), v = CAR_HW * (j / 2 - 1);
+    const px = x + u * c - v * s, py = y + u * s + v * c;
+    if (Math.abs(py - target) >= inner && PARKED_X.some(cx => Math.abs(px - cx) <= CAR_HL)) return true;
+  }
+  return false;
+}
 const LEVELS = [
   {name: "1 · Easy lot", target: 2.0, wind: 0, goal: "Steer into the middle of the spot without touching a parked car. Try P only, then add D to stop the swerve."},
   {name: "2 · Tight spot", target: 2.0, wind: 0, tight: 1, goal: "Same lot, narrower spot. The car must finish straight and within 10 cm of the middle. Tune P and D."},
-  {name: "3 · Crooked wheel", target: 2.0, wind: -0.12, goal: "A bent wheel pulls the car off to one side all the time. P and D alone leave it a bit off center. Add a little I for 3 stars."}
+  {name: "3 · Crooked wheel", target: 2.0, wind: -0.4, goal: "A bent wheel pulls the car off to one side all the time. P and D alone always leave it a bit off center. Add some I to win 3 stars."}
 ];
 // Pure simulation, so a test can run it with no screen.
 function simulate(lv, kp, ki, kd) {
@@ -96,7 +109,7 @@ function simulate(lv, kp, ki, kd) {
     th += (V / L) * Math.tan(steer) * DT + lv.wind * DT;
     th = Math.max(-1.2, Math.min(1.2, th));
     x += V * Math.cos(th) * DT; y += V * Math.sin(th) * DT; t += DT;
-    if (x + 0.5 > SPOT_X && Math.abs(y - lv.target) > gap - 0.85) hit = true;
+    if (touchesParked(x, y, th, lv.target, gap)) hit = true;
     path.push([x, y, th]);
   }
   const err = lv.target - y;
@@ -124,8 +137,10 @@ if (typeof document !== "undefined") {
     g.fillStyle = "#fff"; g.fillRect(px(SPOT_X), py(lv.target - gap), (END_X - SPOT_X) * S, 2 * gap * S);
     g.setLineDash([8, 6]); g.strokeStyle = "#319B51"; g.lineWidth = 2;
     g.beginPath(); g.moveTo(px(0), py(lv.target)); g.lineTo(px(END_X + 0.5), py(lv.target)); g.stroke(); g.setLineDash([]);
-    car((SPOT_X + END_X) / 2, lv.target - gap - 0.45, 0, "#8794a6");
-    car((SPOT_X + END_X) / 2, lv.target + gap + 0.45, 0, "#8794a6");
+    for (const cx of PARKED_X) {
+      car(cx, lv.target - gap - PARKED_GAP - CAR_HW, 0, "#8794a6");
+      car(cx, lv.target + gap + PARKED_GAP + CAR_HW, 0, "#8794a6");
+    }
     if (res) {
       g.strokeStyle = "rgba(25,107,208,.5)"; g.lineWidth = 3; g.beginPath();
       res.path.slice(0, frame + 1).forEach((p, i) => i ? g.lineTo(px(p[0]), py(p[1])) : g.moveTo(px(p[0]), py(p[1]))); g.stroke();
