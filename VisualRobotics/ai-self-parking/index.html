@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Self-Parking: PID lab · iCode AI &amp; Control Systems</title>
+<meta name="description" content="Tune a self-driving car's P, I and D to steer it into a parking spot between two parked cars. A free practice game from iCode's AI &amp; Control Systems path.">
+<meta property="og:title" content="Can you teach a car to park itself? 🚗 Tune the PID">
+<meta property="og:description" content="Set P, I and D, then watch the car sense its error and steer into the spot. Free, no login.">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/ai-self-parking/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../brand/brand.css">
+<style>
+  :root { --ink:#17304f; --muted:#5b6f88; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:linear-gradient(#FF3131,#0070f7); color:var(--ink); min-height:100vh; }
+  main { max-width:620px; margin:0 auto; padding:12px 12px 32px; display:grid; gap:12px; }
+  header { text-align:center; }
+  .eyebrow { margin:0; font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.8rem; color:#cfe3ff; }
+  h1 { margin:2px 0 4px; font-size:clamp(1.8rem,8vw,2.5rem); line-height:1.05; }
+  .lead { margin:0; }
+  .card { background:#fff; border-radius:18px; padding:14px; display:grid; gap:10px; box-shadow:0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin:0; font-size:1.25rem; } .card p { margin:0; }
+  canvas { display:block; width:100%; height:auto; border-radius:12px; background:#dfe6ee; }
+  .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  button { min-height:48px; border-radius:14px; border:3px solid #d3deee; background:#f3f7fd; color:var(--ink); font:inherit; cursor:pointer; padding:6px 10px; touch-action:manipulation; }
+  button.on { border-color:#196bd0; background:#e3efff; }
+  button.go { background:#319B51; border-color:#319B51; color:#fff; }
+  .row { display:grid; grid-template-columns:2.2rem 1fr 3.2rem; gap:8px; align-items:center; }
+  .row b { font-size:1.2rem; } .row input { width:100%; height:32px; }
+  .row output { font-variant-numeric:tabular-nums; font-weight:700; text-align:right; }
+  .btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .result { font-size:1.05rem; min-height:3em; }
+  .muted { color:var(--muted); font-size:.92rem; }
+  .ok { color:#1d7a3a; font-weight:700; } .bad { color:#c42222; font-weight:700; }
+  details { background:#f4f7fc; border-radius:12px; padding:8px 10px; } summary { font-weight:700; cursor:pointer; }
+  details ul { margin:6px 0 0; padding-left:1.3em; display:grid; gap:4px; }
+  footer { text-align:center; font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode AI &amp; Control Systems · feedback loops</p>
+    <h1>🚗 AI Self-Parking</h1>
+    <p class="lead">A self-driving car senses how far it is from the middle of the spot, then steers to fix that error. You tune the P, I and D.</p>
+  </header>
+  <section class="card" aria-label="Parking lot">
+    <div class="tabs" id="levels"></div>
+    <p id="goal"></p>
+    <canvas id="cv" width="720" height="300" aria-label="Top-down view of the car and the parking spot"></canvas>
+    <div class="row"><b>P</b><input id="kp" type="range" min="0" max="3" step="0.05" value="0.5" aria-label="P, how hard to steer toward the middle"><output id="kpv"></output></div>
+    <div class="row"><b>I</b><input id="ki" type="range" min="0" max="1" step="0.01" value="0" aria-label="I, how fast to fix a leftover error"><output id="kiv"></output></div>
+    <div class="row"><b>D</b><input id="kd" type="range" min="0" max="3" step="0.05" value="0" aria-label="D, how hard to brake the wobble"><output id="kdv"></output></div>
+    <div class="btns"><button class="go" id="run">▶ Park!</button><button id="reset">↺ Reset</button></div>
+    <p class="result" id="result" aria-live="polite"></p>
+  </section>
+  <section class="card">
+    <h2>Learn it</h2>
+    <details open><summary>What P, I and D do</summary><ul>
+      <li><b>Error</b> = how far the car is from the middle of the spot. The sensor measures it every moment.</li>
+      <li><b>P</b> (proportional) steers harder when the error is bigger. Too much P and the car swerves back and forth.</li>
+      <li><b>D</b> (derivative) looks at how fast the error is changing and brakes the swerve. It is a shock absorber.</li>
+      <li><b>I</b> (integral) adds up leftover error over time. It fixes a steady push, like wind or a bent wheel, that P and D alone can't beat.</li>
+    </ul></details>
+    <details><summary>The loop in code</summary><ul>
+      <li><code>error = middle - car_y</code></li>
+      <li><code>total += error * dt</code></li>
+      <li><code>steer = Kp*error + Ki*total + Kd*(error - last_error)/dt</code></li>
+    </ul></details>
+  </section>
+  <a class="more-games" href="../ai-python-path/">Back to the AI &amp; Python path</a>
+  <footer><p>Free to play. No login, no tracking. Nothing you do here is saved.</p></footer>
+</main>
+<script>
+// Car model: fixed speed, bicycle steering. y is sideways position, th is heading.
+const V = 1.5, L = 1.0, DT = 0.02, SPOT_X = 7, END_X = 11, MAXSTEER = 0.6;
+const LEVELS = [
+  {name: "1 · Easy lot", target: 2.0, wind: 0, goal: "Steer into the middle of the spot without touching a parked car. Try P only, then add D to stop the swerve."},
+  {name: "2 · Tight spot", target: 2.0, wind: 0, tight: 1, goal: "Same lot, narrower spot. The car must finish straight and within 10 cm of the middle. Tune P and D."},
+  {name: "3 · Crooked wheel", target: 2.0, wind: -0.12, goal: "A bent wheel pulls the car off to one side all the time. P and D alone leave it a bit off center. Add a little I for 3 stars."}
+];
+// Pure simulation, so a test can run it with no screen.
+function simulate(lv, kp, ki, kd) {
+  let x = 0, y = 0, th = 0, total = 0, last = lv.target, t = 0, hit = false;
+  const gap = lv.tight ? 1.0 : 1.2, path = [[0, 0, 0]];
+  while (x < END_X && t < 25) {
+    const e = lv.target - y;
+    total = Math.max(-3, Math.min(3, total + e * DT));
+    const u = kp * e + ki * total + kd * (e - last) / DT;
+    last = e;
+    const steer = Math.max(-MAXSTEER, Math.min(MAXSTEER, u));
+    th += (V / L) * Math.tan(steer) * DT + lv.wind * DT;
+    th = Math.max(-1.2, Math.min(1.2, th));
+    x += V * Math.cos(th) * DT; y += V * Math.sin(th) * DT; t += DT;
+    if (x + 0.5 > SPOT_X && Math.abs(y - lv.target) > gap - 0.85) hit = true;
+    path.push([x, y, th]);
+  }
+  const err = lv.target - y;
+  const parked = !hit && x >= END_X - 0.05;
+  const neat = parked && Math.abs(err) < (lv.tight ? 0.1 : 0.15) && Math.abs(th) < 0.1;
+  const stars = !parked ? 0 : !neat ? 1 : (Math.abs(err) < 0.05 && Math.abs(th) < 0.05 ? 3 : 2);
+  return {path, hit, parked, neat, err, th, gap, stars, t};
+}
+if (typeof module !== "undefined") module.exports = {simulate, LEVELS};
+
+if (typeof document !== "undefined") {
+  const $ = id => document.getElementById(id);
+  const cv = $("cv"), g = cv.getContext("2d"), S = 56, OX = 20, OY = 40; // pixels per meter
+  let lv = LEVELS[0], res = null, frame = 0, timer = null;
+  const px = x => OX + x * S, py = y => OY + y * S;
+  function car(x, y, th, color) {
+    g.save(); g.translate(px(x), py(y)); g.rotate(th); g.fillStyle = color;
+    g.beginPath(); g.roundRect(-0.5 * S, -0.4 * S, 1.0 * S, 0.8 * S, 8); g.fill();
+    g.fillStyle = "rgba(255,255,255,.6)"; g.fillRect(0.1 * S, -0.3 * S, 0.22 * S, 0.6 * S); g.restore();
+  }
+  function draw() {
+    g.clearRect(0, 0, cv.width, cv.height);
+    g.fillStyle = "#c9d3de"; g.fillRect(0, 0, cv.width, cv.height);
+    const gap = lv.tight ? 1.0 : 1.2;
+    g.fillStyle = "#fff"; g.fillRect(px(SPOT_X), py(lv.target - gap), (END_X - SPOT_X) * S, 2 * gap * S);
+    g.setLineDash([8, 6]); g.strokeStyle = "#319B51"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(px(0), py(lv.target)); g.lineTo(px(END_X + 0.5), py(lv.target)); g.stroke(); g.setLineDash([]);
+    car((SPOT_X + END_X) / 2, lv.target - gap - 0.45, 0, "#8794a6");
+    car((SPOT_X + END_X) / 2, lv.target + gap + 0.45, 0, "#8794a6");
+    if (res) {
+      g.strokeStyle = "rgba(25,107,208,.5)"; g.lineWidth = 3; g.beginPath();
+      res.path.slice(0, frame + 1).forEach((p, i) => i ? g.lineTo(px(p[0]), py(p[1])) : g.moveTo(px(p[0]), py(p[1]))); g.stroke();
+      const p = res.path[Math.min(frame, res.path.length - 1)]; car(p[0], p[1], p[2], "#FF3131");
+    } else car(0, 0, 0, "#FF3131");
+  }
+  function show() {
+    const r = res; if (!r || frame < r.path.length - 1) return;
+    $("result").innerHTML = r.hit ? `<span class="bad">💥 Bumped a parked car.</span> Try less P, or more D to calm the swerve.`
+      : !r.parked ? `<span class="bad">Didn't finish.</span> The car ran out of time.`
+      : r.neat ? `<span class="ok">${"⭐".repeat(r.stars)} Parked!</span> Off by ${Math.abs(r.err * 100).toFixed(0)} cm and ${Math.abs(r.th * 57.3).toFixed(0)}° crooked.`
+      : `<span class="ok">⭐ Parked, but not neat.</span> Off by ${Math.abs(r.err * 100).toFixed(0)} cm and ${Math.abs(r.th * 57.3).toFixed(0)}° crooked. ${lv.wind && Math.abs(r.err) > 0.1 ? "Something keeps pulling it. Try some I." : "Add D to settle it."}`;
+  }
+  function run() {
+    clearInterval(timer);
+    res = simulate(lv, +$("kp").value, +$("ki").value, +$("kd").value); frame = 0; $("result").textContent = "";
+    timer = setInterval(() => { frame = Math.min(frame + 3, res.path.length - 1); draw(); if (frame >= res.path.length - 1) { clearInterval(timer); show(); } }, 20);
+  }
+  function reset() { clearInterval(timer); res = null; $("result").textContent = ""; draw(); }
+  function pick(i) {
+    lv = LEVELS[i]; $("goal").textContent = lv.goal;
+    [...$("levels").children].forEach((b, j) => b.classList.toggle("on", j === i)); reset();
+  }
+  LEVELS.forEach((l, i) => { const b = document.createElement("button"); b.textContent = l.name; b.onclick = () => pick(i); $("levels").appendChild(b); });
+  for (const k of ["kp", "ki", "kd"]) { const f = () => $(k + "v").textContent = (+$(k).value).toFixed(2); $(k).oninput = f; f(); }
+  $("run").onclick = run; $("reset").onclick = reset; pick(0);
+}
+</script>
+</body>
+</html>

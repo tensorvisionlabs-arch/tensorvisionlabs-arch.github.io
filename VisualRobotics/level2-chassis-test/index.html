@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chassis Stress Test · iCode Robotics</title>
+<meta name="description" content="Brace a robot chassis with as few beams as you can, line up the motor shaft, then run the stress test. A free practice game from iCode Robotics: triangles, friction and motor mounting.">
+<meta property="og:title" content="Will your robot chassis bend? 🔩 Run the stress test">
+<meta property="og:description" content="Add braces, align the motor, then load it. Free, no login.">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level2-chassis-test/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#FF3131">
+<link rel="stylesheet" href="../brand/brand.css">
+<style>
+  :root { --ink:#17304f; --muted:#5b6f88; }
+  * { box-sizing:border-box; } [hidden] { display:none !important; }
+  body { margin:0; background:linear-gradient(#FF3131,#0070f7); color:var(--ink); min-height:100vh; }
+  main { max-width:620px; margin:0 auto; padding:12px 12px 32px; display:grid; gap:12px; }
+  header { text-align:center; }
+  .eyebrow { margin:0; font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.8rem; color:#cfe3ff; }
+  h1 { margin:2px 0 4px; font-size:clamp(1.8rem,8vw,2.5rem); line-height:1.05; } .lead { margin:0; }
+  .card { background:#fff; border-radius:18px; padding:14px; display:grid; gap:10px; box-shadow:0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin:0; font-size:1.25rem; } .card p { margin:0; }
+  canvas { display:block; width:100%; height:auto; border-radius:12px; background:#eef3f9; touch-action:manipulation; }
+  .tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  button { min-height:48px; border-radius:14px; border:3px solid #d3deee; background:#f3f7fd; color:var(--ink); font:inherit; cursor:pointer; padding:6px 8px; touch-action:manipulation; }
+  button.on { border-color:#196bd0; background:#e3efff; } button.go { background:#319B51; border-color:#319B51; color:#fff; }
+  .btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .row { display:grid; grid-template-columns:7rem 1fr 3rem; gap:8px; align-items:center; } .row input { width:100%; height:32px; }
+  .row output { font-weight:700; text-align:right; }
+  .result { font-size:1.05rem; min-height:3em; } .ok { color:#1d7a3a; font-weight:700; } .bad { color:#c42222; font-weight:700; }
+  details { background:#f4f7fc; border-radius:12px; padding:8px 10px; } summary { font-weight:700; cursor:pointer; }
+  details ul { margin:6px 0 0; padding-left:1.3em; display:grid; gap:4px; }
+  footer { text-align:center; font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Robotics · structures &amp; friction</p>
+    <h1>🔩 Chassis Stress Test</h1>
+    <p class="lead">A robot that bends or stalls loses the match. Brace the frame with triangles, line up the motor shaft, then load it.</p>
+  </header>
+  <section class="card" aria-label="Stress test">
+    <div class="tabs" id="tabs"></div>
+    <p id="goal"></p>
+    <div id="frame">
+      <canvas id="cv" width="720" height="300" aria-label="Robot frame. Tap a dashed line to add or remove a brace."></canvas>
+      <p class="muted" id="count"></p>
+    </div>
+    <div id="mount" hidden>
+      <canvas id="cv2" width="720" height="260" aria-label="Side view of a motor shaft on two supports"></canvas>
+      <div class="row"><span>Left support</span><input id="sl" type="range" min="0" max="4" step="0.25" value="1"><output id="slv"></output></div>
+      <div class="row"><span>Right support</span><input id="sr" type="range" min="0" max="4" step="0.25" value="3"><output id="srv"></output></div>
+    </div>
+    <div class="btns"><button class="go" id="run">▶ Run the test</button><button id="reset">↺ Reset</button></div>
+    <p class="result" id="result" aria-live="polite"></p>
+  </section>
+  <section class="card">
+    <h2>Learn it</h2>
+    <details open><summary>Why triangles?</summary><ul>
+      <li>A rectangle made of beams and pins can squash into a parallelogram. A <b>triangle</b> can't change shape unless a beam bends or breaks.</li>
+      <li>One diagonal brace splits a rectangle into two triangles. More braces than that just add weight.</li>
+    </ul></details>
+    <details><summary>Why line up the motor?</summary><ul>
+      <li>If the two supports are at different heights, the shaft is forced to bend. The bent shaft rubs on the holes, which makes <b>friction</b>.</li>
+      <li>Friction turns the motor's energy into heat. The motor works harder, the battery drains and the robot can stall.</li>
+    </ul></details>
+  </section>
+  <a class="more-games" href="../robotics-path/">See the whole robotics path</a>
+  <footer><p>Free to play. No login, no tracking. Nothing you do here is saved.</p></footer>
+</main>
+<script>
+// Pin-jointed frame test: nodes joined by fixed-length beams. The left end is bolted to a wall.
+// Hang a heavy load on the free end. A frame of squares sags and folds. Triangles hold.
+const LEVELS = [
+  {name: "1 · Small", cols: 1, par: 1, goal: "Brace this square frame so it doesn't fold when loaded. Tap a dashed line to add a diagonal brace. Use only 1."},
+  {name: "2 · Wide", cols: 3, par: 3, goal: "A wider chassis has more squares. Brace each one, using only 3 braces. Tap a dashed line to add one."},
+  {name: "3 · Long", cols: 5, par: 5, goal: "A long chassis. Brace every square with just 5 braces. Notice that one diagonal per square is enough."},
+  {name: "4 · Motor", mount: 1, goal: "Slide the supports until the shaft is level, so the wheel spins freely."}
+];
+const CELL = 100;
+function build(cols) {
+  const nodes = [];
+  for (let r = 0; r < 2; r++) for (let c = 0; c <= cols; c++) nodes.push({x: c * CELL, y: (1 - r) * CELL, pin: c === 0});
+  const idx = (c, r) => r * (cols + 1) + c, beams = [];
+  const add = (a, b) => beams.push({a, b, len: Math.hypot(nodes[a].x - nodes[b].x, nodes[a].y - nodes[b].y)});
+  for (let c = 0; c < cols; c++) { add(idx(c, 1), idx(c + 1, 1)); add(idx(c, 0), idx(c + 1, 0)); }
+  for (let c = 0; c <= cols; c++) add(idx(c, 0), idx(c, 1));
+  const diags = [];
+  for (let c = 0; c < cols; c++) { diags.push({a: idx(c, 0), b: idx(c + 1, 1), on: false}); diags.push({a: idx(c, 1), b: idx(c + 1, 0), on: false}); }
+  return {nodes, beams, diags, cols, top: idx(cols, 1)};
+}
+// Pure test, so it can run with no screen. Returns how far the frame sagged, in beam-cells.
+function push(model, steps = 150, force = 6) {
+  const n = model.nodes.map(p => ({x: p.x, y: p.y, px: p.x, py: p.y, pin: p.pin}));
+  const cons = model.beams.concat(model.diags.filter(d => d.on).map(d => ({a: d.a, b: d.b, len: Math.hypot(model.nodes[d.a].x - model.nodes[d.b].x, model.nodes[d.a].y - model.nodes[d.b].y)})));
+  const frames = [];
+  for (let s = 0; s < steps; s++) {
+    for (const p of n) if (!p.pin) { const vx = p.x - p.px, vy = p.y - p.py; p.px = p.x; p.py = p.y; p.x += vx * 0.98; p.y += vy * 0.98; }
+    n[model.top].y += force;
+    for (let it = 0; it < 40; it++) for (const k of cons) {
+      const a = n[k.a], b = n[k.b], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = (d - k.len) / d;
+      const wa = a.pin ? 0 : 1, wb = b.pin ? 0 : 1, w = wa + wb; if (!w) continue;
+      a.x += dx * f * wa / w; a.y += dy * f * wa / w; b.x -= dx * f * wb / w; b.y -= dy * f * wb / w;
+    }
+    if (s % 3 === 0) frames.push(n.map(p => [p.x, p.y]));
+  }
+  const slide = Math.max(...n.map((p, i) => Math.abs(p.y - model.nodes[i].y))) / CELL;
+  return {slide, frames, ok: slide < 0.35};
+}
+function mountResult(l, r) { const off = Math.abs(l - r); return {off, spin: 8 / (1 + 12 * off * off), ok: off < 0.1}; }
+if (typeof module !== "undefined") module.exports = {build, push, mountResult};
+
+if (typeof document !== "undefined") {
+  const $ = id => document.getElementById(id);
+  const cv = $("cv"), g = cv.getContext("2d");
+  let lvIdx = 0, model, frames = null, fi = 0, timer = null;
+  const OX = 60, OY = 70, SC = n => Math.min(1, 600 / (n * CELL));
+  function drawFrame() {
+    g.clearRect(0, 0, cv.width, cv.height);
+    const sc = SC(model.cols), pts = frames ? frames[Math.min(fi, frames.length - 1)] : model.nodes.map(p => [p.x, p.y]);
+    const X = p => OX + p[0] * sc, Y = p => OY + 40 + p[1] * sc;
+    g.fillStyle = "#8794a6"; g.fillRect(OX - 24, Y([0, 0]) - 20, 14, CELL * sc + 40);
+    g.lineCap = "round";
+    for (const k of model.beams) { g.strokeStyle = "#196bd0"; g.lineWidth = 9; g.beginPath(); g.moveTo(X(pts[k.a]), Y(pts[k.a])); g.lineTo(X(pts[k.b]), Y(pts[k.b])); g.stroke(); }
+    for (const d of model.diags) {
+      g.beginPath(); g.moveTo(X(pts[d.a]), Y(pts[d.a])); g.lineTo(X(pts[d.b]), Y(pts[d.b]));
+      if (d.on) { g.strokeStyle = "#fbae26"; g.lineWidth = 9; g.setLineDash([]); } else { g.strokeStyle = "#9db2cf"; g.lineWidth = 3; g.setLineDash([8, 8]); }
+      g.stroke(); g.setLineDash([]);
+    }
+    for (const p of pts) { g.fillStyle = "#fff"; g.strokeStyle = "#17304f"; g.lineWidth = 3; g.beginPath(); g.arc(X(p), Y(p), 8, 0, 7); g.fill(); g.stroke(); }
+    if (frames) { g.fillStyle = "#c42222"; g.font = "bold 22px sans-serif"; g.fillText("load ↓", X(pts[model.top]) - 20, Y(pts[model.top]) + 40); }
+    const used = model.diags.filter(d => d.on).length;
+    $("count").textContent = `Braces used: ${used} of ${LEVELS[lvIdx].par}`;
+  }
+  function drawMount(l, r, spinFrac) {
+    const c = $("cv2").getContext("2d"), W = 720, H = 260; c.clearRect(0, 0, W, H);
+    const baseY = 230, y = h => baseY - 30 - h * 40, x1 = 150, x2 = 570;
+    c.fillStyle = "#8794a6"; c.fillRect(60, baseY, 600, 12);
+    c.fillStyle = "#17304f"; c.fillRect(x1 - 14, y(l), 28, baseY - y(l)); c.fillRect(x2 - 14, y(r), 28, baseY - y(r));
+    c.strokeStyle = "#FF3131"; c.lineWidth = 8; c.lineCap = "round"; c.beginPath(); c.moveTo(x1, y(l)); c.lineTo(x2, y(r)); c.stroke();
+    const mx = 360, my = y((l + r) / 2) - 40; c.save(); c.translate(mx, my); c.rotate(spinFrac * 6.28);
+    c.fillStyle = "#319B51"; c.beginPath(); c.arc(0, 0, 34, 0, 7); c.fill(); c.fillStyle = "#fff"; c.fillRect(-4, -30, 8, 22); c.restore();
+  }
+  function pick(i) {
+    clearInterval(timer); lvIdx = i; frames = null; const lv = LEVELS[i];
+    [...$("tabs").children].forEach((b, j) => b.classList.toggle("on", j === i));
+    $("goal").textContent = lv.goal; $("result").textContent = "";
+    $("frame").hidden = !!lv.mount; $("mount").hidden = !lv.mount;
+    if (lv.mount) { $("sl").value = 1; $("sr").value = 3; mountUpdate(); } else { model = build(lv.cols); drawFrame(); }
+  }
+  function mountUpdate() { $("slv").textContent = $("sl").value; $("srv").textContent = $("sr").value; drawMount(+$("sl").value, +$("sr").value, 0); }
+  cv.onclick = e => {
+    if (LEVELS[lvIdx].mount) return;
+    const r = cv.getBoundingClientRect(), s = cv.width / r.width, sc = SC(model.cols);
+    const mx = (e.clientX - r.left) * s, my = (e.clientY - r.top) * s;
+    let best = null, bd = 40;
+    for (const d of model.diags) {
+      const a = model.nodes[d.a], b = model.nodes[d.b], mxp = OX + (a.x + b.x) / 2 * sc, myp = OY + 40 + (a.y + b.y) / 2 * sc, dist = Math.hypot(mx - mxp, my - myp);
+      if (dist < bd) { bd = dist; best = d; }
+    }
+    if (best) { best.on = !best.on; frames = null; $("result").textContent = ""; drawFrame(); }
+  };
+  $("sl").oninput = $("sr").oninput = mountUpdate;
+  $("reset").onclick = () => pick(lvIdx);
+  $("run").onclick = () => {
+    const lv = LEVELS[lvIdx]; clearInterval(timer); fi = 0;
+    if (lv.mount) {
+      const m = mountResult(+$("sl").value, +$("sr").value); let t = 0;
+      timer = setInterval(() => { t += 0.05; drawMount(+$("sl").value, +$("sr").value, t * 2); if (t >= Math.min(m.spin, 6)) { clearInterval(timer);
+        $("result").innerHTML = m.ok ? `<span class="ok">⭐ Smooth!</span> The shaft is level, so the wheel keeps spinning for ${m.spin.toFixed(1)} s.` : `<span class="bad">Grinding.</span> The supports are ${m.off.toFixed(2)} holes apart, so the bent shaft rubs and the wheel stops after ${m.spin.toFixed(1)} s. Level them.`; } }, 50);
+      return;
+    }
+    const res = push(model); frames = res.frames;
+    timer = setInterval(() => { fi++; drawFrame(); if (fi >= frames.length) { clearInterval(timer); fi = frames.length - 1; drawFrame();
+      const used = model.diags.filter(d => d.on).length;
+      $("result").innerHTML = !res.ok ? `<span class="bad">It folded!</span> A square with no diagonal can lean over. Every square needs a triangle.`
+        : used > lv.par ? `<span class="ok">⭐⭐ Strong!</span> But ${used} braces is heavy. Try ${lv.par}: one diagonal per square.`
+        : `<span class="ok">⭐⭐⭐ Strong and light!</span> ${used} braces and no bending.`; } }, 30);
+  };
+  LEVELS.forEach((l, i) => { const b = document.createElement("button"); b.textContent = l.name; b.onclick = () => pick(i); $("tabs").appendChild(b); });
+  pick(0);
+}
+</script>
+</body>
+</html>
