@@ -180,7 +180,6 @@ let N = 4, PAD = 24, CELL = (W - PAD * 2) / N, T = 0;
 const setGrid = (n) => { N = n; CELL = (W - PAD * 2) / N; };
 const cx = (c) => PAD + (c + 0.5) * CELL;
 const cy = (r) => PAD + (r + 0.5) * CELL;
-const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 const ease = (p) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sum = (a) => a.reduce((x, y) => x + y, 0);
@@ -216,92 +215,15 @@ function tone(freq, dur = 0.1, type = "triangle") {
 const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.15), i * 110));
 
 // ---------- Drawing ----------
-const flakes = Array.from({ length: 40 }, (_, i) => [(i * 137) % W, (i * 89) % H, 1.5 + (i % 3)]);
 let party = [];
 function celebrate(x, y) {
   const cols = ["#FF3131", "#fbae26", "#196bd0", "#319B51", "#9b51e0"];
   for (let i = 0; i < 60; i++) party.push({ x, y, vx: (Math.random() - 0.5) * 10, vy: -Math.random() * 9 - 3, c: cols[i % cols.length] });
   fanfare();
 }
-function drawSnowAndParty(t) {
-  ctx.fillStyle = "rgba(255,255,255,.9)";
-  for (const f of flakes) { const y = (f[1] + t * 20 * f[2]) % H, x = f[0] + Math.sin(t + f[1]) * 6; ctx.beginPath(); ctx.arc(x, y, f[2], 0, 7); ctx.fill(); }
+function drawParty() {
   for (const p of party) { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 8, 8); }
 }
-function drawBoard(colorAt) {
-  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#e9f4ff"); g.addColorStop(1, "#cfe5fb");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-    const col = colorAt && colorAt(c, r);
-    ctx.fillStyle = col || ((r + c) % 2 ? "#ffffff" : "#eef6ff");
-    ctx.strokeStyle = col ? "rgba(0,0,0,.18)" : "#b9d0ea"; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.roundRect(PAD + c * CELL + 4, PAD + r * CELL + 4, CELL - 8, CELL - 8, 14); ctx.fill(); ctx.stroke();
-  }
-}
-function drawPath(pts, color = "rgba(25,107,208,.4)") {
-  if (pts.length < 2) return;
-  ctx.strokeStyle = color; ctx.lineWidth = 10; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.setLineDash([2, 16]);
-  ctx.beginPath(); pts.forEach(([c, r], i) => (i ? ctx.lineTo(cx(c), cy(r)) : ctx.moveTo(cx(c), cy(r)))); ctx.stroke(); ctx.setLineDash([]);
-}
-function drawTree(c, r) {
-  const x = cx(c), y = cy(r), s = CELL / 120;
-  ctx.fillStyle = "#7a4b2a"; ctx.fillRect(x - 6 * s, y + 26 * s, 12 * s, 18 * s);
-  for (const [w, top, bot] of [[44, -8, 30], [36, -26, 8], [26, -44, -14]]) {
-    ctx.fillStyle = "#1f8a5b"; ctx.beginPath(); ctx.moveTo(x, y + top * s - 14 * s); ctx.lineTo(x + w * s, y + bot * s); ctx.lineTo(x - w * s, y + bot * s); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(x, y + top * s - 14 * s); ctx.lineTo(x + w * 0.35 * s, y + (top - 2) * s); ctx.lineTo(x - w * 0.35 * s, y + (top - 2) * s); ctx.closePath(); ctx.fill();
-  }
-}
-function drawGoal(kind, c, r, t) {
-  const x = cx(c), y = cy(r) + Math.sin(t * 3) * 3, s = CELL / 120;
-  ctx.fillStyle = "rgba(251,174,38,.35)"; ctx.beginPath(); ctx.arc(x, cy(r), 46 * s + Math.sin(t * 4) * 3, 0, 7); ctx.fill();
-  if (kind === "gift") {
-    ctx.fillStyle = "#FF3131"; ctx.beginPath(); ctx.roundRect(x - 28 * s, y - 18 * s, 56 * s, 44 * s, 6 * s); ctx.fill();
-    ctx.fillStyle = "#d42525"; ctx.fillRect(x - 32 * s, y - 28 * s, 64 * s, 14 * s);
-    ctx.fillStyle = "#fbae26"; ctx.fillRect(x - 6 * s, y - 28 * s, 12 * s, 54 * s);
-    ctx.beginPath(); ctx.ellipse(x - 12 * s, y - 34 * s, 12 * s, 7 * s, -0.5, 0, 7); ctx.ellipse(x + 12 * s, y - 34 * s, 12 * s, 7 * s, 0.5, 0, 7); ctx.fill();
-  } else if (kind === "cocoa") {
-    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(x - 24 * s, y - 20 * s, 48 * s, 46 * s, 8 * s); ctx.fill();
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 7 * s; ctx.beginPath(); ctx.arc(x + 26 * s, y + 2 * s, 11 * s, -1.4, 1.4); ctx.stroke();
-    ctx.fillStyle = "#FF3131"; ctx.fillRect(x - 24 * s, y - 2 * s, 48 * s, 9 * s);
-    ctx.fillStyle = "#7b4a2b"; ctx.beginPath(); ctx.ellipse(x, y - 20 * s, 22 * s, 6 * s, 0, 0, 7); ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 3 * s;
-    for (const dx of [-8, 6]) { ctx.beginPath(); ctx.moveTo(x + dx * s, y - 30 * s); ctx.bezierCurveTo(x + (dx - 8) * s, y - 40 * s, x + (dx + 8) * s, y - 46 * s, x + dx * s, y - 56 * s); ctx.stroke(); }
-  } else if (kind === "snowman") {
-    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#c9dbef"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(x, y + 14 * s, 26 * s, 0, 7); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(x, y - 24 * s, 18 * s, 0, 7); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#17304f"; ctx.beginPath(); ctx.arc(x - 6 * s, y - 28 * s, 2.6 * s, 0, 7); ctx.arc(x + 6 * s, y - 28 * s, 2.6 * s, 0, 7); ctx.fill();
-    ctx.fillStyle = "#ff8c1a"; ctx.beginPath(); ctx.moveTo(x, y - 23 * s); ctx.lineTo(x + 16 * s, y - 20 * s); ctx.lineTo(x, y - 18 * s); ctx.fill();
-    ctx.fillStyle = "#196bd0"; ctx.fillRect(x - 18 * s, y - 10 * s, 36 * s, 7 * s);
-    ctx.fillStyle = "#17304f"; ctx.fillRect(x - 14 * s, y - 52 * s, 28 * s, 10 * s); ctx.fillRect(x - 20 * s, y - 44 * s, 40 * s, 4 * s);
-  }
-}
-// Beep, seen from above. a is in quarter turns (0 = facing up). st: { wobble, hop, bubble }
-function drawBotAt(x, y, a, s, st = {}) {
-  const hop = st.hop ? Math.abs(Math.sin(st.hop * 12)) * 14 * s : 0;
-  ctx.save(); ctx.translate(x, y - hop);
-  ctx.fillStyle = "rgba(0,0,0,.15)"; ctx.beginPath(); ctx.ellipse(4 * s, 8 * s + hop, 40 * s, 36 * s, 0, 0, 7); ctx.fill();
-  ctx.save();
-  ctx.rotate(a * Math.PI / 2 + (st.wobble ? Math.sin(st.wobble * 40) * 0.18 : 0));
-  ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#17304f"; ctx.lineWidth = 4 * s;
-  ctx.beginPath(); ctx.roundRect(-36 * s, -36 * s, 72 * s, 72 * s, 18 * s); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#ffcc33"; ctx.beginPath(); ctx.roundRect(-26 * s, -26 * s, 52 * s, 52 * s, 12 * s); ctx.fill();
-  ctx.fillStyle = "#ff8c1a"; ctx.beginPath(); ctx.moveTo(0, -20 * s); ctx.lineTo(14 * s, 0); ctx.lineTo(5 * s, 0); ctx.lineTo(5 * s, 16 * s); ctx.lineTo(-5 * s, 16 * s); ctx.lineTo(-5 * s, 0); ctx.lineTo(-14 * s, 0); ctx.closePath(); ctx.fill();
-  const blink = (Math.floor(T * 10) % 40 === 0) ? 1 : 4;
-  ctx.fillStyle = "#17304f";
-  ctx.beginPath(); ctx.ellipse(-14 * s, -31 * s, 5 * s, blink * s, 0, 0, 7); ctx.ellipse(14 * s, -31 * s, 5 * s, blink * s, 0, 0, 7); ctx.fill();
-  ctx.fillRect(-42 * s, -18 * s, 6 * s, 36 * s); ctx.fillRect(36 * s, -18 * s, 6 * s, 36 * s);
-  ctx.restore();
-  if (st.bubble) {
-    ctx.font = "bold 20px Roboto, Trebuchet MS, sans-serif";
-    const w = ctx.measureText(st.bubble).width + 22, bx = Math.max(-x + 6, Math.min(W - x - w - 6, -w / 2)), by = Math.max(-y + 6, -48 * s - 40);
-    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#17304f"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(bx, by, w, 34, 12); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#17304f"; ctx.textAlign = "left"; ctx.fillText(st.bubble, bx + 11, by + 24);
-  }
-  ctx.restore();
-}
-
 // ---------- Main loop (each game defines draw(t)) ----------
 function loop(now) {
   T = now / 1000;
@@ -333,11 +255,12 @@ const SHAPES = {
   heart: (s) => Array.from({ length: 41 }, (_, i) => { const t = i / 40 * Math.PI * 2; return [s * 0.06 * 16 * Math.sin(t) ** 3, -s * 0.06 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]; }),
 };
 const P = [40, 520];
-const SCALES = [0.5, 2, 3];
+const SCALES = [0.5, 1, 2, 3];
+const scaleName = (k) => (k < 1 ? "½ as big" : k === 1 ? "1× same size" : `${k}× as big`);
 const LEVELS = [
-  { shape: "star", at: [140, 430], size: 34, want: 2, intro: "Drawing 1: Trace the small <b>star</b> and make the pen draw it on the dashed outline. Which hole makes it the right size?" },
+  { shape: "star", at: [140, 430], size: 42, want: 2, intro: "Drawing 1: Trace the small <b>star</b> and make the pen draw it on the dashed outline. Which hole makes it the right size?" },
   { shape: "house", at: [110, 470], size: 22, want: 3, intro: "Drawing 2: This <b>house</b> needs to be much bigger. Pick the hole, then press Trace." },
-  { shape: "heart", at: [380, 200], size: 60, want: 0.5, intro: "Drawing 3: Now <b>shrink</b> the big heart! Swap the stylus and the pen: which setting makes a half-size copy?" },
+  { shape: "heart", at: [380, 200], size: 60, want: 0.5, intro: "Drawing 3: Now <b>shrink</b> the big heart! You still trace the big heart. Which setting makes the pen's copy half as big?" },
 ];
 let level = 0, scale = null, busy = false, tries = 0, stars = [0, 0, 0], stylus = null, ink = [], free = false, verdict = null;
 const art = document.createElement("canvas"); art.width = W; art.height = H; const actx = art.getContext("2d");
@@ -357,6 +280,12 @@ function linkage(S, k) {
   ctx.fillStyle = "#17304f"; ctx.beginPath(); ctx.arc(...P, 10, 0, 7); ctx.fill();
   ctx.fillStyle = "#fbae26"; ctx.beginPath(); ctx.arc(...S, 9, 0, 7); ctx.fill();
   ctx.fillStyle = "#FF3131"; ctx.beginPath(); ctx.arc(...Q, 9, 0, 7); ctx.fill();
+  // name the two dots: the stylus is what you trace with, the pen is what draws the copy
+  ctx.font = "bold 13px Roboto, sans-serif"; ctx.textAlign = "center";
+  const tag = (text, p, color, dy) => { const x = Math.max(34, Math.min(W - 34, p[0])), y = Math.max(14, Math.min(H - 8, p[1] + dy)); ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(x - 32, y - 12, 64, 16); ctx.fillStyle = color; ctx.fillText(text, x, y); };
+  tag("✋ stylus", S, "#a86400", S[1] > Q[1] ? 24 : -14);
+  if (scale !== null || free) tag("🖊 pen", Q, "#c42222", Q[1] >= S[1] ? 24 : -14);
+  ctx.textAlign = "left";
   return Q;
 }
 function poly(c, ps, col, w, dash) { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); ps.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p))); c.stroke(); c.setLineDash([]); }
@@ -369,17 +298,20 @@ function draw(t) {
     poly(ctx, pts().map((q) => map(q, L.want)), "#fbae26", 4, [10, 8]);
   }
   ctx.drawImage(art, 0, 0);
-  const k = scale ?? (free ? 2 : 2);
+  const k = scale ?? 1; // no hole picked yet: the pen sits on the stylus, so nothing is given away
   const S = stylus ?? (free ? [120, 440] : pts()[0]);
   linkage(S, k);
   ctx.fillStyle = "#17304f"; ctx.font = "bold 13px Roboto"; ctx.textAlign = "left"; ctx.fillText("pivot", P[0] - 20, P[1] + 28);
   if (free) { ctx.fillStyle = "#56697f"; ctx.fillText("Drag anywhere to draw. The pen copies you.", 90, H - 14); }
-  drawSnowAndParty(t);
+  drawParty();
 }
+const widthSq = (ps) => { const xs = ps.map((q) => q[0]); return (Math.max(...xs) - Math.min(...xs)) / 28; }; // the background grid is 28 px per square
+const sq = (v) => v.toFixed(1).replace(/\.0$/, "");
+const measure = (k) => { const w = widthSq(pts()); return `<br><small>Measure with the grid squares: the shape is ${sq(w)} squares wide, the copy is ${sq(w * k)} wide. ${sq(w * k)} ÷ ${sq(w)} = ${k < 1 ? "½" : k}.</small>`; };
 function renderControls() {
   const box = $("opts"); box.innerHTML = "";
   for (const k of SCALES) {
-    const b = document.createElement("button"); b.type = "button"; b.className = "ui" + (scale === k ? " on" : ""); b.textContent = k < 1 ? "½× shrink" : `${k}× bigger`; b.disabled = busy;
+    const b = document.createElement("button"); b.type = "button"; b.className = "ui" + (scale === k ? " on" : ""); b.textContent = scaleName(k); b.disabled = busy;
     b.addEventListener("click", () => { scale = k; stylus = null; if (!free) actx.clearRect(0, 0, W, H); tone(400 + k * 80, 0.05); renderControls(); });
     box.append(b);
   }
@@ -398,10 +330,10 @@ async function trace() {
   if (scale === L.want) {
     const got = tries === 1 ? 3 : tries === 2 ? 2 : 1; stars[level] = Math.max(stars[level], got);
     fanfare(); celebrate(...map(L.at, L.want));
-    say(`${"⭐".repeat(got)} A perfect copy! The pen sits ${L.want < 1 ? "half as far" : L.want + "× as far"} from the pivot as the stylus, so every line is ${L.want < 1 ? "half" : L.want + "×"} as long.`);
+    say(`${"⭐".repeat(got)} A perfect copy! The pen sits ${L.want < 1 ? "half as far" : L.want + "× as far"} from the pivot as the stylus, so every line is ${L.want < 1 ? "half" : L.want + "×"} as long.${measure(L.want)}`);
     $("controls").hidden = true; $("after").hidden = false; $("retry").hidden = true;
     $("next").textContent = level < LEVELS.length - 1 ? "Next drawing ➜" : "Finish 🏁";
-  } else say(scale > L.want ? "Too big! 🔍 The pen is too far from the pivot. Pick a smaller setting." : "Too small! The pen needs to be farther from the pivot. Pick a bigger setting.");
+  } else say((scale > L.want ? "Too big! 🔍 The pen is too far from the pivot. Pick a smaller setting." : "Too small! The pen needs to be farther from the pivot. Pick a bigger setting.") + measure(scale));
   updateHud();
 }
 // free draw: drag on the canvas
@@ -410,9 +342,9 @@ let drawing = null;
 canvas.addEventListener("pointerdown", (e) => { if (!free) return; drawing = map(canvasPt(e), scale ?? 2); stylus = canvasPt(e); canvas.setPointerCapture(e.pointerId); e.preventDefault(); });
 canvas.addEventListener("pointermove", (e) => { if (!free || !drawing) return; stylus = canvasPt(e); const q = map(stylus, scale ?? 2); poly(actx, [drawing, q], ["#FF3131", "#196bd0", "#319B51", "#9b51e0"][Math.floor(T) % 4], 4); drawing = q; });
 canvas.addEventListener("pointerup", () => { drawing = null; });
-canvas.style.touchAction = "none";
+canvas.style.touchAction = "pan-y"; // the page still scrolls under a finger; only Free draw takes over touch
 function updateHud() { $("levelName").textContent = free ? "Free draw" : `Drawing ${level + 1} of 3`; $("stars").textContent = `⭐ ${sum(stars)}/9`; window.ICodeProgress && ICodeProgress.record(sum(stars), 9); }
-function startLevel(i) { level = i; scale = null; stylus = null; tries = 0; free = false; actx.clearRect(0, 0, W, H); say(LEVELS[i].intro); $("play").hidden = false; $("controls").hidden = false; $("after").hidden = true; renderControls(); updateHud(); }
+function startLevel(i) { level = i; scale = null; stylus = null; tries = 0; free = false; canvas.style.touchAction = "pan-y"; canvas.setAttribute("aria-label", `A pantograph linkage copying a ${LEVELS[i].shape}`); actx.clearRect(0, 0, W, H); say(LEVELS[i].intro); $("play").hidden = false; $("controls").hidden = false; $("after").hidden = true; renderControls(); updateHud(); }
 function restart() { stars = [0, 0, 0]; startLevel(0); }
 const shareText = () => `I used a robot pantograph to copy drawings bigger and smaller and got ${sum(stars)}/9 stars! ✏️`;
 $("trace").addEventListener("click", trace);
@@ -423,9 +355,9 @@ $("next").addEventListener("click", () => {
   showFinal(`⭐ ${tot}/9`, tot === 9 ? "Perfect copies! You scaled drawings like an engineer with a real pantograph." : "Nice drawing! Play again to get every copy on the first try.");
 });
 $("freeplay").addEventListener("click", () => {
-  free = true; scale = 2; stylus = null; actx.clearRect(0, 0, W, H);
+  free = true; scale = 2; stylus = null; canvas.style.touchAction = "none"; actx.clearRect(0, 0, W, H);
   $("final").hidden = true; $("play").hidden = false; $("controls").hidden = false; $("after").hidden = true;
-  say("Free draw! Drag on the picture near the pivot and watch the pen copy you. Change the hole to change the size."); renderControls(); updateHud();
+  say("Free draw! Drag on the picture near the pivot and watch the pen copy you. Change the hole to change the size. If the pen runs off the board, draw closer to the pivot."); renderControls(); updateHud();
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 restart();
