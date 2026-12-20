@@ -23,7 +23,7 @@
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
-  main { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   header { color: #fff; text-align: center; }
   .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #9ff5e8; }
   h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 7vw, 2.4rem); line-height: 1.05; }
@@ -36,15 +36,15 @@
   .card h2 { margin: 0; font-size: 1.25rem; }
   .card p { margin: 0; }
   .say { font-size: 1.05rem; min-height: 2.6em; }
-  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-  .tabs button { min-height: 44px; font-size: .9rem; padding: 4px; }
+  .tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .tabs button { min-height: 44px; font-size: .78rem; padding: 4px 2px; min-width: 0; letter-spacing: 0; }
   .tabs button.on { border-color: var(--accent); background: #e3fbf7; }
   .tabs button.done::after { content: " ✓"; color: #319B51; }
-  .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .opts .emoji { font-size: 1.6rem; line-height: 1; }
   .opts button.on { border-color: var(--accent); background: #e3fbf7; }
-  .swatches { display: flex; gap: 8px; justify-content: space-between; }
-  .swatches button { min-height: 40px; height: 40px; flex: 1; border-radius: 50%; padding: 0; aspect-ratio: 1; max-width: 44px; }
+  .swatches { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+  .swatches button { min-height: 44px; min-width: 0; height: 44px; border-radius: 50%; padding: 0; }
   .swatches button.on { border-color: var(--ink); box-shadow: 0 0 0 2px #fff inset; }
   button, a.btn {
     min-height: 52px; border-radius: 14px; border: 3px solid #cfe5e2; background: #f1faf9; color: var(--ink);
@@ -62,6 +62,25 @@
   .camp { background: #fff8e6; border: 2px dashed #f0b429; }
   .camp ul { margin: 0; padding-left: 1.2em; }
   .camp li { margin: 2px 0; }
+  .vol .big { font-size: 2rem; font-weight: 800; line-height: 1; }
+  .vol .bigrow { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .meter { height: 14px; border-radius: 999px; background: #e3ecea; overflow: hidden; }
+  .meter > i { display: block; height: 100%; background: #319B51; width: 0; transition: width .25s; }
+  .meter.over > i { background: #FF3131; }
+  .vol small, .results small { color: var(--muted); }
+  details summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+  table.lab { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  table.lab th, table.lab td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #e3ecea; vertical-align: top; }
+  table.lab td.num { white-space: nowrap; font-weight: 700; }
+  .teks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .8rem; color: var(--muted); }
+  .teks .chip { background: #eef6ff; border: 1px solid #c4d6ee; border-radius: 999px; padding: 2px 10px; font-weight: 700; color: var(--accent); }
+  .results { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .results li { border-radius: 12px; padding: 8px 10px; background: #f1faf9; border: 2px solid #cfe5e2; display: grid; gap: 6px; }
+  .results li.ok { border-color: #319B51; }
+  .results li.bad { border-color: #FF3131; background: #fff3f3; }
+  .results li.wait { opacity: .5; }
+  .results button { min-height: 44px; font-size: .9rem; }
+  .results .fixes { display: flex; flex-wrap: wrap; gap: 6px; }
   footer { color: #2d5550; font-size: .85rem; text-align: center; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
 </style>
@@ -72,12 +91,24 @@
   <header>
     <p class="eyebrow" id="brand">iCode 3D Design Camp</p>
     <h1>Build-a-Bot 3D</h1>
-    <p class="lead">Snap on parts, paint your robot, and spin it around. Can you get it ready to 3D print?</p>
+    <p class="lead">Design a robot, then find out if a real 3D printer could make it. Check it, fix it, and see how much plastic it takes.</p>
   </header>
 
   <section class="stage" aria-label="3D workspace">
     <canvas id="scene" width="640" height="480" role="img" aria-label="Your 3D robot on a 3D printer bed. Drag to spin it."></canvas>
     <div class="hud"><span class="pill" id="botName">New bot</span><span class="pill">↔ Drag to spin</span></div>
+  </section>
+
+  <section class="card vol" id="volCard" aria-label="Volume and material">
+    <div class="bigrow"><span class="big" id="volNum">0</span><span class="label">cm³ of plastic</span></div>
+    <div class="meter" id="meter" role="img" aria-label="Plastic used"><i id="meterBar"></i></div>
+    <small id="volNote"></small>
+    <details>
+      <summary>Volume lab: how is it measured?</summary>
+      <p><small>Volume is how much space a solid takes up, which is how much plastic the printer must lay down. Each part is mostly one simple shape. 1 unit in the 3D view = 3 cm.</small></p>
+      <table class="lab" id="volTable"><thead><tr><th>Part</th><th>Main shape and math</th><th>Total</th></tr></thead><tbody></tbody></table>
+    </details>
+    <div class="teks" aria-label="Texas standards"><span>Standards:</span><span class="chip">TA 6.3B-C</span><span class="chip">TEKS 7.8</span><span class="chip">TEKS 7.9A</span><span class="chip">TEKS 8.7A</span></div>
   </section>
 
   <section class="card" id="build" aria-label="Build controls">
@@ -86,12 +117,14 @@
     <div class="opts" id="opts" role="group" aria-label="Pick a part"></div>
     <span class="label" id="paintLabel">Paint it</span>
     <div class="swatches" id="swatches" role="group" aria-label="Pick a color"></div>
+    <ol class="results" id="results" aria-live="polite" hidden></ol>
     <button type="button" class="go" id="check" disabled>Check if it's ready to print 🖨️</button>
   </section>
 
   <section class="card final" id="final" hidden aria-live="polite">
     <h2>✅ Ready to 3D print!</h2>
     <img id="shot" alt="Your finished 3D robot with a Ready to 3D Print badge">
+    <p><strong id="finalStats"></strong></p>
     <p>You just did what real designers do: pick shapes, snap them together, and check the model can be printed. At 3D Design Camp, kids design their own creations and print them to take home!</p>
     <a class="btn cta" id="cta1" href="#">Join 3D Design Camp 🖨️</a>
     <div class="row">
@@ -136,9 +169,11 @@ const $ = (id) => document.getElementById(id);
 const canvas = $("scene"), ctx = canvas.getContext("2d");
 
 // ---------- A tiny 3D engine: convex shapes, flat shading, painter's sort ----------
-const COLORS = ["#196bd0", "#fbae26", "#fbae26", "#8e44c9", "#2f80ed", "#ff5fa2", "#319B51", "#f4f4f4"];
+const COLORS = ["#196bd0", "#fbae26", "#ff7a1a", "#8e44c9", "#2f80ed", "#ff5fa2", "#319B51", "#f4f4f4"];
+const COLOR_NAMES = ["Blue", "Gold", "Orange", "Purple", "Sky blue", "Pink", "Green", "White"];
 const DARK = "#24323a", WHITE = "#ffffff", GLOW = "#7df9ff";
-let faces = [], BIAS = 0;
+let faces = [], BIAS = 0, REC = null, curSlot = null;
+const rec = (o) => { if (REC) REC.push({ slot: curSlot, ...o }); };
 function face(pts, color, origin) { faces.push({ p: pts, c: color, o: origin, b: BIAS }); }
 // small details stuck on a bigger surface (eyes, screens, buttons) sort just in front of it
 function decal(fn) { BIAS = 0.25; fn(); BIAS = 0; }
@@ -148,12 +183,14 @@ function box(cx, cy, cz, sx, sy, sz, color, rotY = 0) {
   const v = (x, y, z) => [cx + x * cs + z * sn, cy + y, cz - x * sn + z * cs];
   const P = [v(-hx,-hy,-hz), v(hx,-hy,-hz), v(hx,hy,-hz), v(-hx,hy,-hz), v(-hx,-hy,hz), v(hx,-hy,hz), v(hx,hy,hz), v(-hx,hy,hz)];
   const o = [cx, cy, cz];
+  rec({ t: "box", cx, cy, cz, hx, hy, hz, cs, sn, thin: BIAS > 0 });
   for (const q of [[0,1,2,3],[4,5,6,7],[0,1,5,4],[3,2,6,7],[0,3,7,4],[1,2,6,5]]) face(q.map((i) => P[i]), color, o);
 }
 function cyl(axis, cx, cy, cz, r, len, color, seg = 16) {
   const at = (a, t) => { const u = Math.cos(a) * r, w = Math.sin(a) * r;
     return axis === "x" ? [cx + t, cy + u, cz + w] : axis === "y" ? [cx + u, cy + t, cz + w] : [cx + u, cy + w, cz + t]; };
   const o = [cx, cy, cz], h = len / 2, capA = [], capB = [];
+  rec({ t: "cyl", axis, cx, cy, cz, r, h, thin: BIAS > 0 });
   for (let i = 0; i < seg; i++) {
     const a0 = i / seg * 6.2832, a1 = (i + 1) / seg * 6.2832;
     face([at(a0, -h), at(a1, -h), at(a1, h), at(a0, h)], color, o);
@@ -162,12 +199,14 @@ function cyl(axis, cx, cy, cz, r, len, color, seg = 16) {
   face(capA, color, o); face(capB, color, o);
 }
 function sphere(cx, cy, cz, r, color, hemi = false, lat = 7, lon = 14, sx = 1, sy = 1, sz = 1) {
+  rec({ t: "ell", cx, cy, cz, a: r * sx, b: r * sy, c: r * sz, hemi, thin: BIAS > 0 });
   const o = [cx, cy, cz], pt = (i, j) => { const th = (hemi ? i / lat * Math.PI / 2 : i / lat * Math.PI) , ph = j / lon * 6.2832;
     const y = Math.cos(th) * r, rr = Math.sin(th) * r; return [cx + Math.cos(ph) * rr * sx, cy + y * sy, cz + Math.sin(ph) * rr * sz]; };
   for (let i = 0; i < lat; i++) for (let j = 0; j < lon; j++) face([pt(i, j), pt(i, j + 1), pt(i + 1, j + 1), pt(i + 1, j)], color, o);
   if (hemi) { const cap = []; for (let j = 0; j < lon; j++) cap.push(pt(lat, j)); face(cap, color, o); }
 }
 function cone(cx, cy, cz, r, h, color, seg = 14) {
+  rec({ t: "cone", cx, cy, cz, r, h });
   const o = [cx, cy + h / 3, cz], tip = [cx, cy + h, cz], base = [];
   for (let i = 0; i < seg; i++) {
     const a0 = i / seg * 6.2832, a1 = (i + 1) / seg * 6.2832;
@@ -224,7 +263,7 @@ const PARTS = {
   base: {
     label: "Wheels", required: true, opts: [
       { id: "wheels", name: "Wheels", emoji: "🛞", build: (c) => {
-        cyl("x", 0, -0.75, 0, 0.08, 1.9, DARK);
+        cyl("x", 0, -0.75, 0, 0.1, 1.9, DARK);
         for (const s of [-1, 1]) { cyl("x", s * 0.95, -0.75, 0, 0.45, 0.24, DARK, 18); cyl("x", s * 1.08, -0.75, 0, 0.22, 0.04, c, 12); } } },
       { id: "tracks", name: "Tracks", emoji: "🚜", build: (c) => {
         for (const s of [-1, 1]) {
@@ -239,7 +278,7 @@ const PARTS = {
       { id: "antenna", name: "Antenna", emoji: "📡", build: (c, top) => { cyl("y", 0, top + 0.22, 0, 0.04, 0.44, DARK, 8); sphere(0, top + 0.5, 0, 0.12, c, false, 5, 10); } },
       { id: "prop", name: "Propeller", emoji: "🚁", build: (c, top, t) => {
         cyl("y", 0, top + 0.12, 0, 0.05, 0.24, DARK, 8);
-        box(0, top + 0.26, 0, 1.1, 0.04, 0.16, c, t * 6); box(0, top + 0.26, 0, 1.1, 0.04, 0.16, c, t * 6 + Math.PI / 2); } },
+        box(0, top + 0.27, 0, 1.1, 0.06, 0.16, c, t * 6); box(0, top + 0.27, 0, 1.1, 0.06, 0.16, c, t * 6 + Math.PI / 2); } },
       { id: "hat", name: "Party hat", emoji: "🥳", build: (c, top) => { cone(0, top, 0, 0.3, 0.6, c); sphere(0, top + 0.62, 0, 0.09, WHITE, false, 4, 8); } },
     ] },
 };
@@ -257,23 +296,35 @@ function rgb(c) {
 }
 
 // ---------- State ----------
-let bot, tab = "head", yaw = -0.6, pitch = 0.32, spinVel = 0, lastTouch = 0, snapAt = {}, scan = null, printed = false, shotBlob = null, shotUrl = null;
+let bot, lastA = null, tab = "head", yaw = -0.6, pitch = 0.32, spinVel = 0, lastTouch = 0, snapAt = {}, scan = null, printed = false, shotBlob = null, shotUrl = null;
 
-function buildFaces(t) {
+// Builds every face of the bot. `animate` lets parts drop in; `scaleIt` applies the print-size choice.
+function buildFaces(t, animate = true, scaleIt = true) {
   faces = [];
   for (const s of SLOTS) {
     const id = bot[s]; if (!id) continue;
     const part = PARTS[s].opts.find((o) => o.id === id);
     const before = faces.length;
     const top = bot.head ? PARTS.head.opts.find((o) => o.id === bot.head).top : 0.7;
+    curSlot = s;
     part.build(COLORS[bot.color[s]], top, t);
-    const since = snapAt[s] ? (t * 1000 - snapAt[s]) / 350 : 1;
+    curSlot = null;
+    const since = animate && snapAt[s] ? (t * 1000 - snapAt[s]) / 350 : 1;
     if (since < 1) { // drop in and snap
       const dy = (1 - since) ** 2 * 1.6;
       for (let i = before; i < faces.length; i++) { faces[i].p = faces[i].p.map(([x, y, z]) => [x, y + dy, z]); faces[i].o = [faces[i].o[0], faces[i].o[1] + dy, faces[i].o[2]]; }
     }
   }
+  if (!scaleIt) return;
+  if (fix.raft && lastA && bot.head) face_raft(lastA);
+  if (fix.supports && lastA) for (const pl of lastA.pillars) { BIAS = -0.2; box(pl.x, (pl.y0 + pl.y1) / 2, pl.z, 0.1, pl.y1 - pl.y0, 0.1, "#ffb02e"); BIAS = 0; }
+  const k = fix.scale;
+  if (k !== 1) for (const f of faces) {
+    const sc = ([x, y, z]) => [x * k, BED + (y - BED) * k, z * k];
+    f.p = f.p.map(sc); f.o = sc(f.o);
+  }
 }
+function face_raft(A) { box((A.bb.x0 + A.bb.x1) / 2, BED + 0.05, (A.bb.z0 + A.bb.z1) / 2, A.bb.x1 - A.bb.x0 + 0.4, 0.1, A.bb.z1 - A.bb.z0 + 0.4, "#ffb02e"); }
 
 function render(c, w, h, yw, pt, t, opts = {}) {
   const cs = Math.cos(yw), sn = Math.sin(yw), cp = Math.cos(pt), sp = Math.sin(pt);
@@ -356,7 +407,7 @@ for (const s of SLOTS) {
   b.addEventListener("click", () => setTab(s)); $("tabs").append(b);
 }
 COLORS.forEach((col, i) => {
-  const b = document.createElement("button"); b.type = "button"; b.style.background = col; b.setAttribute("aria-label", `Color ${i + 1}`);
+  const b = document.createElement("button"); b.type = "button"; b.style.background = col; b.setAttribute("aria-label", COLOR_NAMES[i]);
   b.addEventListener("click", () => { bot.color[tab] = i; lastTouch = performance.now(); refresh(); }); $("swatches").append(b);
 });
 
@@ -382,12 +433,12 @@ function refresh() {
 }
 
 function snap(slot, id) {
-  bot[slot] = id; snapAt[slot] = performance.now(); lastTouch = performance.now();
+  clearResults(); bot[slot] = id; snapAt[slot] = performance.now(); lastTouch = performance.now();
   const order = SLOTS.filter((s) => s !== "body");
   const missing = order.find((s) => !bot[s]);
   if (missing && slot !== "body") { setTimeout(() => setTab(missing), 450); $("say").textContent = "Snap! 🔩 Nice part."; }
   else if (!missing) $("say").textContent = "Your bot looks awesome! Spin it around, change colors, or check if it's ready to print.";
-  refresh();
+  lastA = analyze(); refresh(); renderVolume();
 }
 
 function botName() {
@@ -408,16 +459,204 @@ canvas.addEventListener("pointermove", (e) => {
 const endDrag = () => (drag = null);
 canvas.addEventListener("pointerup", endDrag); canvas.addEventListener("pointercancel", endDrag);
 
+// ---------- Slicing the model: volume and print checks ----------
+// The bot is cut into tiny cubes (voxels), like a slicer does. Volume and every check below
+// are measured from those cubes, so they change when the student changes the design.
+const CM = 3;                                   // 1 unit in the 3D view = 3 cm
+const VS = 0.05, GX0 = -2.4, GZ0 = -1.6, NX = 96, NY = 80, NZ = 64;
+const VOXCM3 = (VS * CM) ** 3, VOXCM2 = (VS * CM) ** 2;
+const BUDGET = 100;                             // cm³ of plastic the printer has left
+const FOOT_MIN = 3;                             // cm² that must touch the bed
+const REACH = 0.5;                              // units (1.5 cm): a hang this short prints fine without supports
+const OVERHANG_MAX = 1;                         // cm² of longer hang we forgive as noise
+const BED_W = 3.4, MAX_H = 3.8;                 // bed is 3.4 units (about 10 cm) square, bot may be 3.8 units tall
+const SCALES = [1, 0.75, 0.5];
+let fix = { raft: false, supports: false, scale: 1 };
+
+function bounds(o, pad) {
+  if (o.t === "box") { const ex = Math.abs(o.hx * o.cs) + Math.abs(o.hz * o.sn), ez = Math.abs(o.hx * o.sn) + Math.abs(o.hz * o.cs);
+    return [o.cx - ex, o.cx + ex, o.cy - o.hy, o.cy + o.hy, o.cz - ez, o.cz + ez]; }
+  if (o.t === "cyl") { const e = o.axis === "x" ? [o.h, o.r, o.r] : o.axis === "y" ? [o.r, o.h, o.r] : [o.r, o.r, o.h];
+    return [o.cx - e[0], o.cx + e[0], o.cy - e[1], o.cy + e[1], o.cz - e[2], o.cz + e[2]]; }
+  if (o.t === "ell") return [o.cx - o.a, o.cx + o.a, o.hemi ? o.cy : o.cy - o.b, o.cy + o.b, o.cz - o.c, o.cz + o.c];
+  return [o.cx - o.r, o.cx + o.r, o.cy, o.cy + o.h, o.cz - o.r, o.cz + o.r];
+}
+function inside(o, x, y, z, pad) {
+  const dx = x - o.cx, dy = y - o.cy, dz = z - o.cz;
+  if (o.t === "box") { const lx = dx * o.cs - dz * o.sn, lz = dx * o.sn + dz * o.cs;
+    return Math.abs(lx) <= o.hx + pad && Math.abs(dy) <= o.hy + pad && Math.abs(lz) <= o.hz + pad; }
+  if (o.t === "cyl") { const [ax, u, w] = o.axis === "x" ? [dx, dy, dz] : o.axis === "y" ? [dy, dx, dz] : [dz, dx, dy];
+    return Math.abs(ax) <= o.h + pad && u * u + w * w <= (o.r + pad) ** 2; }
+  if (o.t === "ell") { if (o.hemi && dy < -pad) return false;
+    return (dx / (o.a + pad)) ** 2 + (dy / (o.b + pad)) ** 2 + (dz / (o.c + pad)) ** 2 <= 1; }
+  if (dy < -pad || dy > o.h + pad) return false;
+  const rr = o.r * (1 - Math.min(1, Math.max(0, dy) / o.h)) + pad; return dx * dx + dz * dz <= rr * rr;
+}
+function raster(solids, pad, owner) {
+  const occ = new Uint8Array(NX * NY * NZ);
+  solids.forEach((o, n) => {
+    const [x0, x1, y0, y1, z0, z1] = bounds(o, pad);
+    const i0 = Math.max(0, Math.floor((x0 - pad - GX0) / VS)), i1 = Math.min(NX - 1, Math.ceil((x1 + pad - GX0) / VS));
+    const j0 = Math.max(0, Math.floor((y0 - pad - BED) / VS)), j1 = Math.min(NY - 1, Math.ceil((y1 + pad - BED) / VS));
+    const k0 = Math.max(0, Math.floor((z0 - pad - GZ0) / VS)), k1 = Math.min(NZ - 1, Math.ceil((z1 + pad - GZ0) / VS));
+    for (let j = j0; j <= j1; j++) for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) {
+      if (inside(o, GX0 + (i + 0.5) * VS, BED + (j + 0.5) * VS, GZ0 + (k + 0.5) * VS, pad)) {
+        const id = (j * NZ + k) * NX + i; occ[id] = 1; if (owner) owner[id] = SLOTS.indexOf(o.slot) + 1;
+      }
+    }
+  });
+  return occ;
+}
+function solidVolume(o) {
+  if (o.t === "box") return 8 * o.hx * o.hy * o.hz;
+  if (o.t === "cyl") return Math.PI * o.r * o.r * 2 * o.h;
+  if (o.t === "ell") return (4 / 3) * Math.PI * o.a * o.b * o.c / (o.hemi ? 2 : 1);
+  return Math.PI * o.r * o.r * o.h / 3;
+}
+const f1 = (v) => (Math.round(v * 10) / 10).toString();
+function mainShape(list) {
+  const big = list.filter((o) => !o.thin).sort((p, q) => solidVolume(q) - solidVolume(p))[0]; if (!big) return null;
+  const same = list.filter((o) => o.t === big.t && Math.abs(solidVolume(o) - solidVolume(big)) < 1e-6).length;
+  const v = solidVolume(big) * CM ** 3, each = same > 1 ? ` (each of ${same})` : "";
+  if (big.t === "box") return { shape: "Rectangular prism", math: `V = l × w × h = ${f1(2 * big.hx * CM)} × ${f1(2 * big.hz * CM)} × ${f1(2 * big.hy * CM)} = ${f1(v)} cm³${each}` };
+  if (big.t === "cyl") return { shape: "Cylinder", math: `V = π × r² × h = π × ${f1(big.r * CM)}² × ${f1(2 * big.h * CM)} = ${f1(v)} cm³${each}` };
+  if (big.t === "ell") return { shape: big.hemi ? "Half ellipsoid" : "Ellipsoid (a stretched sphere)", math: `V = ${big.hemi ? "½ × " : ""}⁴⁄₃ × π × a × b × c = ${big.hemi ? "½ × " : ""}⁴⁄₃ × π × ${f1(big.a * CM)} × ${f1(big.b * CM)} × ${f1(big.c * CM)} = ${f1(v)} cm³${each}` };
+  return { shape: "Cone", math: `V = ⅓ × π × r² × h = ⅓ × π × ${f1(big.r * CM)}² × ${f1(big.h * CM)} = ${f1(v)} cm³${each}` };
+}
+
+// Slices the current bot. Returns every measurement the checks and the volume readout need.
+function analyze() {
+  REC = []; buildFaces(0, false, false); const solids = REC; REC = null;
+  const owner = new Uint8Array(NX * NY * NZ), occ = raster(solids, 0, owner), N = NX * NY * NZ;
+  const at = (i, j, k) => (j * NZ + k) * NX + i;
+  let vox = 0, foot = 0, over = 0, supCells = 0, x0 = 99, x1 = -99, z0 = 99, z1 = -99, top = 0;
+  const slotVox = new Array(SLOTS.length).fill(0), cols = new Map(), hang = new Uint8Array(N);
+  // Overhangs: a cube hangs if nothing is under it. Short hangs (under REACH) print fine; long ones need supports.
+  // "Reach" = how far the cube is from the nearest cube in the layer below (distance transform, 2 passes per layer).
+  const dist = new Float32Array(NX * NZ), R = REACH / VS;
+  for (let j = 1; j < NY; j++) {
+    let any = false;
+    for (let k = 0; k < NZ && !any; k++) for (let i = 0; i < NX; i++) if (occ[at(i, j, k)] && !occ[at(i, j - 1, k)]) { any = true; break; }
+    if (!any) continue;
+    for (let k = 0; k < NZ; k++) for (let i = 0; i < NX; i++) dist[k * NX + i] = occ[at(i, j - 1, k)] ? 0 : 1e9;
+    for (let k = 0; k < NZ; k++) for (let i = 0; i < NX; i++) { let d = dist[k * NX + i];
+      if (i) d = Math.min(d, dist[k * NX + i - 1] + 1); if (k) { d = Math.min(d, dist[(k - 1) * NX + i] + 1); if (i) d = Math.min(d, dist[(k - 1) * NX + i - 1] + 1.414); if (i < NX - 1) d = Math.min(d, dist[(k - 1) * NX + i + 1] + 1.414); } dist[k * NX + i] = d; }
+    for (let k = NZ - 1; k >= 0; k--) for (let i = NX - 1; i >= 0; i--) { let d = dist[k * NX + i];
+      if (i < NX - 1) d = Math.min(d, dist[k * NX + i + 1] + 1); if (k < NZ - 1) { d = Math.min(d, dist[(k + 1) * NX + i] + 1); if (i < NX - 1) d = Math.min(d, dist[(k + 1) * NX + i + 1] + 1.414); if (i) d = Math.min(d, dist[(k + 1) * NX + i - 1] + 1.414); } dist[k * NX + i] = d; }
+    for (let k = 0; k < NZ; k++) for (let i = 0; i < NX; i++) { const id = at(i, j, k); if (occ[id] && dist[k * NX + i] > R) { hang[id] = 1; over++; } }
+  }
+  for (let k = 0; k < NZ; k++) for (let i = 0; i < NX; i++) {
+    let needs = false;
+    for (let j = NY - 1; j >= 0; j--) {
+      const id = at(i, j, k);
+      if (occ[id]) {
+        vox++; slotVox[owner[id] - 1]++;
+        if (j === 0) foot++;
+        if (GX0 + i * VS < x0) x0 = GX0 + i * VS; if (GX0 + (i + 1) * VS > x1) x1 = GX0 + (i + 1) * VS;
+        if (GZ0 + k * VS < z0) z0 = GZ0 + k * VS; if (GZ0 + (k + 1) * VS > z1) z1 = GZ0 + (k + 1) * VS;
+        if ((j + 1) * VS > top) top = (j + 1) * VS;
+        needs = !!hang[id];
+      } else if (needs) {
+        supCells++;
+        const key = (i >> 2) + "," + (k >> 2), c = cols.get(key) || { x: GX0 + ((i >> 2) * 4 + 2) * VS, z: GZ0 + ((k >> 2) * 4 + 2) * VS, y0: j, y1: j };
+        c.y0 = Math.min(c.y0, j); c.y1 = Math.max(c.y1, j); cols.set(key, c);
+      }
+    }
+  }
+  // connected pieces: measured with a slightly fattened model so hairline gaps between snapped parts do not count
+  const occC = raster(solids, 0.03), seen = new Uint8Array(N), stack = new Int32Array(N); let comps = 0;
+  for (let st = 0; st < N; st++) {
+    if (!occC[st] || seen[st]) continue; comps++; let sp = 0; stack[sp++] = st; seen[st] = 1;
+    while (sp) {
+      const id = stack[--sp], i = id % NX, k = ((id / NX) | 0) % NZ, j = (id / (NX * NZ)) | 0;
+      for (const [di, dj, dk] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]) {
+        const ii = i + di, jj = j + dj, kk = k + dk; if (ii < 0 || jj < 0 || kk < 0 || ii >= NX || jj >= NY || kk >= NZ) continue;
+        const n = at(ii, jj, kk); if (occC[n] && !seen[n]) { seen[n] = 1; stack[sp++] = n; }
+      }
+    }
+  }
+  const slotVol = {}, main = {};
+  SLOTS.forEach((sl, n) => { slotVol[sl] = slotVox[n] * VOXCM3; main[sl] = bot[sl] ? mainShape(solids.filter((o) => o.slot === sl)) : null; });
+  const pillars = [...cols.values()].map((c) => ({ x: c.x, z: c.z, y0: BED + c.y0 * VS, y1: BED + (c.y1 + 1) * VS }));
+  return { vol: vox * VOXCM3, slotVol, main, foot: foot * VOXCM2, comps, over: over * VOXCM2, supportVol: supCells * VOXCM3, pillars,
+    bb: { x0, x1, z0, z1, h: top }, key: SLOTS.map((sl) => bot[sl]).join("|") };
+}
+
+// Turns the measurements plus the student's fixes (raft, supports, shrink) into the five check results.
+function report() {
+  const A = lastA, k = fix.scale, w = (A.bb.x1 - A.bb.x0), d = (A.bb.z1 - A.bb.z0);
+  const raftArea = (w + 0.4) * (d + 0.4) * CM * CM, raftVol = raftArea * 0.1 * CM;
+  const model = A.vol * k ** 3, sup = fix.supports ? A.supportVol * k ** 3 : 0, raft = fix.raft ? raftVol * k ** 3 : 0, total = model + sup + raft;
+  const foot = (fix.raft ? raftArea : A.foot) * k * k, over = A.over * k * k;
+  const next = SCALES[SCALES.indexOf(k) + 1];
+  const shrink = next ? { label: `Shrink to ${Math.round(next * 100)}%`, run: () => (fix.scale = next) } : null;
+  const dim = `${f1(w * k * CM)} × ${f1(d * k * CM)} × ${f1(A.bb.h * k * CM)} cm`;
+  const fits = w * k <= BED_W && d * k <= BED_W && A.bb.h * k <= MAX_H;
+  const checks = [
+    { name: "Flat bottom", ok: foot >= FOOT_MIN,
+      msg: foot >= FOOT_MIN ? `${f1(foot)} cm² sits flat on the bed${fix.raft ? " (with a raft)" : ""}.` : `Only ${f1(foot)} cm² touches the bed, like a thin line. The print would pop loose.`,
+      fixes: foot >= FOOT_MIN || fix.raft ? [] : [{ label: `Add a raft (+${f1(raftVol * k ** 3)} cm³)`, run: () => (fix.raft = true) }], tip: "Or swap the wheels for tracks or legs." },
+    { name: "All one piece", ok: A.comps === 1,
+      msg: A.comps === 1 ? "Every part is connected." : `${A.comps} separate pieces. A floating piece falls off the print.`, fixes: [] , tip: "Pick parts that touch." },
+    { name: "Overhangs", ok: over <= OVERHANG_MAX || fix.supports,
+      msg: over <= OVERHANG_MAX ? "Nothing important hangs in mid-air." : fix.supports ? `${f1(over)} cm² hangs out, held up by supports (+${f1(sup)} cm³).` : `${f1(over)} cm² has nothing under it. A printer cannot print in mid-air.`,
+      fixes: over <= OVERHANG_MAX || fix.supports ? [] : [{ label: `Add supports (+${f1(A.supportVol * k ** 3)} cm³)`, run: () => (fix.supports = true) }], tip: "Or choose parts that do not stick out." },
+    { name: "Fits the bed", ok: fits, msg: fits ? `${dim} fits the 10 × 10 cm bed.` : `${dim} is too big for the 10 × 10 cm bed.`, fixes: fits || !shrink ? [] : [shrink], tip: "Or pick smaller parts." },
+    { name: "Plastic budget", ok: total <= BUDGET, msg: total <= BUDGET ? `${f1(total)} of ${BUDGET} cm³ used.` : `${f1(total)} cm³ is over the ${BUDGET} cm³ budget.`, fixes: total <= BUDGET || !shrink ? [] : [shrink], tip: "Or pick lighter parts." },
+  ];
+  return { checks, total, model, sup, raft, k };
+}
+
+function renderVolume() {
+  if (!lastA) return;
+  const r = report(), over = r.total > BUDGET;
+  $("volNum").textContent = Math.round(r.total);
+  $("meterBar").style.width = Math.min(100, r.total / BUDGET * 100) + "%"; $("meter").classList.toggle("over", over);
+  const bits = [`Model ${f1(r.model)}`]; if (r.sup) bits.push(`supports ${f1(r.sup)}`); if (r.raft) bits.push(`raft ${f1(r.raft)}`);
+  $("volNote").textContent = `${bits.join(" + ")} cm³. Plastic budget: ${BUDGET} cm³.` + (r.k !== 1 ? ` Scaled to ${Math.round(r.k * 100)}%: every side × ${r.k} makes the volume × ${f1(r.k ** 3 * 100) / 100}.` : "");
+  const tb = document.querySelector("#volTable tbody"); tb.textContent = "";
+  for (const sl of SLOTS) {
+    if (!bot[sl]) continue; const m = lastA.main[sl], tr = document.createElement("tr");
+    for (const t of [PARTS[sl].opts.find((o) => o.id === bot[sl]).name, m ? `${m.shape}: ${m.math}` : "", f1(lastA.slotVol[sl] * r.k ** 3) + " cm³"]) { const td = document.createElement("td"); td.textContent = t; tr.append(td); }
+    tr.lastChild.className = "num"; tb.append(tr);
+  }
+}
+
 // ---------- Print check ----------
-const CHECKS = ["Flat bottom on the printer bed ✓", "Every part is connected ✓", "No floating pieces ✓", "Strong enough to print ✓"];
-$("check").addEventListener("click", () => {
-  scan = { start: performance.now() }; refresh();
-  $("say").textContent = "Scanning your model... 🔍";
-  CHECKS.forEach((m, i) => setTimeout(() => ($("say").textContent = m), 350 + i * 400));
-});
+let pendingTimers = [];
+function clearResults() { pendingTimers.forEach(clearTimeout); pendingTimers = []; $("results").hidden = true; $("results").textContent = ""; }
+function runCheck(fast) {
+  clearResults(); lastA = analyze(); renderVolume();
+  const res = report(), ol = $("results"), dur = fast ? 1000 : 2200, step = (dur - 400) / res.checks.length;
+  scan = { start: performance.now(), dur, ok: res.checks.every((c) => c.ok) }; refresh();
+  $("say").textContent = "Slicing your model into tiny layers... 🔍";
+  ol.hidden = false;
+  res.checks.forEach((c, i) => {
+    const li = document.createElement("li"); li.className = "wait"; li.textContent = c.name + "…"; ol.append(li);
+    pendingTimers.push(setTimeout(() => {
+      li.className = c.ok ? "ok" : "bad"; li.textContent = "";
+      const t = document.createElement("div"); const b = document.createElement("strong"); b.textContent = (c.ok ? "✅ " : "❌ ") + c.name; t.append(b, " ", c.msg); li.append(t);
+      if (!c.ok) {
+        const row = document.createElement("div"); row.className = "fixes";
+        for (const f of c.fixes) { const bt = document.createElement("button"); bt.type = "button"; bt.textContent = f.label; bt.addEventListener("click", () => { f.run(); runCheck(true); }); row.append(bt); }
+        if (c.tip) { const sm = document.createElement("small"); sm.textContent = c.tip; row.append(sm); }
+        li.append(row);
+      }
+    }, 250 + i * step));
+  });
+}
+$("check").addEventListener("click", () => runCheck(false));
+function scanDone() {
+  const ok = scan.ok; scan = null;
+  if (ok) return finishScan();
+  $("say").textContent = "Not ready to print yet. Fix the red items, then it will re-check.";
+  refresh(); $("results").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
 function finishScan() {
-  scan = null; printed = true;
-  $("say").textContent = "🏅 Your bot earned the Ready to 3D Print badge!";
+  printed = true; refresh();
+  const r = report();
+  $("say").textContent = "🏅 Your bot passed all 5 print checks and earned the Ready to 3D Print badge!";
+  $("finalStats").textContent = `${f1(r.total)} cm³ of plastic · 5 of 5 print checks passed`;
   const off = document.createElement("canvas"); off.width = 1080; off.height = 1080;
   const c = off.getContext("2d");
   snapAt = {};
@@ -426,6 +665,7 @@ function finishScan() {
   c.fillStyle = "#0f2a2a"; c.textAlign = "left"; c.font = "bold 64px Trebuchet MS, sans-serif"; c.fillText(botName(), 48, 96);
   c.fillStyle = "rgba(15,42,42,.85)"; c.fillRect(0, 1010, 1080, 70);
   c.fillStyle = "#fff"; c.font = "bold 34px Trebuchet MS, sans-serif"; c.fillText("Designed at iCode 3D Design Camp", 48, 1057);
+  c.textAlign = "right"; c.fillText(`${Math.round(r.total)} cm³`, 1032, 1057);
   off.toBlob((b) => {
     shotBlob = b; if (shotUrl) URL.revokeObjectURL(shotUrl); shotUrl = URL.createObjectURL(b); $("shot").src = shotUrl;
     setTimeout(() => { $("build").hidden = true; $("final").hidden = false; $("final").scrollIntoView({ behavior: "smooth", block: "start" }); }, 900);
@@ -446,8 +686,9 @@ $("again").addEventListener("click", () => { reset(); window.scrollTo({ top: 0, 
 
 function reset() {
   bot = { body: "box", head: null, arms: null, base: null, topper: null, color: { ...DEFAULT_COLOR } };
-  printed = false; snapAt = {};
+  printed = false; snapAt = {}; fix = { raft: false, supports: false, scale: 1 }; clearResults(); lastA = null;
   $("final").hidden = true; $("build").hidden = false;
+  lastA = analyze(); renderVolume();
   setTab("head");
 }
 
@@ -461,9 +702,9 @@ function loop(now) {
   buildFaces(t);
   let scanY = null;
   if (scan) {
-    const k = (now - scan.start) / 2000;
-    scanY = BED + Math.min(1, k) * 3.2;
-    if (k >= 1) finishScan();
+    const k = (now - scan.start) / scan.dur;
+    scanY = BED + Math.min(1, k) * 3.2 * fix.scale;
+    if (k >= 1) scanDone();
   }
   render(ctx, canvas.width, canvas.height, yaw, pitch, t, { scanY, badge: printed });
   requestAnimationFrame(loop);
