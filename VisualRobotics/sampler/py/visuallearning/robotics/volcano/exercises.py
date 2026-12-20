@@ -48,8 +48,8 @@ NAMES = ["Maya", "Leo", "Aria", "Sam", "Priya", "Diego", "Zoe", "Omar", "Lily", 
 
 # Gentle and steep hills used in the kid questions. The physics decides who wins:
 # Rabbit is faster on gentle hills and stalls on steep ones.
-GENTLE_HILLS = [5, 8, 10]
-STEEP_HILLS = [25, 30, 35]
+GENTLE_HILLS = [3, 5, 6]
+STEEP_HILLS = [30, 35, 38]
 
 
 def _rng(seed) -> random.Random:
