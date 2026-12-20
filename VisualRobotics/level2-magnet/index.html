@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mars Rock Collector · iCode Robotics</title>
-<meta name="description" content="Code a Mars rover with an electromagnet to collect iron rocks. The magnet only picks up metal, and only while it is on. A free coding game from iCode Robotics.">
+<meta name="description" content="Code a Mars rover with an electromagnet to collect iron rocks. The magnet only picks up magnetic iron rocks, and only while it is on. A free coding game from iCode Robotics.">
 <meta property="og:title" content="Can you code the Mars rover to collect the iron? 🧲">
 <meta property="og:description" content="Drive, magnet ON, magnet OFF. Electromagnets and coding for grades 2–5. Free, no login.">
 <meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/level2-magnet/preview.png">
@@ -132,12 +132,13 @@
       <p class="say" id="say" aria-live="polite"></p>
       <button type="button" class="ui small" id="speak" aria-label="Read it out loud">🔊</button>
     </div>
-    <style>.prog{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;padding:8px;border-radius:14px;background:#2c3e66}.chip{background:#fff;border-radius:10px;padding:6px 10px;font-weight:700}.chip.on{background:var(--gold)}.chip.empty{background:transparent;color:rgba(255,255,255,.7)}</style>
+    <style>.prog{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;padding:8px;border-radius:14px;background:#2c3e66}.chip{background:#fff;border:0;border-radius:10px;padding:6px 10px;min-height:40px;font:inherit;font-weight:700;color:#17304f;cursor:pointer}.chip:disabled{cursor:default}.chip.on{background:var(--gold)}.chip.empty{background:transparent;color:rgba(255,255,255,.7)}</style>
     <div class="phase" id="controls">
       <div class="prog" id="prog" aria-live="polite"></div>
+      <p class="muted" style="margin:0;font-size:.85rem">Tap a card to take it out.</p>
       <span class="label">Drive how many spots?</span>
       <div class="stepper"><button type="button" class="ui" id="nMinus" aria-label="Fewer spots">−</button><output id="nOut"></output><button type="button" class="ui" id="nPlus" aria-label="More spots">+</button></div>
-      <div class="row"><button type="button" class="ui" id="addL">⬅ Back</button><button type="button" class="ui" id="addR">➡ Forward</button></div>
+      <div class="row"><button type="button" class="ui" id="addL">⬅ Toward bin</button><button type="button" class="ui" id="addR">➡ Away from bin</button></div>
       <div class="row"><button type="button" class="ui" id="addOn">🧲 Magnet ON</button><button type="button" class="ui" id="addOff">⭕ Magnet OFF</button></div>
       <div class="row"><button type="button" class="ui" id="undo">↩ Undo</button><button type="button" class="ui go" id="run">▶ Run</button></div>
     </div>
@@ -216,16 +217,13 @@ function tone(freq, dur = 0.1, type = "triangle") {
 const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.15), i * 110));
 
 // ---------- Drawing ----------
-const flakes = Array.from({ length: 40 }, (_, i) => [(i * 137) % W, (i * 89) % H, 1.5 + (i % 3)]);
 let party = [];
 function celebrate(x, y) {
   const cols = ["#FF3131", "#fbae26", "#196bd0", "#319B51", "#9b51e0"];
   for (let i = 0; i < 60; i++) party.push({ x, y, vx: (Math.random() - 0.5) * 10, vy: -Math.random() * 9 - 3, c: cols[i % cols.length] });
   fanfare();
 }
-function drawSnowAndParty(t) {
-  ctx.fillStyle = "rgba(255,255,255,.9)";
-  for (const f of flakes) { const y = (f[1] + t * 20 * f[2]) % H, x = f[0] + Math.sin(t + f[1]) * 6; ctx.beginPath(); ctx.arc(x, y, f[2], 0, 7); ctx.fill(); }
+function drawParty() {
   for (const p of party) { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 8, 8); }
 }
 function drawBoard(colorAt) {
@@ -330,7 +328,7 @@ $("share").addEventListener("click", async () => {
 const SPOTS = 8, CW = (560 - 40) / SPOTS, CX = (i) => 20 + (i + 0.5) * CW, GROUND = 300;
 const LEVELS = [
   { rocks: [[3, "iron"]], cap: 9, par: 4, intro: "Mission 1: The electromagnet picks up <b>iron</b> rocks (shiny grey) when it is <b>ON</b>. Bring the iron rock back to the bin at spot 0." },
-  { rocks: [[2, "iron"], [4, "red"], [5, "iron"]], cap: 9, par: 4, intro: "Mission 2: Two iron rocks and one red Mars rock. Red rocks aren't metal, so the magnet ignores them. Can you get both iron rocks in <b>4 cards</b>?" },
+  { rocks: [[2, "iron"], [4, "red"], [5, "iron"]], cap: 9, par: 4, intro: "Mission 2: Two iron rocks and one red Mars rock. Red Mars rocks aren't magnetic, so the magnet ignores them. Can you get both iron rocks in <b>4 cards</b>?" },
   { rocks: [[3, "iron"], [6, "iron"]], cap: 1, par: 8, intro: "Mission 3: This magnet is weak and holds only <b>one rock at a time</b>. Plan two trips!" },
 ];
 let level = 0, prog = [], n = 1, busy = false, tries = 0, stars = [0, 0, 0], pos = 0, mag = false, rocks = [], carry = [], bumpX = 0, active = -1;
@@ -353,26 +351,35 @@ function draw(t) {
   ctx.fillStyle = "#56697f"; ctx.beginPath(); ctx.moveTo(CX(0) - 26, GROUND - 34); ctx.lineTo(CX(0) + 26, GROUND - 34); ctx.lineTo(CX(0) + 20, GROUND); ctx.lineTo(CX(0) - 20, GROUND); ctx.fill();
   ctx.fillStyle = "#fff"; ctx.font = "bold 11px Roboto"; ctx.fillText("BIN", CX(0), GROUND - 16);
   rocks.filter((r) => r.state === "bin").forEach((r, k) => rock(CX(0) - 10 + k * 12, GROUND - 38 - k * 4, r.kind, t));
-  rocks.filter((r) => r.state === "ground").forEach((r) => rock(CX(r.at), GROUND - 12, r.kind, t));
+  const stack = {};
+  rocks.filter((r) => r.state === "ground").forEach((r) => { const k = stack[r.at] = (stack[r.at] || 0) + 1; rock(CX(r.at) + (k - 1) * 14, GROUND - 12 - (k - 1) * 8, r.kind, t); });
   // rover
   const rx = CX(0) + pos * CW;
   ctx.fillStyle = "#e7eef7"; ctx.beginPath(); ctx.roundRect(rx - 30, GROUND - 120, 60, 26, 6); ctx.fill();
   ctx.fillStyle = "#17304f"; for (const dx of [-20, 20]) { ctx.beginPath(); ctx.arc(rx + dx, GROUND - 92, 10, 0, 7); ctx.fill(); }
   ctx.fillStyle = "#FF3131"; ctx.fillRect(rx - 3, GROUND - 140, 6, 20); ctx.beginPath(); ctx.arc(rx, GROUND - 142, 6, 0, 7); ctx.fill();
-  // magnet arm hanging down
-  ctx.strokeStyle = "#56697f"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(rx, GROUND - 94); ctx.lineTo(rx, GROUND - 62); ctx.stroke();
-  ctx.fillStyle = mag ? "#FF3131" : "#7f93ab"; ctx.beginPath(); ctx.roundRect(rx - 16, GROUND - 64, 32, 14, 4); ctx.fill();
-  if (mag) { ctx.strokeStyle = `rgba(255,49,49,${0.4 + Math.sin(t * 10) * 0.3})`; ctx.lineWidth = 2; for (const r of [10, 18]) { ctx.beginPath(); ctx.arc(rx, GROUND - 50, r, 0.2, Math.PI - 0.2); ctx.stroke(); } }
-  carry.forEach((r, k) => rock(rx + (k - (carry.length - 1) / 2) * 20, GROUND - 38, r.kind, t));
+  // electromagnet: a wire from the rover's battery down to a coil of copper wire around an iron core
+  ctx.fillStyle = "#2f7d3f"; ctx.fillRect(rx - 24, GROUND - 116, 14, 18); ctx.fillStyle = "#fff"; ctx.font = "bold 10px Roboto"; ctx.textAlign = "center"; ctx.fillText("+−", rx - 17, GROUND - 103);
+  ctx.strokeStyle = "#56697f"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(rx, GROUND - 94); ctx.lineTo(rx, GROUND - 52); ctx.stroke();
+  ctx.strokeStyle = "#b87333"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(rx - 17, GROUND - 98); ctx.quadraticCurveTo(rx - 34, GROUND - 80, rx - 14, GROUND - 48); ctx.stroke();
+  ctx.fillStyle = mag ? "#FF3131" : "#7f93ab"; ctx.beginPath(); ctx.roundRect(rx - 16, GROUND - 52, 32, 14, 4); ctx.fill();
+  ctx.strokeStyle = "#b87333"; ctx.lineWidth = 2; for (let k = -12; k <= 12; k += 6) { ctx.beginPath(); ctx.moveTo(rx + k, GROUND - 52); ctx.lineTo(rx + k, GROUND - 38); ctx.stroke(); }
+  if (mag) { ctx.strokeStyle = `rgba(255,49,49,${0.4 + Math.sin(t * 10) * 0.3})`; ctx.lineWidth = 2; for (const r of [10, 18]) { ctx.beginPath(); ctx.arc(rx, GROUND - 38, r, 0.2, Math.PI - 0.2); ctx.stroke(); } }
+  carry.forEach((r, k) => rock(rx + (k - (carry.length - 1) / 2) * 20, GROUND - 24, r.kind, t));
   ctx.fillStyle = "#17304f"; ctx.font = "bold 14px Roboto"; ctx.textAlign = "left";
   ctx.fillText(`Magnet ${mag ? "ON 🔴" : "OFF"} · holds ${L.cap === 1 ? "1 rock" : "many rocks"}`, 14, H - 14);
-  drawSnowAndParty(t);
+  drawParty();
 }
 const CARD = { R: (k) => `➡ ${k}`, L: (k) => `⬅ ${k}`, ON: () => "🧲 ON", OFF: () => "⭕ OFF" };
 function renderControls() {
   const box = $("prog"); box.innerHTML = "";
-  prog.forEach((c, i) => { const s = document.createElement("span"); s.className = "chip" + (i === active ? " on" : ""); s.textContent = CARD[c[0]](c[1]); box.append(s); });
-  if (!prog.length) box.innerHTML = '<span class="chip empty">Your code goes here</span>';
+  prog.forEach((c, i) => {
+    const s = document.createElement("button"); s.type = "button"; s.className = "chip" + (i === active ? " on" : ""); s.textContent = CARD[c[0]](c[1]);
+    s.disabled = busy; s.setAttribute("aria-label", `Card ${i + 1}: ${CARD[c[0]](c[1])}. Tap to remove.`);
+    s.addEventListener("click", () => { prog.splice(i, 1); renderControls(); });
+    box.append(s);
+  });
+  if (!prog.length) box.innerHTML = '<span class="chip empty" style="padding:6px 10px">Your code goes here</span>';
   $("nOut").textContent = n; for (const id of ["nMinus", "nPlus", "addR", "addL", "addOn", "addOff", "undo", "run"]) $(id).disabled = busy;
   $("nMinus").disabled = busy || n <= 1; $("nPlus").disabled = busy || n >= 7; $("run").disabled = busy || !prog.length; $("undo").disabled = busy || !prog.length;
   for (const id of ["addR", "addL", "addOn", "addOff"]) $(id).disabled = busy || prog.length >= 10;
@@ -385,12 +392,17 @@ $("addL").addEventListener("click", () => add(["L", n]));
 $("addOn").addEventListener("click", () => add(["ON"]));
 $("addOff").addEventListener("click", () => add(["OFF"]));
 $("undo").addEventListener("click", () => { prog.pop(); renderControls(); });
+// What happened during a run, so the feedback can name the real cause.
+let log = { grabbed: 0, magOn: false, droppedAway: [], full: false };
 function pickUp() {
   if (!mag) return;
   const L = LEVELS[level];
-  for (const r of rocks) if (r.state === "ground" && r.kind === "iron" && r.at === Math.round(pos) && carry.length < L.cap) { r.state = "carry"; carry.push(r); tone(980, 0.08); }
+  for (const r of rocks) if (r.state === "ground" && r.kind === "iron" && r.at === Math.round(pos)) {
+    if (carry.length < L.cap) { r.state = "carry"; carry.push(r); log.grabbed++; tone(980, 0.08); }
+    else log.full = true; // the magnet was ON over an iron rock but is already holding as many as it can
+  }
 }
-function resetWorld() { pos = 0; mag = false; carry = []; rocks = LEVELS[level].rocks.map(([at, kind]) => ({ at, kind, state: "ground" })); }
+function resetWorld() { log = { grabbed: 0, magOn: false, droppedAway: [], full: false }; pos = 0; mag = false; carry = []; rocks = LEVELS[level].rocks.map(([at, kind]) => ({ at, kind, state: "ground" })); }
 async function run() {
   busy = true; tries++; resetWorld(); renderControls(); let crash = false;
   for (let i = 0; i < prog.length && !crash; i++) {
@@ -401,9 +413,9 @@ async function run() {
         if (pos + d < 0 || pos + d > SPOTS - 1) { crash = true; tone(150, 0.3, "square"); break; }
         const p0 = pos; await animate(300, (p) => { pos = p0 + d * p; }); pos = p0 + d; pickUp();
       }
-    } else if (c === "ON") { mag = true; tone(700, 0.1); pickUp(); await sleep(250); }
+    } else if (c === "ON") { mag = true; log.magOn = true; tone(700, 0.1); pickUp(); await sleep(250); }
     else { mag = false; tone(300, 0.1); await sleep(150);
-      for (const r of carry) { if (pos === 0) r.state = "bin"; else { r.state = "ground"; r.at = pos; } }
+      for (const r of carry) { if (pos === 0) r.state = "bin"; else { r.state = "ground"; r.at = pos; log.droppedAway.push(pos); } }
       carry = []; await sleep(200);
     }
   }
@@ -412,12 +424,20 @@ async function run() {
   if (!crash && inBin === iron.length) {
     const L = LEVELS[level], got = prog.length <= L.par ? 3 : tries <= 2 ? 2 : 1; stars[level] = Math.max(stars[level], got);
     fanfare(); celebrate(CX(0), GROUND - 60);
-    say(`${"⭐".repeat(got)} Mission complete with ${prog.length} cards! ${got < 3 ? `Can you do it in ${L.par}?` : "The electromagnet only grabs metal, and only while the power is ON."}`);
+    say(`${"⭐".repeat(got)} Mission complete with ${prog.length} cards! ${got < 3 ? `Can you do it in ${L.par}?` : "An electromagnet only grabs magnetic things like iron, and only while the power is ON."}`);
     $("controls").hidden = true; $("after").hidden = false; $("retry").hidden = got === 3;
     $("next").textContent = level < LEVELS.length - 1 ? "Next mission ➜" : "Finish 🏁";
   } else if (crash) say("Bump! 💥 The rover ran off the end of the track. Check your drive numbers.");
-  else if (carry.length || mag) say(`${inBin} of ${iron.length} iron rocks made it to the bin. Turn the magnet <b>OFF</b> over the bin (spot 0) to drop them.`);
-  else say(`${inBin} of ${iron.length} iron rocks made it to the bin. Remember: the magnet must be <b>ON</b> when the rover is over an iron rock.`);
+  else {
+    const left = iron.filter((r) => r.state === "ground").map((r) => r.at), spots = left.join(" and ");
+    const head = `${inBin} of ${iron.length} iron rocks made it to the bin.`;
+    if (carry.length) say(`${head} The rover is still holding ${carry.length === 1 ? "a rock" : "rocks"}. Turn the magnet <b>OFF</b> over the bin (spot 0) to drop ${carry.length === 1 ? "it" : "them"}.`);
+    else if (log.droppedAway.length) say(`${head} You let go of a rock at spot ${log.droppedAway[0]}, away from the bin. Turn the magnet <b>OFF</b> only when the rover is at spot 0.`);
+    else if (log.full) say(`${head} This weak magnet holds only <b>one rock at a time</b>. Carry the first rock to the bin and drop it, then go back for the next one.`);
+    else if (!log.magOn) say(`${head} The magnet was never turned <b>ON</b>. Turn it ON before the rover reaches an iron rock.`);
+    else if (!log.grabbed) say(`${head} The magnet was ON, but the rover never reached an iron rock. The iron ${left.length === 1 ? "rock is" : "rocks are"} at spot ${spots}. Check how far you drive.`);
+    else say(`${head} ${left.length === 1 ? "One iron rock is" : "Some iron rocks are"} still at spot ${spots}. Drive there with the magnet <b>ON</b> (it may have been OFF when you got there).`);
+  }
   updateHud();
 }
 function updateHud() { $("levelName").textContent = `Mission ${level + 1} of 3`; $("stars").textContent = `⭐ ${sum(stars)}/9`; window.ICodeProgress && ICodeProgress.record(sum(stars), 9); }
@@ -429,7 +449,7 @@ $("retry").addEventListener("click", () => { prog = []; resetWorld(); $("control
 $("next").addEventListener("click", () => {
   if (level < LEVELS.length - 1) return startLevel(level + 1);
   const tot = sum(stars);
-  showFinal(`⭐ ${tot}/9`, tot === 9 ? "Perfect missions! You know electromagnets only work on metal, and only with the power on." : "Great driving! Play again to finish each mission with the fewest cards.");
+  showFinal(`⭐ ${tot}/9`, tot === 9 ? "Perfect missions! You know an electromagnet only grabs magnetic things like iron, and only with the power on." : "Great driving! Play again to finish each mission with the fewest cards.");
 });
 restart();
 requestAnimationFrame(loop);
