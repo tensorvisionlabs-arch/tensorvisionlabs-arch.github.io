@@ -112,18 +112,42 @@ function push(model, steps = 150, force = 6) {
   return {slide, frames, ok: slide < 0.35};
 }
 function mountResult(l, r) { const off = Math.abs(l - r); return {off, spin: 8 / (1 + 12 * off * off), ok: off < 0.1}; }
-if (typeof module !== "undefined") module.exports = {build, push, mountResult};
+// Which diagonal is the player pointing at? The nearest dashed LINE (not its midpoint), so a tap near either end works
+// and the two diagonals of one square, which cross in the middle, can both be picked. At the crossing the one that
+// is not braced yet wins, so tapping the centre again adds the other diagonal.
+function nearestDiag(model, x, y, sc, ox, oy, maxDist) {
+  let best = null, bd = maxDist;
+  for (const d of model.diags) {
+    const a = model.nodes[d.a], b = model.nodes[d.b];
+    const ax = ox + a.x * sc, ay = oy + a.y * sc, bx = ox + b.x * sc, by = oy + b.y * sc;
+    const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
+    const dist = Math.hypot(x - (ax + t * dx), y - (ay + t * dy));
+    if (dist < bd - 0.5 || (Math.abs(dist - bd) <= 0.5 && best && best.on && !d.on)) { bd = Math.min(bd, dist); best = d; }
+  }
+  return best;
+}
+// Squares (0 = next to the wall) that have no brace: those are the ones that fold.
+function unbraced(model) {
+  const w = model.cols + 1, out = [];
+  for (let c = 0; c < model.cols; c++) if (!model.diags.some(d => d.on && Math.min(d.a % w, d.b % w) === c)) out.push(c);
+  return out;
+}
+if (typeof module !== "undefined") module.exports = {build, push, mountResult, nearestDiag, unbraced};
 
 if (typeof document !== "undefined") {
   const $ = id => document.getElementById(id);
   const cv = $("cv"), g = cv.getContext("2d");
-  let lvIdx = 0, model, frames = null, fi = 0, timer = null;
+  let lvIdx = 0, model, frames = null, fi = 0, timer = null, folded = [];
   const OX = 60, OY = 70, SC = n => Math.min(1, 600 / (n * CELL));
   function drawFrame() {
     g.clearRect(0, 0, cv.width, cv.height);
     const sc = SC(model.cols), pts = frames ? frames[Math.min(fi, frames.length - 1)] : model.nodes.map(p => [p.x, p.y]);
     const X = p => OX + p[0] * sc, Y = p => OY + 40 + p[1] * sc;
     g.fillStyle = "#8794a6"; g.fillRect(OX - 24, Y([0, 0]) - 20, 14, CELL * sc + 40);
+    for (const c of folded) { // squares with no brace, marked where they started so they are easy to find
+      const q = [[c, 1], [c + 1, 1], [c + 1, 0], [c, 0]].map(([cc, r]) => [model.nodes[r * (model.cols + 1) + cc].x, model.nodes[r * (model.cols + 1) + cc].y]);
+      g.fillStyle = "rgba(196,34,34,.28)"; g.beginPath(); q.forEach((p, i) => (i ? g.lineTo(X(p), Y(p)) : g.moveTo(X(p), Y(p)))); g.closePath(); g.fill();
+    }
     g.lineCap = "round";
     for (const k of model.beams) { g.strokeStyle = "#196bd0"; g.lineWidth = 9; g.beginPath(); g.moveTo(X(pts[k.a]), Y(pts[k.a])); g.lineTo(X(pts[k.b]), Y(pts[k.b])); g.stroke(); }
     for (const d of model.diags) {
@@ -146,7 +170,7 @@ if (typeof document !== "undefined") {
     c.fillStyle = "#319B51"; c.beginPath(); c.arc(0, 0, 34, 0, 7); c.fill(); c.fillStyle = "#fff"; c.fillRect(-4, -30, 8, 22); c.restore();
   }
   function pick(i) {
-    clearInterval(timer); lvIdx = i; frames = null; const lv = LEVELS[i];
+    clearInterval(timer); lvIdx = i; frames = null; folded = []; const lv = LEVELS[i];
     [...$("tabs").children].forEach((b, j) => b.classList.toggle("on", j === i));
     $("goal").textContent = lv.goal; $("result").textContent = "";
     $("frame").hidden = !!lv.mount; $("mount").hidden = !lv.mount;
@@ -157,12 +181,8 @@ if (typeof document !== "undefined") {
     if (LEVELS[lvIdx].mount) return;
     const r = cv.getBoundingClientRect(), s = cv.width / r.width, sc = SC(model.cols);
     const mx = (e.clientX - r.left) * s, my = (e.clientY - r.top) * s;
-    let best = null, bd = 40;
-    for (const d of model.diags) {
-      const a = model.nodes[d.a], b = model.nodes[d.b], mxp = OX + (a.x + b.x) / 2 * sc, myp = OY + 40 + (a.y + b.y) / 2 * sc, dist = Math.hypot(mx - mxp, my - myp);
-      if (dist < bd) { bd = dist; best = d; }
-    }
-    if (best) { best.on = !best.on; frames = null; $("result").textContent = ""; drawFrame(); }
+    const best = nearestDiag(model, mx, my, sc, OX, OY + 40, 22 * s); // 22 px each side of the line = a 44 px target
+    if (best) { best.on = !best.on; frames = null; folded = []; $("result").textContent = ""; drawFrame(); }
   };
   $("sl").oninput = $("sr").oninput = mountUpdate;
   $("reset").onclick = () => pick(lvIdx);
@@ -175,11 +195,11 @@ if (typeof document !== "undefined") {
         $("result").innerHTML = m.ok ? `<span class="ok">⭐ Smooth!</span> The shaft is level, so the wheel keeps spinning for ${m.spin.toFixed(1)} s.` : `<span class="bad">Grinding.</span> The supports are ${m.off.toFixed(2)} holes apart, so the bent shaft rubs and the wheel stops after ${m.spin.toFixed(1)} s. Level them.`; } }, 50);
       return;
     }
-    const res = push(model); frames = res.frames;
+    const res = push(model); frames = res.frames; folded = res.ok ? [] : unbraced(model);
     timer = setInterval(() => { fi++; drawFrame(); if (fi >= frames.length) { clearInterval(timer); fi = frames.length - 1; drawFrame();
       const used = model.diags.filter(d => d.on).length;
       if (res.ok) window.ICodeProgress && ICodeProgress.record(used > lv.par ? 2 : 3, LEVELS.length * 3, "L" + lvIdx);
-      $("result").innerHTML = !res.ok ? `<span class="bad">It folded!</span> A square with no diagonal can lean over. Every square needs a triangle.`
+      $("result").innerHTML = !res.ok ? `<span class="bad">It folded!</span> The red ${folded.length === 1 ? "square has" : "squares have"} no diagonal, so ${folded.length === 1 ? "it leans" : "they lean"} over and the end dropped ${res.slide.toFixed(1)} beam-lengths. Every square needs a triangle.`
         : used > lv.par ? `<span class="ok">⭐⭐ Strong!</span> But ${used} braces is heavy. Try ${lv.par}: one diagonal per square.`
         : `<span class="ok">⭐⭐⭐ Strong and light!</span> ${used} braces and no bending.`; } }, 30);
   };
