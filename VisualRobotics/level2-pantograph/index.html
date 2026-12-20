@@ -267,12 +267,18 @@ const art = document.createElement("canvas"); art.width = W; art.height = H; con
 const pts = () => { const L = LEVELS[level]; return SHAPES[L.shape](L.size).map(([x, y]) => [L.at[0] + x, L.at[1] + y]); };
 const map = (q, k) => [P[0] + k * (q[0] - P[0]), P[1] + k * (q[1] - P[1])];
 function linkage(S, k) {
-  // arms of equal length ARM; elbow A above the pivot→pen line
-  const Q = map(S, k), dx = Q[0] - P[0], dy = Q[1] - P[1], d = Math.hypot(dx, dy), ARM = 0.6 * Math.max(d, free ? 400 : Math.max(...pts().map((q) => Math.hypot(...map(q, k).map((v, i) => v - P[i])))));
+  // Draw a complete parallelogram linkage for any hole. The pen is always Q = pivot + k x (stylus - pivot).
+  // The joints are built from the end that is farther from the pivot, so for a shrink (k < 1) the roles
+  // swap: the pen sits on the near vertex and the stylus on the far end. At 1x (pen on stylus) the
+  // parallelogram would flatten to nothing, so it is drawn as if the far end were 15% out.
+  const Q = map(S, k), flip = k < 1, kg = flip ? 1 / k : k === 1 ? 1.15 : k;
+  const Sg = flip ? Q : S, Qg = flip ? S : map(S, kg);
+  const farDist = (q) => Math.hypot(q[0] - P[0], q[1] - P[1]) * (flip ? 1 : kg);
+  const dx = Qg[0] - P[0], dy = Qg[1] - P[1], d = Math.hypot(dx, dy) || 1, ARM = 0.6 * Math.max(d, free ? 400 : Math.max(...pts().map(farDist)));
   const h = Math.sqrt(Math.max(0, ARM * ARM - (d / 2) ** 2)), mx = P[0] + dx / 2, my = P[1] + dy / 2;
   const A = [mx + dy / d * h, my - dx / d * h];
-  const B = [P[0] + (A[0] - P[0]) / k, P[1] + (A[1] - P[1]) / k], C = [A[0] + (Q[0] - A[0]) / k, A[1] + (Q[1] - A[1]) / k];
-  const bars = [[P, A], [A, Q], [B, S], [C, S]];
+  const B = [P[0] + (A[0] - P[0]) / kg, P[1] + (A[1] - P[1]) / kg], C = [A[0] + (Qg[0] - A[0]) / kg, A[1] + (Qg[1] - A[1]) / kg];
+  const bars = [[P, A], [A, Qg], [B, Sg], [C, Sg]];
   ctx.lineCap = "round";
   for (const [u, v] of bars) { ctx.strokeStyle = "#56697f"; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(...u); ctx.lineTo(...v); ctx.stroke(); ctx.strokeStyle = "#9aa7b8"; ctx.lineWidth = 6; ctx.stroke(); }
   ctx.lineCap = "butt";
@@ -284,7 +290,9 @@ function linkage(S, k) {
   ctx.font = "bold 13px Roboto, sans-serif"; ctx.textAlign = "center";
   const tag = (text, p, color, dy) => { const x = Math.max(34, Math.min(W - 34, p[0])), y = Math.max(14, Math.min(H - 8, p[1] + dy)); ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(x - 32, y - 12, 64, 16); ctx.fillStyle = color; ctx.fillText(text, x, y); };
   tag("✋ stylus", S, "#a86400", S[1] > Q[1] ? 24 : -14);
-  if (scale !== null || free) tag("🖊 pen", Q, "#c42222", Q[1] >= S[1] ? 24 : -14);
+  const off = Q[0] < 0 || Q[0] > W || Q[1] < 0 || Q[1] > H;
+  if (off) { ctx.fillStyle = "#c42222"; ctx.fillRect(W / 2 - 110, 8, 220, 24); ctx.fillStyle = "#fff"; ctx.fillText("🖊 the pen is off the board!", W / 2, 25); }
+  else if (scale !== null || free) tag("🖊 pen", Q, "#c42222", Q[1] >= S[1] ? 24 : -14);
   ctx.textAlign = "left";
   return Q;
 }
