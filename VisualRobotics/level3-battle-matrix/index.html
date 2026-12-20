@@ -40,6 +40,7 @@
   details ul { margin:6px 0 0; padding-left:1.3em; display:grid; gap:4px; }
   footer { text-align:center; font-size:.85rem; }
 </style>
+<script src="../brand/progress.js"></script>
 </head>
 <body>
 <main>
@@ -70,7 +71,7 @@
     </ul></details>
   </section>
   <a class="more-games" href="../robotics-path/">See the whole robotics path</a>
-  <footer><p>Free to play. No login, no tracking. Nothing you do here is saved.</p></footer>
+  <footer><p>Free to play. No login, no tracking. Your best stars are saved on this device only.</p></footer>
 </main>
 <script>
 const CRIT = ["Speed", "Power", "Reliable", "Easy to drive"];
@@ -122,6 +123,7 @@ if (typeof document !== "undefined") {
   }
   $("lock").onclick = () => {
     const m = MISSIONS[mi], v = verdict(m, w);
+    if (v.right) window.ICodeProgress && ICodeProgress.record(1, MISSIONS.length, "M" + mi);
     $("result").innerHTML = v.tie ? `<span class="bad">It's a tie.</span> Move one point so the matrix can choose.`
       : v.right ? `<span class="ok">⭐ ${v.winner.n} wins the real match too!</span> Your weights matched what the mission rewards, and you stayed in budget.`
       : `<span class="bad">${v.winner.n} lost the real match to ${v.best.n}.</span> ${m.hint} Try moving points to <b>${m.clue}</b>.`;

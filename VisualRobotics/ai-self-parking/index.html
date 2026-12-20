@@ -40,6 +40,7 @@
   details ul { margin:6px 0 0; padding-left:1.3em; display:grid; gap:4px; }
   footer { text-align:center; font-size:.85rem; }
 </style>
+<script src="../brand/progress.js"></script>
 </head>
 <body>
 <main>
@@ -73,7 +74,7 @@
     </ul></details>
   </section>
   <a class="more-games" href="../ai-python-path/">Back to the AI &amp; Python path</a>
-  <footer><p>Free to play. No login, no tracking. Nothing you do here is saved.</p></footer>
+  <footer><p>Free to play. No login, no tracking. Your best stars are saved on this device only.</p></footer>
 </main>
 <script>
 // Car model: fixed speed, bicycle steering. y is sideways position, th is heading.
@@ -149,6 +150,7 @@ if (typeof document !== "undefined") {
   }
   function show() {
     const r = res; if (!r || frame < r.path.length - 1) return;
+    window.ICodeProgress && ICodeProgress.record(r.stars, LEVELS.length * 3, "L" + LEVELS.indexOf(lv));
     $("result").innerHTML = r.hit ? `<span class="bad">💥 Bumped a parked car.</span> Try less P, or more D to calm the swerve.`
       : !r.parked ? `<span class="bad">Didn't finish.</span> The car ran out of time.`
       : r.neat ? `<span class="ok">${"⭐".repeat(r.stars)} Parked!</span> Off by ${Math.abs(r.err * 100).toFixed(0)} cm and ${Math.abs(r.th * 57.3).toFixed(0)}° crooked.`

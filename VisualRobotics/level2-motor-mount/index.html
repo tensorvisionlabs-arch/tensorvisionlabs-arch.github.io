@@ -91,6 +91,7 @@
   .toggles button.ui.on .box { background: var(--green); border-color: var(--green); color: #fff; }
 </style>
 <link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/progress.js"></script>
 </head>
 <body>
 <main>
@@ -246,7 +247,7 @@
   <a class="more-games" href="../robotics-path/">See the whole robotics path</a>
 
   <footer>
-    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Free to play. No login, no tracking. Your best stars are saved on this device only.</p>
     <p>VEX, VEX IQ, VEX GO and VEX V5 are trademarks of Innovation First, Inc. This lab is made by iCode and isn't made or endorsed by VEX Robotics.</p>
   </footer>
 </main>
@@ -452,7 +453,7 @@ function loop(now) {
 
 // ---------- controls ----------
 const fixStars = () => sum(missionStars);
-function updateHud() { $("stars").textContent = `⭐ ${sum(quizStars) + fixStars()}/9`; }
+function updateHud() { $("stars").textContent = `⭐ ${sum(quizStars) + fixStars()}/9`; window.ICodeProgress && ICodeProgress.record(sum(quizStars) + fixStars(), 9); }
 function renderToggles() {
   const box = $("toggles"); box.innerHTML = "";
   for (const p of PARTS) {

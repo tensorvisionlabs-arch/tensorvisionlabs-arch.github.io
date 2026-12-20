@@ -85,6 +85,7 @@
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
 </style>
 <link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/progress.js"></script>
 </head>
 <body>
 <main>
@@ -654,6 +655,7 @@ function scanDone() {
 }
 function finishScan() {
   printed = true; refresh();
+  window.ICodeProgress && ICodeProgress.record(1, 1);
   const r = report();
   $("say").textContent = "🏅 Your bot passed all 5 print checks and earned the Ready to 3D Print badge!";
   $("finalStats").textContent = `${f1(r.total)} cm³ of plastic · 5 of 5 print checks passed`;

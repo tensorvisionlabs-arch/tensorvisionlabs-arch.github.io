@@ -74,6 +74,7 @@
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
 </style>
 <link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/progress.js"></script>
 </head>
 <body>
 <main>
@@ -134,7 +135,7 @@
   <a class="more-games" href="../games/">Find more games</a>
 
   <footer>
-    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Free to play. No login, no tracking. Your best stars are saved on this device only.</p>
     <p>Roblox is a trademark of Roblox Corporation. This game is made by iCode and isn't made or endorsed by Roblox.</p>
   </footer>
 </main>
@@ -466,6 +467,7 @@ function done(steps, failed) {
 
 function updateHud() {
   $("levelName").textContent = `Course ${level + 1} of 3 · ⭐ ${stars.reduce((a, b) => a + b, 0)}/9`;
+  window.ICodeProgress && ICodeProgress.record(stars.reduce((a, b) => a + b, 0), 9);
 }
 
 function startLevel(i) {

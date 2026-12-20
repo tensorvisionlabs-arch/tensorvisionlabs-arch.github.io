@@ -34,6 +34,7 @@
   details ul { margin:6px 0 0; padding-left:1.3em; display:grid; gap:4px; }
   footer { text-align:center; font-size:.85rem; }
 </style>
+<script src="../brand/progress.js"></script>
 </head>
 <body>
 <main>
@@ -69,7 +70,7 @@
     </ul></details>
   </section>
   <a class="more-games" href="../robotics-path/">See the whole robotics path</a>
-  <footer><p>Free to play. No login, no tracking. Nothing you do here is saved.</p></footer>
+  <footer><p>Free to play. No login, no tracking. Your best stars are saved on this device only.</p></footer>
 </main>
 <script>
 // Pin-jointed frame test: nodes joined by fixed-length beams. The left end is bolted to a wall.
@@ -169,6 +170,7 @@ if (typeof document !== "undefined") {
     const lv = LEVELS[lvIdx]; clearInterval(timer); fi = 0;
     if (lv.mount) {
       const m = mountResult(+$("sl").value, +$("sr").value); let t = 0;
+      if (m.ok) window.ICodeProgress && ICodeProgress.record(3, LEVELS.length * 3, "L" + lvIdx);
       timer = setInterval(() => { t += 0.05; drawMount(+$("sl").value, +$("sr").value, t * 2); if (t >= Math.min(m.spin, 6)) { clearInterval(timer);
         $("result").innerHTML = m.ok ? `<span class="ok">⭐ Smooth!</span> The shaft is level, so the wheel keeps spinning for ${m.spin.toFixed(1)} s.` : `<span class="bad">Grinding.</span> The supports are ${m.off.toFixed(2)} holes apart, so the bent shaft rubs and the wheel stops after ${m.spin.toFixed(1)} s. Level them.`; } }, 50);
       return;
@@ -176,6 +178,7 @@ if (typeof document !== "undefined") {
     const res = push(model); frames = res.frames;
     timer = setInterval(() => { fi++; drawFrame(); if (fi >= frames.length) { clearInterval(timer); fi = frames.length - 1; drawFrame();
       const used = model.diags.filter(d => d.on).length;
+      if (res.ok) window.ICodeProgress && ICodeProgress.record(used > lv.par ? 2 : 3, LEVELS.length * 3, "L" + lvIdx);
       $("result").innerHTML = !res.ok ? `<span class="bad">It folded!</span> A square with no diagonal can lean over. Every square needs a triangle.`
         : used > lv.par ? `<span class="ok">⭐⭐ Strong!</span> But ${used} braces is heavy. Try ${lv.par}: one diagonal per square.`
         : `<span class="ok">⭐⭐⭐ Strong and light!</span> ${used} braces and no bending.`; } }, 30);

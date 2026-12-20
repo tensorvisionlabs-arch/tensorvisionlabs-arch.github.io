@@ -83,6 +83,7 @@
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
 </style>
 <link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/progress.js"></script>
 </head>
 <body>
 <main>
@@ -121,7 +122,7 @@
       <button type="button" class="ui" id="retry">Try fewer blocks</button>
       <button type="button" class="ui go" id="next">Next run ➜</button>
     </div>
-    <p class="teks">Math inside: fractions on a number line, equivalent fractions and adding parts of a whole (3rd grade STAAR, TEKS 3.3).</p>
+    <p class="teks">Math inside: fractions on a number line, equivalent fractions and adding parts of a whole (TEKS 3.3 and 4.3).</p>
   </section>
 
   <section class="card final" id="final" hidden aria-live="polite">
@@ -146,7 +147,7 @@
   <a class="more-games" href="../games/">Find more games</a>
 
   <footer>
-    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Free to play. No login, no tracking. Your best stars are saved on this device only.</p>
     <p>VEX and VEX GO are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
   </footer>
 </main>
@@ -464,6 +465,7 @@ function startLevel(i) {
 }
 function showFinal() {
   const tot = points(), max = LEVELS.length * 3;
+  window.ICodeProgress && ICodeProgress.record(tot, max);
   $("play").hidden = true; $("final").hidden = false;
   $("finalStars").textContent = `⭐ ${tot}/${max}`;
   $("finalText").textContent = tot === max ? "Perfect! Every prediction right and every fix in the fewest blocks. That's engineer thinking." : "Great run! Play again to try for all 9 stars.";

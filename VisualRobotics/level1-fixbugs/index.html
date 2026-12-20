@@ -111,6 +111,7 @@
   .coder.long .pcard { cursor: default; }
 </style>
 <link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/progress.js"></script>
 </head>
 <body>
 <main>
@@ -160,7 +161,7 @@
   <a class="more-games" href="../robotics-path/">See the whole robotics path</a>
 
   <footer>
-    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Free to play. No login, no tracking. Your best stars are saved on this device only.</p>
     <p>VEX and VEX 123 are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
   </footer>
 </main>
@@ -548,6 +549,7 @@ function end(won, msg) {
 function updateHud() {
   $("levelName").textContent = `${LABEL} ${level + 1} of ${LEVELS.length}`;
   $("stars").textContent = `⭐ ${sum(stars)}/${LEVELS.length * 3}`;
+  window.ICodeProgress && ICodeProgress.record(sum(stars), LEVELS.length * 3);
 }
 function startLevel(i) {
   level = i; active = []; badSlot = -1; hinted = false; setGrid(LEVELS[i].n || 4); resetBot();

@@ -111,6 +111,7 @@
   .coder.long .pcard { cursor: default; }
 </style>
 <link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/progress.js"></script>
 </head>
 <body>
 <main>
@@ -159,7 +160,7 @@
   <a class="more-games" href="../robotics-path/">See the whole robotics path</a>
 
   <footer>
-    <p>Free to play. No login, no tracking. Nothing you do here is saved.</p>
+    <p>Free to play. No login, no tracking. Your best stars are saved on this device only.</p>
     <p>VEX and VEX GO are trademarks of Innovation First, Inc. This game is made by iCode and isn't made or endorsed by VEX Robotics.</p>
   </footer>
 </main>
@@ -407,7 +408,7 @@ async function run() {
   else say("Right speed, but the hand turns the <b>wrong way</b>! Every gear that meshes flips the direction. Try adding or removing a gear in the middle.");
   updateHud();
 }
-function updateHud() { $("levelName").textContent = `Clock ${level + 1} of 3`; $("stars").textContent = `⭐ ${sum(stars)}/9`; }
+function updateHud() { $("levelName").textContent = `Clock ${level + 1} of 3`; $("stars").textContent = `⭐ ${sum(stars)}/9`; window.ICodeProgress && ICodeProgress.record(sum(stars), 9); }
 function startLevel(i) { level = i; chain = []; tries = 0; motorTurns = 0; say(LEVELS[i].intro); $("controls").hidden = false; $("after").hidden = true; renderControls(); updateHud(); }
 function restart() { stars = [0, 0, 0]; startLevel(0); }
 const shareText = () => `I built gear trains for a robot clock and got ${sum(stars)}/9 stars! Can you make the hand go the right way? ⏰`;
