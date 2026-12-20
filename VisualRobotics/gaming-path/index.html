@@ -2,133 +2,136 @@
 <html lang="en">
 <head><script src="/VisualRobotics/brand/gate.js"></script>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gaming path · iCode Gaming</title>
-<meta name="description" content="iCode's game design and coding path for center students: projects by level and unit.">
+<meta name="robots" content="noindex">
+<meta name="description" content="iCode's gaming learning path: interactive labs that climb from code blocks to Lua, Python, Blender and real game-engine code.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  :root { --ink: #17304f; --muted: #56697f; --line: #d3deee; --bg: #f4f7fc; --accent: #FF3131; --blue: #196bd0; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: Roboto, system-ui, sans-serif; color: var(--ink); background: var(--bg); }
-  header { background: linear-gradient(120deg, #FF3131, #0070f7); color: #fff; text-align: center; padding: 26px 16px 30px; }
-  .eyebrow { margin: 0; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; opacity: .9; font-weight: 700; }
-  h1 { font-family: Oswald, sans-serif; margin: 6px 0; font-size: 2.4rem; }
-  .lead { margin: 0 auto; max-width: 560px; }
-  nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 820px; margin: -18px auto 0; padding: 0 14px; }
-  nav a { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; text-decoration: none; color: var(--ink); font-weight: 700; display: grid; box-shadow: 0 4px 10px rgba(0,0,0,.08); }
-  nav small { color: var(--muted); font-weight: 400; }
-  main { max-width: 820px; margin: 0 auto; padding: 18px 14px 40px; display: grid; gap: 26px; }
-  .level h2 { font-family: Oswald, sans-serif; font-size: 1.9rem; margin: 0 0 10px; }
-  .level h2 small { font-family: Roboto, sans-serif; font-size: .95rem; color: var(--muted); font-weight: 400; margin-left: 6px; }
-  .unit { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 14px; margin-bottom: 12px; display: grid; gap: 12px; }
-  .uh { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; }
-  .num { width: 44px; height: 44px; border-radius: 50%; background: var(--blue); color: #fff; font: 700 1.3rem Oswald, sans-serif; display: grid; place-items: center; }
-  h3 { margin: 0; font-size: 1.2rem; }
-  .build { margin: 4px 0 0; font-weight: 700; font-size: .9rem; color: var(--blue); }
-  .lintro { margin: -4px 0 12px; color: var(--muted); }
-  .goal { margin: 4px 0 0; color: var(--muted); font-size: .95rem; }
-  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-  .game { display: grid; gap: 4px; text-decoration: none; color: var(--ink); background: var(--bg); border-radius: 14px; padding: 8px; border: 2px solid transparent; }
-  .game:hover, .game:focus-visible { border-color: var(--blue); }
-  .game img { width: 100%; height: auto; border-radius: 10px; display: block; }
-  .gt { font-weight: 700; }
-  .gl { font-size: .85rem; color: var(--muted); }
-  .soon { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff8e6; border: 2px dashed #f0b429; font-weight: 700; }
-  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 16px 30px; }
-  .paths { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px auto 0; }
-  .paths a { display: inline-block; background: transparent; box-shadow: none; color: #fff; text-decoration: none; font: 500 .8rem Roboto, sans-serif; text-transform: uppercase; letter-spacing: .06em; padding: 5px 11px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.55); }
-  .paths a[aria-current] { background: #fff; color: var(--ink); border-color: #fff; }
-  .topics { display: flex; flex-wrap: wrap; gap: 6px; }
-  .topics a { text-decoration: none; color: var(--blue); background: var(--bg); border: 2px solid var(--line); border-radius: 999px; padding: 5px 11px; font-size: .88rem; font-weight: 700; }
-  .topics a:hover, .topics a:focus-visible { border-color: var(--blue); }
-  .tl { margin: 0; font-size: .85rem; color: var(--muted); font-weight: 700; }
+  :root { --ink:#17304f; --muted:#56697f; --line:#d3deee; --bg:#f4f7fc; --blue:#196bd0; --live:#1f7a3f; --plan:#8a5a00; --park:#6b7280; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Roboto,system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:linear-gradient(120deg,#FF3131,#0070f7); color:#fff; text-align:center; padding:24px 16px 28px; }
+  .eyebrow { margin:0; font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; opacity:.9; font-weight:700; }
+  h1 { font-family:Oswald,sans-serif; margin:6px 0; font-size:2.4rem; }
+  .lead { margin:0 auto; max-width:560px; }
+  .paths { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:14px auto 0; }
+  .paths a { text-decoration:none; color:#fff; font:500 .8rem Roboto,sans-serif; text-transform:uppercase; letter-spacing:.06em; padding:5px 11px; border-radius:999px; border:1.5px solid rgba(255,255,255,.55); }
+  .paths a[aria-current] { background:#fff; color:var(--ink); border-color:#fff; }
+  main { max-width:820px; margin:0 auto; padding:16px 14px 36px; display:grid; gap:14px; }
+  .login { display:grid; grid-template-columns:auto 1fr; gap:12px; align-items:center; background:#eef4ff; border:2px dashed var(--blue); border-radius:16px; padding:12px 14px; }
+  .login .ic { width:46px; height:46px; border-radius:14px; background:#fff; display:grid; place-items:center; font-size:1.5rem; }
+  .login b { display:block; } .login small { color:var(--muted); }
+  .filters { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .filters button { font:700 .85rem Roboto; border:2px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:6px 12px; cursor:pointer; }
+  .filters button[aria-pressed=true] { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .ladder { display:grid; gap:0; position:relative; margin:0; padding:0; list-style:none; }
+  .rung { display:grid; grid-template-columns:44px 1fr; gap:12px; position:relative; padding-bottom:14px; }
+  .rung:not(:last-child)::before { content:""; position:absolute; left:21px; top:46px; bottom:0; width:3px; background:var(--line); }
+  .num { width:44px; height:44px; border-radius:50%; background:var(--blue); color:#fff; font:700 1.3rem Oswald,sans-serif; display:grid; place-items:center; z-index:1; }
+  .rung.planned .num { background:#d99a1b; } .rung.parked .num { background:#9aa3af; }
+  .card { background:#fff; border:2px solid var(--line); border-radius:18px; padding:12px 14px; display:grid; gap:6px; }
+  .rung.live .card { border-color:#9fd5b3; } .rung.parked .card { background:#f7f7f9; border-style:dashed; }
+  .top { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  h3 { margin:0; font-size:1.15rem; flex:1 1 auto; }
+  .tag { font-size:.75rem; font-weight:700; border-radius:999px; padding:2px 9px; white-space:nowrap; }
+  .tag.live { background:#e3f5e9; color:var(--live); } .tag.planned { background:#fff3dc; color:var(--plan); } .tag.parked { background:#eceef1; color:var(--park); }
+  .tag.age { background:#efe7fd; color:#5a3fb0; }
+  .why { margin:0; font-weight:700; color:var(--blue); } .rung.parked .why { color:var(--park); }
+  .desc { margin:0; color:var(--muted); font-size:.92rem; }
+  .try { justify-self:start; text-decoration:none; font:700 .85rem Roboto; border:2px solid var(--blue); color:var(--blue); background:#fff; border-radius:999px; padding:4px 12px; }
+  .branch { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px; }
+  .branch div { background:var(--bg); border-radius:12px; padding:8px 10px; font-size:.9rem; }
+  .branch b { display:block; font-family:Oswald,sans-serif; font-size:1.05rem; }
+  .teaser { background:linear-gradient(135deg,#0b1d36,#1c4a86); border-radius:12px; height:96px; position:relative; overflow:hidden; display:grid; place-items:center; color:#fff; font-weight:700; }
+  .teaser::before { content:""; position:absolute; inset:auto -10% -30% -10%; height:60%; background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,transparent 2px 36px), linear-gradient(#3b79c4,#1c4a86); transform:perspective(120px) rotateX(55deg); }
+  .teaser span { position:relative; background:rgba(0,0,0,.45); padding:4px 12px; border-radius:999px; font-size:.85rem; }
+  .side { border-top:2px solid var(--line); padding-top:10px; display:grid; gap:8px; }
+  .side h2 { font-family:Oswald,sans-serif; margin:0; font-size:1.3rem; }
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:0 16px 30px; max-width:640px; margin:0 auto; }
+  [hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <header>
   <p class="eyebrow">iCode Gaming</p>
   <h1>Gaming path</h1>
-  <p class="lead">Game design and coding projects for every unit, from code blocks to Lua to typed code. Pick your level and unit.</p>
+  <p class="lead">Climb from code blocks to real game-engine code. Each rung is an interactive lab, and each one answers a question.</p>
   <nav class="paths" aria-label="Center paths"><a href="../paths/">All paths</a><a href="../robotics-path/">Robotics</a><a href="../math-path/">Visual Math</a><a href="../gaming-path/" aria-current="page">Gaming</a><a href="../ai-python-path/">AI &amp; Python</a></nav>
 </header>
-<nav aria-label="Levels"><a href="#level1">Level 1<small>Ages 7 – 10</small></a><a href="#level2">Level 2<small>Ages 9 – 13</small></a><a href="#level3">Level 3<small>Ages 12+</small></a></nav>
 <main>
-  <section class="level" id="level1">
-    <h2>Level 1 <small>Ages 7 – 10</small></h2><p class="lintro">Make games with code blocks: each unit adds one new idea to a game students keep building.</p>
-    <section class="unit" id="l1u1">
-      <div class="uh"><span class="num">1</span><div><h3>Sprites &amp; Motion</h3><p class="build">🎮 Build: a maze chase</p><p class="goal">Add characters and backgrounds, then move them with coordinates, glides and turns.</p></div></div>
-      <p class="soon">🛠️ Practice game coming soon</p>
-    </section>
-    <section class="unit" id="l1u2">
-      <div class="uh"><span class="num">2</span><div><h3>Events &amp; Controls</h3><p class="build">🎮 Build: a catch-the-falling-objects game</p><p class="goal">Use key presses, clicks and when-touching events so the player controls the game.</p></div></div>
-      <p class="soon">🛠️ Practice game coming soon</p>
-    </section>
-    <section class="unit" id="l1u3">
-      <div class="uh"><span class="num">3</span><div><h3>Score, Lives &amp; Timers</h3><p class="build">🎮 Build: a clicker game</p><p class="goal">Create variables to keep score, count lives and run a countdown timer.</p></div></div>
-      <p class="soon">🛠️ Practice game coming soon</p>
-    </section>
-    <section class="unit" id="l1u4">
-      <div class="uh"><span class="num">4</span><div><h3>Loops &amp; Clones</h3><p class="build">🎮 Build: a dodge game</p><p class="goal">Repeat and forever loops, plus clones for enemies, coins and power-ups.</p></div></div>
-      <p class="soon">🛠️ Practice game coming soon</p>
-    </section>
-    <section class="unit" id="l1u5">
-      <div class="uh"><span class="num">5</span><div><h3>Levels &amp; Winning</h3><p class="build">🎮 Build: a two-level platformer</p><p class="goal">Add if/then rules for win and lose, then link levels together with broadcasts.</p></div></div>
-      <p class="soon">🛠️ Practice game coming soon</p>
-    </section>
-  </section>
-  <section class="level" id="level2">
-    <h2>Level 2 <small>Ages 9 – 13</small></h2><p class="lintro">Build 3D worlds and script them in Lua: students design an obstacle course, then code what each part does.</p>
-    <section class="unit" id="l2u1">
-      <div class="uh"><span class="num">1</span><div><h3>3D Building Basics</h3><p class="build">🧱 Build: your first obstacle course</p><p class="goal">Place, size, color and anchor parts; use the camera and grid to build a playable course.</p></div></div>
-      <p class="soon">🛠️ Practice game coming soon</p>
-    </section>
-    <section class="unit" id="l2u2">
-      <div class="uh"><span class="num">2</span><div><h3>Scripts &amp; Events</h3><p class="build">🧱 Build: traps and checkpoints</p><p class="goal">Write Lua scripts that run when a player touches a part: kill bricks, checkpoints and jump pads.</p></div></div>
-      <p class="soon">🛠️ Practice game coming soon</p>
-    </section>
-    <section class="unit" id="l2u3">
-      <div class="uh"><span class="num">3</span><div><h3>Variables &amp; Properties</h3><p class="build">🧱 Build: disappearing platforms</p><p class="goal">Store numbers and text, and change a part's color, size or transparency from code.</p></div></div>
-      <p class="soon">🛠️ Practice game coming soon</p>
-    </section>
-    <section class="unit" id="l2u4">
-      <div class="uh"><span class="num">4</span><div><h3>Loops &amp; Moving Parts</h3><p class="build">🧱 Build: moving obstacles</p><p class="goal">Use while and for loops with waits to make spinners, sliders and elevators.</p></div></div>
-      <p class="soon">🛠️ Practice game coming soon</p>
-    </section>
-    <section class="unit" id="l2u5">
-      <div class="uh"><span class="num">5</span><div><h3>Leaderboards &amp; Rewards</h3><p class="build">🧱 Build: a coin collector</p><p class="goal">Track coins, stages and wins on a leaderboard, and give rewards with if/then.</p></div></div>
-      <p class="soon">🛠️ Practice game coming soon</p>
-    </section>
-    <section class="unit" id="l2u6">
-      <div class="uh"><span class="num">6</span><div><h3>Playtest &amp; Publish</h3><p class="build">🧱 Build: a finished obby</p><p class="goal">Playtest with classmates, fix bugs from their feedback and polish the course.</p></div></div>
-      <p class="soon">🛠️ Practice game coming soon</p>
-    </section>
-  </section>
-  <section class="level" id="level3">
-    <h2>Level 3 <small>Ages 12+</small></h2><p class="lintro">Write games in typed code: the game loop, physics and simple AI are the same ideas real studios use.</p>
-    <section class="unit" id="l3u1">
-      <div class="uh"><span class="num">1</span><div><h3>The Game Loop</h3><p class="build">💻 Build: a top-down mover</p><p class="goal">Update, draw, repeat: write a loop that moves a player smoothly with the keyboard.</p></div></div>
-      <p class="soon">🛠️ Practice game coming soon</p>
-    </section>
-    <section class="unit" id="l3u2">
-      <div class="uh"><span class="num">2</span><div><h3>Collisions</h3><p class="build">💻 Build: a brick breaker</p><p class="goal">Detect when boxes and circles overlap, and react: bounce, collect or take damage.</p></div></div>
-      <p class="soon">🛠️ Practice game coming soon</p>
-    </section>
-    <section class="unit" id="l3u3">
-      <div class="uh"><span class="num">3</span><div><h3>Gravity &amp; Jumping</h3><p class="build">💻 Build: a side-scroller</p><p class="goal">Add velocity, gravity and friction so characters jump and land like real objects.</p></div></div>
-      <p class="soon">🛠️ Practice game coming soon</p>
-    </section>
-    <section class="unit" id="l3u4">
-      <div class="uh"><span class="num">4</span><div><h3>Enemy AI</h3><p class="build">💻 Build: a chase game</p><p class="goal">Program enemies that patrol, chase and flee using simple rules and distance checks.</p></div></div>
-      <p class="soon">🛠️ Practice game coming soon</p>
-    </section>
-    <section class="unit" id="l3u5">
-      <div class="uh"><span class="num">5</span><div><h3>Polish &amp; Juice</h3><p class="build">💻 Build: your own game</p><p class="goal">Add sound, particles, screen shake and menus that make a game feel finished.</p></div></div>
-      <p class="soon">🛠️ Practice game coming soon</p>
-    </section>
-  </section>
+  <div class="login">
+    <span class="ic">🔑</span>
+    <div><b>Optional student login · planned</b><small>Labs stay open without an account. A login is planned only to save progress and badges across devices.</small></div>
+  </div>
+
+  <div class="filters" role="group" aria-label="Filter rungs">
+    <button type="button" data-f="all" aria-pressed="true">All rungs</button>
+    <button type="button" data-f="live" aria-pressed="false">Live</button>
+    <button type="button" data-f="planned" aria-pressed="false">Planned</button>
+    <button type="button" data-f="parked" aria-pressed="false">Parked</button>
+  </div>
+
+  <ol class="ladder" id="ladder">
+    <li class="rung planned"><span class="num">1</span><div class="card">
+      <div class="top"><h3>⛏️ Minecraft blocks</h3><span class="tag age">Ages 6–9</span><span class="tag planned">Planned</span></div>
+      <p class="why">What if a program was a stack of blocks?</p>
+      <p class="desc">Snap blocks to solve a logic puzzle. First lab: a block-logic puzzle in the browser.</p></div></li>
+
+    <li class="rung live"><span class="num">2</span><div class="card">
+      <div class="top"><h3>🧱 Roblox Lua</h3><span class="tag age">Ages 9–12</span><span class="tag live">Live</span></div>
+      <p class="why">How does a block become real code?</p>
+      <p class="desc">Code the Obby takes students from blocks to Lua, and it is open now.</p>
+      <a class="try" href="../roblox-camp/">Open Code the Obby →</a></div></li>
+
+    <li class="rung planned"><span class="num">3</span><div class="card">
+      <div class="top"><h3>🐍 Python game coding</h3><span class="tag age">Ages 10–14</span><span class="tag planned">Planned · build first</span></div>
+      <p class="why">Can I make my own game in typed code?</p>
+      <p class="desc">A small Pygame-style lab that runs in the browser with Pyodide. No install, works on a phone, reuses the AI &amp; Python path.</p></div></li>
+
+    <li class="rung planned"><span class="num">4</span><div class="card">
+      <div class="top"><h3>🎨 Blender 3D</h3><span class="tag age">Ages 11–14</span><span class="tag planned">Planned</span></div>
+      <p class="why">How do game characters and worlds get made?</p>
+      <p class="desc">Step-by-step lessons and short videos, plus a "see your model" viewer for an exported 3D file. Links to Build-a-Bot 3D.</p></div></li>
+
+    <li class="rung planned"><span class="num">5</span><div class="card">
+      <div class="top"><h3>🔗 Unreal Blueprints</h3><span class="tag age">Ages 11–14</span><span class="tag planned">Planned</span></div>
+      <p class="why">What if code was wires between nodes?</p>
+      <p class="desc">A Blueprint-style lab: connect nodes to make a door open, then peek at the same logic as a few lines of code.</p></div></li>
+
+    <li class="rung planned"><span class="num">6</span><div class="card">
+      <div class="top"><h3>💻 Real engine code</h3><span class="tag age">Ages 13+</span><span class="tag planned">Planned</span></div>
+      <p class="why">How do pro studios script their games?</p>
+      <div class="branch"><div><b>C# in Unity</b>Components and scripts.</div><div><b>C++ in Unreal</b>Blueprints grow into C++.</div></div></div></li>
+
+    <li class="rung planned"><span class="num">🥽</span><div class="card">
+      <div class="top"><h3>Browser VR lab</h3><span class="tag age">Ages 9+</span><span class="tag planned">Planned</span></div>
+      <div class="teaser"><span>Drag to look around · works on a phone</span></div>
+      <p class="why">Can I fix a 3D world just by looking around?</p>
+      <p class="desc">A WebXR lab with an optional "view in VR" button, no headset needed. Real headsets stay a camp add-on.</p></div></li>
+
+    <li class="rung parked"><span class="num">⏸</span><div class="card">
+      <div class="top"><h3>Scratch</h3><span class="tag age">Ages 6–8</span><span class="tag parked">Parked</span></div>
+      <p class="why">Is Minecraft too heavy for the youngest?</p>
+      <p class="desc">Held until the first rungs ship.</p></div></li>
+
+    <li class="rung parked"><span class="num">⏸</span><div class="card">
+      <div class="top"><h3>Foundation Belt</h3><span class="tag age">All ages</span><span class="tag parked">Parked</span></div>
+      <p class="why">Which skills should every rung check first?</p>
+      <p class="desc">Held until the first rungs ship.</p></div></li>
+  </ol>
+
+  <div class="side">
+    <h2>Where login would sit</h2>
+    <p class="desc">The sign-in would be one optional step at the top of the path. Every lab keeps working without it. With it, students would see a check mark on finished labs on any device. It needs a real login service, so it comes after the first labs.</p>
+  </div>
 </main>
-<footer>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</footer>
+<footer>For iCode students at the center. Labs stay open without an account. Nothing you do here is saved yet.</footer>
+<script>
+const btns=document.querySelectorAll('.filters button'),rungs=document.querySelectorAll('.rung');
+btns.forEach(b=>b.addEventListener('click',()=>{btns.forEach(x=>x.setAttribute('aria-pressed',x===b));
+rungs.forEach(r=>r.hidden=b.dataset.f!=='all'&&!r.classList.contains(b.dataset.f));}));
+</script>
 </body>
 </html>
