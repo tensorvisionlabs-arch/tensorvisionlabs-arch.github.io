@@ -1,7 +1,7 @@
 // Stops Gemini from giving away the final answer, or the answer to the guidance step the student is on.
 // JavaScript port of visuallearning/math/llm/guardrails.py (the STAAR item formats).
 
-import { fmtMoney } from "./money.js?v=6813234d28";
+import { fmtMoney } from "./money.js?v=d03fc2bc7f";
 
 const INT_TO_WORD = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
   "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];

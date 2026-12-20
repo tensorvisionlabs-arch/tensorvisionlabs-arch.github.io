@@ -2,7 +2,7 @@
 // Only the login token is kept, in sessionStorage, so closing the tab logs out. No student data is sent
 // apart from the chat text of the current problem.
 
-import { TUTOR_URL } from "./config.js?v=6813234d28";
+import { TUTOR_URL } from "./config.js?v=d03fc2bc7f";
 
 const KEY = "mathquest.tutor";
 

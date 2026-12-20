@@ -179,10 +179,10 @@
       <p class="say" id="say" aria-live="polite"></p>
       <button type="button" class="ui small" id="speak" aria-label="Read it out loud">🔊</button>
     </div>
-    <span class="label">Change the build</span>
+    <span class="label">Change the build (spend your points)</span>
     <div class="toggles" id="toggles"></div>
     <button type="button" class="ui go" id="flick">👆 Flick the gear</button>
-    <p class="tip">💡 Goal: the gear spins freely for <b>at least 3 seconds</b> when you flick it, with no wobble, and the motor stays tucked in close.</p>
+    <p class="tip">💡 Goal: the gear spins freely for <b>at least 3 seconds</b> when you flick it. You can't afford every part, so choose the fixes that are worth their points.</p>
   </section>
 
   <section class="card final" id="final" hidden aria-live="polite">
@@ -237,7 +237,7 @@
         <li><b>Part A:</b> 1. It bends, wobbles or slips out <a class="ts" href="https://www.youtube.com/watch?v=1xXOtxlLz9U&amp;t=41s" target="_blank" rel="noopener">0:41</a> · 2. Rubbing slows the robot and drains the battery <a class="ts" href="https://www.youtube.com/watch?v=1xXOtxlLz9U&amp;t=49s" target="_blank" rel="noopener">0:49</a> · 3. Motor tucked close <a class="ts" href="https://www.youtube.com/watch?v=1xXOtxlLz9U&amp;t=49s" target="_blank" rel="noopener">0:49</a></li>
         <li>The video uses metal VEX V5 parts. On VEX IQ and VEX GO the same rules apply: plastic rubbing on plastic is the main source of friction, so the spacer usually helps most.</li>
         <li>If a fixed mount still stops fast, check that the two beams' holes line up exactly. A shaft pushed through holes that don't line up binds.</li>
-        <li>The on-screen times are a model to show the idea, not a measurement of real parts.</li>
+        <li>The on-screen times and point costs are a model to show the idea, not a measurement of real parts. The point of the missions is the trade-off: with limited parts, which fix gives the most spin time per point?</li>
       </ul>
     </details>
     <button type="button" class="ui noprint" id="print">🖨️ Print this worksheet</button>
@@ -338,21 +338,29 @@ function renderQuiz() {
 // A simple model, not a measurement: each missing fix cuts the spin time.
 const BASE = 4.2;                      // seconds a good mount spins after a flick
 const GOAL = 3;
+// Every part costs points, and each mission gives you fewer points than all four parts cost,
+// so you have to decide which fix is worth its points. Mission 2 also has a space limit.
 const PARTS = [
-  { key: "beam2", label: "Second beam" },
-  { key: "spacer", label: "Spacer / washer" },
-  { key: "collar", label: "Shaft collar" },
-  { key: "close", label: "Motor tucked close" },
+  { key: "beam2", label: "Second beam", cost: 2 },
+  { key: "spacer", label: "Spacer / washer", cost: 1 },
+  { key: "collar", label: "Shaft collar", cost: 1 },
+  { key: "close", label: "Tuck motor close", cost: 2 },
 ];
-let build, flicks = 0, fixStars = 0, spinning = false, solved = false;
+const MISSIONS = [
+  { name: "Mission 1 · Plenty of room", budget: 4, needClose: false,
+    brief: "Mission 1: you have <b>4 points</b> and plenty of room, so the motor may stick out. Each part costs points (shown on the buttons). Spin the gear for <b>3 seconds</b> or more. Flick to test, and try different builds!" },
+  { name: "Mission 2 · Tight space", budget: 5, needClose: true,
+    brief: "Mission 2: the frame is tight, so the motor <b>must be tucked in close</b>. You have <b>5 points</b>. Same goal: spin for <b>3 seconds</b> or more. The best build may not be the same as last time!" },
+];
+let build, mission = 0, missionStars = [0, 0], flicks = 0, spinning = false, solved = false;
+const cost = () => PARTS.reduce((n, p) => n + (build[p.key] ? p.cost : 0), 0);
 let spinT = 0, spinDur = 0, spinAng = 0, popOut = 0, lastResult = null;
-const rules = () => ({ wobble: build.beam2 && build.collar, friction: build.spacer, compact: build.close });
 function spinTime() {
   let t = BASE;
   if (!build.spacer) t *= 0.22;                  // gear rubs the beam
   if (!build.beam2) t *= 0.55;                   // one support: it wobbles
-  if (!build.collar && build.beam2) t *= 0.65;   // shaft slides sideways and rubs
-  if (!build.close) t *= 0.85;                   // long shaft flexes
+  if (!build.collar && build.beam2) t *= 0.75;   // shaft slides sideways and rubs a little
+  if (!build.close) t *= 0.85;                   // long shaft flexes a little
   return t;
 }
 const popsOut = () => !build.beam2 && !build.collar;
@@ -389,13 +397,13 @@ function drawTopView(t) {
   rect(b1 - 12, 72, 24, 156, "#7d8da6", 8);
   for (let y = 84; y < 228; y += 24) { ctx.fillStyle = "#4f5d74"; ctx.beginPath(); ctx.arc(b1, y, 5, 0, 7); ctx.fill(); }
   if (build.beam2) { rect(b1 + 84, 72, 24, 156, "#7d8da6", 8); for (let y = 84; y < 228; y += 24) { ctx.fillStyle = "#4f5d74"; ctx.beginPath(); ctx.arc(b1 + 96, y, 5, 0, 7); ctx.fill(); } }
-  // labels on the right
-  const lx = 360; let ly = 86;
-  const row = (ok, text) => { label(ok ? "✓" : "✗", lx, ly, ok ? "#319B51" : "#d64545", 16, "left"); label(text, lx + 20, ly, "#17304f", 13, "left"); ly += 24; };
-  row(build.beam2, build.beam2 ? "Shaft held at 2 points" : "Shaft held at 1 point");
-  row(build.spacer, build.spacer ? "Gap between gear and beam" : "Gear rubs the beam");
-  row(build.collar, build.collar ? "Collar locks the shaft" : "Shaft can slide out");
-  row(build.close, build.close ? "Motor tucked close" : "Motor sticks far out");
+  // mission panel on the right: the goal and the points, not the answer
+  const M = MISSIONS[mission], lx = 360; let ly = 86;
+  label(M.name, lx, ly, "#17304f", 13, "left"); ly += 24;
+  label(`Goal: spin ${GOAL} s or more`, lx, ly, "#17304f", 13, "left"); ly += 20;
+  label(M.needClose ? "Motor must be tucked close" : "Motor may stick out", lx, ly, "#5b6f88", 12, "left"); ly += 30;
+  label(`Points used: ${cost()} of ${M.budget}`, lx, ly, cost() > M.budget ? "#d64545" : "#17304f", 13, "left"); ly += 14;
+  for (let i = 0; i < M.budget; i++) { ctx.fillStyle = i < cost() ? "#fbae26" : "#e8eef7"; ctx.beginPath(); ctx.arc(lx + 9 + i * 24, ly + 10, 9, 0, 7); ctx.fill(); }
   label(rub && !popOut ? "rubbing!" : "", gearX + 8, cyy + 76, "#d64545", 12);
 }
 function drawGearFront(x, y, r, n, rot, col) {
@@ -443,28 +451,38 @@ function loop(now) {
 }
 
 // ---------- controls ----------
-function updateHud() { $("stars").textContent = `⭐ ${sum(quizStars) + fixStars}/6`; }
+const fixStars = () => sum(missionStars);
+function updateHud() { $("stars").textContent = `⭐ ${sum(quizStars) + fixStars()}/9`; }
 function renderToggles() {
   const box = $("toggles"); box.innerHTML = "";
   for (const p of PARTS) {
     const b = document.createElement("button"); b.type = "button"; b.className = "ui" + (build[p.key] ? " on" : "");
     b.setAttribute("aria-pressed", build[p.key] ? "true" : "false"); b.disabled = spinning;
     const box2 = document.createElement("span"); box2.className = "box"; box2.textContent = build[p.key] ? "✓" : "";
-    b.append(box2, document.createTextNode(p.label));
-    b.addEventListener("click", () => { build[p.key] = !build[p.key]; popOut = 0; lastResult = null; tone(build[p.key] ? 520 : 330, 0.06); renderToggles(); });
+    b.append(box2, document.createTextNode(`${p.label} · ${p.cost} pt${p.cost > 1 ? "s" : ""}`));
+    b.addEventListener("click", () => {
+      if (!build[p.key] && cost() + p.cost > MISSIONS[mission].budget) { tone(200, 0.15, "sawtooth"); say(`Not enough points for "${p.label}". Take a part off first, then add it.`); return; }
+      build[p.key] = !build[p.key]; popOut = 0; lastResult = null; tone(build[p.key] ? 520 : 330, 0.06); renderToggles();
+    });
     box.append(b);
   }
   $("flick").disabled = spinning;
 }
 function verdictText(r) {
-  if (r.pass) return `${"⭐".repeat(fixStars)} It spun for <b>${r.time.toFixed(1)} seconds</b>, smooth and steady! Two supports, a spacer, a collar, and a compact motor.`;
-  if (r.popped) return `It spun for just ${r.time.toFixed(1)} s, wobbled, and the shaft <b>slid out of the motor</b>! Rule 1: hold the shaft at two points, and lock it in.`;
-  const tips = [];
-  if (!build.spacer) tips.push("the gear is <b>rubbing the beam</b> (Rule 2: add a spacer)");
-  if (!build.beam2) tips.push("the shaft <b>wobbles</b> on one support (Rule 1: add a second beam)");
-  else if (!build.collar) tips.push("the shaft <b>slides sideways</b> and rubs (add a shaft collar)");
-  if (!build.close) tips.push("the motor <b>sticks far out</b> (Rule 3: tuck it in close)");
-  return `${r.time.toFixed(1)} seconds. ${r.time >= GOAL ? "Long enough, but" : "Not 3 seconds yet:"} ${tips.join(", and ")}.`;
+  const M = MISSIONS[mission];
+  if (r.pass) return `${"⭐".repeat(missionStars[mission])} It spun for <b>${r.time.toFixed(1)} seconds</b> using ${cost()} of ${M.budget} points!`;
+  if (r.popped) return `It spun for just ${r.time.toFixed(1)} s, wobbled, and the shaft <b>slid out of the motor</b>!`;
+  const seen = [];
+  if (!build.spacer) seen.push("the gear <b>rubbed the beam</b>");
+  if (!build.beam2) seen.push("the shaft <b>wobbled</b>");
+  else if (!build.collar) seen.push("the shaft <b>slid sideways</b> a little");
+  if (!build.close) seen.push("the long shaft <b>flexed</b>");
+  let msg = `${r.time.toFixed(1)} seconds. `;
+  if (r.time >= GOAL && M.needClose && !build.close) msg += "Long enough, but this mission needs the motor tucked close. ";
+  else if (r.time < GOAL) msg += "Not 3 seconds yet. ";
+  if (seen.length) msg += `What I saw: ${seen.join(", ")}. `;
+  if (r.time < GOAL) msg += flicks >= 3 ? "Tip: you can't afford every part, so ask which one is worth its points. " : "";
+  return msg;
 }
 async function flick() {
   if (spinning) return;
@@ -488,35 +506,39 @@ async function flick() {
     await new Promise((done) => { const s = performance.now(); const tick = (n) => { popOut = Math.min(1, (n - s) / 600); if (popOut < 1) requestAnimationFrame(tick); else done(); }; requestAnimationFrame(tick); });
   }
   spinning = false;
-  const r = rules(), pass = !popped && dur >= GOAL && r.wobble && r.friction && r.compact;
+  const M = MISSIONS[mission], pass = !popped && dur >= GOAL && cost() <= M.budget && (!M.needClose || build.close);
   lastResult = { time: dur, popped, pass };
   if (pass && !solved) {
-    solved = true; fixStars = flicks <= 3 ? 3 : flicks <= 5 ? 2 : 1; updateHud();
+    solved = true; missionStars[mission] = flicks <= 3 ? 3 : flicks <= 5 ? 2 : 1; updateHud();
     celebrate(135, 330);
     say(verdictText(lastResult));
-    setTimeout(finish, 2200);
+    setTimeout(mission + 1 < MISSIONS.length ? nextMission : finish, 2600);
   } else say(verdictText(lastResult));
   renderToggles();
 }
+function startMission(m) {
+  mission = m; flicks = 0; solved = false; popOut = 0; lastResult = null; spinAng = 0;
+  build = { beam2: false, spacer: false, collar: false, close: false };
+  say(MISSIONS[m].brief); renderToggles(); updateHud();
+}
+function nextMission() { startMission(mission + 1); }
 function finish() {
-  const tot = sum(quizStars) + fixStars;
+  const tot = sum(quizStars) + fixStars();
   $("lab").hidden = true; $("final").hidden = false;
-  $("finalStars").textContent = `⭐ ${tot}/6`;
-  $("finalText").textContent = tot === 6 ? "Perfect! You know all 3 Golden Rules. Now fix a real mount below." : "Great building! Now fix a real mount below, and play again for all 6 stars.";
+  $("finalStars").textContent = `⭐ ${tot}/9`;
+  $("finalText").textContent = tot === 9 ? "Perfect! You beat both missions by choosing the fixes that were worth their points. Now fix a real mount below." : "Great building! Now fix a real mount below, and play again for all 9 stars.";
   $("final").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 function restart() {
-  build = { beam2: false, spacer: false, collar: false, close: true };
-  flicks = 0; fixStars = 0; solved = false; popOut = 0; lastResult = null; spinAng = 0;
+  missionStars = [0, 0];
   $("lab").hidden = false; $("final").hidden = true;
-  say("This is the <b>bad mount</b>: the gear is pressed tight against the beam, with no spacer and no second beam. Flick it and see what happens!");
-  renderToggles(); updateHud();
+  startMission(0);
 }
 $("flick").addEventListener("click", flick);
 $("print").addEventListener("click", () => window.print());
 $("again").addEventListener("click", () => { quizStars = [0, 0, 0]; quizDone = [false, false, false]; renderQuiz(); restart(); window.scrollTo({ top: 0, behavior: "smooth" }); });
 $("share").addEventListener("click", async () => {
-  const text = `I fixed a wobbly robot motor mount and got ${sum(quizStars) + fixStars}/6 stars! Can your gear spin for 3 seconds? 🔧`, url = location.href.split("#")[0];
+  const text = `I fixed a wobbly robot motor mount and got ${sum(quizStars) + fixStars()}/9 stars! Can your gear spin for 3 seconds? 🔧`, url = location.href.split("#")[0];
   if (navigator.share) { try { await navigator.share({ title: document.title, text, url }); } catch (_) {} }
   else { try { await navigator.clipboard.writeText(`${text} ${url}`); $("share").textContent = "Link copied!"; } catch (_) {} }
 });

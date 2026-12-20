@@ -3,10 +3,10 @@
 // STAAR answer widget, tutor chat with "Try it now" / "Guide me", streaks, Mastery Checks and levels.
 // Everything runs in the browser. Nothing is stored or sent anywhere.
 
-import { makeTopics } from "./topics.js?v=6813234d28";
-import { Tutor, applyOutcome, CONFIG, LEVEL_NAMES } from "./tutor.js?v=6813234d28";
-import { WidgetModel, itemPayload, solutionPayload, FORMAT_LABELS } from "./widget.js?v=6813234d28";
-import { GeminiTutor } from "./llm.js?v=6813234d28";
+import { makeTopics } from "./topics.js?v=d03fc2bc7f";
+import { Tutor, applyOutcome, CONFIG, LEVEL_NAMES } from "./tutor.js?v=d03fc2bc7f";
+import { WidgetModel, itemPayload, solutionPayload, FORMAT_LABELS } from "./widget.js?v=d03fc2bc7f";
+import { GeminiTutor } from "./llm.js?v=d03fc2bc7f";
 
 const { useState, useRef, useEffect, useCallback } = React;
 const html = htm.bind(React.createElement);
@@ -318,8 +318,8 @@ async function boot() {
   const root = document.getElementById("root");
   try {
     const [bank, staar] = await Promise.all([
-      fetch("bank.json?v=6813234d28").then((r) => { if (!r.ok) throw new Error(`bank.json: ${r.status}`); return r.json(); }),
-      import("../widget/staar.js?v=6813234d28"),
+      fetch("bank.json?v=d03fc2bc7f").then((r) => { if (!r.ok) throw new Error(`bank.json: ${r.status}`); return r.json(); }),
+      import("../widget/staar.js?v=d03fc2bc7f"),
     ]);
     const topics = makeTopics(bank.items);
     ReactDOM.createRoot(root).render(html`<${App} topics=${topics} render=${staar.default.render} />`);
