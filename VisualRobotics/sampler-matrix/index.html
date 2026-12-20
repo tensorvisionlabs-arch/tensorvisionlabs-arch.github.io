@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sampler matrix · iCode</title>
+<meta name="description" content="Fifteen free iCode sampler games in a 3 by 5 grid, with age band and Texas TEKS for each. No login.">
+<meta name="theme-color" content="#FF3131">
+<style>
+  :root { --ink: #17304f; --muted: #5b6f88; --accent: #FF3131; --gold: #fbae26; --blue: #196bd0;
+          font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
+  main { max-width: 1080px; margin: 0 auto; padding: 16px 12px 32px; }
+  header { color: #fff; text-align: center; margin-bottom: 14px; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #cfe3ff; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1.05; }
+  .lead { margin: 0; color: #eef5ff; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .card { background: #fff; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card.new { border: 4px solid var(--gold); }
+  .top { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: .8rem; font-weight: 700; color: var(--muted); }
+  .age { background: #eef6ff; border-radius: 999px; padding: 2px 10px; color: var(--blue); white-space: nowrap; }
+  .pillar { font-size: .78rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+  .card h2 { margin: 0; font-size: 1.1rem; line-height: 1.25; }
+  .teks { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; }
+  .chip { background: #eef6ff; border: 1px solid #c4d6ee; border-radius: 999px; padding: 1px 8px; font-size: .75rem; font-weight: 700; color: var(--blue); }
+  .play { display: flex; flex-wrap: wrap; gap: 6px; }
+  .play a { flex: 1 1 auto; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 12px;
+            background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; padding: 6px 10px; }
+  .play a:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
+  footer { color: #fff; font-size: .85rem; text-align: center; margin-top: 16px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode · free samplers</p>
+    <h1>Pick a game. Try it.</h1>
+    <p class="lead">15 short games, one per topic. No login.</p>
+  </header>
+  <div class="grid" id="grid"></div>
+  <footer><p>Standards are Texas TEKS. Math is the 2012 K-8 and Algebra I text; science (Sci) and technology (TA) are the 2021 and 2022 revisions.</p></footer>
+</main>
+<script>
+(function () {
+  // Row 1 leads with slots 1, 3 and 6. Links are relative so they work wherever the site is hosted.
+  var CARDS = [
+    { slot: 1, pillar: "Visual Math (Elementary)", age: "Grades 3–5", h: "How can kids master fractions and number lines without memorizing rules?",
+      teks: ["3.3A", "3.3B", "3.3F", "3.3G", "3.3H", "4.3C"], links: [["Play Predict the Run", "../vexgo-camp/"]] },
+    { slot: 3, pillar: "Visual Math (Algebra I Prep)", age: "Grades 7–9", h: "What does a linear equation (y = mx + b) actually look like in motion?",
+      teks: ["8.4B", "8.4C", "8.5I", "A.2C", "A.3A", "A.3C"], links: [["Play Slope & Trajectory Lab", "../math-slope-lab/"]] },
+    { slot: 6, pillar: "AI & Machine Learning (Models)", age: "Ages 12+", h: "How does an AI actually “learn” from examples instead of hard-coded rules?",
+      teks: ["TA 8.1C", "TA 8.1E", "TA 8.2A-C"], links: [["Play Fruit Sorter", "../ai3-fruit-sorter/"]] },
+    { slot: 2, pillar: "Visual Math (Middle School)", age: "Grades 6–8", h: "Why do ratios, proportions, and scale factors matter outside a worksheet?",
+      teks: ["6.4B", "6.4C", "7.4B", "7.4C", "7.5C", "8.3A", "8.3B", "8.3C"], links: [["Play Clockwork", "../level2-clockwork/"], ["Play Pantograph", "../level2-pantograph/"]] },
+    { slot: 4, pillar: "Visual Math (Data & Stats)", age: "Grades 6–8", h: "How do you spot outliers and hidden patterns in real-world data?",
+      teks: ["6.12A", "6.12B", "6.12C", "8.5D", "8.11A"], links: [["Play Data Detective", "../ai2-data-detective/"]] },
+    { slot: 5, pillar: "AI & Python (Foundations)", age: "Ages 10+", h: "How do kids transition from drag-and-drop blocks to typing real Python?",
+      teks: ["TA 6.2B", "TA 7.2A-B", "TA 8.2A-C"], links: [["Play Pattern Painter", "../ai1-patterns/"], ["Play Guess Bot", "../ai1-guessbot/"]] },
+    { slot: 7, pillar: "AI & Control Systems (Applied AI)", age: "Ages 12+", h: "How does a self-driving car sense errors and steer itself into a parking spot?",
+      teks: ["TA 8.1E", "TA 8.2B", "Sci 8.7A"], links: [["Play AI Self-Parking", "../ai-self-parking/"]] },
+    { slot: 8, pillar: "Robotics & Physics (Mechanics)", age: "Grades 2–5", h: "Why do gears need to go in this order, and when do you trade speed for power?",
+      teks: ["Sci 3.7A-B", "Sci 4.7", "Sci 5.7A-B"], links: [["Play Volcano Hill Climber", "../sampler/"], ["Play Cocoa Climb", "../winter-camp/"]] },
+    { slot: 9, pillar: "Robotics & Hardware (Construction)", age: "Grades 4–8", h: "How do you mount a motor and brace a chassis so it doesn't bend or stall?",
+      teks: ["Sci 4.7", "Sci 5.7B", "Sci 6.7A-B", "Sci 8.7A"], links: [["Play Motor Mount", "../level2-motor-mount/"], ["Play Chassis Stress Test", "../level2-chassis-test/"]] },
+    { slot: 10, pillar: "Robotics & Sensors (Early Logic)", age: "PreK–2nd", h: "How does a robot follow step-by-step instructions and react to bumps?",
+      teks: ["TA K.2", "TA 1.2", "TA 2.1D", "TA 2.2A-B"], links: [["Play Bump and Turn", "../level1-bump/"], ["Play Fix the Cards", "../level1-fixbugs/"]] },
+    { slot: 11, pillar: "Robotics & Sensors (Environment)", age: "Grades 2–5", h: "How do robots make reliable decisions in a messy, real-world environment?",
+      teks: ["Sci 3.1E-F", "Sci 4.1E-F", "Sci 5.1E-F", "TA 3.5A"], links: [["Play Bridge Inspector", "../level2-bridge/"], ["Play Mars Rock Collector", "../level2-magnet/"]] },
+    { slot: 12, pillar: "Engineering & Leadership (Competition)", age: "Grades 4–8", h: "How do engineering teams plan, budget, and pick a winning robot design fairly?",
+      teks: ["Sci 4.1B/G", "Sci 5.1B/G", "TA 6.3B-C", "6.14", "7.13", "8.12"], links: [["Play Battle Bot Strategy", "../level3-battle-matrix/"]] },
+    { slot: 13, pillar: "3D Design & CAD (Digital-to-Physical)", age: "Ages 6–13", h: "How do you design a 3D model on a screen so it actually prints in the real world?",
+      teks: ["TA 6.3B-C", "7.8", "7.9A", "8.7A"], links: [["Play Build-a-Bot 3D", "../3d-design-camp/"]] },
+    { slot: 14, pillar: "Game Coding (Blocks to Text)", age: "Ages 6–13", h: "How do visual game blocks translate into real Lua scripts used in 3D worlds?",
+      teks: ["TA 6.2B", "TA 7.2B", "TA 8.2B-C"], links: [["Play Code the Obby", "../roblox-camp/"]] },
+    { slot: 15, isNew: true, pillar: "Visual Math (Elementary)", age: "Grades 3–5", h: "Which fractions are equal, and which one is bigger?",
+      teks: ["3.3F", "3.3G", "3.3H", "4.3C"], links: [["Play Fraction Fit", "../math-fraction-fit/"]] }
+  ];
+  var grid = document.getElementById("grid");
+  CARDS.forEach(function (c) {
+    var el = document.createElement("article"); el.className = "card" + (c.isNew ? " new" : "");
+    var chips = c.teks.map(function (t) { return '<span class="chip">' + (/^(TA|Sci) /.test(t) ? t : "TEKS " + t) + "</span>"; }).join("");
+    var links = c.links.map(function (l) { return '<a href="' + l[1] + '">' + l[0] + "</a>"; }).join("");
+    el.innerHTML = '<div class="top"><span>Slot ' + c.slot + (c.isNew ? " · new" : "") + '</span><span class="age">' + c.age + "</span></div>" +
+      '<div class="pillar">' + c.pillar + "</div><h2>" + c.h + "</h2>" +
+      '<div class="teks">' + chips + '</div><div class="play">' + links + "</div>";
+    grid.appendChild(el);
+  });
+})();
+</script>
+</body>
+</html>

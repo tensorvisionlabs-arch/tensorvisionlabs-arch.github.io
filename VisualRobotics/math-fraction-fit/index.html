@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraction Fit · iCode Visual Math</title>
+<meta name="description" content="Match equal fractions and pick the bigger one using fraction bars. A free fractions game for grades 3 to 5 from iCode. No login.">
+<meta property="og:title" content="Same amount, different name? Fraction Fit 🍕">
+<meta property="og:description" content="Spot equal fractions and compare them with bars. Free, no login. Grades 3–5, TEKS 3.3F, 3.3H, 4.3C.">
+<meta property="og:image" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/math-fraction-fit/preview.png">
+<meta property="og:url" content="https://tensorvisionlabs-arch.github.io/VisualRobotics/math-fraction-fit/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<style>
+  :root { --ink: #17304f; --muted: #5b6f88; --accent: #FF3131; --gold: #fbae26; --blue: #196bd0; --green: #319B51;
+          font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
+  main { max-width: 560px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; }
+  header { color: #fff; text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #cfe3ff; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 8vw, 2.5rem); line-height: 1.05; }
+  .lead { margin: 0; color: #eef5ff; }
+  .card { background: #fff; border-radius: 18px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.2rem; }
+  .card p { margin: 0; }
+  .bar { display: grid; height: 38px; border: 3px solid var(--ink); border-radius: 8px; overflow: hidden; background: #fff; }
+  .bar i { border-left: 2px solid var(--ink); background: #fff; }
+  .bar i:first-child { border-left: 0; }
+  .bar i.on { background: var(--gold); }
+  .choices { display: grid; gap: 8px; }
+  button { min-height: 52px; border-radius: 14px; border: 3px solid #d3deee; background: #f3f7fd; color: var(--ink); font: inherit; font-weight: 700;
+           font-size: 1.1rem; cursor: pointer; padding: 6px 12px; touch-action: manipulation; text-align: left; display: grid; gap: 6px; }
+  button.pick .lab { font-size: 1.2rem; }
+  button.good { border-color: var(--green); background: #e7f6ec; }
+  button.bad { border-color: #b3261e; background: #fdecea; }
+  button.go { background: var(--accent); border-color: var(--accent); color: #fff; text-align: center; font-size: 1.2rem; }
+  .msg { min-height: 2.6em; font-size: 1.05rem; }
+  .msg.ok { color: var(--green); font-weight: 700; } .msg.no { color: #b3261e; }
+  .teks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .85rem; color: var(--muted); }
+  .teks span.chip { background: #eef6ff; border: 1px solid #c4d6ee; border-radius: 999px; padding: 2px 10px; font-weight: 700; color: var(--blue); }
+  .tip { background: #eef6ff; border-radius: 12px; padding: 8px 10px; font-size: .92rem; color: #33506f; }
+  .final { text-align: center; border: 4px solid var(--gold); }
+  .bigstars { font-size: 2.2rem; color: var(--gold); letter-spacing: .1em; margin: 0; }
+  footer { color: #fff; font-size: .85rem; text-align: center; }
+  button:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Visual Math · fractions · grades 3–5</p>
+    <h1>🍕 Fraction Fit</h1>
+    <p class="lead">Same amount, different name? Use the bars to find out.</p>
+  </header>
+
+  <section class="card" aria-label="Question">
+    <h2 id="title"></h2>
+    <p id="q"></p>
+    <div id="target"></div>
+    <div class="choices" id="choices"></div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <button class="go" id="next" hidden>Next ▶</button>
+    <div class="teks" id="teks"></div>
+  </section>
+
+  <section class="card final" id="final" hidden>
+    <h2>All done!</h2>
+    <p class="bigstars" id="stars"></p>
+    <p id="finaltxt"></p>
+    <button class="go" id="again">Play again</button>
+  </section>
+
+  <p class="tip card">👩‍🏫 Tip: cut a bar into more equal parts and you need more shaded parts to cover the same amount. 1/2 = 2/4 = 4/8. To compare, look at which bar is shaded further.</p>
+  <footer><p>For iCode students and families. Free to play. No login, no tracking. Nothing you do here is saved.</p></footer>
+</main>
+
+<script>
+(function () {
+  // type "eq": tap the fraction equal to the target. type "big": tap the bigger fraction.
+  // Each option is [numerator, denominator]; ans is the index of the right one.
+  var ROUNDS = [
+    { type: "eq", t: [1, 2], opts: [[2, 4], [1, 3], [3, 4], [2, 3]], ans: 0, teks: ["3.3F"], why: "1/2 and 2/4 are the same amount: 2 of 4 parts is half the bar." },
+    { type: "eq", t: [2, 3], opts: [[3, 6], [4, 6], [2, 6], [4, 8]], ans: 1, teks: ["3.3F", "3.3G"], why: "Cut every third in half: 2/3 becomes 4/6." },
+    { type: "eq", t: [3, 4], opts: [[6, 8], [3, 8], [4, 8], [5, 8]], ans: 0, teks: ["3.3F", "3.3G"], why: "Double both numbers: 3/4 = 6/8." },
+    { type: "big", opts: [[1, 3], [1, 6]], ans: 0, teks: ["3.3H"], why: "Same numerator, so look at the size of the pieces: thirds are bigger than sixths." },
+    { type: "big", opts: [[3, 4], [5, 8]], ans: 0, teks: ["3.3H", "4.3C"], why: "3/4 = 6/8, and 6/8 is more than 5/8." },
+    { type: "big", opts: [[2, 3], [3, 5]], ans: 0, teks: ["4.3C"], why: "Compare to 1/2 or use a bar: 2/3 is shaded further than 3/5." }
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var r = 0, score = 0, tries = 0, done = false;
+
+  function bar(f) {
+    var d = document.createElement("div"); d.className = "bar"; d.style.gridTemplateColumns = "repeat(" + f[1] + ",1fr)";
+    d.setAttribute("role", "img"); d.setAttribute("aria-label", f[0] + " of " + f[1] + " equal parts shaded");
+    for (var i = 0; i < f[1]; i++) { var s = document.createElement("i"); if (i < f[0]) s.className = "on"; d.appendChild(s); }
+    return d;
+  }
+  function load(n) {
+    r = n; tries = 0; done = false; var R = ROUNDS[n];
+    $("title").textContent = "Question " + (n + 1) + " of " + ROUNDS.length;
+    $("q").textContent = R.type === "eq" ? "Which fraction is equal to " + R.t[0] + "/" + R.t[1] + "?" : "Which fraction is bigger?";
+    $("target").innerHTML = ""; if (R.type === "eq") $("target").appendChild(bar(R.t));
+    $("choices").innerHTML = "";
+    R.opts.forEach(function (f, i) {
+      var b = document.createElement("button"); b.className = "pick";
+      var l = document.createElement("span"); l.className = "lab"; l.textContent = f[0] + "/" + f[1];
+      b.appendChild(l); b.appendChild(bar(f));
+      b.onclick = function () { pick(i, b); }; $("choices").appendChild(b);
+    });
+    $("msg").textContent = "Tap your answer."; $("msg").className = "msg"; $("next").hidden = true;
+    $("teks").innerHTML = "<span>Standards:</span>";
+    R.teks.forEach(function (t) { var s = document.createElement("span"); s.className = "chip"; s.textContent = "TEKS " + t; $("teks").appendChild(s); });
+  }
+  function pick(i, b) {
+    if (done) return;
+    var R = ROUNDS[r]; tries++;
+    if (i === R.ans) {
+      done = true; var s = tries === 1 ? 3 : tries === 2 ? 2 : 1; score += s;
+      b.classList.add("good"); $("msg").textContent = "Yes! " + R.why + " " + "★".repeat(s); $("msg").className = "msg ok";
+      $("next").textContent = r + 1 < ROUNDS.length ? "Next ▶" : "Finish ▶"; $("next").hidden = false;
+    } else {
+      b.classList.add("bad"); b.disabled = true;
+      $("msg").textContent = "Not quite. Look at how far each bar is shaded, then try again."; $("msg").className = "msg no";
+    }
+  }
+  $("next").onclick = function () {
+    if (r + 1 < ROUNDS.length) return load(r + 1);
+    var max = ROUNDS.length * 3, n = Math.round(score / max * 5);
+    $("stars").textContent = "★".repeat(n) + "☆".repeat(5 - n);
+    $("finaltxt").textContent = "You scored " + score + " of " + max + ". Equal fractions name the same amount, and bars make them easy to compare.";
+    $("final").hidden = false; $("final").scrollIntoView({ behavior: "smooth" });
+  };
+  $("again").onclick = function () { score = 0; $("final").hidden = true; load(0); window.scrollTo(0, 0); };
+  load(0);
+})();
+</script>
+</body>
+</html>
