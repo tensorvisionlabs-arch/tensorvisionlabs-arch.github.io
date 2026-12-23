@@ -36,6 +36,13 @@
   .gt { font-weight: 700; }
   .gl { font-size: .85rem; color: var(--muted); }
   .soon { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff8e6; border: 2px dashed #f0b429; font-weight: 700; }
+  .plans { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .plans .soon { font-weight: 400; display: grid; gap: 2px; }
+  .plans details { font-size: .9rem; }
+  .plans summary { cursor: pointer; font-weight: 700; color: var(--blue); }
+  .plans details p { margin: 4px 0 0; }
+  .ptag { font-size: .7rem; font-weight: 700; background: #fff3dc; color: #8a5a00; border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
+  .align { font-size: .85rem; color: var(--muted); }
   footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 16px 30px; }
   .paths { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px auto 0; }
   .paths a { display: inline-block; background: transparent; box-shadow: none; color: #fff; text-decoration: none; font: 500 .8rem Roboto, sans-serif; text-transform: uppercase; letter-spacing: .06em; padding: 5px 11px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.55); }
@@ -94,6 +101,13 @@
       <div class="games"><a class="game" href="../ai1-quiz/"><img src="../ai1-quiz/preview.png" alt="" loading="lazy" width="560" height="315"><span class="gt">📝 Quiz Machine</span><span class="gl">Lists &amp; randomness · 3 challenges</span></a></div>
       <p class="dlog">📓 <b>Debug Log checkpoint:</b> after the game, <a href="../ai1-quiz/#designlog">log one bug you fixed and how you know it worked</a>. It goes into your <a href="../ai-notebook/">AI Lab Notebook</a>.</p>
     </section>
+    <section class="plan unit" id="l1u6">
+      <div class="uh"><span class="num">6</span><div><h3>Plotter Paths <span class="ptag">Planned</span></h3><p class="build">🐍 Planned lab</p><p class="goal">Use loops and coordinates to draw patterns the way a drawing machine does.</p></div></div>
+      <ul class="plans">
+      <li class="soon"><span>🖊️ <b>Plotter Paths</b> <span class="ptag">Coming soon</span></span><span>Write a loop that sends a pen around a circle or star using angles and distances.</span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Extends Pattern Painter with polar coordinates and a replay button.</p><p><b>Logic:</b> Pen positions are computed from fixed math; the same code draws the same picture every time. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      </ul>
+    </section>
   </section>
   <section class="level" id="level2">
     <h2>Level 2 <small>Data &amp; simulations · ages 11+</small></h2><p class="lintro">Use Python to ask questions of data, draw charts and simulate the real world.</p>
@@ -120,6 +134,20 @@
     <section class="unit" id="l2u5">
       <div class="uh"><span class="num">5</span><div><h3>Robots in Python</h3><p class="build">🤖 Build: a sensor-driven robot routine</p><p class="goal">Code the same drive, turn and sensor challenges from the robotics path with typed Python instead of blocks.</p></div></div>
       <div class="games"><a class="game" href="../level4-tug/"><img src="../level4-tug/preview.png" alt="" loading="lazy" width="560" height="315"><span class="gt">🤖 Tug of War in Python</span><span class="gl">Loops and if-statements on a robot</span></a><a class="game" href="../level4-drive/"><img src="../level4-drive/preview.png" alt="" loading="lazy" width="560" height="315"><span class="gt">🤖 Precise Driving in Python</span><span class="gl">Functions, pi and for loops</span></a><a class="game" href="../level4-treasure/"><img src="../level4-treasure/preview.png" alt="" loading="lazy" width="560" height="315"><span class="gt">🤖 Treasure Hunt in Python</span><span class="gl">While loops and a color sensor</span></a></div>
+    </section>
+    <section class="plan unit" id="l2u6">
+      <div class="uh"><span class="num">6</span><div><h3>Secret Codes <span class="ptag">Planned</span></h3><p class="build">🐍 Planned lab</p><p class="goal">Hide and reveal messages with number wheels and the remainder operator.</p></div></div>
+      <ul class="plans">
+      <li class="soon"><span>🔐 <b>Secret Wheel Codes</b> <span class="ptag">Coming soon</span></span><span>Shift letters around a wheel with % and decode a message in time.</span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Modular arithmetic and patterns, with a timer that only affects the score display.</p><p><b>Logic:</b> Encoding and decoding are plain integer math; any scrambled message comes from a fixed list. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      </ul>
+    </section>
+    <section class="plan unit" id="l2u7">
+      <div class="uh"><span class="num">7</span><div><h3>Flight Paths <span class="ptag">Planned</span></h3><p class="build">🐍 Planned lab</p><p class="goal">Plan a route in Python with lists and loops, check it in a simulator, and later send the same list to a real drone.</p></div></div>
+      <ul class="plans">
+      <li class="soon"><span>🚁 <b>Flight Path</b> <span class="ptag">Coming soon</span></span><span>Write a command list (move, turn, hover) that flies a drone around a grid course.</span><span class="align">🔧 Aligned with: DJI Tello (simple text commands over Wi-Fi) <i>(to verify)</i></span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Loops and lists that plan a route, replayed on a grid.</p><p><b>Logic:</b> Each command moves the drone by a fixed amount, so the same list always draws the same path. Simulated flights are exact: a fixed command list on a grid gives the same path every time. A real flight varies (wind, battery, drift), so results will differ. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Safety:</b> For any real flight: adult supervision, a clear indoor space, and careful battery handling.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      </ul>
     </section>
   </section>
   <section class="level" id="level3">
@@ -160,6 +188,6 @@
     </section>
   </section>
 </main>
-<footer>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved.</footer>
+<footer>For iCode students at the center. Free to play. No login, no tracking. Nothing you do here is saved. Hardware names are used only to say a lab is aligned with that kind of kit. We are not affiliated with or endorsed by those brands.</footer>
 </body>
 </html>

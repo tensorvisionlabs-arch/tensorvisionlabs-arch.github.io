@@ -36,6 +36,13 @@
   .gt { font-weight: 700; }
   .gl { font-size: .85rem; color: var(--muted); }
   .soon { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff8e6; border: 2px dashed #f0b429; font-weight: 700; }
+  .plans { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .plans .soon { font-weight: 400; display: grid; gap: 2px; }
+  .plans details { font-size: .9rem; }
+  .plans summary { cursor: pointer; font-weight: 700; color: var(--blue); }
+  .plans details p { margin: 4px 0 0; }
+  .ptag { font-size: .7rem; font-weight: 700; background: #fff3dc; color: #8a5a00; border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
+  .align { font-size: .85rem; color: var(--muted); }
   footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 16px 30px; }
   .paths { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px auto 0; }
   .paths a { display: inline-block; background: transparent; box-shadow: none; color: #fff; text-decoration: none; font: 500 .8rem Roboto, sans-serif; text-transform: uppercase; letter-spacing: .06em; padding: 5px 11px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.55); }
@@ -90,6 +97,13 @@
         <a class="game" href="../level1-color/"><img src="../level1-color/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Color Detective</span><span class="gl">Beep's eye sensor sees colors. Tell Beep what to do on each color!</span></a>
         <a class="game" href="../level1-bump/"><img src="../level1-bump/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Bump and Turn</span><span class="gl">Beep drives until it bumps into something. What should Beep do on each bump?</span></a>
       </div>
+    </section>
+    <section class="plan unit" id="l1u4">
+      <div class="uh"><span class="num">4</span><div><h3>Electronics &amp; Sensors <span class="ptag">Planned</span></h3><p class="build">⚡ Planned electronics thread, Level 1</p><p class="goal">Meet the parts that make robots work: a battery, wire and a lamp, and why a gap in the path turns the light off.</p></div></div>
+      <ul class="plans">
+      <li class="soon"><span>💡 <b>Light the Lamp</b> <span class="ptag">Coming soon</span></span><span>Drag the wire, battery and lamp into a loop so the light comes on.</span><span class="align">🔧 Aligned with: Snap Circuits-style snap-together kits <i>(to verify)</i></span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Complete-the-circuit puzzles with 3 to 5 parts and one broken gap to find.</p><p><b>Logic:</b> A circuit is a small graph; the lamp is lit only when a closed path joins both battery ends. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      </ul>
     </section>
   </section>
   <section class="level" id="level2">
@@ -157,6 +171,30 @@
         <a class="game" href="../level2-rocket/"><img src="../level2-rocket/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Rocket Raise</span><span class="gl">One lift motor can't stand the rocket up. How many rubber bands help, without too many?</span></a>
       </div>
     </section>
+    <section class="plan unit" id="l2u10">
+      <div class="uh"><span class="num">10</span><div><h3>Physical Science Labs <span class="ptag">Planned</span></h3><p class="build">🔬 Planned physical science thread</p><p class="goal">Push, bounce, float and launch: change one variable at a time and watch what happens to motion and energy.</p></div></div>
+      <ul class="plans">
+      <li class="soon"><span>🎳 <b>Bump &amp; Bounce Lanes</b> <span class="ptag">Coming soon</span></span><span>Change the mass and speed of a sliding block to knock a target pin down.</span><span class="align">🔧 Aligned with: VEX GO <i>(to verify)</i></span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Collision lanes where students predict the result before running it.</p><p><b>Logic:</b> Momentum and energy from simple formulas on a fixed grid of masses and speeds; same inputs always give the same result. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      <li class="soon"><span>🚆 <b>Float-Track Rail</b> <span class="ptag">Coming soon</span></span><span>Balance magnet strength and polarity to lift a toy train and push it along a track.</span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Sliders for strength and polarity, with a clear lift-versus-weight bar.</p><p><b>Logic:</b> Net force is computed by a fixed formula; no live physics engine randomness. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      <li class="soon"><span>🪀 <b>Stored-Energy Slingshot</b> <span class="ptag">Coming soon</span></span><span>Stretch the band by different amounts and land the launch on a target distance.</span><span class="align">🔧 Aligned with: VEX GO <i>(to verify)</i></span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Elastic energy to distance, with a table of the student&#x27;s own trials.</p><p><b>Logic:</b> Energy equals the stored amount; distance follows from a fixed formula with a fixed drag value. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      <li class="soon"><span>🧩 <b>Domino Chain Workshop</b> <span class="ptag">Coming soon</span></span><span>Place ramps, levers and dominoes on a grid so one push sets off the whole chain.</span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Systems-thinking sandbox that tracks where energy goes at each step.</p><p><b>Logic:</b> Each piece has a fixed rule for what it passes to the next piece; the chain runs in a fixed order. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      </ul>
+    </section>
+    <section class="plan unit" id="l2u11">
+      <div class="uh"><span class="num">11</span><div><h3>Electronics &amp; Sensors <span class="ptag">Planned</span></h3><p class="build">⚡ Planned electronics thread, Level 2</p><p class="goal">Wire a robot&#x27;s inputs and outputs: series and parallel paths, a press switch, and a light sensor that tells dark from light.</p></div></div>
+      <ul class="plans">
+      <li class="soon"><span>🔗 <b>Lamp Chains: One Path or Two</b> <span class="ptag">Coming soon</span></span><span>Wire lamps in a line or side by side, then predict which is brighter and what happens when one burns out.</span><span class="align">🔧 Aligned with: Snap Circuits-style snap-together kits <i>(to verify)</i></span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Series and parallel puzzles with a simple brightness meter.</p><p><b>Logic:</b> Brightness comes from a simple fixed formula with small whole-number values. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      <li class="soon"><span>🔘 <b>Press-to-Go Switch</b> <span class="ptag">Coming soon</span></span><span>Wire a bumper or switch so a motor stops when the robot touches the wall.</span><span class="align">🔧 Aligned with: Snap Circuits-style snap-together kits <i>(to verify)</i></span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Switch and bumper wiring with a push-to-test button.</p><p><b>Logic:</b> A switch is open or closed; the motor runs only on a closed path. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      <li class="soon"><span>🔦 <b>Light-Eye Scout</b> <span class="ptag">Coming soon</span></span><span>Read a light sensor over dark and light floor and pick the number that tells them apart.</span><span class="align">🔧 Aligned with: VEX IQ (2nd gen) Optical Sensor <i>(to verify)</i></span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Hands-on threshold finding, with a chart of the readings.</p><p><b>Logic:</b> Readings come from a fixed table of values for each floor patch. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      </ul>
+    </section>
   </section>
   <section class="level" id="level3">
     <h2>Level 3 <small>5th – 8th grade</small></h2><p class="lintro">Each unit follows Learn → Practice → Compete: build the robot first, code it with blocks, upgrade the build lesson by lesson, then compete in a class challenge. Every Practice phase ends with a 5-minute Design Log, and the level ends with a competition-style engineering notebook.</p>
@@ -222,6 +260,22 @@
       <p class="dlog">📓 <b>Design Log checkpoint:</b> before the Compete round, <a href="../level3-drive/#designlog">log one thing that failed and how you fixed it</a>. It goes into your <a href="../level3-notebook/">engineering notebook</a>.</p>
       <div class="pyup"><p class="tl">🐍 Level up to Python (Level 4, 2nd-gen Brain)</p><div class="topics"><a href="../level4-drive/">Precise Driving in Python</a><a href="../level4-tug/">Tug of War in Python</a><a href="../level4-treasure/">Treasure Hunt in Python</a></div></div>
     </section>
+    <section class="plan unit" id="l3u9">
+      <div class="uh"><span class="num">9</span><div><h3>Electronics &amp; Sensors <span class="ptag">Planned</span></h3><p class="build">⚡ Planned electronics thread, Level 3</p><p class="goal">Trust your data: calibrate a sensor, see what noise does to it, and count wheel clicks to measure distance.</p></div></div>
+      <ul class="plans">
+      <li class="soon"><span>🧪 <b>Sensor Calibration Bench</b> <span class="ptag">Coming soon</span></span><span>Record the lowest and highest readings, set a threshold, and test it against noisy samples.</span><span class="align">🔧 Aligned with: VEX IQ sensors <i>(to verify)</i></span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Calibration routine with a noise slider and a pass/fail check.</p><p><b>Logic:</b> Noise comes from a seeded generator with the seed shown on screen, so a classmate can replay the same readings. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      <li class="soon"><span>🔢 <b>Wheel Click Counter</b> <span class="ptag">Coming soon</span></span><span>Count encoder clicks per turn, then turn clicks into millimeters traveled.</span><span class="align">🔧 Aligned with: VEX IQ smart motor built-in rotation sensor <i>(to verify)</i></span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Clicks-per-turn and wheel size give distance; students check against a ruler.</p><p><b>Logic:</b> Distance is clicks divided by clicks-per-turn, times the wheel&#x27;s circumference. No randomness. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      </ul>
+    </section>
+    <section class="plan unit" id="l3u10">
+      <div class="uh"><span class="num">10</span><div><h3>Launch Range <span class="ptag">Planned</span></h3><p class="build">🔬 Planned physical science thread, Level 3</p><p class="goal">Tune a spinning-wheel launcher and aim for moving targets.</p></div></div>
+      <ul class="plans">
+      <li class="soon"><span>🥏 <b>Spin Launcher Range</b> <span class="ptag">Coming soon</span></span><span>Set wheel speed, launch angle and drag to land on a target that moves on a fixed schedule.</span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Projectile range lab with a table of trials and a best-setting finder.</p><p><b>Logic:</b> Range from a fixed projectile formula with a fixed drag value; the target path is a fixed list. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      </ul>
+    </section>
     <section class="unit capstone" id="l3cap">
       <div class="uh"><span class="num">🏆</span><div><h3>Capstone: Engineering Notebook</h3><p class="build">📓 Your Design Logs + a competition-style notebook</p><p class="goal">Put the season together the way VEX IQ teams do for judging: define the problem, brainstorm, pick a design with a decision matrix, show every iteration and its test data, document the mechanism and code, reflect, and score it with a judging-style rubric.</p></div></div>
       <div class="games">
@@ -258,8 +312,23 @@
         <a class="game" href="../level4-skills/"><img src="../level4-skills/preview.png" alt="" loading="lazy" width="1200" height="630"><span class="gt">Autonomous Skills Run (capstone)</span><span class="gl">Build drive_pid(), turn_to() and lift_to(), then import them into one autonomous mission. Logs to your engineering notebook.</span><span class="sr robot">🤖 Runs on your robot</span></a>
       </div>
     </section>
+    <section class="plan unit" id="l4u4">
+      <div class="uh"><span class="num">4</span><div><h3>Electronics, Sensors &amp; Motion Control <span class="ptag">Planned</span></h3><p class="build">⚡ Planned electronics thread, Level 4</p><p class="goal">Python on sensors and motors: balance a cart, aim a turret, mix wheel directions and smooth noisy data.</p></div></div>
+      <ul class="plans">
+      <li class="soon"><span>⚖️ <b>Upright Cart (PID)</b> <span class="ptag">Coming soon</span></span><span>Tune P, I and D sliders, then in code, so a two-wheeled cart stays upright on a tilting platform.</span><span class="align">🔧 Aligned with: VEX IQ inertial sensor and Python <i>(to verify)</i></span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Extends the existing PID labs with an unstable system.</p><p><b>Logic:</b> Fixed-step simulation of the cart; the same gains always give the same trace. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      <li class="soon"><span>🎯 <b>Pan-and-Tilt Aimer</b> <span class="ptag">Coming soon</span></span><span>Write the pan and tilt angles and the firing order that clear a row of targets.</span><span class="align">🔧 Aligned with: VEX IQ smart motors <i>(to verify)</i></span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Two-servo aiming with a coordinate-to-angle function.</p><p><b>Logic:</b> Angles come from fixed trigonometry; targets sit at fixed positions. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      <li class="soon"><span>🧭 <b>Omni-Wheel Vectors</b> <span class="ptag">Coming soon</span></span><span>Write the speed of each wheel so a robot with sideways wheels slides to a goal on a grid.</span><span class="align">🔧 Aligned with: VEX IQ omni-directional wheels <i>(to verify)</i></span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Vector mixing for a four-wheel omni base.</p><p><b>Logic:</b> Wheel speeds follow a fixed formula, so a given command always ends at the same spot. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      <li class="soon"><span>〰️ <b>Smooth the Signal</b> <span class="ptag">Coming soon</span></span><span>Compare a moving average and a median filter on a jumpy reading, then pick one.</span><span class="align">🔧 Aligned with: VEX IQ Distance Sensor <i>(to verify)</i></span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Builds on the live Noisy Sensor lab with a scored comparison.</p><p><b>Logic:</b> The noisy input is generated from a fixed seed so every student sees the same data. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      <li class="soon"><span>🛬 <b>Sensor Landing</b> <span class="ptag">Coming soon</span></span><span>Write the command list that lifts off, reads a height sensor and lands on a pad.</span><span class="align">🔧 Aligned with: DJI Tello (simple text commands over Wi-Fi) <i>(to verify)</i></span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Sensor-guided landing on a grid, with a step-by-step replay.</p><p><b>Logic:</b> Height and drift come from a fixed step formula; the command list is the only input. Simulated flights are exact: a fixed command list on a grid gives the same path every time. A real flight varies (wind, battery, drift), so results will differ. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Safety:</b> For any real flight: adult supervision, a clear indoor space, and careful battery handling.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      </ul>
+    </section>
   </section>
 </main>
-<footer>Free to play. No login, no tracking. Nothing you do here is saved.</footer>
+<footer>Free to play. No login, no tracking. Nothing you do here is saved. Hardware names are used only to say a lab is aligned with that kind of kit. We are not affiliated with or endorsed by those brands.</footer>
 </body>
 </html>
