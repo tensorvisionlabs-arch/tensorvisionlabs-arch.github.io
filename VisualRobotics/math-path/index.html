@@ -36,6 +36,12 @@
   .gt { font-weight: 700; }
   .gl { font-size: .85rem; color: var(--muted); }
   .soon { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff8e6; border: 2px dashed #f0b429; font-weight: 700; }
+  .plans { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .plans .soon { font-weight: 400; display: grid; gap: 2px; }
+  .plans details { font-size: .9rem; }
+  .plans summary { cursor: pointer; font-weight: 700; color: var(--blue); }
+  .plans details p { margin: 4px 0 0; }
+  .ptag { font-size: .7rem; font-weight: 700; background: #fff3dc; color: #8a5a00; border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
   footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 16px 30px; }
   .paths { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px auto 0; }
   .paths a { display: inline-block; background: transparent; box-shadow: none; color: #fff; text-decoration: none; font: 500 .8rem Roboto, sans-serif; text-transform: uppercase; letter-spacing: .06em; padding: 5px 11px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.55); }
@@ -104,6 +110,15 @@
     <section class="unit" id="l2u5">
       <div class="uh"><span class="num">5</span><div><h3>Area, Surface Area &amp; Volume</h3><p class="goal">Unfold nets, find surface area and volume, and scale shapes up and down.</p></div></div>
       <p class="soon">🛠️ Practice game coming soon</p>
+    </section>
+    <section class="plan unit" id="l2u6">
+      <div class="uh"><span class="num">6</span><div><h3>Probability &amp; Rates in Motion <span class="ptag">Planned</span></h3><p class="build">📐 Planned visual labs</p><p class="goal">See chance as a pile-up of outcomes and see ratios as matched speeds.</p></div></div>
+      <ul class="plans">
+      <li class="soon"><span>🔵 <b>Drop-Board Odds</b> <span class="ptag">Coming soon</span></span><span>Predict which bin a ball drops into on a peg board, then compare with hundreds of drops.</span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Probability and distributions with a prediction bar before each run.</p><p><b>Logic:</b> Ball paths come from a seeded generator, with the seed shown; exact counts can also be computed by a fixed formula. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      <li class="soon"><span>🌀 <b>Spin-Sync Ratios</b> <span class="ptag">Coming soon</span></span><span>Match a flashing light&#x27;s rate to a spinning disc&#x27;s speed so it looks frozen.</span>
+        <details><summary>Planned lab spec</summary><p><b>Idea:</b> Equivalent ratios and rates, with a double number line.</p><p><b>Logic:</b> Positions come from a fixed step-by-step formula; no randomness. Pure, seeded and reproducible, like the existing physics and scoring code. No randomness without a fixed seed, no live AI calls, no login or tracking.</p><p><b>Standards:</b> TEKS codes to verify before they are listed.</p></details></li>
+      </ul>
     </section>
   </section>
   <section class="level" id="level3">
