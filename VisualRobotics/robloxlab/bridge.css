@@ -1,0 +1,50 @@
+/* Shared look for the Roblox Lua mini-labs (bridge.js builds the markup). */
+:root { --ink: #17304f; --muted: #56697f; --accent: #196bd0; --gold: #fbae26; --green: #319B51; --red: #FF3131; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
+main { max-width: 680px; margin: 0 auto; padding: 12px 12px 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+header { text-align: center; }
+.eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #fff; opacity: .9; }
+h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 7vw, 2.4rem); line-height: 1.05; color: #fff; }
+.lead { margin: 0; color: #fff; }
+.tabs3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stage { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); background: #8fd3ff; }
+canvas { display: block; width: 100%; height: auto; }
+.hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; pointer-events: none; }
+.pill { background: rgba(255,255,255,.92); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .9rem; }
+.card { background: #fff; border-radius: 16px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+.card h2 { margin: 0; font-size: 1.25rem; }
+.card p { margin: 0; }
+.say { font-size: 1.05rem; }
+.ok { color: #1f7a3f; font-weight: 700; }
+button, select, textarea { font: inherit; }
+button { min-height: 48px; border-radius: 14px; border: 3px solid #cfdcef; background: #f4f7fc; color: var(--ink); font-weight: 700; font-size: .95rem; cursor: pointer; padding: 6px 10px; -webkit-tap-highlight-color: transparent; }
+button:disabled { opacity: .45; cursor: default; }
+button.on { border-color: var(--accent); background: #e6f0fd; }
+.go { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 1.05rem; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.label { font-weight: 700; font-size: .85rem; color: var(--muted); }
+.pal { display: flex; flex-wrap: wrap; gap: 6px; }
+.pal button { min-height: 44px; font-size: .88rem; text-transform: none; letter-spacing: 0; }
+.prog { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-height: 44px; }
+.blk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: #e6f0fd; border: 2px solid var(--accent); border-radius: 12px; padding: 6px 8px; font-weight: 700; }
+.blk select { min-height: 36px; border-radius: 8px; border: 2px solid #b7c9e6; padding: 2px 6px; background: #fff; }
+.blk .x { min-height: 32px; margin-left: auto; padding: 0 10px; }
+.empty { color: var(--muted); border: 2px dashed #d3deee; border-radius: 12px; padding: 10px; text-align: center; }
+pre.lua { margin: 0; background: #17304f; color: #e8f0ff; border-radius: 12px; padding: 10px 12px; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; overflow-x: auto; white-space: pre; }
+pre.lua .k { color: #ffb86c; } pre.lua .s { color: #9be29b; } pre.lua .c { color: #8fa3bf; }
+pre.fill { white-space: pre-wrap; }
+pre.fill select { min-height: 34px; border-radius: 8px; border: 2px solid #b7c9e6; padding: 0 4px; background: #fff; color: var(--ink); font: inherit; }
+pre.fill select.wrong { border-color: var(--red); background: #fff3f3; }
+textarea { width: 100%; border-radius: 12px; border: 3px solid #cfdcef; padding: 10px; font: 15px/1.4 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
+.fb { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.fb li { border-radius: 10px; padding: 6px 10px; border: 2px solid #d3deee; }
+.fb li.ok { border-color: var(--green); background: #f0faf3; }
+.fb li.bad { border-color: var(--red); background: #fff3f3; color: var(--ink); font-weight: 400; }
+.studio ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: .92rem; }
+dt { font-weight: 700; } dd { margin: 0; }
+details summary { cursor: pointer; font-weight: 700; min-height: 40px; display: flex; align-items: center; }
+footer { color: #fff; font-size: .85rem; text-align: center; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
