@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script src="/VisualRobotics/brand/gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Design &amp; Making path · iCode 3D</title>
+<meta name="robots" content="noindex">
+<meta name="robots" content="noindex">
+<meta name="description" content="iCode's 3D design and making path: from Tinkercad shapes to Blender and CAD for robots.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#17304f; --muted:#56697f; --line:#d3deee; --bg:#f4f7fc; --blue:#196bd0; --live:#1f7a3f; --plan:#8a5a00; --park:#6b7280; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Roboto,system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:linear-gradient(120deg,#FF3131,#0070f7); color:#fff; text-align:center; padding:24px 16px 28px; }
+  .eyebrow { margin:0; font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; opacity:.9; font-weight:700; }
+  h1 { font-family:Oswald,sans-serif; margin:6px 0; font-size:2.4rem; }
+  .lead { margin:0 auto; max-width:560px; }
+  .paths { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:14px auto 0; }
+  .paths a { text-decoration:none; color:#fff; font:500 .8rem Roboto,sans-serif; text-transform:uppercase; letter-spacing:.06em; padding:5px 11px; border-radius:999px; border:1.5px solid rgba(255,255,255,.55); }
+  .paths a[aria-current] { background:#fff; color:var(--ink); border-color:#fff; }
+  main { max-width:820px; margin:0 auto; padding:16px 14px 36px; display:grid; gap:14px; }
+  .login { display:grid; grid-template-columns:auto 1fr; gap:12px; align-items:center; background:#eef4ff; border:2px dashed var(--blue); border-radius:16px; padding:12px 14px; }
+  .login .ic { width:46px; height:46px; border-radius:14px; background:#fff; display:grid; place-items:center; font-size:1.5rem; }
+  .login b { display:block; } .login small { color:var(--muted); }
+  .filters { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .filters button { font:700 .85rem Roboto; border:2px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:6px 12px; cursor:pointer; }
+  .filters button[aria-pressed=true] { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .ladder { display:grid; gap:0; position:relative; margin:0; padding:0; list-style:none; }
+  .rung { display:grid; grid-template-columns:44px 1fr; gap:12px; position:relative; padding-bottom:14px; }
+  .rung:not(:last-child)::before { content:""; position:absolute; left:21px; top:46px; bottom:0; width:3px; background:var(--line); }
+  .num { width:44px; height:44px; border-radius:50%; background:var(--blue); color:#fff; font:700 1.3rem Oswald,sans-serif; display:grid; place-items:center; z-index:1; }
+  .rung.planned .num { background:#d99a1b; } .rung.parked .num { background:#9aa3af; }
+  .card { background:#fff; border:2px solid var(--line); border-radius:18px; padding:12px 14px; display:grid; gap:6px; }
+  .rung.live .card { border-color:#9fd5b3; } .rung.parked .card { background:#f7f7f9; border-style:dashed; }
+  .top { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  h3 { margin:0; font-size:1.15rem; flex:1 1 auto; }
+  .tag { font-size:.75rem; font-weight:700; border-radius:999px; padding:2px 9px; white-space:nowrap; }
+  .tag.live { background:#e3f5e9; color:var(--live); } .tag.planned { background:#fff3dc; color:var(--plan); } .tag.parked { background:#eceef1; color:var(--park); }
+  .tag.age { background:#efe7fd; color:#5a3fb0; }
+  .why { margin:0; font-weight:700; color:var(--blue); } .rung.parked .why { color:var(--park); }
+  .desc { margin:0; color:var(--muted); font-size:.92rem; }
+  .try { justify-self:start; text-decoration:none; font:700 .85rem Roboto; border:2px solid var(--blue); color:var(--blue); background:#fff; border-radius:999px; padding:4px 12px; }
+  .branch { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px; }
+  .branch div { background:var(--bg); border-radius:12px; padding:8px 10px; font-size:.9rem; }
+  .branch b { display:block; font-family:Oswald,sans-serif; font-size:1.05rem; }
+  .teaser { background:linear-gradient(135deg,#0b1d36,#1c4a86); border-radius:12px; height:96px; position:relative; overflow:hidden; display:grid; place-items:center; color:#fff; font-weight:700; }
+  .teaser::before { content:""; position:absolute; inset:auto -10% -30% -10%; height:60%; background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,transparent 2px 36px), linear-gradient(#3b79c4,#1c4a86); transform:perspective(120px) rotateX(55deg); }
+  .teaser span { position:relative; background:rgba(0,0,0,.45); padding:4px 12px; border-radius:999px; font-size:.85rem; }
+  .side { border-top:2px solid var(--line); padding-top:10px; display:grid; gap:8px; }
+  .side h2 { font-family:Oswald,sans-serif; margin:0; font-size:1.3rem; }
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:0 16px 30px; max-width:640px; margin:0 auto; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">iCode 3D</p>
+  <h1>3D Design &amp; Making path</h1>
+  <p class="lead">Design it, print it, hold it. Each rung is an interactive lab, and each one answers a question.</p>
+  <nav class="paths" aria-label="Center paths"><a href="../paths/">All paths</a><a href="../robotics-path/">Robotics</a><a href="../math-path/">Visual Math</a><a href="../gaming-path/">Gaming</a><a href="../3d-path/" aria-current="page">3D Design</a><a href="../ai-python-path/">AI &amp; Python</a></nav>
+</header>
+<main>
+  <div class="login">
+    <span class="ic">🖨️</span>
+    <div><b>Make-and-take</b><small>Camps end with a printed keepsake. The center has one color printer today and may add more colors.</small></div>
+  </div>
+
+  <div class="filters" role="group" aria-label="Filter rungs">
+    <button type="button" data-f="all" aria-pressed="true">All rungs</button>
+    <button type="button" data-f="live" aria-pressed="false">Live</button>
+    <button type="button" data-f="planned" aria-pressed="false">Planned</button>
+    <button type="button" data-f="parked" aria-pressed="false">Parked</button>
+  </div>
+
+  <ol class="ladder" id="ladder">
+    <li class="rung planned"><span class="num">1</span><div class="card">
+      <div class="top"><h3>🔷 Tinkercad shapes</h3><span class="tag age">Ages 7–10</span><span class="tag planned">Planned</span></div>
+      <p class="why">How do shapes snap together into an object?</p>
+      <p class="desc">Drag, size and combine shapes to design a keychain or name tag, then see it printed.</p><p class="std">Standards: to be added.</p></div></li>
+    <li class="rung planned"><span class="num">2</span><div class="card">
+      <div class="top"><h3>🛠️ Tinkercad design</h3><span class="tag age">Ages 9–13</span><span class="tag planned">Planned · build first</span></div>
+      <p class="why">Can I design something that solves a problem?</p>
+      <p class="desc">Measure, design and print a phone stand, a game piece or a desk organizer.</p><p class="std">Standards: to be added.</p></div></li>
+    <li class="rung planned"><span class="num">3</span><div class="card">
+      <div class="top"><h3>🎨 Blender modeling</h3><span class="tag age">Ages 11–14</span><span class="tag planned">Planned</span></div>
+      <p class="why">How do artists sculpt a character or a prop?</p>
+      <p class="desc">Shared with the Gaming path: the same lesson, from "print it" instead of "put it in a game".<p class="desc"><a class="try" href="../gaming-path/">See it on the Gaming path →</a></p></p><p class="std">Standards: to be added.</p></div></li>
+    <li class="rung planned"><span class="num">4</span><div class="card">
+      <div class="top"><h3>🤖 CAD for robots</h3><span class="tag age">Ages 12+</span><span class="tag planned">Planned</span></div>
+      <p class="why">Can I design a part my robot actually needs?</p>
+      <p class="desc">Design a bracket or gear holder, print it and test it on a VEX build. Links to the Robotics path.</p><p class="std">Standards: to be added.</p></div></li>
+    <li class="rung planned"><span class="num">5</span><div class="card">
+      <div class="top"><h3>🌈 Color print projects</h3><span class="tag age">All ages</span><span class="tag planned">Planned · needs more colors</span></div>
+      <p class="why">What changes when a model has more than one color?</p>
+      <p class="desc">Multi-color keepsakes and models, once the center adds more printer colors.</p><p class="std">Standards: to be added.</p></div></li>
+</ol>
+
+  <div class="side">
+    <h2>Where this path connects</h2>
+    <p class="desc">Blender is shared with the Gaming path. CAD for robots connects to the Robotics path. Camps and weekly classes can both use the same ladder.</p>
+  </div>
+</main>
+<footer>For iCode students at the center. Labs stay open without an account. Nothing you do here is saved yet.</footer>
+<script>
+const btns=document.querySelectorAll('.filters button'),rungs=document.querySelectorAll('.rung');
+btns.forEach(b=>b.addEventListener('click',()=>{btns.forEach(x=>x.setAttribute('aria-pressed',x===b));
+rungs.forEach(r=>r.hidden=b.dataset.f!=='all'&&!r.classList.contains(b.dataset.f));}));
+</script>
+</body>
+</html>
