@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from . import formats
+
 
 def _parse_fraction(value):
     """Accept "3/4", [3, 4], (3, 4), 0.75 or Fraction. Returns Fraction or None."""
@@ -21,44 +23,61 @@ def _parse_fraction(value):
         return None
 
 
+def _check_choice(exercise: dict, answer) -> dict:
+    return {"correct": str(answer).strip().lower() == str(exercise["answer"]).strip().lower(), "feedback": ""}
+
+
+def _check_number(exercise: dict, answer) -> dict:
+    try:
+        ok = abs(float(answer) - float(exercise["answer"])) <= float(exercise.get("tolerance", 0)) + 1e-9
+    except (TypeError, ValueError):
+        return {"correct": False, "feedback": "Please type a number."}
+    return {"correct": ok, "feedback": ""}
+
+
+def _check_fraction(exercise: dict, answer) -> dict:
+    """Fractions count as correct if equivalent (2/4 == 1/2), with a nudge to write the simplest form."""
+    expected = exercise["answer"]
+    got = _parse_fraction(answer)
+    want = Fraction(expected[0], expected[1])
+    if got is None:
+        return {"correct": False, "feedback": "Type a fraction like 3/4."}
+    correct = got == want
+    feedback = ""
+    if correct and isinstance(answer, str) and answer.strip().replace(" ", "") != f"{want.numerator}/{want.denominator}":
+        feedback = f"Correct! You can also write it as {want.numerator}/{want.denominator}."
+    return {"correct": correct, "feedback": feedback}
+
+
+# The engine's built-in formats for dict questions. Old robotics names stay as aliases.
+formats.register_format("multiple_choice", _check_choice, aliases=("choice",), subject="engine",
+                        description="Pick one answer choice")
+formats.register_format("number_entry", _check_number, aliases=("number",), subject="engine",
+                        description="Type a number (with an optional tolerance)")
+formats.register_format("fraction_entry", _check_fraction, aliases=("fraction",), subject="engine",
+                        description="Type a fraction; equivalent fractions count")
+
+
 def check_answer(exercise: dict, answer) -> dict:
     """Check a student's answer against an exercise dict.
 
     Returns {"correct": bool, "points": int, "feedback": str, "expected": ...}.
-    Fractions count as correct if equivalent (2/4 == 1/2), with a nudge to
-    simplify when the exercise asks for simplest form.
+    The exercise's "format" picks the checker from the answer-format registry,
+    so a format registered by any subject works here too.
     """
-    fmt = exercise["format"]
-    expected = exercise["answer"]
-    correct = False
-    feedback = ""
-
-    if fmt == "choice":
-        correct = str(answer).strip().lower() == str(expected).strip().lower()
-    elif fmt == "number":
-        try:
-            correct = abs(float(answer) - float(expected)) <= float(exercise.get("tolerance", 0)) + 1e-9
-        except (TypeError, ValueError):
-            feedback = "Please type a number."
-    elif fmt == "fraction":
-        got = _parse_fraction(answer)
-        want = Fraction(expected[0], expected[1])
-        if got is None:
-            feedback = "Type a fraction like 3/4."
-        else:
-            correct = got == want
-            if correct and isinstance(answer, str) and answer.strip().replace(" ", "") != f"{want.numerator}/{want.denominator}":
-                feedback = f"Correct! You can also write it as {want.numerator}/{want.denominator}."
-    else:
-        raise ValueError(f"Unknown exercise format {fmt!r}")
-
+    try:
+        result = formats.check(exercise["format"], exercise, answer)
+    except formats.UnknownFormatError as exc:
+        raise ValueError(str(exc)) from None
+    correct = bool(result["correct"])
+    feedback = result.get("feedback", "")
     if not feedback:
         feedback = ("Correct! " if correct else "Not quite. ") + exercise.get("explain", "")
     return {
         "correct": correct,
         "points": 10 if correct else 0,
         "feedback": feedback.strip(),
-        "expected": expected,
+        "expected": exercise["answer"],
     }
 
 

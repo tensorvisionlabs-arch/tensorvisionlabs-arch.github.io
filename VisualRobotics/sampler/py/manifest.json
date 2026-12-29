@@ -2,6 +2,8 @@
  "files": [
   "visuallearning/__init__.py",
   "visuallearning/engine/__init__.py",
+  "visuallearning/engine/formats.py",
+  "visuallearning/engine/mastery.py",
   "visuallearning/engine/scoring.py",
   "visuallearning/robotics/__init__.py",
   "visuallearning/robotics/volcano/__init__.py",
