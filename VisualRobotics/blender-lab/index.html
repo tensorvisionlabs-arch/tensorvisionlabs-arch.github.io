@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script src="/VisualRobotics/brand/gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mesh Studio · Blender-style 3D modeling lab · iCode</title>
+<meta name="description" content="Start from the default cube, pick a face, then extrude, inset and scale it into a tower, a mushroom and half a spaceship with the Mirror modifier. The same edit-mode moves you use in Blender.">
+<meta name="theme-color" content="#FF3131">
+<style>
+  :root { --ink: #17304f; --muted: #56697f; --accent: #196bd0; --gold: #fbae26; --green: #319B51; --red: #FF3131; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
+  main { max-width: 680px; margin: 0 auto; padding: 12px 12px 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  header { text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #fff; opacity: .9; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 7vw, 2.4rem); line-height: 1.05; color: #fff; }
+  .lead { margin: 0; color: #fff; }
+  .stage { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); touch-action: none; background: #eaf2fb; }
+  canvas { display: block; width: 100%; height: auto; cursor: grab; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.92); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .9rem; }
+  .card { background: #fff; border-radius: 16px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.25rem; }
+  .card p { margin: 0; }
+  .say { font-size: 1.05rem; min-height: 2.6em; }
+  button { min-height: 48px; border-radius: 14px; border: 3px solid #cfdcef; background: #f4f7fc; color: var(--ink); font: inherit; font-weight: 700; font-size: .95rem; cursor: pointer; padding: 6px 10px; -webkit-tap-highlight-color: transparent; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.on { border-color: var(--accent); background: #e6f0fd; }
+  .go { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 1.1rem; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+  .row4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .row4 button { font-size: .8rem; padding: 4px 2px; letter-spacing: 0; }
+  .tabs3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { min-height: 40px; font-size: .85rem; }
+  .sliders { display: grid; gap: 6px; }
+  .sl { display: grid; grid-template-columns: 62px minmax(0, 1fr) 54px; align-items: center; gap: 8px; font-size: .9rem; }
+  .sl label { font-weight: 700; color: var(--muted); }
+  .sl output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+  input[type=range] { width: 100%; min-height: 32px; accent-color: var(--accent); }
+  .goals { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .goals li { border: 2px solid #d3deee; border-radius: 12px; padding: 6px 10px; display: grid; grid-template-columns: 24px 1fr; gap: 6px; font-size: .92rem; }
+  .goals li.ok { border-color: var(--green); background: #f0faf3; }
+  .goals small { display: block; color: var(--muted); }
+  .stats { display: flex; gap: 14px; flex-wrap: wrap; align-items: baseline; }
+  .big { font-size: 1.5rem; font-weight: 800; line-height: 1; }
+  .label { font-weight: 700; font-size: .85rem; color: var(--muted); }
+  .done { text-align: center; border: 4px solid var(--gold); }
+  details summary { cursor: pointer; font-weight: 700; min-height: 40px; display: flex; align-items: center; }
+  dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: .92rem; }
+  dt { font-weight: 700; }
+  dd { margin: 0; }
+  footer { color: #fff; font-size: .85rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+</style>
+<link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/progress.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode 3D Design</p>
+    <h1>Mesh Studio</h1>
+    <p class="lead">Start from the default cube. Pick a face, then extrude, inset and scale it into something new. These are the edit-mode moves you use in Blender.</p>
+  </header>
+
+  <div class="tabs3" role="tablist" aria-label="Level">
+    <button type="button" id="tab1" role="tab" class="on">1 · Tower</button>
+    <button type="button" id="tab2" role="tab">2 · Mushroom</button>
+    <button type="button" id="tab3" role="tab">3 · Spaceship</button>
+  </div>
+
+  <section class="stage" aria-label="3D viewport">
+    <canvas id="scene" width="680" height="480" role="img" aria-label="Your mesh on a grid floor. Tap a face to select it. Drag to spin."></canvas>
+    <div class="hud"><span class="pill" id="selName">Face selected</span><span class="pill">Tap a face · drag to spin</span></div>
+  </section>
+
+  <section class="card" aria-label="Edit mode tools">
+    <h2>Edit mode</h2>
+    <div class="row">
+      <button type="button" id="bExtrude">Extrude</button>
+      <button type="button" id="bInset">Inset</button>
+      <button type="button" id="bNext">Next face</button>
+    </div>
+    <div class="row row4">
+      <button type="button" id="bPush">Push out</button>
+      <button type="button" id="bPull">Pull in</button>
+      <button type="button" id="bUp">Scale out</button>
+      <button type="button" id="bDown">Scale in</button>
+    </div>
+    <div class="row row4">
+      <button type="button" id="bMirror">Mirror: off</button>
+      <button type="button" id="bEdges" class="on">Edges: on</button>
+      <button type="button" id="bUndo">Undo</button>
+      <button type="button" id="bReset">Start over</button>
+    </div>
+    <div class="stats"><span><span class="big" id="sV">8</span> <span class="label">vertices</span></span><span><span class="big" id="sE">12</span> <span class="label">edges</span></span><span><span class="big" id="sF">6</span> <span class="label">faces</span></span></div>
+  </section>
+
+  <section class="card" aria-label="Goals">
+    <h2 id="levelTitle">Tower</h2>
+    <p class="say" id="say" aria-live="polite"></p>
+    <ul class="goals" id="goals"></ul>
+  </section>
+
+  <section class="card done" id="done" hidden aria-live="polite">
+    <h2>✅ Nice modeling!</h2>
+    <p id="doneText"></p>
+    <button type="button" class="go" id="next">Try the next level</button>
+  </section>
+
+  <section class="card learn" aria-label="Learn it">
+    <details>
+      <summary>Learn it: words 3D modelers use</summary>
+      <dl>
+        <dt>Vertex, edge, face</dt><dd>A mesh is points (vertices), the lines between them (edges) and the flat faces they make.</dd>
+        <dt>Extrude</dt><dd>Pulls a face out into a new face and joins them with side faces. It is the most used move in modeling.</dd>
+        <dt>Inset</dt><dd>Makes a smaller face inside a face, ready to push in or pull out.</dd>
+        <dt>Mirror</dt><dd>A modifier that copies your work across the middle, so you model half and get both sides.</dd>
+        <dt>Watertight</dt><dd>Every edge joins exactly two faces, with no holes in the skin. A 3D printer needs a watertight mesh.</dd>
+      </dl>
+    </details>
+    <p class="label">Standards: to be added.</p>
+  </section>
+
+  <a class="more-games" href="../3d-path/">Back to the 3D Design path</a>
+
+  <footer>
+    <p>For iCode students. Nothing you do here is sent anywhere. Your best stars are saved on this device only.</p>
+  </footer>
+</main>
+
+<script src="../brand/mini3d.js"></script>
+<script src="model.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const M = MeshStudio;
+const LEVELS = [
+  { title: "Tower", slot: "L1", check: M.checkTower, intro: "Grow the cube into a tower that is narrower at the top.", zoom: 62, target: [0, 0, 2.5] },
+  { title: "Mushroom", slot: "L2", check: M.checkMushroom, intro: "Make a mushroom: a thin stem with a wide cap.", zoom: 52, target: [0, 0, 2.8] },
+  { title: "Spaceship", slot: "L3", check: M.checkShip, intro: "Model one wing and the nose, and let the Mirror modifier make the other side.", zoom: 42, target: [0, 0, 1.2] },
+];
+let level = 0, mesh = M.newCube(), sel = 1, mirror = false, edges = true, hist = [];
+
+const canvas = $("scene");
+const view = Mini3D.create(canvas, { yaw: 0.8, pitch: 0.5, zoom: 62, target: [0, 0, 2.5] });
+
+function floor() {
+  for (let a = -5; a < 5; a++) for (let b = -5; b < 5; b++) {
+    view.poly([[a, b, -0.01], [a + 1, b, -0.01], [a + 1, b + 1, -0.01], [a, b + 1, -0.01]], (a + b) % 2 === 0 ? "#6b7480" : "#7d8794", { flat: true });
+  }
+}
+
+function draw() {
+  view.clear(); floor();
+  const stroke = edges ? "#1f2a36" : null;
+  if (mirror) mesh.f.forEach((f) => view.poly(f.map((i) => { const p = mesh.v[i]; return [-p[0], p[1], p[2]]; }), "#8fa6d6", { stroke }));
+  mesh.f.forEach((f, n) => view.poly(f.map((i) => mesh.v[i]), n === sel ? "#ff9d2e" : "#c3ccd8", { tag: n, stroke: n === sel ? "#ffffff" : stroke }));
+  view.render("#4d5560");
+}
+view.onChange = draw;
+view.onTap = (x, y) => { const t = view.pick(x, y); if (t != null) { sel = t; refresh(); } };
+
+function snapshot() { hist.push({ mesh: M.clone(mesh), sel, mirror }); if (hist.length > 60) hist.shift(); }
+
+function refresh() {
+  const lv = LEVELS[level], r = lv.check(mesh, mirror), s = M.stats(mesh);
+  $("goals").innerHTML = r.items.map((it) => `<li class="${it.ok ? "ok" : ""}"><span aria-hidden="true">${it.ok ? "✅" : "⬜"}</span><span><b>${it.name}</b><small>${it.detail}</small></span></li>`).join("");
+  const next = r.items.find((i) => !i.ok);
+  $("say").textContent = next ? "Next: " + next.hint : "All goals met. Nice modeling!";
+  $("sV").textContent = s.verts; $("sE").textContent = s.edges; $("sF").textContent = s.faces;
+  $("selName").textContent = sel == null ? "No face selected" : "Face " + (sel + 1) + " selected";
+  $("bMirror").textContent = "Mirror: " + (mirror ? "on" : "off"); $("bMirror").classList.toggle("on", mirror);
+  $("bEdges").textContent = "Edges: " + (edges ? "on" : "off"); $("bEdges").classList.toggle("on", edges);
+  $("done").hidden = !r.pass;
+  if (r.pass) {
+    if (window.ICodeProgress) ICodeProgress.record(1, 3, lv.slot);
+    $("doneText").textContent = `Your ${lv.title.toLowerCase()} has ${s.faces} faces and a watertight skin, so a 3D printer could use it.`;
+    $("next").hidden = level === LEVELS.length - 1;
+  }
+  draw();
+}
+
+function op(fn) { if (sel == null) return; snapshot(); fn(); refresh(); }
+$("bExtrude").addEventListener("click", () => op(() => { sel = M.extrude(mesh, sel, 0.5); }));
+$("bInset").addEventListener("click", () => op(() => { sel = M.inset(mesh, sel, 0.7); }));
+$("bPush").addEventListener("click", () => op(() => M.moveFace(mesh, sel, 0.5)));
+$("bPull").addEventListener("click", () => op(() => M.moveFace(mesh, sel, -0.5)));
+$("bUp").addEventListener("click", () => op(() => M.scaleFace(mesh, sel, 1.25)));
+$("bDown").addEventListener("click", () => op(() => M.scaleFace(mesh, sel, 0.8)));
+$("bNext").addEventListener("click", () => { sel = sel == null ? 0 : (sel + 1) % mesh.f.length; refresh(); });
+$("bMirror").addEventListener("click", () => { snapshot(); mirror = !mirror; refresh(); });
+$("bEdges").addEventListener("click", () => { edges = !edges; refresh(); });
+$("bUndo").addEventListener("click", () => { const h = hist.pop(); if (!h) return; mesh = h.mesh; sel = h.sel; mirror = h.mirror; refresh(); });
+$("bReset").addEventListener("click", () => setLevel(level));
+
+function setLevel(n) {
+  level = n; mesh = M.newCube(); sel = 1; mirror = false; hist = [];
+  const lv = LEVELS[n]; view.zoom = lv.zoom; view.target = lv.target; view.yaw = 0.8; view.pitch = 0.5;
+  ["tab1", "tab2", "tab3"].forEach((id, i) => $(id).classList.toggle("on", i === n));
+  $("levelTitle").textContent = lv.title;
+  refresh();
+  $("say").textContent = lv.intro + " " + $("say").textContent;
+}
+["tab1", "tab2", "tab3"].forEach((id, i) => $(id).addEventListener("click", () => setLevel(i)));
+$("next").addEventListener("click", () => { setLevel(Math.min(LEVELS.length - 1, level + 1)); window.scrollTo(0, 0); });
+setLevel(0);
+</script>
+</body>
+</html>

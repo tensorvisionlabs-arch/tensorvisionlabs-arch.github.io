@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script src="/VisualRobotics/brand/gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Shape Shop · Tinkercad-style 3D design lab · iCode</title>
+<meta name="description" content="Design a name tag keychain and a pencil cup from simple 3D shapes, use hole shapes and Group like Tinkercad, and check it can be 3D printed.">
+<meta name="theme-color" content="#FF3131">
+<style>
+  :root { --ink: #17304f; --muted: #56697f; --accent: #196bd0; --gold: #fbae26; --green: #319B51; --red: #FF3131; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
+  main { max-width: 680px; margin: 0 auto; padding: 12px 12px 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  header { text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #fff; opacity: .9; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 7vw, 2.4rem); line-height: 1.05; color: #fff; }
+  .lead { margin: 0; color: #fff; }
+  .stage { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); touch-action: none; background: #eaf2fb; }
+  canvas { display: block; width: 100%; height: auto; cursor: grab; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.92); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .9rem; }
+  .card { background: #fff; border-radius: 16px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.25rem; }
+  .card p { margin: 0; }
+  .say { font-size: 1.05rem; min-height: 2.6em; }
+  button { min-height: 48px; border-radius: 14px; border: 3px solid #cfdcef; background: #f4f7fc; color: var(--ink); font: inherit; font-weight: 700; font-size: .95rem; cursor: pointer; padding: 6px 10px; -webkit-tap-highlight-color: transparent; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.on { border-color: var(--accent); background: #e6f0fd; }
+  .go { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 1.1rem; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { min-height: 40px; font-size: .85rem; }
+  .sliders { display: grid; gap: 6px; }
+  .sl { display: grid; grid-template-columns: 62px minmax(0, 1fr) 54px; align-items: center; gap: 8px; font-size: .9rem; }
+  .sl label { font-weight: 700; color: var(--muted); }
+  .sl output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+  input[type=range] { width: 100%; min-height: 32px; accent-color: var(--accent); }
+  .goals { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .goals li { border: 2px solid #d3deee; border-radius: 12px; padding: 6px 10px; display: grid; grid-template-columns: 24px 1fr; gap: 6px; font-size: .92rem; }
+  .goals li.ok { border-color: var(--green); background: #f0faf3; }
+  .goals small { display: block; color: var(--muted); }
+  .vol { display: flex; gap: 14px; flex-wrap: wrap; align-items: baseline; }
+  .big { font-size: 1.8rem; font-weight: 800; line-height: 1; }
+  .label { font-weight: 700; font-size: .85rem; color: var(--muted); }
+  .done { text-align: center; border: 4px solid var(--gold); }
+  details summary { cursor: pointer; font-weight: 700; min-height: 40px; display: flex; align-items: center; }
+  dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: .92rem; }
+  dt { font-weight: 700; }
+  dd { margin: 0; }
+  footer { color: #fff; font-size: .85rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+</style>
+<link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/progress.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode 3D Design</p>
+    <h1>Shape Shop</h1>
+    <p class="lead">Build with simple shapes, cut with hole shapes, and check your design could really be 3D printed. The same moves you use in Tinkercad.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Level">
+    <button type="button" id="tab1" role="tab" class="on">1 · Name tag keychain</button>
+    <button type="button" id="tab2" role="tab">2 · Pencil cup</button>
+  </div>
+
+  <section class="stage" aria-label="3D workplane">
+    <canvas id="scene" width="680" height="480" role="img" aria-label="Your shapes on a blue workplane. Drag to spin."></canvas>
+    <div class="hud"><span class="pill" id="viewName">Design view</span><span class="pill">↔ Drag to spin</span></div>
+  </section>
+
+  <section class="card" aria-label="Views">
+    <div class="row">
+      <button type="button" id="vDesign" class="on">Design view</button>
+      <button type="button" id="vPrint">Print preview</button>
+      <button type="button" id="vTop">Top view</button>
+    </div>
+    <div class="vol"><span><span class="big" id="grams">0</span> <span class="label">grams of plastic</span></span><span><span class="big" id="hgt">0</span> <span class="label">mm tall</span></span></div>
+  </section>
+
+  <section class="card" aria-label="Goals">
+    <h2 id="levelTitle">Name tag keychain</h2>
+    <p class="say" id="say" aria-live="polite"></p>
+    <ul class="goals" id="goals"></ul>
+  </section>
+
+  <section class="card" aria-label="Shapes">
+    <h2>Shapes</h2>
+    <div class="row">
+      <button type="button" data-add="box">＋ Box</button>
+      <button type="button" data-add="cyl">＋ Cylinder</button>
+      <button type="button" data-add="cone">＋ Cone</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Your shapes"></div>
+    <div class="sliders" id="sliders" hidden>
+      <div class="sl"><label for="sx">Left/right</label><input id="sx" type="range" min="-40" max="40" step="1"><output id="ox"></output></div>
+      <div class="sl"><label for="sy">Front/back</label><input id="sy" type="range" min="-30" max="30" step="1"><output id="oy"></output></div>
+      <div class="sl"><label for="sz">Lift</label><input id="sz" type="range" min="0" max="35" step="1"><output id="oz"></output></div>
+      <div class="sl"><label for="sw">Width</label><input id="sw" type="range" min="2" max="70" step="1"><output id="ow"></output></div>
+      <div class="sl"><label for="sd">Depth</label><input id="sd" type="range" min="2" max="60" step="1"><output id="od"></output></div>
+      <div class="sl"><label for="sh">Height</label><input id="sh" type="range" min="1" max="40" step="1"><output id="oh"></output></div>
+      <div class="row">
+        <button type="button" id="holeBtn">Hole: off</button>
+        <button type="button" id="dupBtn">Copy</button>
+        <button type="button" id="delBtn">Delete</button>
+      </div>
+    </div>
+    <button type="button" id="groupBtn">Group (holes cut the shapes)</button>
+  </section>
+
+  <section class="card done" id="done" hidden aria-live="polite">
+    <h2>✅ Ready to 3D print!</h2>
+    <p id="doneText"></p>
+    <button type="button" class="go" id="next">Try the next level</button>
+  </section>
+
+  <section class="card learn" aria-label="Learn it">
+    <details>
+      <summary>Learn it: words 3D designers use</summary>
+      <dl>
+        <dt>Workplane</dt><dd>The flat grid your shapes sit on. Here it is 80 by 60 mm, like a small printer bed.</dd>
+        <dt>Hole</dt><dd>A shape that cuts instead of adds. Make a shape a hole to drill a key ring hole or hollow out a cup.</dd>
+        <dt>Group</dt><dd>Joins shapes so holes really cut. A hole does nothing until it is grouped.</dd>
+        <dt>Overhang</dt><dd>Plastic with nothing under it. Printers lay plastic in layers, so big overhangs sag. Keep the bottom wide.</dd>
+        <dt>Wall</dt><dd>Plastic between a hole and the outside. Thin walls snap, so keep at least 2 mm.</dd>
+      </dl>
+    </details>
+    <p class="label">Standards: to be added.</p>
+  </section>
+
+  <a class="more-games" href="../3d-path/">Back to the 3D Design path</a>
+
+  <footer>
+    <p>For iCode students. Nothing you do here is sent anywhere. Your best stars are saved on this device only.</p>
+  </footer>
+</main>
+
+<script src="../brand/mini3d.js"></script>
+<script src="model.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const M = ShapeShop;
+const COLORS = ["#196bd0", "#fbae26", "#ff7a1a", "#8e44c9", "#ff5fa2", "#319B51"];
+const LEVELS = [
+  { title: "Name tag keychain", slot: "L1", check: M.checkNameTag, intro: "Design a name tag keychain: a flat plate, a hole for the key ring, and a raised design on top." },
+  { title: "Pencil cup", slot: "L2", check: M.checkPencilCup, intro: "Design a pencil cup: a tall cylinder with a hollow inside, a solid floor and walls that will not snap." },
+];
+let level = 0, shapes = [], grouped = false, sel = null, mode = "design", result = null, colorN = 0;
+
+const canvas = $("scene");
+const view = Mini3D.create(canvas, { yaw: 0.7, pitch: 0.75, zoom: 7.2, target: [0, 0, 5] });
+
+function plane() {
+  // checkerboard workplane, 10 mm squares
+  for (let a = -4; a < 4; a++) for (let b = -3; b < 3; b++) {
+    const x0 = a * 10, y0 = b * 10, c = (a + b) % 2 === 0 ? "#6fa8e8" : "#8dbcf0";
+    view.poly([[x0, y0, 0], [x0 + 10, y0, 0], [x0 + 10, y0 + 10, 0], [x0, y0 + 10, 0]], c, { flat: true });
+  }
+}
+
+function drawDesign() {
+  view.clear(); plane();
+  shapes.forEach((s, n) => {
+    const col = s.hole ? "#9aa7b8" : COLORS[s.col % COLORS.length], o = { alpha: s.hole ? 0.55 : 1, stroke: s === sel ? "#ffffff" : (s.hole ? "#4c5a6c" : null) };
+    if (s.type === "box") view.box(s.x, s.y, s.z + s.h / 2, s.w, s.d, s.h, col, o);
+    else view.cyl(s.x, s.y, s.z, s.w / 2, s.d / 2, s.h, col, o, 28, s.type === "cone" ? 0.001 : 1);
+  });
+  view.render("#eaf2fb");
+}
+
+function drawPrint() {
+  view.clear(); plane();
+  const v = M.voxelize(shapes, grouped), d = v.data, NX = M.NX, NY = M.NY, NZ = M.NZ;
+  const top = new Int16Array(NX * NY).fill(-1);
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) for (let k = NZ - 1; k >= 0; k--) if (d[M.idx(i, j, k)]) { top[j * NX + i] = k + 1; break; }
+  const h = (i, j) => (i < 0 || j < 0 || i >= NX || j >= NY ? 0 : Math.max(0, top[j * NX + i]));
+  const col = "#2f80ed";
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const t = h(i, j); if (t <= 0) continue;
+    const x = i - NX / 2, y = j - NY / 2;
+    view.poly([[x, y, t], [x + 1, y, t], [x + 1, y + 1, t], [x, y + 1, t]], col);
+    for (const [di, dj, p] of [[1, 0, [[x + 1, y], [x + 1, y + 1]]], [-1, 0, [[x, y], [x, y + 1]]], [0, 1, [[x, y + 1], [x + 1, y + 1]]], [0, -1, [[x, y], [x + 1, y]]]]) {
+      const n = h(i + di, j + dj);
+      if (n < t) view.poly([[p[0][0], p[0][1], n], [p[1][0], p[1][1], n], [p[1][0], p[1][1], t], [p[0][0], p[0][1], t]], col);
+    }
+  }
+  view.render("#eaf2fb");
+}
+
+const draw = () => (mode === "print" ? drawPrint() : drawDesign());
+view.onChange = draw;
+
+function refresh() {
+  const lv = LEVELS[level];
+  result = lv.check(shapes, grouped);
+  $("goals").innerHTML = result.items.map((it) => `<li class="${it.ok ? "ok" : ""}"><span aria-hidden="true">${it.ok ? "✅" : "⬜"}</span><span><b>${it.name}</b><small>${it.detail}</small></span></li>`).join("");
+  const next = result.items.find((i) => !i.ok);
+  $("say").textContent = next ? "Next: " + next.hint : (result.bonus ? "Ready to print, and under the bonus plastic limit!" : "Ready to print! " + (result.bonusText ? "Can you also get " + result.bonusText.replace("Bonus: ", "") + "?" : ""));
+  $("grams").textContent = result.grams.toFixed(1);
+  $("hgt").textContent = result.A.height < 0 ? 0 : result.A.height;
+  $("groupBtn").classList.toggle("on", grouped);
+  $("groupBtn").textContent = grouped ? "Grouped ✓ (tap to ungroup)" : "Group (holes cut the shapes)";
+  $("done").hidden = !result.pass;
+  if (result.pass) {
+    const got = 1 + (result.bonus ? 1 : 0);
+    if (window.ICodeProgress) ICodeProgress.record(got, 4, lv.slot);
+    $("doneText").textContent = `Your ${lv.title.toLowerCase()} is ${result.A.cm3.toFixed(1)} cm³ and about ${result.grams.toFixed(1)} g of plastic. ` + (result.bonus ? "You earned the bonus star too." : result.bonusText + " to earn a bonus star.");
+    $("next").hidden = level === LEVELS.length - 1;
+  }
+  chips(); if (mode === "print") drawPrint();
+}
+
+function chips() {
+  $("chips").innerHTML = shapes.map((s, n) => `<button type="button" data-sel="${s.id}" class="${s === sel ? "on" : ""}">${s.hole ? "Hole " : ""}${{ box: "Box", cyl: "Cylinder", cone: "Cone" }[s.type]} ${n + 1}</button>`).join("");
+  $("sliders").hidden = !sel;
+  if (sel) {
+    for (const [k, id] of [["x", "x"], ["y", "y"], ["z", "z"], ["w", "w"], ["d", "d"], ["h", "h"]]) { $("s" + id).value = sel[k]; $("o" + id).textContent = sel[k]; }
+    $("holeBtn").textContent = "Hole: " + (sel.hole ? "on" : "off");
+    $("holeBtn").classList.toggle("on", sel.hole);
+  }
+}
+
+function addShape(type) {
+  const s = M.newShape(type); s.col = colorN++;
+  shapes.push(s); sel = s; grouped = false; refresh(); draw();
+}
+
+document.querySelectorAll("[data-add]").forEach((b) => b.addEventListener("click", () => addShape(b.dataset.add)));
+$("chips").addEventListener("click", (e) => { const b = e.target.closest("[data-sel]"); if (!b) return; sel = shapes.find((s) => s.id === +b.dataset.sel); chips(); draw(); });
+for (const k of ["x", "y", "z", "w", "d", "h"]) {
+  const el = $("s" + k);
+  el.addEventListener("input", () => { if (!sel) return; sel[k] = +el.value; $("o" + k).textContent = el.value; if (mode === "design") draw(); });
+  el.addEventListener("change", () => { refresh(); draw(); });
+}
+$("holeBtn").addEventListener("click", () => { if (!sel) return; sel.hole = !sel.hole; grouped = false; refresh(); draw(); });
+$("dupBtn").addEventListener("click", () => { if (!sel) return; const c = { ...sel, id: M.newShape("box").id, x: Math.min(40, sel.x + 6), col: sel.col }; shapes.push(c); sel = c; grouped = false; refresh(); draw(); });
+$("delBtn").addEventListener("click", () => { if (!sel) return; shapes = shapes.filter((s) => s !== sel); sel = shapes[shapes.length - 1] || null; refresh(); draw(); });
+$("groupBtn").addEventListener("click", () => { grouped = !grouped; refresh(); draw(); });
+
+function setMode(m) {
+  mode = m; $("vDesign").classList.toggle("on", m === "design"); $("vPrint").classList.toggle("on", m === "print");
+  $("viewName").textContent = m === "print" ? "Print preview" : "Design view"; draw();
+}
+$("vDesign").addEventListener("click", () => setMode("design"));
+$("vPrint").addEventListener("click", () => setMode("print"));
+$("vTop").addEventListener("click", () => { view.yaw = 0; view.pitch = 1.5; draw(); });
+
+function setLevel(n) {
+  level = n; shapes = []; sel = null; grouped = false; colorN = 0;
+  $("tab1").classList.toggle("on", n === 0); $("tab2").classList.toggle("on", n === 1);
+  $("levelTitle").textContent = LEVELS[n].title;
+  refresh(); draw();
+  $("say").textContent = LEVELS[n].intro + " " + $("say").textContent;
+}
+$("tab1").addEventListener("click", () => setLevel(0));
+$("tab2").addEventListener("click", () => setLevel(1));
+$("next").addEventListener("click", () => { setLevel(Math.min(LEVELS.length - 1, level + 1)); window.scrollTo(0, 0); });
+setLevel(0);
+</script>
+</body>
+</html>
