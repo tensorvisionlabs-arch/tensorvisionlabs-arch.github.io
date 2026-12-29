@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix the Broken Obby · Roblox-style learning · iCode</title>
+<meta name="description" content="Three obby scripts are broken. Read the error, tap the broken line and pick the fix. A free Roblox-style Lua debugging lab from iCode. No login.">
+<meta property="og:title" content="Can you fix the broken obby? 🐛">
+<meta property="og:description" content="Read the error, find the broken line of Lua, and repair it. Free, no login.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<style>
+  :root { --ink: #161a3a; --muted: #59607f; --accent: #FF3131; --gold: #fbae26; --blue: #196bd0; --green: #319B51; font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  header { color: #fff; text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #ffe3e3; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 7vw, 2.4rem); line-height: 1.05; }
+  .lead { margin: 0; color: #fff; }
+  .stage { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  canvas { display: block; width: 100%; height: auto; background: #8fd3ff; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.92); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .95rem; }
+  .card { background: #fff; border-radius: 16px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.25rem; }
+  .card p { margin: 0; }
+  .say { font-size: 1.05rem; min-height: 2.6em; }
+  .label { font-weight: 700; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  button.ui, a.btn { min-height: 52px; border-radius: 14px; border: 3px solid #d3d7f2; background: #f3f4fd; color: var(--ink); font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 8px 10px; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.go, a.btn.go { background: var(--blue); border-color: var(--blue); color: #fff; font-size: 1.1rem; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  pre { margin: 0; background: #14173a; color: #e6e9ff; border-radius: 12px; padding: 10px 12px; font: .85rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-x: auto; white-space: pre; }
+  pre .c { color: #8e96d6; } pre .k { color: #ffb86b; } pre .bad { background: #6b1d1d; display: block; }
+  .teks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip { background: #eef3fb; border-radius: 999px; padding: 3px 10px; font-size: .8rem; font-weight: 700; color: var(--blue); }
+  .done { text-align: center; border: 4px solid var(--gold); }
+  .stars { font-size: 1.8rem; letter-spacing: .1em; }
+  .more { color: #fff; text-align: center; font-weight: 700; }
+  footer { color: #fff; font-size: .85rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tabs button.on { border-color: var(--blue); background: #e6f0fd; }
+  .err { background: #fde8e8; border: 2px solid #e88; border-radius: 12px; padding: 8px 12px; font: .9rem/1.4 ui-monospace, Menlo, monospace; color: #7a1010; }
+  .code { display: grid; gap: 4px; }
+  .code button { text-align: left; font: .95rem/1.4 ui-monospace, Menlo, monospace; background: #14173a; color: #e6e9ff; border: 3px solid transparent; border-radius: 10px; padding: 8px 10px; min-height: 44px; cursor: pointer; white-space: pre-wrap; word-break: break-word; text-transform: none; letter-spacing: 0; }
+  .code button.sel { border-color: var(--gold); }
+  .code button.fixed { background: #14502a; border-color: #5fd58a; }
+  .code button.miss { animation: shake .3s; border-color: #ff8a8a; }
+  .opts { display: grid; gap: 8px; }
+  .opts button { text-align: left; font: .9rem/1.3 ui-monospace, Menlo, monospace; white-space: pre-wrap; word-break: break-word; text-transform: none; letter-spacing: 0; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+</style>
+<link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/progress.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Roblox-style learning</p>
+    <h1>Fix the Broken Obby</h1>
+    <p class="lead">Real programmers spend lots of time fixing bugs. Can you find each one?</p>
+  </header>
+
+  <div class="tabs" role="group" aria-label="Level">
+    <button type="button" class="ui on" data-lv="0">1 · Lava</button>
+    <button type="button" class="ui" data-lv="1">2 · Door</button>
+    <button type="button" class="ui" data-lv="2">3 · Score</button>
+  </div>
+
+  <section class="card" aria-label="The bug">
+    <h2 id="title"></h2>
+    <p id="symptom"></p>
+    <p class="label">The error message</p>
+    <div class="err" id="err"></div>
+    <p class="label">Tap the line that is broken</p>
+    <div class="code" id="code"></div>
+    <div id="optsBox" hidden>
+      <p class="label">Pick the fix</p>
+      <div class="opts" id="opts"></div>
+    </div>
+    <p class="say" id="say" aria-live="polite"></p>
+  </section>
+
+  <section class="card done" id="done" hidden aria-live="polite">
+    <h2>🎉 Bug squashed!</h2>
+    <p class="stars" id="stars"></p>
+    <p id="explain"></p>
+    <button type="button" class="ui go" id="next">Next bug</button>
+  </section>
+
+  <section class="card" aria-label="Learn it">
+    <p class="label">What is going on</p>
+    <p>Code does exactly what it says, not what you meant. A bug is a tiny difference between the two. Read the error first: it usually names the problem and the line.</p>
+    <div class="teks"><span class="label">Supports Texas TEKS (alignment in progress):</span><span class="chip">TA 6.2B</span><span class="chip">TA 8.2A-C</span></div>
+  </section>
+
+  <a class="more" href="../roblox-camp/">Next: snap together code blocks in Code the Obby →</a>
+  <footer><p>A free iCode lab. Roblox-style: not made or endorsed by Roblox. Nothing you do here is sent anywhere.</p></footer>
+</main>
+
+<script src="model.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const M = FixLab;
+let level = 0, picked = null, misses = 0;
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+function setLevel(n) {
+  level = n; picked = null; misses = 0; const L = M.LEVELS[n];
+  document.querySelectorAll("[data-lv]").forEach((b) => b.classList.toggle("on", +b.dataset.lv === n));
+  $("title").textContent = L.title; $("symptom").textContent = L.symptom; $("err").textContent = L.error;
+  $("code").innerHTML = L.lines.map((l, i) => '<button type="button" data-i="' + i + '">' + (i + 1) + "  " + esc(l) + "</button>").join("");
+  $("optsBox").hidden = true; $("done").hidden = true; $("say").textContent = "Read the error, then tap the line you think is broken.";
+}
+$("code").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-i]"); if (!b || !$("done").hidden) return;
+  const i = +b.dataset.i, L = M.LEVELS[level];
+  document.querySelectorAll("#code button").forEach((x) => x.classList.remove("sel", "miss"));
+  if (i !== L.bad) { misses++; b.classList.add("miss"); $("optsBox").hidden = true; picked = null; $("say").textContent = "That line is fine. Look at the error message again: " + (L.bad === 1 ? "it names the part of the line that does not exist." : "it tells you what the line is missing or has wrong."); return; }
+  picked = i; b.classList.add("sel");
+  $("opts").innerHTML = L.fixes.map((f, k) => '<button type="button" class="ui" data-k="' + k + '">' + esc(f.trim()) + "</button>").join("");
+  $("optsBox").hidden = false; $("say").textContent = "Yes, that is the broken line. Which version fixes it?";
+});
+$("opts").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-k]"); if (!b) return;
+  const r = M.check(level, picked, +b.dataset.k);
+  if (r !== "ok") { misses++; b.disabled = true; $("say").textContent = "Not quite. Think about what the error said. Try another."; return; }
+  const L = M.LEVELS[level]; const rows = M.repaired(level);
+  $("code").innerHTML = rows.map((l, i) => '<button type="button" class="' + (i === L.bad ? "fixed" : "") + '" disabled>' + (i + 1) + "  " + esc(l) + "</button>").join("");
+  $("optsBox").hidden = true; $("err").textContent = "No errors. It works!";
+  const stars = misses === 0 ? 3 : misses <= 2 ? 2 : 1;
+  if (window.ICodeProgress) ICodeProgress.record(stars, 3, "L" + (level + 1));
+  $("stars").textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars); $("explain").textContent = L.explain;
+  $("next").hidden = level === M.LEVELS.length - 1; $("done").hidden = false; $("say").textContent = "";
+});
+$("next").addEventListener("click", () => { setLevel(Math.min(2, level + 1)); window.scrollTo(0, 0); });
+document.querySelectorAll("[data-lv]").forEach((b) => b.addEventListener("click", () => setLevel(+b.dataset.lv)));
+setLevel(0);
+</script>
+</body>
+</html>

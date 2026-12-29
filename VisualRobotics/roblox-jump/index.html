@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tune Your Jump · Roblox-style learning · iCode</title>
+<meta name="description" content="Tune JumpPower and Gravity to get Zip across the gap, then see the real Lua lines that did it. A free 60-second Roblox-style lab from iCode. No login.">
+<meta property="og:title" content="Can you tune the jump to cross the gap? 🦘">
+<meta property="og:description" content="Change JumpPower and Gravity, watch the jump, and see the Lua code behind it. Free, no login.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<style>
+  :root { --ink: #161a3a; --muted: #59607f; --accent: #FF3131; --gold: #fbae26; --blue: #196bd0; --green: #319B51; font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  header { color: #fff; text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #ffe3e3; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 7vw, 2.4rem); line-height: 1.05; }
+  .lead { margin: 0; color: #fff; }
+  .stage { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  canvas { display: block; width: 100%; height: auto; background: #8fd3ff; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.92); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .95rem; }
+  .card { background: #fff; border-radius: 16px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.25rem; }
+  .card p { margin: 0; }
+  .say { font-size: 1.05rem; min-height: 2.6em; }
+  .label { font-weight: 700; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  button.ui, a.btn { min-height: 52px; border-radius: 14px; border: 3px solid #d3d7f2; background: #f3f4fd; color: var(--ink); font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 8px 10px; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.go, a.btn.go { background: var(--blue); border-color: var(--blue); color: #fff; font-size: 1.1rem; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  pre { margin: 0; background: #14173a; color: #e6e9ff; border-radius: 12px; padding: 10px 12px; font: .85rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-x: auto; white-space: pre; }
+  pre .c { color: #8e96d6; } pre .k { color: #ffb86b; } pre .bad { background: #6b1d1d; display: block; }
+  .teks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip { background: #eef3fb; border-radius: 999px; padding: 3px 10px; font-size: .8rem; font-weight: 700; color: var(--blue); }
+  .done { text-align: center; border: 4px solid var(--gold); }
+  .stars { font-size: 1.8rem; letter-spacing: .1em; }
+  .more { color: #fff; text-align: center; font-weight: 700; }
+  footer { color: #fff; font-size: .85rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tabs button.on { border-color: var(--blue); background: #e6f0fd; }
+  .sl { display: grid; grid-template-columns: 96px minmax(0, 1fr) 48px; align-items: center; gap: 8px; font-weight: 700; }
+  .sl output { text-align: right; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; min-height: 36px; accent-color: var(--blue); }
+</style>
+<link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/progress.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Roblox-style learning</p>
+    <h1>Tune Your Jump</h1>
+    <p class="lead">Games run on numbers. Change two of them to get Zip across.</p>
+  </header>
+
+  <div class="tabs" role="group" aria-label="Level">
+    <button type="button" class="ui on" data-lv="0">1 · Small gap</button>
+    <button type="button" class="ui" data-lv="1">2 · Wide gap</button>
+    <button type="button" class="ui" data-lv="2">3 · Low tunnel</button>
+  </div>
+
+  <section class="stage" aria-label="Game view">
+    <canvas id="scene" width="640" height="320" role="img" aria-label="Zip on a platform next to a gap"></canvas>
+    <div class="hud"><span class="pill" id="lvName">Small gap</span><span class="pill" id="tries">Tries 0</span></div>
+  </section>
+
+  <section class="card" aria-label="Controls">
+    <p class="say" id="say" aria-live="polite"></p>
+    <div class="sl"><label for="pw">JumpPower</label><input id="pw" type="range" min="20" max="120" step="1" value="50"><output id="pwo">50</output></div>
+    <div class="sl"><label for="gr">Gravity</label><input id="gr" type="range" min="30" max="300" step="1" value="196"><output id="gro">196</output></div>
+    <button type="button" class="ui go" id="go">🦘 Jump!</button>
+  </section>
+
+  <section class="card" aria-label="The code">
+    <p class="label">Your Lua code (updates as you slide)</p>
+    <pre id="lua"></pre>
+  </section>
+
+  <section class="card done" id="done" hidden aria-live="polite">
+    <h2 id="doneTitle">🎉 Zip made it!</h2>
+    <p class="stars" id="stars"></p>
+    <p id="doneText"></p>
+    <button type="button" class="ui go" id="next">Next level</button>
+  </section>
+
+  <section class="card" aria-label="Learn it">
+    <p class="label">What is going on</p>
+    <p>A jump is an arc. <b>JumpPower</b> is how fast Zip leaves the ground. <b>Gravity</b> pulls Zip back down. Zip walks at 16 studs per second the whole time, so how far Zip flies is the walking speed times the time in the air.</p>
+    <div class="teks"><span class="label">Supports Texas TEKS (alignment in progress):</span><span class="chip">TA 6.2B</span><span class="chip">Sci 6.7A-B</span></div>
+  </section>
+
+  <a class="more" href="../roblox-camp/">Next: snap together code blocks in Code the Obby →</a>
+  <footer><p>A free iCode lab. Roblox-style: not made or endorsed by Roblox. Nothing you do here is sent anywhere.</p></footer>
+</main>
+
+<script src="model.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const M = JumpLab;
+const S = 12, SV = 8, GROUND = 250, X0 = 130;
+const cv = $("scene"), ctx = cv.getContext("2d");
+let level = 0, tries = 0, anim = null, last = null, won = [false, false, false];
+
+function platformX(L) { return { gapStart: X0, gapEnd: X0 + L.gap * S, landEnd: X0 + (L.gap + 14) * S }; }
+
+function drawWorld(z) {
+  const L = M.LEVELS[level], P = platformX(L);
+  ctx.clearRect(0, 0, 640, 320);
+  const g = ctx.createLinearGradient(0, 0, 0, 320); g.addColorStop(0, "#8fd3ff"); g.addColorStop(1, "#d8f0ff"); ctx.fillStyle = g; ctx.fillRect(0, 0, 640, 320);
+  ctx.fillStyle = "#4a9a3a"; ctx.fillRect(0, GROUND, P.gapStart, 70); ctx.fillRect(P.gapEnd, GROUND, P.landEnd - P.gapEnd, 70);
+  ctx.fillStyle = "#6b4a2b"; ctx.fillRect(0, GROUND + 14, P.gapStart, 56); ctx.fillRect(P.gapEnd, GROUND + 14, P.landEnd - P.gapEnd, 56);
+  ctx.fillStyle = "#ff8a3d"; ctx.fillRect(P.gapStart, GROUND + 50, P.gapEnd - P.gapStart, 20);
+  if (L.ceiling !== null) { ctx.fillStyle = "#5d6480"; ctx.fillRect(P.gapStart - 30, 0, P.landEnd - P.gapStart + 60, GROUND - L.ceiling * SV); ctx.fillStyle = "#3b4160"; for (let x = P.gapStart - 30; x < P.landEnd + 30; x += 24) { ctx.beginPath(); const yb = GROUND - L.ceiling * SV; ctx.moveTo(x, yb); ctx.lineTo(x + 12, yb + 12); ctx.lineTo(x + 24, yb); ctx.fill(); } }
+  ctx.fillStyle = "#ffe14a"; ctx.fillRect(P.landEnd - 20, GROUND - 40, 5, 40); ctx.fillStyle = "#e0262d"; ctx.fillRect(P.landEnd - 15, GROUND - 40, 22, 14);
+  zip(z.x, z.y, z.t || 0);
+}
+function zip(x, yStuds, t) {
+  const y = GROUND - yStuds * SV; ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = "#196bd0"; ctx.fillRect(-11, -34, 22, 26); ctx.fillStyle = "#ffd9a0"; ctx.fillRect(-9, -52, 18, 18);
+  ctx.fillStyle = "#161a3a"; ctx.fillRect(-4, -46, 3, 4); ctx.fillRect(3, -46, 3, 4);
+  ctx.fillStyle = "#161a3a"; const k = Math.sin(t * 14) * 4; ctx.fillRect(-9 + k, -8, 8, 8); ctx.fillRect(1 - k, -8, 8, 8); ctx.restore();
+}
+function rest() { drawWorld({ x: 60, y: 0 }); }
+
+function lua() {
+  const v = M.lua(+$("pw").value, +$("gr").value);
+  $("lua").innerHTML = v.map((l, i) => i === 0 ? '<span class="c">' + l + "</span>" : l.replace(/^(local)/, '<span class="k">$1</span>')).join("\n");
+}
+function setLevel(n) {
+  level = n; tries = 0; anim = null; $("done").hidden = true; $("go").disabled = false;
+  document.querySelectorAll("[data-lv]").forEach((b) => b.classList.toggle("on", +b.dataset.lv === n));
+  $("lvName").textContent = M.LEVELS[n].title; $("tries").textContent = "Tries 0";
+  $("say").textContent = n === 2 ? "Cross the gap, but the roof is low. Not too high!" : "Slide JumpPower and Gravity, then tap Jump.";
+  rest(); lua();
+}
+function jump() {
+  const p = +$("pw").value, g = +$("gr").value, L = M.LEVELS[level], P = platformX(L), r = M.judge(level, p, g);
+  tries++; $("tries").textContent = "Tries " + tries; $("go").disabled = true; $("done").hidden = true;
+  const tScale = Math.max(1, r.time / 2.2); let tau = 0, x = 60, y = 0, phase = "walk", prev = null, landed = false;
+  function frame(now) {
+    if (prev === null) prev = now; const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+    if (phase === "walk") { x += 160 * dt; if (x >= P.gapStart) { x = P.gapStart; phase = "air"; tau = 0; } drawWorld({ x, y, t: now / 1000 }); }
+    else {
+      tau += dt * tScale; const xs = P.gapStart + M.WALK * S * tau, ys = p * tau - g * tau * tau / 2;
+      x = xs; y = ys;
+      if (L.ceiling !== null && ys >= L.ceiling) { y = L.ceiling - 0.5; }
+      const onLand = x >= P.gapEnd && x <= P.landEnd;
+      if (ys <= 0 && tau > 0.05 && onLand && r.ok) { y = 0; landed = true; }
+      if (r.why === "bonk" && ys >= L.ceiling) { y = L.ceiling - 0.5; }
+      drawWorld({ x, y, t: 0 });
+      if (landed || y < -30 || x > 700) return finish(r);
+      if (!r.ok && r.why !== "bonk" && ys <= 0 && tau > 0.05 && !(x >= P.gapEnd && x <= P.landEnd)) { /* falling: keep animating down */ }
+    }
+    anim = requestAnimationFrame(frame);
+  }
+  anim = requestAnimationFrame(frame);
+}
+function finish(r) {
+  $("go").disabled = false;
+  $("say").textContent = M.MESSAGE[r.ok ? "" : r.why] + " " + (r.ok ? "" : M.LEVELS[level].hint);
+  if (!r.ok) { setTimeout(rest, 700); return; }
+  won[level] = true;
+  const stars = tries <= 1 ? 3 : tries <= 3 ? 2 : 1;
+  if (window.ICodeProgress) ICodeProgress.record(stars, 3, "L" + (level + 1));
+  $("stars").textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);
+  $("doneText").textContent = "Air time was " + r.time.toFixed(2) + " s. Zip walks 16 studs every second, so 16 x " + r.time.toFixed(2) + " = " + r.dist.toFixed(1) + " studs across. The jump was " + r.apex.toFixed(1) + " studs high.";
+  $("next").hidden = level === 2; $("done").hidden = false;
+}
+["pw", "gr"].forEach((id) => $(id).addEventListener("input", () => { $(id + "o").textContent = $(id).value; lua(); }));
+$("go").addEventListener("click", jump);
+$("next").addEventListener("click", () => { setLevel(Math.min(2, level + 1)); window.scrollTo(0, 0); });
+document.querySelectorAll("[data-lv]").forEach((b) => b.addEventListener("click", () => { if (anim) cancelAnimationFrame(anim); setLevel(+b.dataset.lv); }));
+setLevel(0);
+</script>
+</body>
+</html>
