@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coin Rush · Roblox-style learning · iCode</title>
+<meta name="description" content="Zip runs on its own. Tap Jump to grab coins, hop the lava and watch the score variable change. A free Roblox-style lab from iCode. No login.">
+<meta property="og:title" content="Can you grab all 3 coins? 🪙">
+<meta property="og:description" content="Tap to jump, collect coins and watch the Lua score variable change live. Free, no login.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF3131">
+<style>
+  :root { --ink: #161a3a; --muted: #59607f; --accent: #FF3131; --gold: #fbae26; --blue: #196bd0; --green: #319B51; font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: linear-gradient(#FF3131, #0070f7); color: var(--ink); min-height: 100vh; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  header { color: #fff; text-align: center; }
+  .eyebrow { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: #ffe3e3; }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.8rem, 7vw, 2.4rem); line-height: 1.05; }
+  .lead { margin: 0; color: #fff; }
+  .stage { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  canvas { display: block; width: 100%; height: auto; background: #8fd3ff; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.92); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .95rem; }
+  .card { background: #fff; border-radius: 16px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .card h2 { margin: 0; font-size: 1.25rem; }
+  .card p { margin: 0; }
+  .say { font-size: 1.05rem; min-height: 2.6em; }
+  .label { font-weight: 700; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  button.ui, a.btn { min-height: 52px; border-radius: 14px; border: 3px solid #d3d7f2; background: #f3f4fd; color: var(--ink); font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 8px 10px; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.go, a.btn.go { background: var(--blue); border-color: var(--blue); color: #fff; font-size: 1.1rem; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  pre { margin: 0; background: #14173a; color: #e6e9ff; border-radius: 12px; padding: 10px 12px; font: .85rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-x: auto; white-space: pre; }
+  pre .c { color: #8e96d6; } pre .k { color: #ffb86b; } pre .bad { background: #6b1d1d; display: block; }
+  .teks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip { background: #eef3fb; border-radius: 999px; padding: 3px 10px; font-size: .8rem; font-weight: 700; color: var(--blue); }
+  .done { text-align: center; border: 4px solid var(--gold); }
+  .stars { font-size: 1.8rem; letter-spacing: .1em; }
+  .more { color: #fff; text-align: center; font-weight: 700; }
+  footer { color: #fff; font-size: .85rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+  canvas { touch-action: manipulation; }
+  .vars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .var { background: #eef3fb; border-radius: 12px; padding: 8px 12px; }
+  .var b { display: block; font: 700 1.5rem ui-monospace, Menlo, monospace; }
+</style>
+<link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/progress.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">iCode Roblox-style learning</p>
+    <h1>Coin Rush</h1>
+    <p class="lead">Zip runs by itself. You time the jumps. Grab all 3 coins!</p>
+  </header>
+
+  <section class="stage" aria-label="Game view">
+    <canvas id="scene" width="640" height="320" role="img" aria-label="Zip running across platforms with coins and lava pits"></canvas>
+    <div class="hud"><span class="pill" id="pCoins">🪙 0 / 3</span><span class="pill" id="pFalls">Falls 0</span></div>
+  </section>
+
+  <section class="card" aria-label="Controls">
+    <p class="say" id="say" aria-live="polite">Tap Jump (or the screen, or the space bar) to start.</p>
+    <button type="button" class="ui go" id="jump">⬆️ Jump!</button>
+    <button type="button" class="ui" id="again">↺ Start over</button>
+  </section>
+
+  <section class="card" aria-label="Variables">
+    <p class="label">Variables: what the game remembers</p>
+    <div class="vars"><div class="var">score<b id="vScore">0</b></div><div class="var">checkpoint<b id="vCp">20</b></div></div>
+    <pre id="lua"></pre>
+  </section>
+
+  <section class="card done" id="done" hidden aria-live="polite">
+    <h2>🏁 You reached the flag!</h2>
+    <p class="stars" id="stars"></p>
+    <p id="doneText"></p>
+  </section>
+
+  <section class="card" aria-label="Learn it">
+    <p class="label">What is going on</p>
+    <p>A <b>variable</b> is a named box that remembers a number. <b>score</b> remembers your coins. <b>checkpoint</b> remembers where to restart. An <b>event</b> like Touched runs a line of code when something happens.</p>
+    <div class="teks"><span class="label">Supports Texas TEKS (alignment in progress):</span><span class="chip">TA 6.2B</span><span class="chip">TA 7.2A-B</span></div>
+  </section>
+
+  <a class="more" href="../roblox-camp/">Next: snap together code blocks in Code the Obby →</a>
+  <footer><p>A free iCode lab. Roblox-style: not made or endorsed by Roblox. Nothing you do here is sent anywhere.</p></footer>
+</main>
+
+<script src="model.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const M = CoinRush, cv = $("scene"), ctx = cv.getContext("2d");
+const GROUND = 250; let s, pressed = false, acc = 0, prev = null, raf = null, started = false;
+
+function cam() { return Math.max(0, Math.min(s.x - 160, M.FLAG_X + 60 - 640)); }
+function draw() {
+  const cx = cam(); ctx.clearRect(0, 0, 640, 320);
+  const g = ctx.createLinearGradient(0, 0, 0, 320); g.addColorStop(0, "#8fd3ff"); g.addColorStop(1, "#d8f0ff"); ctx.fillStyle = g; ctx.fillRect(0, 0, 640, 320);
+  let x0 = 0; const segs = [];
+  M.PITS.forEach((p) => { segs.push([x0, p[0]]); x0 = p[1]; }); segs.push([x0, M.FLAG_X + 200]);
+  segs.forEach(([a, b]) => { ctx.fillStyle = "#4a9a3a"; ctx.fillRect(a - cx, GROUND, b - a, 70); ctx.fillStyle = "#6b4a2b"; ctx.fillRect(a - cx, GROUND + 14, b - a, 56); });
+  ctx.fillStyle = "#ff8a3d"; M.PITS.forEach((p) => ctx.fillRect(p[0] - cx, GROUND + 50, p[1] - p[0], 20));
+  M.COINS.forEach((c, i) => { if (s.got.includes(i)) return; const px = c.x - cx, py = GROUND - c.y - 20; ctx.fillStyle = "#fbae26"; ctx.beginPath(); ctx.arc(px, py, 11, 0, 7); ctx.fill(); ctx.fillStyle = "#fff3b0"; ctx.fillRect(px - 2, py - 6, 4, 12); });
+  ctx.fillStyle = s.checkpoint >= M.CHECKPOINT_X ? "#319B51" : "#9aa3b2"; ctx.fillRect(M.CHECKPOINT_X - cx, GROUND - 46, 4, 46); ctx.fillRect(M.CHECKPOINT_X - cx + 4, GROUND - 46, 20, 12);
+  ctx.fillStyle = "#ffe14a"; ctx.fillRect(M.FLAG_X - cx, GROUND - 60, 5, 60); ctx.fillStyle = "#e0262d"; ctx.fillRect(M.FLAG_X - cx + 5, GROUND - 60, 28, 18);
+  const zx = s.x - cx, zy = GROUND - s.y; ctx.save(); ctx.translate(zx, zy);
+  ctx.fillStyle = "#196bd0"; ctx.fillRect(-11, -34, 22, 26); ctx.fillStyle = "#ffd9a0"; ctx.fillRect(-9, -52, 18, 18); ctx.fillStyle = "#161a3a"; ctx.fillRect(-4, -46, 3, 4); ctx.fillRect(3, -46, 3, 4);
+  const k = s.y > 0 ? 0 : Math.sin(s.t * 14) * 4; ctx.fillRect(-9 + k, -8, 8, 8); ctx.fillRect(1 - k, -8, 8, 8); ctx.restore();
+}
+function ui() {
+  $("pCoins").textContent = "🪙 " + s.score + " / 3"; $("pFalls").textContent = "Falls " + s.deaths;
+  $("vScore").textContent = s.score; $("vCp").textContent = Math.round(s.checkpoint);
+  $("lua").textContent = M.lua(s).join("\n");
+}
+function end() {
+  const st = M.stars(s); if (window.ICodeProgress) ICodeProgress.record(st, 3);
+  $("stars").textContent = "⭐".repeat(st) + "☆".repeat(3 - st);
+  $("doneText").textContent = s.score === 3 ? "All 3 coins! score ended at 3." : "You finished with score = " + s.score + ". Can you catch all 3? Start over and time your jumps.";
+  $("done").hidden = false;
+}
+function frame(now) {
+  if (prev === null) prev = now; acc += Math.min(0.1, (now - prev) / 1000); prev = now;
+  while (acc >= M.DT && !s.won) { const was = s.note; s = M.step(s, pressed); pressed = false; if (s.note) $("say").textContent = s.note; acc -= M.DT; }
+  draw(); ui();
+  if (s.won) { end(); raf = null; return; }
+  raf = requestAnimationFrame(frame);
+}
+function start() { s = M.newState(); pressed = false; acc = 0; prev = null; $("done").hidden = true; $("say").textContent = "Tap Jump (or the screen, or the space bar)."; if (raf) cancelAnimationFrame(raf); draw(); ui(); raf = requestAnimationFrame(frame); }
+function tap() { pressed = true; }
+$("jump").addEventListener("pointerdown", (e) => { e.preventDefault(); tap(); });
+cv.addEventListener("pointerdown", (e) => { e.preventDefault(); tap(); });
+document.addEventListener("keydown", (e) => { if (e.code === "Space") { e.preventDefault(); tap(); } });
+$("again").addEventListener("click", start);
+start();
+</script>
+</body>
+</html>
