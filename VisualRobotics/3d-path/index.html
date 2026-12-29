@@ -6,7 +6,7 @@
 <title>3D Design &amp; Making path · iCode 3D</title>
 <meta name="robots" content="noindex">
 <meta name="robots" content="noindex">
-<meta name="description" content="iCode's 3D design and making path: from Tinkercad shapes to Blender and CAD for robots.">
+<meta name="description" content="iCode's 3D design and making path: three tracks by age, from Tinkercad shapes to Blender and CAD for robots.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -51,6 +51,12 @@
   .side { border-top:2px solid var(--line); padding-top:10px; display:grid; gap:8px; }
   .side h2 { font-family:Oswald,sans-serif; margin:0; font-size:1.3rem; }
   footer { text-align:center; color:var(--muted); font-size:.85rem; padding:0 16px 30px; max-width:640px; margin:0 auto; }
+  .track { display:grid; gap:8px; }
+  .thead { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .thead h2 { font-family:Oswald,sans-serif; margin:0; font-size:1.5rem; flex:1 1 auto; }
+  .tag.tool { background:#e8f0fb; color:var(--blue); }
+  .jump { display:flex; flex-wrap:wrap; gap:6px; }
+  .jump a { text-decoration:none; font:700 .85rem Roboto; border:2px solid var(--blue); color:var(--blue); background:#fff; border-radius:999px; padding:6px 12px; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -58,7 +64,7 @@
 <header>
   <p class="eyebrow">iCode 3D</p>
   <h1>3D Design &amp; Making path</h1>
-  <p class="lead">Design it, print it, hold it. Each rung is an interactive lab, and each one answers a question.</p>
+  <p class="lead">Design it, print it, hold it. Three tracks by age, each with four terms. Each term has a lab warm-up and a real project.</p>
   <nav class="paths" aria-label="Center paths"><a href="../paths/">All paths</a><a href="../robotics-path/">Robotics</a><a href="../math-path/">Visual Math</a><a href="../gaming-path/">Gaming</a><a href="../3d-path/" aria-current="page">3D Design</a><a href="../ai-python-path/">AI &amp; Python</a></nav>
 </header>
 <main>
@@ -67,46 +73,98 @@
     <div><b>Make-and-take</b><small>Camps end with a printed keepsake. The center has one color printer today and may add more colors.</small></div>
   </div>
 
+  <nav class="jump" aria-label="Tracks"><a href="#explorers">Explorers 6–9</a><a href="#designers">Designers 10–12</a><a href="#modelers">Modelers 13–15</a></nav>
+
   <div class="filters" role="group" aria-label="Filter rungs">
-    <button type="button" data-f="all" aria-pressed="true">All rungs</button>
+    <button type="button" data-f="all" aria-pressed="true">All terms</button>
     <button type="button" data-f="live" aria-pressed="false">Live</button>
     <button type="button" data-f="planned" aria-pressed="false">Planned</button>
-    <button type="button" data-f="parked" aria-pressed="false">Parked</button>
-  </div>
+      </div>
 
-  <ol class="ladder" id="ladder">
+    <section class="track" id="explorers" aria-labelledby="explorers-h">
+    <div class="thead"><h2 id="explorers-h">🔷 Track 1 · Explorers</h2><span class="tag age">Ages 6–9</span><span class="tag tool">Tinkercad</span></div>
+    <p class="desc">Learn how shapes, holes and Group make a real object. About 72 hours a year, in four 9-week terms. Camp version: Term 1 (15 hours).</p>
+    <ol class="ladder">
     <li class="rung live"><span class="num">1</span><div class="card">
-      <div class="top"><h3>🔷 Tinkercad shapes</h3><span class="tag age">Ages 7–10</span><span class="tag live">Live</span></div>
+      <div class="top"><h3>🔷 Term 1 · Shapes and holes</h3><span class="tag live">Live</span></div>
       <p class="why">How do shapes snap together into an object?</p>
-      <p class="desc">Drag, size and combine shapes to design a name tag keychain, cut a key ring hole, and check it can be printed.</p><a class="try" href="../tinkercad-lab/">Open Shape Shop →</a><p class="std">Standards: to be added.</p></div></li>
-    <li class="rung live"><span class="num">2</span><div class="card">
-      <div class="top"><h3>🛠️ Tinkercad design</h3><span class="tag age">Ages 9–13</span><span class="tag live">Live</span></div>
-      <p class="why">Can I design something that solves a problem?</p>
-      <p class="desc">Design a pencil cup with a hole shape and Group, then check the floor, walls and overhangs. More challenges are planned.</p><a class="try" href="../tinkercad-lab/">Open Shape Shop, level 2 →</a><p class="std">Standards: to be added.</p></div></li>
-    <li class="rung live"><span class="num">3</span><div class="card">
-      <div class="top"><h3>🎨 Blender modeling</h3><span class="tag age">Ages 11–14</span><span class="tag live">Live</span></div>
-      <p class="why">How do artists sculpt a character or a prop?</p>
-      <p class="desc">Shared with the Gaming path: the same lesson, from "print it" instead of "put it in a game".<p class="desc"><a class="try" href="../blender-lab/">Open Mesh Studio →</a> <a class="try" href="../gaming-path/">See it on the Gaming path →</a></p></p><p class="std">Standards: to be added.</p></div></li>
+      <p class="desc">Name tag keychain and pencil cup.</p><a class="try" href="../tinkercad-lab/">Open Shape Shop →</a> <p class="std">Standards: to be added.</p></div></li>
+    <li class="rung planned"><span class="num">2</span><div class="card">
+      <div class="top"><h3>📏 Term 2 · Measure and fit</h3><span class="tag planned">Planned</span></div>
+      <p class="why">Will it fit the real thing?</p>
+      <p class="desc">A phone stand and a box with a lid, using a ruler and millimetres. Needs a new Measure and Fit lab.</p><p class="std">Standards: to be added.</p></div></li>
+    <li class="rung planned"><span class="num">3</span><div class="card">
+      <div class="top"><h3>🔧 Term 3 · Fix and improve</h3><span class="tag planned">Planned</span></div>
+      <p class="why">Can I spot what will break in a print?</p>
+      <p class="desc">Repair three broken designs, then improve a toy. Extends the Shape Shop print check.</p><p class="std">Standards: to be added.</p></div></li>
     <li class="rung planned"><span class="num">4</span><div class="card">
-      <div class="top"><h3>🤖 CAD for robots</h3><span class="tag age">Ages 12+</span><span class="tag planned">Planned</span></div>
+      <div class="top"><h3>🏆 Term 4 · Make and show</h3><span class="tag planned">Planned</span></div>
+      <p class="why">What do I want to make for someone?</p>
+      <p class="desc">Own project and a parent showcase gallery.</p><p class="std">Standards: to be added.</p></div></li>
+    </ol>
+  </section>
+  <section class="track" id="designers" aria-labelledby="designers-h">
+    <div class="thead"><h2 id="designers-h">🛠️ Track 2 · Designers</h2><span class="tag age">Ages 10–12</span><span class="tag tool">Tinkercad, then Blender</span></div>
+    <p class="desc">Design to solve a problem, print it, then step up to Blender. About 72 hours a year. Flagship camp: Terms 1 and 3 condensed (30 hours).</p>
+    <ol class="ladder">
+    <li class="rung live"><span class="num">1</span><div class="card">
+      <div class="top"><h3>🔷 Term 1 · Tinkercad foundations</h3><span class="tag live">Live</span></div>
+      <p class="why">Can I design something that solves a problem?</p>
+      <p class="desc">Keychain, pencil cup and phone stand, with exact sizes.</p><a class="try" href="../tinkercad-lab/">Open Shape Shop, level 2 →</a> <p class="std">Standards: to be added.</p></div></li>
+    <li class="rung planned"><span class="num">2</span><div class="card">
+      <div class="top"><h3>🤖 Term 2 · Design for printing and robots</h3><span class="tag planned">Planned</span></div>
       <p class="why">Can I design a part my robot actually needs?</p>
-      <p class="desc">Design a bracket or gear holder, print it and test it on a VEX build. Links to the Robotics path.</p><p class="std">Standards: to be added.</p></div></li>
-    <li class="rung planned"><span class="num">5</span><div class="card">
-      <div class="top"><h3>🌈 Color print projects</h3><span class="tag age">All ages</span><span class="tag planned">Planned · needs more colors</span></div>
-      <p class="why">What changes when a model has more than one color?</p>
-      <p class="desc">Multi-color keepsakes and models, once the center adds more printer colors.</p><p class="std">Standards: to be added.</p></div></li>
-</ol>
+      <p class="desc">A printed VEX part, tested and improved. Links to the Robotics path.</p><p class="std">Standards: to be added.</p></div></li>
+    <li class="rung live"><span class="num">3</span><div class="card">
+      <div class="top"><h3>🎨 Term 3 · Bridge to Blender</h3><span class="tag live">Live</span></div>
+      <p class="why">What is the same, and what is new, in Blender?</p>
+      <p class="desc">Build the same object in Tinkercad and Blender.</p><a class="try" href="../blender-lab/">Open Mesh Studio →</a> <p class="std">Standards: to be added.</p></div></li>
+    <li class="rung live"><span class="num">4</span><div class="card">
+      <div class="top"><h3>🚀 Term 4 · Blender project</h3><span class="tag live">Live</span></div>
+      <p class="why">How do artists make a prop and show it off?</p>
+      <p class="desc">A spaceship or prop, then a render. Materials and Light lab is planned.</p><a class="try" href="../blender-lab/">Open Mesh Studio, spaceship →</a> <p class="std">Standards: to be added.</p></div></li>
+    </ol>
+  </section>
+  <section class="track" id="modelers" aria-labelledby="modelers-h">
+    <div class="thead"><h2 id="modelers-h">🎨 Track 3 · Modelers</h2><span class="tag age">Ages 13–15</span><span class="tag tool">Blender</span></div>
+    <p class="desc">Blender-led, ending in a choice of CAD for robots or game assets. About 72 hours a year. Shared with the Gaming path.</p>
+    <ol class="ladder">
+    <li class="rung live"><span class="num">1</span><div class="card">
+      <div class="top"><h3>🎨 Term 1 · Blender core</h3><span class="tag live">Live</span></div>
+      <p class="why">How do artists sculpt a character or a prop?</p>
+      <p class="desc">Edit mode, extrude, inset, mirror: tower, mushroom house, spaceship.</p><a class="try" href="../blender-lab/">Open Mesh Studio →</a> <a class="try" href="../gaming-path/">See it on the Gaming path →</a> <p class="std">Standards: to be added.</p></div></li>
+    <li class="rung planned"><span class="num">2</span><div class="card">
+      <div class="top"><h3>💡 Term 2 · Materials, light, render</h3><span class="tag planned">Planned</span></div>
+      <p class="why">How do I make a model look real?</p>
+      <p class="desc">A product shot and a turntable video. Needs a new Materials and Light lab.</p><p class="std">Standards: to be added.</p></div></li>
+    <li class="rung planned"><span class="num">3</span><div class="card">
+      <div class="top"><h3>🖨️ Term 3 · Printable models</h3><span class="tag planned">Planned</span></div>
+      <p class="why">Will my mesh print?</p>
+      <p class="desc">Export STL, fix the mesh, print. Needs a new Mesh Checks lab.</p><p class="std">Standards: to be added.</p></div></li>
+    <li class="rung planned"><span class="num">4</span><div class="card">
+      <div class="top"><h3>🧰 Term 4 · Your choice</h3><span class="tag planned">Planned</span></div>
+      <p class="why">Parts for a robot, or assets for a game?</p>
+      <p class="desc">CAD for robots, or game assets for the Gaming path.</p><p class="std">Standards: to be added.</p></div></li>
+    </ol>
+  </section>
+
+
+  <div class="side">
+    <h2>How the tracks run together</h2>
+    <p class="desc">All three tracks can share one room. Each week has one shared theme and one short shared intro, then each track works at its own level. Labs are learning-level warm-ups. Projects are built in the real Tinkercad and Blender.</p>
+  </div>
 
   <div class="side">
     <h2>Where this path connects</h2>
-    <p class="desc">Blender is shared with the Gaming path. CAD for robots connects to the Robotics path. Camps and weekly classes can both use the same ladder.</p>
+    <p class="desc">Blender is shared with the Gaming path. CAD for robots connects to the Robotics path. Color print projects wait until the center has more printer colors.</p>
   </div>
 </main>
 <footer>For iCode students at the center. Labs stay open without an account. Nothing you do here is saved yet.</footer>
 <script>
-const btns=document.querySelectorAll('.filters button'),rungs=document.querySelectorAll('.rung');
+const btns=document.querySelectorAll('.filters button'),rungs=document.querySelectorAll('.rung'),tracks=document.querySelectorAll('.track');
 btns.forEach(b=>b.addEventListener('click',()=>{btns.forEach(x=>x.setAttribute('aria-pressed',x===b));
-rungs.forEach(r=>r.hidden=b.dataset.f!=='all'&&!r.classList.contains(b.dataset.f));}));
+rungs.forEach(r=>r.hidden=b.dataset.f!=='all'&&!r.classList.contains(b.dataset.f));
+tracks.forEach(t=>t.hidden=!t.querySelector('.rung:not([hidden])'));}));
 </script>
 </body>
 </html>
